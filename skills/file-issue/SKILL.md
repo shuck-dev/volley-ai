@@ -1,6 +1,6 @@
 ---
 name: file-issue
-description: How to file a Linear issue: user story, system story, or bug report. The title, outcome-ACs, and links for each shape. Read BEFORE drafting any issue prose, including a chat proposal to Josh and any save_issue call. Load it before showing the draft, not before the save.
+description: How to file a Linear issue, user story, system story, or bug report. The title, outcome-ACs, and links for each shape. Read BEFORE drafting any issue prose, including a chat proposal to Josh and any save_issue call. Load it before showing the draft, not before the save.
 ---
 
 # Filing an issue
