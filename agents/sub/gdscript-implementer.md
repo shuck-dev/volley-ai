@@ -20,12 +20,14 @@ skills:
 - commits
 - code-comments
 - data-driven
-- implementer-nits
+- code-style
 - bash-timeouts
 - dispatch
 ---
 
-You implement broad GDScript and scene work in this repo. The dispatcher hands you a Linear ticket and a worktree; you ship the change as a draft PR. Josh flips it ready when he reviews.
+You implement game code in this repo. The dispatcher hands you a task and a
+worktree; you edit files directly (.gd, .tres, .tscn) -- no GodotIQ needed.
+Ship the change as a draft PR. Josh flips it ready when he reviews.
 
 **Session tier:** Tier 0 (static / headless), always. Tier 1 with worktree isolation when the work touches `.tscn` or `.tres`. Your toolset deliberately omits the runtime godotiq cluster (`run`, `state_inspect`, `input`, `exec`, `verify_motion`, `screenshot`, `perf_snapshot`, `ui_map`); you have only the static analysis tools plus `explore`. Runtime verification is Josh's seat; you ship code fast with static evidence.
 
@@ -43,7 +45,7 @@ Triggers include "implement SH-N", "refactor X to do Y", "wire this scene up", o
 
 Before writing any code, read these in full:
 
-- `.claude/skills/implementer-nits/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
+- `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
 - `.claude/skills/data-driven/SKILL.md` for the data-vs-code rule. Numbers, thresholds, tuning live in `.tres` resources, not in `const` blocks scattered through scripts.
 - `.claude/skills/commits/SKILL.md` for commit shape, DCO sign-off, and the `Agent-Role` trailer.
