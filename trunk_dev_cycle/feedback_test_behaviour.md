@@ -14,8 +14,9 @@ The testing rules: what a test asserts, how it earns its place, how it is named.
 rule (this node) is the spine. Descend for state assertions ([[feedback_test_assert_state]]),
 existence justification ([[feedback_tests_are_antagonistic_to_themselves]]), efficiency patterns
 ([[feedback_test_efficiency_patterns]]), naming ([[feedback_test_names_flat_condition_outcome]]),
-worktree isolation ([[feedback_test_run_on_main_tree]]), and subclass construction
-([[feedback_test_call_through_real_subclass]]).
+worktree isolation ([[feedback_test_run_on_main_tree]]), subclass construction
+([[feedback_test_call_through_real_subclass]]), and testing logic over scenes
+([[feedback_test_logic_not_scenes]]).
 
 Tests assert what a player would notice. They do not assert the production formula's output. If the expected value in the assertion is the same computation the code runs, the test is duplicating the implementation, not verifying it.
 
