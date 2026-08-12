@@ -17,7 +17,9 @@ A case earns its place only if:
 - It would **fail if the production logic were wrong**.
 
 Cut on sight:
-- Wiring / plumbing (connection tests break on every reroute).
+- Wiring / plumbing (connection tests break on every reroute). Test logic directly (construct
+  the object, call the method); do not build a scene subtree to prove behaviour a direct call
+  would prove faster and without the fixture drifting from production (`feedback_test_logic_not_scenes`).
 - Hollow tells: subject prop never read, guard reachable only by impossible direct call, re-asserting an engine guarantee.
 - Coverage-chasing: a case exists to catch a failure, never to move a number.
 - Near-duplicate cases: one rule over many inputs is one `use_parameters` table, not N functions.
