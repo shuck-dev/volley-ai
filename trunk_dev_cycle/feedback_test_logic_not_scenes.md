@@ -36,3 +36,19 @@ made the fixture a second implementation to keep in sync with the first, and the
 
 Origin: Josh 2026-08-12, mid Ball Kit review: "lets add a testing rule, we only test logic, no
 scenes, no nodes, no wiring, too complex for very little benefit."
+
+**2026-08-13 enforcement pass:** the rule above was written but not yet carried out repo-wide.
+Deleted all 39 node-wiring `tests/unit/**` files (any test instantiating a `Node`, using
+`add_child_autofree`, or reaching for a `tests/stubs/*` fixture), leaving only pure-logic tests
+(math, `RefCounted` save-dict round-trips, static parsing). Removed the now-orphaned stub files
+and the whole `addons/coverage/` tool plus its CI gate (a 50% line-coverage target that pure-logic
+tests alone can no longer reach, and that no longer means anything once "coverage" isn't the goal).
+Rewrote `tests/TESTING.md` to state the policy as project doc, not just memory: unit = pure logic
+only; integration = core loops driven through *simulated real user input* (mouse events via
+`Input.parse_input_event`/viewport), not direct calls like `_drag.attempt_release(...)` or
+`_manager.take(...)`, because a direct call proves the handler works but not that input wiring
+reaches it. That integration-side requirement is tracked as Linear SH-577
+("Simulate real input for drag tests") and is the specific ticket this session's work maps to;
+the existing `tests/integration/**` suite still uses direct calls today and has not yet been
+converted, SH-577 is that conversion. See [[feedback_only_write_tests_when_asked]] for the
+adjacent rule from the same session (don't write tests unprompted).
