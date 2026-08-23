@@ -21,7 +21,9 @@ When a comment has nowhere to sit, that is the signal to read: it wants to expla
 
 `##` is Godot's documentation comment; it attaches to the declaration directly below and surfaces in the editor. Same bar: one line naming a non-obvious WHY for that declaration, kept adjacent (a blank line breaks the attachment). One line per declaration; a WHY that needs a paragraph is a doc, not a docstring.
 
-`#` is an inline comment, same bar again: a single line, only for the WHY the code can't hold, on or directly above the line it explains.
+Only the public surface takes one: the class, its public methods, its signals, its exported and public variables. A private member is read by whoever is already reading the body, so its name is the whole explanation. Leading an underscore-prefixed function or variable with a `##` documents an API nobody can call.
+
+`#` is an inline comment, same bar again: a single line, only for the WHY the code can't hold, on or directly above the line it explains. A private function body is the place this is least likely to be earned: signal handlers and helpers get the explanation from their names, and the reason they exist belongs to the public entry that reaches them.
 
 ## Test files document themselves
 
