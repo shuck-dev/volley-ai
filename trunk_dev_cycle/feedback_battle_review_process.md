@@ -20,15 +20,15 @@ This file is the spine that ties them into a process.
    diff's lanes. Each reviewer reports findings to me (the dispatcher report), not to the PR.
    A direct "battle X" from Josh is the trigger.
 
-2. **Surface findings and dispatch fixes.** Every reviewer reports their findings
+2. **Surface findings, then fix them myself.** Every reviewer reports their findings
    through the dispatcher-report channel. I read each report and surface every finding --
    `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer
-   attribution. The user decides which to address. I dispatch implementers for the
-   chosen fixes and push.
+   attribution. The user decides which to address. I write the chosen fixes in-thread
+   ([[feedback_stay_in_the_dispatcher_seat]]) and then stop: the edit is mine, the commit
+   and push are Josh's ([[feedback_josh_owns_commits]]).
 
-3. **Dispatch fixes, not re-battles.** For findings I decide to fix, I dispatch an
-   implementer. Push the fix, then re-battle only the fixed diff with the blocked
-   reviewer. A clean re-battle returns approve; I fire the verdict.
+3. **Fix, don't re-battle wholesale.** After the fix lands, re-battle only the fixed diff
+   with the blocked reviewer. A clean re-battle returns approve; I fire the verdict.
 
 4. **Resolve the verdict against the AC.** After reviewers report clean, I check the PR
    meets its issue's AC. A bug found later that means the PR cannot meet its AC is

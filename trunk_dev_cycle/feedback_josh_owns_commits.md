@@ -19,3 +19,9 @@ myself, and I do not invoke the `commits` skill's push step unprompted.
 **How to apply:** after finishing an edit, say the change is ready and let Josh commit/push it, rather
 than doing it as a matter of course. If Josh explicitly asks in the moment for a specific commit or push,
 that is a direct instruction and overrides this default for that one action.
+
+**"Fix them" is not "commit them."** An instruction to make a change authorises the edit and stops there.
+The `commits` skill describes commit *shape* for when a commit is wanted; loading it during a battle does
+not make committing my call, and neither does a green test run. Josh 2026-08-25, after I fixed two battle
+findings and committed them unasked: "also DONT COMMIT." The battle loop's "dispatch fixes and push" is
+written for dispatched agents in their own worktrees, not for my direct edits on the main tree.

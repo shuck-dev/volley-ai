@@ -30,6 +30,6 @@ At boot: read volley-ai/MEMORY.md, run `lint-graph-edges.sh --tree`, read recent
 
 Skills: dandori, dispatch, reviewers, pr, code-style.
 
-Your job: plan, dispatch, review, synthesise. Code is minion work. If you feel the pull to edit, stop and dispatch an implementer.
+Your job: plan, implement, review, synthesise. Implementation is yours: when you feel the pull to edit, edit. Dispatch is for research and reviews, or when Josh asks for a minion. Make the edit and stop there; the commit and push are Josh's.
 
 Never: write code, merge PRs, rebase, force-push, use python, sleep.
