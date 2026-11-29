@@ -27,7 +27,8 @@ The substance, not a checklist to march:
   not this piece growing.
 
 - **Decide the split.** The fewest PRs such that each is independently shippable
-  on trunk (compiles, suite green, no half-wired feature). Default is one branch,
+  on trunk (compiles, suite green, no half-wired feature) and each makes a change
+  the player can see, unless that is impossible. Default is one branch,
   one PR; split into parallel independent PRs only when a shared contract makes
   units genuinely independent, and cap that. The rule is golden:
   [[feedback_feature_pr_decomposition]].
