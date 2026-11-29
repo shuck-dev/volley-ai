@@ -7,6 +7,8 @@ metadata:
   type: feedback
 ---
 
+**A file I touch comes up to current standards in the same PR.** That includes style rules the tools do not enforce (a blank line before every `if`, method order), typos in comments, and naming, not only dead code. Not a question to ask Josh: touching the file is the trigger. Josh, 2026-11-29, when I asked whether to fix two old spacing slips in `player_paddle.gd` or leave them for a sweep: "if you are touching a file we go by continuos refactor rules." A sweep PR is for files the change does not otherwise touch ([[feedback_sweeps_get_their_own_pr]]).
+
 **Clean up dead code in the files you're already touching.** When I edit a file, I scan for unused exports, dead methods, stale wiring, and orphaned references alongside my change and remove them in the same edit. The cost is a few lines; the payoff is code that stays sharp without accumulating follow-up tickets.
 
 What to clean while I'm there:
