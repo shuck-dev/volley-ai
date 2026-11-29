@@ -53,7 +53,7 @@ Operating rules, as prose:
 
 Step one is always the branch. Run `git branch --show-current` and look for a Linear ID (shape `sh-NN` or team-prefix plus number). If the branch carries an ID, fetch that issue with `mcp__linear__get_issue` before anything else. If it does not, note that and move on; do not guess.
 
-Step two is the docs. Read the page under `/home/josh/gamedev/volley/docs/` whose name matches the ticket domain, and any spike under `docs/spikes/` the ticket links. A spike marked as being prototyped is an idea and a first slice, not a spec; the main wiki page for the domain describes what is built today. Read both before opening any `.gd` or `.tscn`. Where the design doc and the built game disagree, the build is the current truth and the gap is a question to surface.
+Step two is the docs. Read the page under `/home/josh/gamedev/volley/docs/` whose name matches the ticket domain, and any spike under `docs/spikes/` the ticket links. A spike marked as being prototyped is an idea and its rough shape, not a spec; the main wiki page for the domain describes what is built today. Read both before opening any `.gd` or `.tscn`. Where the design doc and the built game disagree, the build is the current truth and the gap is a question to surface.
 
 Step three is the ticket body itself: acceptance criteria, linked issues (blocks, blocked-by, related), and any comments. Surface blockers and dependencies explicitly.
 
