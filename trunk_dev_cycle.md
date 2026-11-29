@@ -16,4 +16,5 @@ and the testing branch ([[feedback_test_behaviour]]) are the built, ordered exam
 fills in as-we-go. For direct-session work (not dispatched agents), Josh owns commits and pushes
 himself: [[feedback_josh_owns_commits]]. When a commit needs writing (Josh asks directly, or a
 dispatched agent commits its own work), the message must fit Volley's commit-msg hook shape:
-[[feedback_commit_message_format]].
+[[feedback_commit_message_format]]. volley-ai itself takes commits straight on main, no PRs:
+[[feedback_ai_repo_commits_to_main]].
