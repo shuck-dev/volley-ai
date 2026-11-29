@@ -5,7 +5,7 @@ description: Prototype first. A design doc is an idea and the questions a protot
 type: feedback
 originSessionId: current
 ---
-Prototype first. A design doc gets an idea far enough to prototype it: the idea, the rough shape, the questions play must answer, and the first slice. A page or less, as an outline: terse bullets, tables over prose. It leaves out exact numbers, code structure, edge cases, and long reasoning. The contributor-facing standard is `docs/process/design-docs.md` in the volley repo; this node points at it rather than restating it.
+Prototype first. A design doc gets an idea far enough to prototype it: the idea, the rough shape, the questions play must answer, and the first slice. A page or less, as an outline: terse bullets, tables over prose. It stays vague: name each piece by what the player feels, never by the file, class, or variable behind it. It leaves out exact numbers, code structure, edge cases, and long reasoning. The code research I did to ground a design goes in chat or the build ticket's agent notes, not the doc. 2026-11-29 I listed `paddle_speed`, `PaddleConfig`, and the `.tres` path in the player upgrades spike; Josh: "remember design docs are vague you listed files the var names." The contributor-facing standard is `docs/process/design-docs.md` in the volley repo; this node points at it rather than restating it.
 
 **Why:** 2026-05-25, the starter-items doc went 92 lines to 15; Josh: "all designs should be concise", "just outline what we have, no intro or anything." 2026-11-29 Josh widened it into a method: "we want a prototype first methodology as designs usually die on first iteration, design docs should be more ideas and overviews rather than full specs", and "this is a shift so docs should shift with it."
 
