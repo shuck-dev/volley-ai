@@ -15,7 +15,7 @@ A technical doc is load-bearing. A reader builds on it, so a wrong claim propaga
 
 - **Never write a claim you have not checked.** File paths, function names, signatures, types, group names, default values, sequence of events: read the source and confirm each before you write it. A claim that "sounds right" is the tell that you are writing from memory, not from the code.
 - **When you lack a fact, get it, do not paper over it.** Read the file, run the command, check the config, ask the person who knows. A doc that reasons around a gap ("the controller presumably resolves this at startup") has planted a guess dressed as fact. If a fact is genuinely unknowable at write time, name it as open: "the eviction order is unspecified; confirm before relying on it."
-- **Mark what is proposed versus what exists.** A design doc describes a target state that is not built yet. Keep the tense honest: "the controller becomes an autoload" (proposed) reads differently from "the controller is an autoload" (done). A reader must always know whether a sentence describes today or the plan.
+- **Mark what is proposed versus what exists.** A design doc or plan describes something not built yet. Keep the tense honest: "the controller becomes an autoload" (proposed) reads differently from "the controller is an autoload" (done). A reader must always know whether a sentence describes today or the plan.
 - **Cite the source that grounds a claim.** A path, a line, a linked doc, an issue number. The reader follows the citation to verify; the writer earns trust by making verification cheap.
 
 ## Cut prose that does no work
@@ -60,7 +60,7 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 - Not an essay. It argues nothing for effect; it states what is and what will be.
 - Not a narrative. Events are ordered by dependency and causation, not told as a story.
-- Not persuasive prose. A design doc records a decision and its reasoning; it does not sell it. If a choice needs defending, give the trade-off plainly and let it stand.
+- Not persuasive prose. A design doc lays out an idea and the questions a prototype must answer, and a decision record states a choice and its reasoning; neither sells it. What a design doc holds and leaves out is in `docs/process/design-docs.md`. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
 - Not decorated. No metaphor, no rhetorical build, no loaded close. The last sentence states a fact or ends; it does not land a punch.
 - Not em dashes. Colons, semicolons, commas, full stops.

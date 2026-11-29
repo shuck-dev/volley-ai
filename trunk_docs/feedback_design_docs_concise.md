@@ -1,12 +1,12 @@
 ---
-name: Design docs are concise; state decisions and the shape
+name: Design docs are short; the idea, the questions, the first slice
 parent: trunk_docs
-description: Every design doc is terse. State the decision and the shape. The deliberation belongs in the conversation or a scratchpad, while the committed doc holds the decisions and shape.
+description: Prototype first. A design doc is an idea and the questions a prototype must answer, a page or less, never a full spec; designs die on first iteration, so play settles the details. After the build, the wiki page states what was built and a spike records any decision worth keeping.
 type: feedback
 originSessionId: current
 ---
-Design docs are concise. State the decision and the shape. A reader wants what the design IS, so lean toward an outline: the decided shape as bullets and a table. Match or beat the register of `designs/01-prototype/design/items.md`: terse bullets, tables over prose, brief over explained.
+Prototype first. A design doc gets an idea far enough to prototype it: the idea, the rough shape, the questions play must answer, and the first slice. A page or less, as an outline: terse bullets, tables over prose. It leaves out exact numbers, code structure, edge cases, and long reasoning. The contributor-facing standard is `docs/process/design-docs.md` in the volley repo; this node points at it rather than restating it.
 
-**Why:** 2026-05-25, the starter-items design doc. I briefed a writer with the full reasoning (every group's why, every exclusion's justification) and got a 92-line doc; Josh: "the doc so far is way too wordy, all designs should be concise." Trimmed to 33 lines; still "too big, just outline what we have, no intro or anything", landed at 15 (a one-line source, the five-slot table, cut/out/TODO bullets). The target is an outline.
+**Why:** 2026-05-25, the starter-items doc went 92 lines to 15; Josh: "all designs should be concise", "just outline what we have, no intro or anything." 2026-11-29 Josh widened it into a method: "we want a prototype first methodology as designs usually die on first iteration, design docs should be more ideas and overviews rather than full specs", and "this is a shift so docs should shift with it."
 
-**How to apply:** when writing or briefing a design doc, give the decisions and the shape. Reasons land as a short clause at most ("Ceiling cut: felt only at the top"). The deliberation lives in the chat or a gitignored scratchpad. This is a contributor-facing standard and should also live in the design style guide; propose the addition when next touching it. Pairs with [[feedback_state_positive_shape]].
+**How to apply:** before the build, write the idea and its questions, not decisions. The doc is a page in the GitHub wiki (`docs/`, mirrored by `sync-wiki.yml`), opening by saying it is a design being prototyped, linked from the spec or spike ticket. Not a Linear document: Josh, 2026-11-29, "we use the hub wiki". Keep the first slice tiny (Josh: "first slice is too much" at 6 nodes) and ticket only that slice. After play, the page is rewritten to describe what was built, and a decision worth keeping becomes a spike record. Deliberation stays in chat or a scratchpad. Pairs with [[feedback_state_positive_shape]].
