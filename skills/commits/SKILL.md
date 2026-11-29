@@ -72,7 +72,16 @@ Don't background `ggut` to a poll-loop watching a file you didn't write. Run it 
 
 ## Push and merge
 
-Push the branch with `-u` on first push. **Open the challenge as a draft** (`gh pr create --draft`); every challenge opens draft and stays draft. Josh flips it ready when he is choosing to merge; the dispatcher never marks it ready, not even on a clean battle. Draft does not block review: the spot-check and a full reviewer battle run on the draft exactly as on any challenge; ready is only the merge gate, not a review gate. After `gh pr create`, do not enable auto-merge. The `gh` command names stay literal; the noun for the work in flight is "challenge."
+Push the branch with `-u` on first push. **Open the challenge as a draft** (`gh pr create --draft`); every challenge opens draft and stays draft. Josh flips it ready when he is choosing to merge; the dispatcher never marks it ready, not even on a clean battle. Draft does not block review: the spot-check and a full reviewer battle run on the draft exactly as on any challenge; ready is only the merge gate, not a review gate. After `gh pr create`, do not enable auto-merge.
+
+**Link the PR to its Linear issue right after `gh pr create`, every time.** The branch carries only the GitHub number, so Linear does not link the PR by itself. Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
+
+```
+curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "Authorization: $LINEAR_API_KEY" \
+  --data '{"query":"mutation { attachmentLinkGitHubPR(issueId: \"<uuid>\", url: \"<pr url>\", linkKind: closes) { success } }"}'
+```
+
+Use `closes` for a single-PR issue, `contributes` for one PR of several (see Issue references above). Read the issue back to confirm the PR is attached. A link added after the PR opens does not move the issue's status; say so rather than claiming it moved. The `gh` command names stay literal; the noun for the work in flight is "challenge."
 
 Do not merge yourself, and do not flip ready yourself. Both the ready-flip and the merge are Josh's by hand.
 
