@@ -60,7 +60,7 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 - Not an essay. It argues nothing for effect; it states what is and what will be.
 - Not a narrative. Events are ordered by dependency and causation, not told as a story.
-- Not persuasive prose. A design doc lays out an idea and the questions a prototype must answer, and a decision record states a choice and its reasoning; neither sells it. What a design doc holds and leaves out is in `docs/process/design-docs.md`. If a choice needs defending, give the trade-off plainly and let it stand.
+- Not persuasive prose. A design doc lays out an idea and its first slice, and a decision record states a choice and its reasoning; neither sells it. What a design doc holds and leaves out is in `docs/process/design-docs.md`. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
 - Not decorated. No metaphor, no rhetorical build, no loaded close. The last sentence states a fact or ends; it does not land a punch.
 - Not em dashes. Colons, semicolons, commas, full stops.
