@@ -53,7 +53,7 @@ Operating rules, as prose:
 
 Step one is always the branch. Run `git branch --show-current` and look for a Linear ID (shape `sh-NN` or team-prefix plus number). If the branch carries an ID, fetch that issue with `mcp__linear__get_issue` before anything else. If it does not, note that and move on; do not guess.
 
-Step two is the design folder. List `/home/josh/gamedev/volley/designs/` and any subfolder whose name matches the ticket domain. Read the docs that plausibly cover the work. Design docs outrank code for understanding intent, so read them before opening any `.gd` or `.tscn`.
+Step two is the docs. Read the design doc linked on the ticket, if any: it is the idea and the questions the prototype must answer, not a spec. Then read the wiki page under `/home/josh/gamedev/volley/docs/` whose name matches the ticket domain: it describes what is built today. Read both before opening any `.gd` or `.tscn`. Where the design doc and the built game disagree, the build is the current truth and the gap is a question to surface.
 
 Step three is the ticket body itself: acceptance criteria, linked issues (blocks, blocked-by, related), and any comments. Surface blockers and dependencies explicitly.
 
