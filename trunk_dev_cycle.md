@@ -17,4 +17,5 @@ fills in as-we-go. For direct-session work (not dispatched agents), Josh owns co
 himself: [[feedback_josh_owns_commits]]. When a commit needs writing (Josh asks directly, or a
 dispatched agent commits its own work), the message must fit Volley's commit-msg hook shape:
 [[feedback_commit_message_format]]. volley-ai itself takes commits straight on main, no PRs:
-[[feedback_ai_repo_commits_to_main]].
+[[feedback_ai_repo_commits_to_main]]. Josh saying he is merging, or that we continue, is the merge:
+[[feedback_merge_word_is_enough]].
