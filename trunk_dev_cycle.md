@@ -18,4 +18,5 @@ himself: [[feedback_josh_owns_commits]]. When a commit needs writing (Josh asks 
 dispatched agent commits its own work), the message must fit Volley's commit-msg hook shape:
 [[feedback_commit_message_format]]. volley-ai itself takes commits straight on main, no PRs:
 [[feedback_ai_repo_commits_to_main]]. Josh saying he is merging, or that we continue, is the merge:
-[[feedback_merge_word_is_enough]].
+[[feedback_merge_word_is_enough]]. Each feature PR is a visible slice
+([[feedback_feature_pr_decomposition]]), and a sweep goes in its own PR: [[feedback_sweeps_get_their_own_pr]].

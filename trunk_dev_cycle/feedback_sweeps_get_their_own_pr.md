@@ -1,0 +1,14 @@
+---
+name: feedback_sweeps_get_their_own_pr
+description: "A sweep (a change applied across existing files: removing a workaround, renaming a pattern, a project-wide cleanup) goes in its own PR off main, never folded into the feature PR that surfaced it. FIRES when a feature's work reveals something to change in files the feature does not otherwise touch."
+metadata:
+  parent: trunk_dev_cycle
+  node_type: memory
+  type: feedback
+---
+
+When feature work turns up a cross-cutting change, cut a separate branch off `main` for it and open its own PR. The feature PR keeps only what the feature needs. Set the feature's uncommitted work aside first (a tagged stash applied back by SHA), do the sweep, then return.
+
+**Why:** 2026-11-29, during SH-620 (player upgrades) I found the godot#75582 preload workaround no longer reproduced on 4.6.3. Josh: "make a different pr for a sweep", then "make sure that is in ai". The sweep landed as #1281, separate from the upgrades work; the new feature file just never added the workaround.
+
+**How to apply:** the feature branch drops the pattern only in its own new code. Existing files get the sweep PR, with its own note in the relevant doc. Pairs with [[feedback_feature_pr_decomposition]] (each feature PR is a visible slice) and [[feedback_my_branches_go_in_a_worktree]] (a second thread gets its own branch).
