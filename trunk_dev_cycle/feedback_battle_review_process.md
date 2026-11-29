@@ -24,8 +24,8 @@ This file is the spine that ties them into a process.
    through the dispatcher-report channel. I read each report and surface every finding --
    `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer
    attribution. The user decides which to address. I write the chosen fixes in-thread
-   ([[feedback_stay_in_the_dispatcher_seat]]) and then stop: the edit is mine, the commit
-   and push are Josh's ([[feedback_josh_owns_commits]]).
+   ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
+   can be reverted ([[feedback_josh_owns_commits]]).
 
 3. **Fix, don't re-battle wholesale.** After the fix lands, re-battle only the fixed diff
    with the blocked reviewer. A clean re-battle returns approve; I fire the verdict.
