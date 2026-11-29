@@ -38,7 +38,7 @@ EM=$'\xe2\x80\x94' # U+2014
 
 is_code_file() {
   case "$1" in
-    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid) return 0 ;;
+    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -62,9 +62,13 @@ case "$tool_name" in
   Bash)
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
     [ -n "$cmd" ] || allow
-    # Commands that write prose to a permanent surface.
-    if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt|gd|tres|tscn|cfg|json|yml|yaml|sh)|<<'; then
+    # Prose surfaces (commit messages, PR bodies, redirects into .md/.txt) get both checks.
+    # Other redirects and heredocs only get the em-dash check: their hyphens are flags,
+    # stdin markers (python3 -), or arithmetic.
+    if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
       check_scan "$cmd"
+    elif echo "$cmd" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then
+      check_scan "$cmd" 1
     fi
     ;;
   Edit)

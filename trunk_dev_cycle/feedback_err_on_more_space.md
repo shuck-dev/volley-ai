@@ -1,0 +1,14 @@
+---
+name: feedback_err_on_more_space
+description: "When spacing code, err on more blank lines, not fewer: AI-written code bunches statements together. Volley's spacing rules (blank before if/for/while/match/return/await, after a nested block, around emit groups) live in CODE_STYLE.md. FIRES when writing or reviewing any .gd body."
+metadata:
+  parent: trunk_dev_cycle
+  node_type: memory
+  type: feedback
+---
+
+Err on more space. My default is to bunch lines; the correction is a blank line whenever a statement starts a new step. The written rules are in `CODE_STYLE.md` in the volley repo (blank line before `if`, `for`, `while`, `match`, `return`, `await`; after a nested block ends; emits as their own group; consecutive `var`s together).
+
+**Why:** 2026-11-29, reviewing `UpgradeManager.buy`, Josh asked for spacing rules ("emit ... should have a space"), and after a survey showed the codebase only half-followed even the blank-before-`if` rule: "we should always err on more space as ai tends to bunch too much."
+
+**How to apply:** when unsure whether a blank line belongs, add it. Group by role (compute, mutate, announce, return) rather than packing a function into one block.
