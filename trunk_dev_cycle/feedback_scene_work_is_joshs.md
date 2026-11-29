@@ -1,6 +1,6 @@
 ---
 name: feedback_scene_work_is_joshs
-description: "Scene-file (.tscn/.tres) authoring and design is Josh's to do directly in the editor, not mine. Mechanical edits I already understand (UID fixes, a property value a reviewer pinned) stay mine, same as any other small reasoned edit."
+description: "I can author and change scene files (.tscn/.tres) like any other file. The care point is Josh's open Godot editor: it holds its own copy of scenes and project settings, so after I change them on disk he may hit reload errors or the editor may overwrite my edit. FIRES when I am about to edit a .tscn, .tres, or project.godot."
 metadata:
   parent: feedback_what_to_delegate
   node_type: memory
@@ -8,10 +8,11 @@ metadata:
   originSessionId: current
 ---
 
-Scene work, laying out nodes, deciding scene structure, placing/wiring things in a `.tscn`, is Josh's to do himself, in the Godot editor. I don't take it on, and I don't dispatch it to an implementer either; it isn't a task to route, it's work Josh wants to keep.
+Scene work is mine to do, the same as scripts: adding nodes, building a UI, wiring exports, placing things in the venue. UI is built as nodes in the scene with scripts wired through `@export`, never constructed in code.
 
-**What stays mine:** mechanical, already-understood edits to scene files, fixing a stale UID, applying a one-line property value a reviewer already pinned, the kind of small reasoned edit [[feedback_dispatch_work_keep_reasoning]] already keeps in-thread for any file type. The line is the same test as everywhere else: if the value is scene-design judgment, it's Josh's; if it's a mechanical patch I've already fully reasoned out, it's mine.
+**Watch for reload errors.** Josh usually has the Godot editor open on the same checkout. After I change a `.tscn`, `.tres`, `project.godot`, or add a new `class_name` or autoload:
+- Tell him which files changed so he can reload them; an open scene tab with unsaved changes can overwrite mine on save.
+- A new autoload or `class_name` may need a full editor restart, not just Project, Reload Current Project (2026-11-29: reload left "UpgradeManager not declared"; quitting the editor fixed it).
+- Run `godot --headless --import` after adding scripts or resources so the class cache and UIDs exist on disk, and check the headless editor parses clean.
 
-**Why:** Josh, 2026-08-14, alongside the implementation-ownership flip in [[feedback_stay_in_the_dispatcher_seat]]: "for scene work i should do it," clarified scope is "like uid edits and stuff" stay mine, the rest is his.
-
-**How to apply:** when a task involves `.tscn`/`.tres` authoring (adding nodes, restructuring a scene, placing UI), hand it to Josh rather than editing it myself or dispatching `gdscript-implementer`/`godot-scene` to do it. Small mechanical fixes (UID sidecars, a single property value) stay in-thread as usual.
+**Why:** 2026-08-14 Josh kept scene authoring for himself. 2026-11-29 he reversed it: "change the rule, you can change anything just watch out for reload errs."
