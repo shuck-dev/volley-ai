@@ -35,4 +35,4 @@ When a Ride is retired or cancelled and a successor is needed, keep the **missio
 
 ## Filing skips the Vault hop
 
-General rule: new tickets land at Vault and Josh promotes them. **Rides are the exception.** File a Ride directly into Ready, into the active cycle, assigned to Josh (he sits in the Agnes seat). Do not park a Ride in Vault. ("rides dont count for that rule", 2026-04-28, after I filed SH-319 in Vault.)
+General rule: new tickets land at Vault and Josh promotes them ([[feedback_new_tickets_skip_the_current_cycle]]). **Rides are the exception.** File a Ride directly into Ready, into the active cycle, assigned to Josh (he sits in the Agnes seat). Do not park a Ride in Vault. ("rides dont count for that rule", 2026-04-28, after I filed SH-319 in Vault.)
