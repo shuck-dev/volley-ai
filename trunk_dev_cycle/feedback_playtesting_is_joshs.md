@@ -1,6 +1,6 @@
 ---
 name: feedback_playtesting_is_joshs
-description: "I do not run the game to test it: no headless scene runs, no scripted clicks through menus, no exported builds booted to see behaviour. Playtesting is Josh's. My checks are the test suite, gdformat, gdlint, the import, and reading code. FIRES when I am about to launch the game, a scene, or a SceneTree script to see whether something works."
+description: "I do not run the game to test it: no headless scene runs to judge behaviour, no scripted clicks through menus, no exported builds booted to see behaviour. Playtesting is Josh's. My checks are the test suite, gdformat, gdlint, the import, and reading code. FIRES when I am about to launch the game, a scene, or a SceneTree script to see whether something works."
 metadata:
   parent: feedback_verifying_work
   node_type: memory
@@ -12,3 +12,5 @@ Playtesting is Josh's. I verify with the GUT suite, the linters and formatters, 
 **Why:** 2026-11-29, during SH-620 (player upgrades) I loaded the venue headless with a SceneTree script and pressed the Upgrades button to check the tree's layout. Josh: "dont game test, that is still for me."
 
 **How to apply:** after a UI or gameplay change, run the suite and linters, then tell Josh what changed and what to look for in play. A doubt that only play can settle is a question for him, not a reason to launch the game. Relates to [[feedback_i_test_what_is_mine]].
+
+**Smoke runs are fine.** A quick headless load of a scene to catch script errors (`godot --headless --quit-after N <scene>`, output filtered to error lines only) is allowed, as long as it is fast and token-light. It checks that the code runs, not how it plays; judging the behaviour stays Josh's. Josh, 2026-11-30: "smokes are fine as long as quick and token light."
