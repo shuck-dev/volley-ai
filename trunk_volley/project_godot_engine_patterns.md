@@ -1,6 +1,6 @@
 ---
 name: project_godot_engine_patterns
-description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, .tres default conventions, fold reimport, Callable equality, Resource clustering, doc-comment conventions. Distinct from godotiq tooling and from gameplay/canon."
+description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, .tres default conventions, fold reimport, Callable equality, Resource clustering, doc-comment conventions, reading autoloads directly. Distinct from godotiq tooling and from gameplay/canon."
 metadata:
   node_type: memory
   type: project
@@ -17,5 +17,6 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 - [[feedback_resource_over_loose_exports]]: a Resource subclass over loose `@export` when a thematic cluster exists.
 - [[reference_godot_callable_bind_equality]]: Godot 4 Callable equality compares without bound args.
 - [[feedback_gdscript_doc_comments_convention]]: GDScript doc-comment convention.
+- [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 
 The leaves above sit flat at top level today; re-parent each to this branch as it is next touched (as-we-go forest fill). This branch node is the authority for engine-pattern placement.
