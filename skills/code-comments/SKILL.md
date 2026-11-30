@@ -13,7 +13,7 @@ A comment earns its place only for a **WHY the code genuinely cannot hold**: a h
 
 ## A comment lives on the line it explains
 
-A comment sits on the thing it explains: a `##` directly above a declaration, or a `#` on or directly above the line it is about, with no blank line between the comment and its line. A `#` keeps the code's rhythm, with no blank line padding it off from the code above. A documented top-level member is the exception: it starts its own block, so leave a blank line above its `##` (none needed as the first member under an `@export_group`). `.ci/check_gd_spacing.py` enforces that one.
+A comment sits on the thing it explains: a `##` directly above a declaration, or a `#` on or directly above the line it is about, with no blank line between the comment and its line. A `#` and the line it explains start their own step: leave a blank line above the comment, unless it is the first line in its block. A documented top-level member is the exception: it starts its own block, so leave a blank line above its `##` (none needed as the first member under an `@export_group`). `.ci/check_gd_spacing.py` enforces that one.
 
 When a comment has nowhere to sit, that is the signal to read: it wants to explain a whole block from above a blank line, which means the block wants a name. Make it a named function and the name carries what the comment was reaching for.
 
