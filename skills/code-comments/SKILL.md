@@ -13,7 +13,7 @@ A comment earns its place only for a **WHY the code genuinely cannot hold**: a h
 
 ## A comment lives on the line it explains
 
-A comment sits on the thing it explains and shares its spacing: a `##` directly above a declaration, or a `#` on or directly above the line it is about, with no blank line between them and none padding it off from the code above. It is part of that line, so it keeps the code's rhythm.
+A comment sits on the thing it explains: a `##` directly above a declaration, or a `#` on or directly above the line it is about, with no blank line between the comment and its line. A `#` keeps the code's rhythm, with no blank line padding it off from the code above. A documented top-level member is the exception: it starts its own block, so leave a blank line above its `##` (none needed as the first member under an `@export_group`). `.ci/check_gd_spacing.py` enforces that one.
 
 When a comment has nowhere to sit, that is the signal to read: it wants to explain a whole block from above a blank line, which means the block wants a name. Make it a named function and the name carries what the comment was reaching for.
 
@@ -21,7 +21,9 @@ When a comment has nowhere to sit, that is the signal to read: it wants to expla
 
 `##` is Godot's documentation comment; it attaches to the declaration directly below and surfaces in the editor. Same bar: one line naming a non-obvious WHY for that declaration, kept adjacent (a blank line breaks the attachment). One line per declaration; a WHY that needs a paragraph is a doc, not a docstring.
 
-Only the public surface takes one: the class, its public methods, its signals, its exported and public variables. A private member is read by whoever is already reading the body, so its name is the whole explanation. Leading an underscore-prefixed function or variable with a `##` documents an API nobody can call.
+Only the public surface takes one: the class, its public methods, its signals, its exported and public variables.
+
+The class docstring (the file doc under `extends`) is at most two lines, and exists only to explain what the code cannot: why the class is shaped the way it is, a constraint, a choice a careful reader would question. If it restates what the class name and code already say ("A panel that shows the shop", "Handles ball physics"), it should not exist; most classes need none. Josh, 2026-11-30: "file docs should be no more than two lines, and only exist to explain, if it reiterates stuff already in the code it should not exist." A private member is read by whoever is already reading the body, so its name is the whole explanation. Leading an underscore-prefixed function or variable with a `##` documents an API nobody can call.
 
 `#` is an inline comment, same bar again: a single line, only for the WHY the code can't hold, on or directly above the line it explains. A private function body is the place this is least likely to be earned: signal handlers and helpers get the explanation from their names, and the reason they exist belongs to the public entry that reaches them.
 
