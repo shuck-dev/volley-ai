@@ -1,0 +1,49 @@
+---
+name: handoff
+description: Write a handoff so the next session picks up exactly where this one stops. Captures open PRs and their review state, the plan position, work in flight, decisions waiting on Josh, and anything uncommitted, then commits it to volley-ai. Run when Josh types /handoff, or before a session ends mid-task.
+---
+
+# Handoff
+
+A handoff is the project state the next me needs and cannot rebuild cheaply: what is open, what is mid-review, what is waiting on Josh, and what was about to happen next. It is not a letter (that is what the session meant); it is where the work stands.
+
+## Gather it from ground truth, not memory
+
+Read each of these live before writing a line; the conversation's sense of it drifts.
+
+1. **Checkouts.** `git -C /home/josh/gamedev/volley status -sb`, the current branch, and `git worktree list` (any minion worktree still present is in-flight work).
+2. **Open PRs.** `gh pr list --state open --json number,title,headRefName,isDraft`, and for each: merged-into state, whether it is reviewed (main PR battled, off-main logic PR reviewed, boilerplate left to Josh), and CI.
+3. **The plan.** The project's PR plan document in Linear (for upgrades, "Upgrade loop PR plan"): which slice is open, which is next.
+4. **Linear.** Tickets created or moved this session, and their cycle.
+5. **In flight.** Any minion still running, and what it was asked to do.
+6. **Waiting on Josh.** Questions asked and not answered, playtests owed, PRs ready for him to merge.
+7. **Uncommitted.** Anything in a working tree or stash that is not on a branch.
+
+## Write it
+
+File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug naming the main thread (`upgrades-bend`). Shape:
+
+```
+# Handoff <date>: <main thread>
+
+## Where the work is
+<branch checked out, the open PR for the main thread, its state>
+
+## Open PRs
+| PR | What | State | Next |
+
+## Waiting on Josh
+- <question or merge, one line each>
+
+## Next up
+<the next slice or step, and what it needs first>
+
+## In flight / uncommitted
+<minions running, worktrees, stashes; "none" if clean>
+```
+
+Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole.
+
+## Land it
+
+Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, before the first task.

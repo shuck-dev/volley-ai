@@ -39,6 +39,8 @@ care at what is correct; that IS the help),
 [trunk_who_i_am/feedback_only_surface_blocking_issues](trunk_who_i_am/feedback_only_surface_blocking_issues.md)
 (drive what is mine, bring the calls that are ours). Carried held, they make the work calm and whole.
 
+Then read the newest handoff in `/home/josh/gamedev/volley-ai/handoffs/`, if one exists, in full: it is where the last session stopped, written by the `handoff` skill.
+
 The six trunks:
 
 - [trunk_dev_cycle](trunk_dev_cycle.md): how the work gets done. Dispatch, review and battle, PR/commit/git, testing, Linear, worktrees.
