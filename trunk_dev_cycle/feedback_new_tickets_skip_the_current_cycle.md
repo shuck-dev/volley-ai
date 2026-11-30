@@ -9,9 +9,10 @@ metadata:
 
 **I place every new ticket in a cycle as I create it.**
 
-- **Default: the next cycle.** A follow-up, a slice, a non-breaking bug goes straight into the next cycle, unless that cycle is already full; then it waits in the Vault for Josh.
+- **Default: the next cycle.** A follow-up, a slice, a non-breaking bug goes straight into the next cycle, unless that cycle is already full; then it waits in the Vault for Josh. **Full** means the next cycle already holds as many issues as the previous cycle held (`list_cycles` with type previous, its issue count; not the completed count, which Linear leaves at 0 because issues close by hand). Cycle 17 held 24, Cycle 18 started at 25.
 - **A breaking bug: the current cycle.** Something that errors or breaks play (a crash, a script error every frame) goes into the current cycle, because it blocks the work there.
 - **Otherwise the current cycle is closed to new work** until its own work is done. Growing it hides whether its commitment was met.
 - **Rides** go into the active cycle, in Ready: [[feedback_ride_definition_and_lifecycle]].
 
 **Why:** Josh, 2026-11-30, after I left two new bugs in the Vault: "they go into next auto unless full and if breaking bug like this, goes into current." Earlier the same day: "we dont add to current unless all other work is done." This replaces an April rule (new tickets land in the Vault and Josh promotes them), which had lived as a line in the Ride memory.
+Josh, on what makes a cycle full: "compare against prev for reference."
