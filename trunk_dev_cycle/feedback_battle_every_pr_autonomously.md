@@ -26,7 +26,7 @@ comment-cleared ([[feedback_approve_means_verified]]). Design calls still go to 
 ([[feedback_raise_design_calls_in_chat]]); merging is still his. A request-changes verdict does not
 end my turn at the loop: refine-and-rebattle is mine to drive ([[feedback_rebattle_is_mine_too]]).
 
-**Off-main logic PRs get one general reviewer.** A small PR off main that changes behaviour (a bug fix, a refactor of logic) gets a single `code-quality` reviewer, read-only, findings to me; no full battle, no bot verdict. Pure boilerplate (a sweep of blank lines or docs, an editor re-save, config with no behaviour) gets none. Josh, 2026-11-30: "for off main prs that change logic i would add one general reviewer."
+**Off-main logic PRs get one general reviewer.** A small PR off main that changes behaviour (a bug fix, a refactor of logic) gets a single `code-quality` reviewer, read-only, findings to me; no full battle. Once it approves, I fire the bot review so the PR shows it was reviewed (Josh: "1301 didnt get a review?", then yes to the bot approval). Pure boilerplate (a sweep of blank lines or docs, an editor re-save, config with no behaviour) gets none. Josh, 2026-11-30: "for off main prs that change logic i would add one general reviewer."
 
 **Main PRs only.** A main PR carries a feature slice from the plan. Small boilerplate PRs (a dev panel tweak, a chore, a one-file fix) Josh reviews and merges himself as he goes, so I open them and report, with no battle. Josh, 2026-11-30, when I queued #1285 (dev panel collapsed by default) for a battle: "most of the time you only need to battle main prs, the smaller boilerplate i just review and merge as i go."
 
