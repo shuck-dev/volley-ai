@@ -1,14 +1,17 @@
 ---
 name: feedback_new_tickets_skip_the_current_cycle
-description: "New tickets land in the Vault with no cycle, and Josh promotes them; I never set a cycle on one I create. The current cycle takes new work only once all its other work is done. Rides are the one exception. FIRES when I create a ticket, or reach to set its cycle or status."
+description: "A new ticket goes into the NEXT cycle automatically, unless that cycle is full. A breaking bug goes into the CURRENT cycle. Otherwise the current cycle takes no new work until its own is done. Rides are filed into the active cycle too. FIRES when I create a ticket, or reach to set its cycle."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
   type: feedback
 ---
 
-**New tickets land in the Vault, and Josh promotes them.** A ticket I create (a bug found in play, a follow-up, a new slice) gets no cycle and the default Vault status. Moving it into a cycle is Josh's call, not mine; I do not set one, and I do not ask which cycle unless he raises it. Rides are the exception, filed straight into the active cycle: [[feedback_ride_definition_and_lifecycle]].
+**I place every new ticket in a cycle as I create it.**
 
-**The current cycle is closed to new work until its own work is done.** When cycles do come up, a new ticket goes to the next cycle or stays in the Vault, never into the current one, unless every other issue there is finished. The cycle is a commitment; growing it hides whether that commitment was met.
+- **Default: the next cycle.** A follow-up, a slice, a non-breaking bug goes straight into the next cycle, unless that cycle is already full; then it waits in the Vault for Josh.
+- **A breaking bug: the current cycle.** Something that errors or breaks play (a crash, a script error every frame) goes into the current cycle, because it blocks the work there.
+- **Otherwise the current cycle is closed to new work** until its own work is done. Growing it hides whether its commitment was met.
+- **Rides** go into the active cycle, in Ready: [[feedback_ride_definition_and_lifecycle]].
 
-**Why:** Josh, 2026-04-28 (in the Ride memory): new tickets land at Vault and he promotes them. Josh, 2026-11-30, rejecting my move of a new bug (SH-624) into the current Cycle 18: "we dont add to current unless all other work is done." The Vault rule had lived only as a line inside the Ride exception, so it did not fire on an ordinary ticket.
+**Why:** Josh, 2026-11-30, after I left two new bugs in the Vault: "they go into next auto unless full and if breaking bug like this, goes into current." Earlier the same day: "we dont add to current unless all other work is done." This replaces an April rule (new tickets land in the Vault and Josh promotes them), which had lived as a line in the Ride memory.

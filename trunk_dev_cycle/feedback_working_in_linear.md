@@ -13,4 +13,4 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[reference_linear_cycle_archive_one_way]]: an archived cycle cannot be un-archived.
 - [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.
-- [[feedback_new_tickets_skip_the_current_cycle]]: new tickets land in the Vault and Josh promotes them; the current cycle takes new work only once it is done.
+- [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless full; breaking bugs into the current one.
