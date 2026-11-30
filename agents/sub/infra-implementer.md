@@ -17,6 +17,7 @@ permission:
 skills:
 - untrusted-content
 - commits
+- pr
 - code-comments
 - code-style
 - bash-timeouts
