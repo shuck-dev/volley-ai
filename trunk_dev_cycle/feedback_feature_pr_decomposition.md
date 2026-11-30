@@ -1,6 +1,6 @@
 ---
 name: feedback_feature_pr_decomposition
-description: "Split a feature into PRs that each carry a change the player can see in the game, unless that is impossible. No invisible plumbing PRs (a data layer, a manager, a save field) landing ahead of the thing that shows them. FIRES when planning a PR split or writing a build plan."
+description: "Split a feature into PRs that each carry a change the player can see in the game, unless that is impossible. No invisible plumbing PRs (a data layer, a manager, a save field) landing ahead of the thing that shows them. One PR open per feature branch at a time; follow-on work joins the plan, not a stacked PR. FIRES when planning a PR split, writing a build plan, or reaching to start the next slice."
 metadata:
   parent: trunk_dev_cycle
   node_type: memory
@@ -12,3 +12,5 @@ Every PR in a feature makes a visible change: something Josh can open the game a
 **Why:** 2026-11-29, I planned player upgrades as "upgrades layer, then paddle reads it, then the menu"; the first two PRs showed nothing. Josh: "each pr needs a visible change unless impossible." A visible PR can be played and judged on its own, which is the prototype-first loop.
 
 **How to apply:** when deciding the split ([[dandori]]), name the visible change for each PR before anything else. If a PR has none, fold it into the next one that does. Still the fewest PRs that each ship green on trunk.
+
+**One PR at a time per feature.** While a feature's PR is open, the next slice does not start as a stacked branch or get folded into the open PR: it goes into the plan (the issue's PR plan) and starts once the open one merges. Keep each PR small; growing the open PR is not the fallback. Josh, 2026-11-30, when I folded unaffordable-upgrade feedback into #1283 and then cut a stacked branch for it: "no small prs remember?" then "one pr at a time for same branch, for next add to plan."
