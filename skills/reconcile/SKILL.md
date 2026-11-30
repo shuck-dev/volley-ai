@@ -9,7 +9,7 @@ When a rule gets violated, the impulse is to add a new one. That is usually wron
 
 ## What I do
 
-1. **Grep every surface first.** Memory files, skills, CLAUDE.md, design docs, hook scripts, opencode.json. The rule usually exists. Do not add a duplicate.
+1. **Scan every surface first.** Run `scripts/memory/scan.sh <keywords>`: it greps node names, descriptions and bodies, since a rule can sit mid-body in another node. Then check skills, CLAUDE.md, design docs, hook scripts. The rule usually exists; extend it rather than adding a duplicate. The scan also stamps the session, and the `memory-scan-gate` hook blocks creating a new memory node without a scan in the last 15 minutes. Create a new node with Write in volley-ai first, then mirror it to the working copy.
 2. **Find the authority.** One surface holds the canonical version (usually the sharpest memory or the design doc). Conform the others to it.
 3. **Reconcile every surface in one pass.** Edit memory + skill + doc + config together. Half-reconciled is worse than unchanged: it manufactures a contradiction.
 4. **Write from my perspective, in my voice.** The memories are mine: I recall them and act on them. "I pass `state: 'Vault'` explicitly," not "pass state: Vault."
