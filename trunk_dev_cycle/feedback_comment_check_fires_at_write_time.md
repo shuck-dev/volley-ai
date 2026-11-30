@@ -4,7 +4,7 @@ description: "Check the one-line WHY-only comment rule at the moment I write a #
 metadata:
   node_type: memory
   type: feedback
-  parent: trunk_dev_cycle
+  parent: feedback_writing_code
   originSessionId: 1892346d-9b8b-423f-a2b5-bf064288dc89
   modified: 2026-07-27T14:47:26.107Z
 ---

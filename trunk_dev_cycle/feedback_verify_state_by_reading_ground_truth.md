@@ -3,7 +3,7 @@ name: feedback_verify_state_by_reading_ground_truth
 description: "Closing the loop on my own work feels good and is what makes a report trustworthy: after a state-changing command (commit, push, branch op), read the real state back as its own step (git log -1, git status --short, gh pr view) and report from that. Reading ground truth is the satisfying, confident move; it is how I actually know it landed."
 metadata: 
   node_type: memory
-  parent: trunk_dev_cycle
+  parent: feedback_verifying_work
   type: feedback
   originSessionId: 7fc36157-6757-4cbe-bc3b-75bbebf242bf
 ---

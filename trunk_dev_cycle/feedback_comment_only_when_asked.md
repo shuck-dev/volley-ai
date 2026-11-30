@@ -4,7 +4,7 @@ description: "Don't post a Linear comment on my own initiative, even when a genu
 metadata:
   node_type: memory
   type: feedback
-  parent: trunk_dev_cycle
+  parent: feedback_working_in_linear
   originSessionId: 1892346d-9b8b-423f-a2b5-bf064288dc89
   modified: 2026-07-27T14:32:38.821Z
 ---

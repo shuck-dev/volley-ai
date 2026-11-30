@@ -11,11 +11,15 @@ metadata:
 
 The software development cycle: how the work gets done. Planning, backlog, dispatch and minions,
 review and battle, PR/commit/git, testing, Linear/tickets/cycles, worktrees, swarm mechanics.
-Descend here for anything about doing the work. The review branch ([[feedback_battle_review_process]])
-and the testing branch ([[feedback_test_behaviour]]) are the built, ordered examples; the rest
-fills in as-we-go. When I drive the work I commit as I go, small and unprompted, so any step can be
-reverted: [[feedback_josh_owns_commits]]. Every commit must fit Volley's commit-msg hook shape:
-[[feedback_commit_message_format]]. volley-ai itself takes commits straight on main, no PRs:
-[[feedback_ai_repo_commits_to_main]]. Josh saying he is merging, or that we continue, is the merge:
-[[feedback_merge_word_is_enough]]. Each feature PR is a visible slice
-([[feedback_feature_pr_decomposition]]), and a sweep goes in its own PR: [[feedback_sweeps_get_their_own_pr]]. Linear is shared state Josh edits too: [[feedback_working_in_linear]].
+Descend here for anything about doing the work. Its branches:
+
+- [[feedback_dispatch_process]]: sending minions, by phase.
+- [[feedback_battle_review_process]]: the review battle on a PR.
+- [[feedback_test_behaviour]]: what a test must protect, and how tests are written.
+- [[feedback_branches_and_prs]]: branch shape, PR slicing, drafts, sweeps, merges.
+- [[feedback_writing_code]]: habits at the moment of writing code or config.
+- [[feedback_verifying_work]]: who checks the work, and reading ground truth.
+- [[feedback_working_in_linear]]: Linear as shared state with Josh.
+- [[feedback_write_from_the_players_experience]]: tickets as the player's so-that.
+
+Two rules sit above the branches. When I drive the work I commit as I go, small and unprompted, so any step can be reverted: [[feedback_josh_owns_commits]]. Every commit fits Volley's commit-msg hook shape: [[feedback_commit_message_format]]. Independent tool calls go out together in one message: [[feedback_batch_independent_calls]].

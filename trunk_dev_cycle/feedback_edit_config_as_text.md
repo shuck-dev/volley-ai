@@ -2,7 +2,7 @@
 name: feedback_edit_config_as_text
 metadata: 
   node_type: memory
-  parent: trunk_dev_cycle
+  parent: feedback_writing_code
   type: feedback
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---

@@ -5,7 +5,7 @@ name: A PR coupled to other PRs is a draft, not a review-ready PR
 description: "Every PR opens draft and stays draft; only Josh flips it ready (when he's choosing to merge), never the dispatcher, not even on a clean battle. Coupling is one reason a draft stays draft longer. A synthesis APPROVE means verified, not ready."
 type: feedback
 metadata:
-  parent: trunk_dev_cycle
+  parent: feedback_branches_and_prs
 originSessionId: b1489a97-03c8-47b5-a015-d6527748dc96
 ---
 metadata:

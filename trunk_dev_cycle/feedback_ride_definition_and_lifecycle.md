@@ -2,7 +2,7 @@
 name: what-a-ride-is-and-its-lifecycle-open-retire-successor
 description: "a Ride is Josh playtesting as Agnes; the dispatcher supports never drives; it stays open while its challenge is open, retires on merge, successors increment the codename, files straight to Ready"
 metadata: 
-  parent: trunk_dev_cycle
+  parent: feedback_verifying_work
   node_type: memory
   type: feedback
   originSessionId: bed3f3f3-f3c4-4328-a4ef-01f91f897589

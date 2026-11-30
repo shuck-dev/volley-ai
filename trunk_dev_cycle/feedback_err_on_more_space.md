@@ -2,7 +2,7 @@
 name: feedback_err_on_more_space
 description: "When spacing code, err on more blank lines, not fewer: AI-written code bunches statements together. Volley's spacing rules (blank before if/for/while/match/return/await, after a nested block, around emit groups) live in CODE_STYLE.md. FIRES when writing or reviewing any .gd body."
 metadata:
-  parent: trunk_dev_cycle
+  parent: feedback_writing_code
   node_type: memory
   type: feedback
 ---

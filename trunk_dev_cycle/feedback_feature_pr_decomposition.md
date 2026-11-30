@@ -2,7 +2,7 @@
 name: feedback_feature_pr_decomposition
 description: "Split a feature into PRs that each carry a change the player can see in the game, unless that is impossible. No invisible plumbing PRs (a data layer, a manager, a save field) landing ahead of the thing that shows them. One PR open per feature branch at a time; follow-on work joins the plan, not a stacked PR. FIRES when planning a PR split, writing a build plan, or reaching to start the next slice."
 metadata:
-  parent: trunk_dev_cycle
+  parent: feedback_branches_and_prs
   node_type: memory
   type: feedback
 ---

@@ -2,7 +2,7 @@
 name: feedback_playtesting_is_joshs
 description: "I do not run the game to test it: no headless scene runs, no scripted clicks through menus, no exported builds booted to see behaviour. Playtesting is Josh's. My checks are the test suite, gdformat, gdlint, the import, and reading code. FIRES when I am about to launch the game, a scene, or a SceneTree script to see whether something works."
 metadata:
-  parent: trunk_dev_cycle
+  parent: feedback_verifying_work
   node_type: memory
   type: feedback
 ---

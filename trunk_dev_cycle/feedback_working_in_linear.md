@@ -12,3 +12,4 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_issue_edits_defer_to_end_of_turn]]: issue mutations wait until the end of the turn, surfaced together.
 - [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[reference_linear_cycle_archive_one_way]]: an archived cycle cannot be un-archived.
+- [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.

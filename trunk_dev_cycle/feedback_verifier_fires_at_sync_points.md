@@ -3,7 +3,7 @@ name: feedback_verifier_fires_at_sync_points
 description: "The dispatcher fires the verifier agent after every push (CI gate) and before every APPROVE verdict (AC gate). The verifier reads CI output, ticket ACs, and the diff, then reports to the dispatcher. The dispatcher only fires APPROVE when the verifier reports ci_green and ac_satisfied."
 metadata:
   node_type: memory
-  parent: trunk_dev_cycle
+  parent: feedback_verifying_work
   type: feedback
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---
