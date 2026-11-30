@@ -2,7 +2,7 @@
 name: all-linear-issue-edits-defer-to-the-end-of-the-turn-batched-for-josh-s-confirm
 description: "any Linear issue mutation (status, comment, description, scope, relations) waits until the end of the turn; do the real work first (dispatch, recon, code), then surface all issue edits together for Josh to confirm"
 metadata: 
-  parent: trunk_dev_cycle
+  parent: feedback_working_in_linear
   node_type: memory
   type: feedback
   originSessionId: bed3f3f3-f3c4-4328-a4ef-01f91f897589

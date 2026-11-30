@@ -18,4 +18,4 @@ reverted: [[feedback_josh_owns_commits]]. Every commit must fit Volley's commit-
 [[feedback_commit_message_format]]. volley-ai itself takes commits straight on main, no PRs:
 [[feedback_ai_repo_commits_to_main]]. Josh saying he is merging, or that we continue, is the merge:
 [[feedback_merge_word_is_enough]]. Each feature PR is a visible slice
-([[feedback_feature_pr_decomposition]]), and a sweep goes in its own PR: [[feedback_sweeps_get_their_own_pr]]. A ticket or plan doc that changed since I wrote it is Josh's edit, kept as is: [[feedback_ticket_edits_are_joshs]].
+([[feedback_feature_pr_decomposition]]), and a sweep goes in its own PR: [[feedback_sweeps_get_their_own_pr]]. Linear is shared state Josh edits too: [[feedback_working_in_linear]].

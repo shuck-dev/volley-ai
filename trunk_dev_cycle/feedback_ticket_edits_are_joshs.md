@@ -2,7 +2,7 @@
 name: feedback_ticket_edits_are_joshs
 description: "When a Linear ticket, plan doc or other shared text reads differently from what I last wrote, Josh edited it: his version is the current truth. Build on it; never restore my wording or shape. FIRES when I read back a ticket or doc I wrote and it has changed, or a patch fails because the text moved."
 metadata:
-  parent: trunk_dev_cycle
+  parent: feedback_working_in_linear
   node_type: memory
   type: feedback
 ---

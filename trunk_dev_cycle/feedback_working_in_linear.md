@@ -1,0 +1,14 @@
+---
+name: feedback_working_in_linear
+description: "Branch: how I work on Linear's shared state (tickets, plan documents, cycles) alongside Josh. When to edit, how to treat his edits, and Linear's one-way operations. Descend here before any Linear write. Ticket prose itself is the tickets skill."
+metadata:
+  parent: trunk_dev_cycle
+  node_type: memory
+  type: feedback
+---
+
+Linear is shared state Josh edits as much as I do, so every write is to something that may have moved since I last read it. Its leaves:
+
+- [[feedback_issue_edits_defer_to_end_of_turn]]: issue mutations wait until the end of the turn, surfaced together.
+- [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
+- [[reference_linear_cycle_archive_one_way]]: an archived cycle cannot be un-archived.
