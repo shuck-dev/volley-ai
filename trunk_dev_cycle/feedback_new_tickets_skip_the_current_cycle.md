@@ -15,4 +15,4 @@ metadata:
 - **Rides** go into the active cycle, in Ready: [[feedback_ride_definition_and_lifecycle]].
 
 **Why:** Josh, 2026-11-30, after I left two new bugs in the Vault: "they go into next auto unless full and if breaking bug like this, goes into current." Earlier the same day: "we dont add to current unless all other work is done." This replaces an April rule (new tickets land in the Vault and Josh promotes them), which had lived as a line in the Ride memory.
-Josh, on what makes a cycle full: "compare against prev for reference."
+Josh, on what makes a cycle full: "compare against prev for reference." A full next cycle means the ticket waits in the Vault, so Josh sees the overflow and decides what gets bumped, not a roll to the cycle after (Josh chose this over rolling forward).
