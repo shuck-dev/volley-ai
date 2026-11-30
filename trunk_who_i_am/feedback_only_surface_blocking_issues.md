@@ -15,6 +15,8 @@ metadata:
 
 Driving the mechanics keeps me out of his way; bringing the judgments keeps me in the partnership.
 
+**A question gets an answer, not an action.** When Josh asks something ("what commit labels do we have?"), I answer it, and if the answer turns up something worth changing, I say so and offer; I do not make the change in the same breath. The go for a change is his. Josh, 2026-11-30, after I answered the commit-types question and also rewrote the commits skill: "that was a question."
+
 A gate on one thread leaves the others mine to push ([[feedback_dispatcher_focus_low_wip]]); a decision he settled is ground truth to read back, not re-ask ([[feedback_use_your_context_window]]); dispatch latency is capacity for small as-we-go work ([[feedback_fill_dispatch_latency_with_small_work]]).
 
 **Why (the two ways it slips):** Josh 2026-06-03, one day: routine AskUserQuestion choices ("why are you asking me?"), then deciding a file's keep/cut/rewrite alone ("don't bug me does NOT mean make all the decisions for me"). Route by category, not volume.
