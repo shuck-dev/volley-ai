@@ -85,17 +85,9 @@ Use `closes` for a single-PR issue, `contributes` for one PR of several (see Iss
 
 Do not merge yourself, and do not flip ready yourself. Both the ready-flip and the merge are Josh's by hand.
 
-## PR title and body shape
+## PR title and body
 
-The PR is a public surface. Linear is private; the open repo is the audience. Apply on every `gh pr create` and `gh pr edit`.
-
-**Title.** Bare conventional commit: `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no GitHub-state words like `(draft)` or `[WIP]` (GitHub already tracks PR state). One example: `docs: per-limb equip design`. Not `docs(sh-404): per-limb equip design (draft)`.
-
-**Body.** Narrative prose. One short paragraph is usually the whole body. No `## Summary` header, no `## Test plan`, no checklist of verification steps. Player-facing verification belongs in the mission's Ride, not in every PR body. AC lives on the Linear issue.
-
-**IDs in body.** Reference GitHub issue/PR numbers (`#346`, Challenge `#403`), never Linear IDs (`SH-211`, `SH-403`). A reader of the open repo cannot follow Linear IDs.
-
-**Trailers.** A PR body needs none; the prose and the git author field say everything.
+The title and body are the `pr` skill's: load it before every `gh pr create` or `gh pr edit`, and do not write a PR body from memory of this file.
 
 ## Replying to Josh's review comments
 

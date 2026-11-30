@@ -7,6 +7,8 @@ description: Writing a GitHub PR body (short narrative prose, no changelog, no t
 
 Explain the change to a reviewer who was not in the conversation. Justify the work; do not recite the diff.
 
+Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no `(draft)` or `[WIP]` (GitHub tracks PR state). `docs: per-limb equip design`, not `docs(sh-404): per-limb equip design (draft)`.
+
 One short paragraph, or a 3-5 bullet list: what the PR does (one sentence), why (only if non-obvious from the issue title), any manual follow-up or risk (only if present). If the change has real themes, a subsection of prose each. Then stop.
 
 The deeper rationale (rejected alternatives, full reasoning) goes in the committed doc or the code, not the body. Detail flows to the most durable surface: commit subject, then body, then doc/code. When a PR ships a design or spike doc, the body points at it. Test each sentence: explaining the change (keep) or relitigating the decision (cut, it belongs in the doc)?
