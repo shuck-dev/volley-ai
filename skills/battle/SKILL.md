@@ -9,7 +9,7 @@ A *challenge* is the PR; a *battle* is the review run against it. The full memor
 
 ## When to battle
 
-Every PR without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed.
+Every main PR (a feature slice from the plan) without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a main PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed. Small boilerplate PRs (dev tooling, chores, one-file fixes) are Josh's to review and merge as he goes; they get no battle.
 
 ## The loop
 
