@@ -6,7 +6,7 @@ description: Pre-push checklist for implementer and reviewer agents. CODE_STYLE.
 # Code style
 
 Read `CODE_STYLE.md` at the root of the volley repo first. It is the source of
-truth for: blank line before every `if`, `@export` over `@onready` for child
+truth, with an "All code" section that holds in every language and a "GDScript" one: blank line before every `if`, `@export` over `@onready` for child
 nodes, full-word names, descriptive variable names, one-line WHY-only comments,
 and tunables-live-in-data (`Resource` subclass once a cluster forms). Do not
 duplicate those rules here, with one deliberate exception: full words, restated
