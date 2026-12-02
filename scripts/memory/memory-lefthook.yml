@@ -3,8 +3,8 @@
 # Remove any existing .git/hooks/pre-commit first.
 #
 # The lint script lives in the volley repo at scripts/memory/lint-graph-edges.sh.
-# It takes the memory dir as $1 and defaults to the memory repo when omitted,
-# so no hardcoded path is needed here.
+# It takes the memory dir as $1 and defaults to the memory repo when omitted.
+# So no hardcoded path is needed here.
 no_auto_install: true
 
 output:

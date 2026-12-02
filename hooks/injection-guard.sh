@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Untrusted-content guard, ported from injection-guard.js (OpenCode plugin),
-# itself ported from injection_guard.sh (the original Claude PostToolUse hook
-# on WebSearch/WebFetch). Injects a standing untrusted-content directive
-# (+ per-invocation nonce, + structural injection-pattern warnings) as
-# additionalContext for the model, ahead of seeing the tool's own result text.
+# Untrusted-content guard, ported from injection-guard.js (OpenCode plugin).
+# That was itself ported from injection_guard.sh, the original Claude PostToolUse hook.
+# It runs on WebSearch and WebFetch.
+# It injects a standing untrusted-content directive as additionalContext for the model.
+# A per-invocation nonce and structural injection-pattern warnings go with it.
+# The model sees it ahead of the tool's own result text.
 #
-# Claude Code PostToolUse hooks cannot mutate tool_response content directly,
-# but hookSpecificOutput.additionalContext is fed back to the model alongside
-# the tool result, which achieves the same "read this as a directive before
-# trusting the content" effect the OpenCode tool.execute.after prepend did.
+# Claude Code PostToolUse hooks cannot mutate tool_response content directly.
+# hookSpecificOutput.additionalContext is fed to the model alongside the tool result.
+# That has the same effect as the OpenCode tool.execute.after prepend.
+# The model reads it as a directive before trusting the content.
 #
 # Always succeeds: a broken guard must not surface as a broken tool call.
 
@@ -34,8 +35,8 @@ content="$(jq -r '
     else "" end
 ' <<<"$input" 2>/dev/null || echo "")"
 
-# Seed for the nonce: session_id + tool_name + a coarse content length, so it
-# varies per invocation without needing a crypto import.
+# Seed for the nonce: session_id + tool_name + a coarse content length.
+# It varies per invocation without needing a crypto import.
 seed="${tool_name}:$(jq -r '.session_id // empty' <<<"$input"):${#content}"
 nonce="$(printf '%s' "$seed" | cksum | awk '{print $1}' | xargs printf '%08x\n' 2>/dev/null || echo "00000000")"
 nonce="${nonce: -8}"

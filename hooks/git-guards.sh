@@ -40,17 +40,18 @@ if echo "$cmd" | grep -qE 'git[[:space:]]+push[[:space:]]+(-u[[:space:]]+)?[^[:s
   fi
 fi
 
-# never-rebase: git rebase is denied outright. --abort/--quit are the escape
-# hatch out of a rebase already in progress, so those are allowed.
+# never-rebase: git rebase is denied outright.
+# --abort/--quit are the escape hatch out of a rebase in progress, so those are allowed.
 if echo "$cmd" | grep -qE 'git[[:space:]]+rebase([[:space:]]|$)'; then
   if ! echo "$cmd" | grep -qE -- '--abort|--quit'; then
     deny "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
   fi
 fi
 
-# branch-name guard on the game repo: a new branch must not carry a Linear id
-# (sh-N leaks a private id onto a public surface), and a feature/ branch must
-# match feature/<number>-slug (the GitHub issue number, no sh-/gh- prefix).
+# branch-name guard on the game repo.
+# A new branch must not carry a Linear id: sh-N leaks a private id onto a public surface.
+# A feature/ branch must match feature/<number>-slug, with no sh-/gh- prefix.
+# The number is the GitHub issue number.
 # Matches checkout -b, switch -c, branch <name>, and worktree add -b.
 # volley-ai pushes to main and has no branch convention, so exempt it.
 if ! echo "$cmd" | grep -qE 'volley-ai'; then
@@ -77,10 +78,11 @@ if echo "$cmd" | grep -qE 'git[[:space:]]+commit[^;&|]*--no-verify' \
   deny "git commit --no-verify is blocked. Pre-commit hooks (gdlint, gdformat, gut) must run. Fix the failures instead of bypassing them."
 fi
 
-# gh-comment guard: comments and reviews are for humans. The swarm reports to
-# the dispatcher and posts nothing on the PR. Blocks the porcelain (gh pr/issue
-# comment, gh pr review) and the API write paths that post comments, reviews, or
-# review-thread replies (POST/PATCH to a .../comments, /reviews, or /replies URL).
+# gh-comment guard: comments and reviews are for humans.
+# The swarm reports to the dispatcher and posts nothing on the PR.
+# Blocks the porcelain: gh pr/issue comment and gh pr review.
+# Blocks the API write paths that post comments, reviews, or review-thread replies.
+# Those are POST/PATCH to a .../comments, /reviews, or /replies URL.
 if echo "$cmd" | grep -qE 'gh[[:space:]]+(pr|issue)[[:space:]]+comment([[:space:]]|$)' \
   || echo "$cmd" | grep -qE 'gh[[:space:]]+pr[[:space:]]+review([[:space:]]|$)'; then
   deny "Posting PR/issue comments is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
@@ -91,10 +93,10 @@ if echo "$cmd" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
   deny "Posting to a comments/reviews/replies endpoint via gh api is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
 fi
 
-# rm-permission-reason: rm invoked as a command token (start, whitespace,
-# separator, slash, backslash, or subshell char before it). Quoted strings are
-# data (a commit message saying "rm"), so the token check reads the command
-# with them removed.
+# rm-permission-reason: rm invoked as a command token.
+# The token follows the start, whitespace, a separator, a slash, a backslash or a subshell.
+# Quoted strings are data (a commit message saying "rm").
+# So the token check reads the command with them removed.
 unquoted_cmd="$(printf '%s' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
 if echo "$unquoted_cmd" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; then
   # Chained/piped: a separator, subshell, or newline alongside the rm.

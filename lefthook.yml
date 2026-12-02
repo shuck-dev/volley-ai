@@ -1,8 +1,8 @@
-# Pre-commit for volley-ai and for the working-copy memory repo; both keep this
-# same file at their root and run `lefthook install` once.
+# Pre-commit for volley-ai and for the working-copy memory repo.
+# Both keep this same file at their root and run `lefthook install` once.
 #
-# Commands run from the repo root, so `.` is whichever memory forest is being
-# committed. hook-tests only fires where a hooks/ folder exists (volley-ai).
+# Commands run from the repo root, so `.` is whichever memory forest is being committed.
+# hook-tests only fires where a hooks/ folder exists (volley-ai).
 no_auto_install: true
 
 output:

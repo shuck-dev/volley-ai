@@ -1,11 +1,10 @@
 #!/usr/bin/env bash
 # Review-verdict guard, ported from review-verdict-guard.js (OpenCode plugin).
-# Blocks agents from posting verdict bodies to the PR conversation tab
-# (the self-approval trap) rather than as inline diff-line comments.
+# Blocks agents from posting verdict bodies to the PR conversation tab.
+# That is the self-approval trap: a verdict belongs in inline diff-line comments.
 #
-# Case 1: gh pr review --comment --body <non-empty>
-# Case 2: gh api path matching pulls/.../reviews with -f body= but no
-#         -f comments=
+# Case 1: gh pr review --comment --body <non-empty>.
+# Case 2: gh api path matching pulls/.../reviews with -f body= but no -f comments=.
 #
 # Fail open: unparseable input or an unhandled tool never blocks.
 
@@ -46,8 +45,8 @@ if echo "$cmd" | grep -qE '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+review(
   fi
 fi
 
-# Case 2: gh api path matching pulls/.../reviews sends body via form-flag
-# but no comments flag.
+# Case 2: gh api path matching pulls/.../reviews sends body via form-flag.
+# It carries no comments flag.
 if echo "$cmd" | grep -qP 'gh\s+api\s+.*pulls/[^\s]*/reviews(\s|$)'; then
   has_body_flag=false
   has_comments_flag=false

@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
-# Validates parent: frontmatter edges in the memory corpus, and optionally
-# renders the forest as a tree.
+# Validates parent: frontmatter edges in the memory corpus.
+# Optionally renders the forest as a tree.
 #
-# Every parent: value must resolve to an existing .md file whose basename
-# matches the slug. Exits non-zero when any dangling parent is found.
+# Every parent: value must resolve to an existing .md file whose basename matches the slug.
+# Exits non-zero when any dangling parent is found.
 #
 # Usage:
-#   lint-graph-edges.sh [MEMORY_DIR]            validate (default)
-#   lint-graph-edges.sh --tree|tree [DIR]       render the forest
 #
-# parent: may sit at the top level of the frontmatter or nested under
-# metadata: (any indentation); both are read. MEMORY_DIR defaults to
-# ~/.claude/projects/-home-josh-gamedev-volley/memory so the hook runs with
-# no arguments.
+#   - lint-graph-edges.sh [MEMORY_DIR] validates (default).
+#   - lint-graph-edges.sh --tree|tree [DIR] renders the forest.
+#
+# parent: may sit at the top level of the frontmatter or nested under metadata:.
+# Any indentation is read.
+# MEMORY_DIR defaults to ~/.claude/projects/-home-josh-gamedev-volley/memory.
+# So the hook runs with no arguments.
 
 set -euo pipefail
 
@@ -56,8 +57,9 @@ while [[ "${1:-}" == -* ]]; do
     shift
 done
 
-# Default to the memory root this script ships in (scripts/memory/ -> repo root),
-# so the forest is self-contained and relocatable. Override with an explicit arg.
+# Default to the memory root this script ships in (scripts/memory/ -> repo root).
+# The forest is then self-contained and relocatable.
+# Override with an explicit arg.
 _SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MEMORY_DIR="${1:-$(cd "$_SELF_DIR/../.." && pwd)}"
 
@@ -66,8 +68,9 @@ if [[ ! -d "$MEMORY_DIR" ]]; then
     exit 1
 fi
 
-# Read a file's parent: slug from its frontmatter (top-level or nested under
-# metadata:, at any indent). Prints the slug, or nothing for a root.
+# Read a file's parent: slug from its frontmatter.
+# It may be top-level or nested under metadata:, at any indent.
+# Prints the slug, or nothing for a root.
 is_memory_node() {
     local name="$(basename "$1" .md)"
     local dir="$(dirname "$1")"
@@ -123,9 +126,9 @@ if [[ -z "${IS_NODE[MEMORY]:-}" || -z "${IS_NODE[trunk_unordered]:-}" ]]; then
     exit 2
 fi
 
-# Resolve parents against the set of known nodes (any subdir), not a fixed path,
-# so a parent file in letters/ or any subdir resolves. Done as a second pass so
-# a parent seen later in the walk still counts.
+# Resolve parents against the set of known nodes (any subdir), not a fixed path.
+# A parent file in letters/ or any subdir then resolves.
+# Done as a second pass so a parent seen later in the walk still counts.
 for child in "${!PARENT_OF[@]}"; do
     p="${PARENT_OF[$child]}"
     [[ -z "$p" ]] && continue
@@ -136,8 +139,8 @@ for child in "${!PARENT_OF[@]}"; do
 done
 
 if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
-    # Render each root and descend its children. A node whose parent is empty,
-    # or whose parent does not resolve to a known node, is treated as a root.
+    # Render each root and descend its children.
+    # A node with an empty or unresolved parent is treated as a root.
     print_children() {
         local parent="$1" indent="$2" depth="$3" child colour
         for child in $(printf '%s\n' "${!PARENT_OF[@]}" | sort); do
@@ -148,9 +151,9 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
             fi
         done
     }
-    # Show the WHOLE navigable surface: ordered trees first (roots with
-    # children), then every unordered node (a root with no children, not yet
-    # placed). A fresh instance must be able to reach all of them, so render all.
+    # Show the WHOLE navigable surface: a fresh instance must be able to reach all of it.
+    # Ordered trees come first (roots with children).
+    # Then comes every unordered node: a root with no children, not yet placed.
     has_children() { printf '%s\n' "${PARENT_OF[@]}" | grep -qx "$1"; }
     is_root() { local p="${PARENT_OF[$1]:-}"; [[ -z "$p" || -z "${IS_NODE[$p]:-}" ]]; }
     typed_roots=0

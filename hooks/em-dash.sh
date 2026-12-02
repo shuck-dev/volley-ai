@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Em-dash / spaced-hyphen prose guard, ported from em-dash.js (OpenCode plugin),
-# itself ported from em-dash-pre-tool.sh. Bans U+2014 and the spaced-hyphen
-# prose connector ( word - word ) on every prose-writing surface.
+# Em-dash / spaced-hyphen prose guard, ported from em-dash.js (OpenCode plugin).
+# That was itself ported from em-dash-pre-tool.sh.
+# Bans U+2014 and the spaced-hyphen connector ( word - word ) on every prose surface.
 # Per feedback_no_em_dashes.
 #
 # Scanning rules, mirroring the JS:
-#   - Bash: a command can legitimately CONTAIN an em dash as a search pattern,
-#     so scan ONLY commands that write prose to a permanent surface (commit
-#     message, PR create/edit, redirect/heredoc into a text file). Only the
-#     em-dash check applies to bash (bash flags legitimately contain hyphens).
+#   - Bash: scans ONLY commands that write prose to a permanent surface.
+#     Those are a commit message, a PR create/edit, or a redirect into a text file.
+#     A command can legitimately CONTAIN an em dash as a search pattern.
+#     Other redirects and heredocs get only the em-dash check.
+#     Bash flags legitimately contain hyphens.
 #   - Edit: scan only the written side (new_string), never old_string.
 #   - Write: scan content.
 #   - Linear MCP tools (mcp__linear__save_*): scan body/description/title in full.
@@ -58,20 +59,21 @@ check_scan() {
   fi
 }
 
-# A bullet inside a blockquote ("> - item") is a list marker, not prose, when the
-# quote mark opens the line, a quoted string, or an escaped newline.
+# A bullet inside a blockquote ("> - item") is a list marker, not prose.
+# The quote mark must open the line, a quoted string, or an escaped newline.
 strip_quoted_bullets() {
   sed -E "s/(^|\\\\n|[\"'])([[:space:]]*>)+[[:space:]]+-[[:space:]]/\1/g"
 }
 
-# Inline code spans and fenced blocks are code, not prose, so the spaced-hyphen
-# check skips them; the em-dash check still sees the original text.
+# Inline code spans and fenced blocks are code, not prose, so the hyphen check skips them.
+# The em-dash check still sees the original text.
 strip_markdown_code() {
   awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, "code"); print }'
 }
 
-# A lone "-" is shell syntax, not prose, when it is a stdin argument after a flag
-# (python3 -I - <<EOF, git apply -p1 -) or feeds a heredoc, redirect, or pipe.
+# A lone "-" is shell syntax, not prose, as a stdin argument after a flag.
+# Examples are python3 -I - <<EOF and git apply -p1 -.
+# It is also syntax when it feeds a heredoc, redirect, or pipe.
 strip_shell_dashes() {
   sed -E \
     -e 's/(^|[[:space:]])(-[[:alnum:]-]+)[[:space:]]+-([[:space:]]|$)/\1\2\3/g' \
@@ -83,8 +85,8 @@ case "$tool_name" in
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
     [ -n "$cmd" ] || allow
     # Prose surfaces (commit messages, PR bodies, redirects into .md/.txt) get both checks.
-    # Other redirects and heredocs only get the em-dash check: their hyphens are flags,
-    # stdin markers (python3 -), or arithmetic.
+    # Other redirects and heredocs only get the em-dash check.
+    # Their hyphens are flags, stdin markers (python3 -), or arithmetic.
     if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
       check_scan "$(printf '%s' "$cmd" | strip_shell_dashes)"
     elif echo "$cmd" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then

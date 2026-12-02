@@ -5,12 +5,14 @@
 # Plain parentless nodes are NOT trunks and do NOT appear in the crown.
 #
 # Output (one line per trunk, sorted by filename slug):
+#
 #   <slug>  <gist>
 #
 # Cap: total output must stay under --budget chars (default 10000).
 # Exits 2 with a truncation notice on stderr when the cap would be exceeded.
 #
 # Usage:
+#
 #   generate-roots.sh [MEMORY_DIR] [--budget N]
 #
 # MEMORY_DIR defaults to ~/.claude/projects/-home-josh-gamedev-volley/memory

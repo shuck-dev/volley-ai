@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Scan the memory forest for an existing rule before writing a new one.
-# Greps node names, descriptions and bodies for each keyword, then stamps the
-# scan so the memory-scan-gate hook lets a new node be created.
+# Greps node names, descriptions and bodies for each keyword.
+# Then stamps the scan so the memory-scan-gate hook lets a new node be created.
 #
 # Usage: scan.sh KEYWORD [KEYWORD...]
 
@@ -15,8 +15,8 @@ fi
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 stamp="${XDG_RUNTIME_DIR:-/tmp}/volley-memory-scan.stamp"
 
-# Stamp first: a reader that cuts the output short (| head) would otherwise kill
-# the script before the stamp lands, and the gate would block a real scan.
+# Stamp first: a reader that cuts the output short (| head) would kill the script.
+# The stamp would not land, and the gate would block a real scan.
 touch "$stamp"
 
 for keyword in "$@"; do
