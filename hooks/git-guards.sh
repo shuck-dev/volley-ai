@@ -92,8 +92,11 @@ if echo "$cmd" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
 fi
 
 # rm-permission-reason: rm invoked as a command token (start, whitespace,
-# separator, slash, backslash, or subshell char before it).
-if echo "$cmd" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; then
+# separator, slash, backslash, or subshell char before it). Quoted strings are
+# data (a commit message saying "rm"), so the token check reads the command
+# with them removed.
+unquoted_cmd="$(printf '%s' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
+if echo "$unquoted_cmd" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; then
   # Chained/piped: a separator, subshell, or newline alongside the rm.
   if [[ "$cmd" == *$'\n'* ]] || echo "$cmd" | grep -qE '(&&|\|\||;|\||`|\$\()'; then
     deny "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step."
@@ -102,8 +105,9 @@ if echo "$cmd" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; then
   # Standalone rm -rf: recursive AND force, any spelling.
   recursive=false
   force=false
-  echo "$cmd" | grep -qE -- '(-[a-zA-Z]*[rR]|--recursive)' && recursive=true
-  echo "$cmd" | grep -qE -- '(-[a-zA-Z]*f|--force)' && force=true
+  # A flag starts its own word, so a dash inside a filename (volley-pr-skill) is not one.
+  echo "$cmd" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' && recursive=true
+  echo "$cmd" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)' && force=true
   if $recursive && $force; then
     deny "Recursive force-delete (rm -rf) is not run unattended. Remove a directory's contents in a reviewed step, or ask Josh."
   fi

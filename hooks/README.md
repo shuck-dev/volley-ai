@@ -25,6 +25,11 @@ the guard does not recognise, always allows.
   read only up to the next `;`, `&` or `|` so a later `grep -n` does not count.
   Denies via `hookSpecificOutput.permissionDecision: "deny"`. Tests:
   `hooks/tests/git-guards.test.sh`.
+- **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading
+  the `pr` skill stamps the time, and `gh pr create`, or `gh pr edit` setting a
+  title or body, is denied unless that stamp is under 15 minutes old. Label,
+  reviewer and ready-state edits pass. Registered in the volley repo's
+  `.claude/settings.json`. Tests: `hooks/tests/pr-skill-gate.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
