@@ -25,6 +25,7 @@ Technical prose carries information. Any word that carries none is noise between
 - **No preamble.** Open on the subject. "This document describes the approach we will take to..." is throat-clearing; start with what the thing is or does.
 - **No filler qualifiers.** "It is worth noting that", "in order to", "for the purposes of", "it should be mentioned", "as previously discussed". Cut them whole; the sentence is complete without them.
 - **No hedging as decoration.** "Somewhat", "fairly", "generally", "in most cases" belong only where they state a real bound. If the behaviour has an exception, name the exception; do not gesture at it with "usually".
+- **No implementation detail.** A doc says what a thing does and why. File paths, class, method and variable names, and call order stay in the code, so a small code change leaves the doc true.
 - **No restating the obvious.** A section titled "Scene changes" does not open "This section covers the scene changes." The heading did that job.
 - **One idea per sentence, one subject per paragraph.** A paragraph is about one thing. When it turns to a second thing, start a new paragraph.
 - **Full words, no coined abbreviations.** Spell it out in prose as in code: "configuration", "reference", "temporary". The closed shortlist (`id`, `url`, `ui`, `ms`) is the only exception. See the `code-style` skill.
@@ -50,7 +51,7 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 ## Precision in the details
 
-- **Name things exactly as the code names them.** `ItemDragController`, `&"drop_targets"`, `register_target()`. A near-miss name (`DragController`, `drop_target group`) sends the reader to the wrong symbol.
+- **When a doc must name code (a contributor convention, a tool's interface), name it exactly as the code does.** `ItemDragController`, `&"drop_targets"`, `register_target()`. A near-miss name (`DragController`, `drop_target group`) sends the reader to the wrong symbol.
 - **Code, paths, and identifiers go in backticks.** The reader must see at a glance what is a literal token and what is prose.
 - **Numbers are exact.** "A 1600x720 rectangle", not "a large rectangle". If the number is a decision, the reader needs it; if it is arbitrary, say so.
 - **Diagrams for state and flow.** A state machine, a sequence of events, a node tree: a `mermaid` diagram carries it better than a paragraph. Reach for one when the relationship is structural.
