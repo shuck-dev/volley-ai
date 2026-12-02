@@ -1,11 +1,6 @@
 #!/usr/bin/env bash
 # Keeps the pr skill fresh at the moment a PR title or body is written.
-#   - PostToolUse on Skill: loading the pr skill stamps the time.
-#   - PreToolUse on Bash: `gh pr create`, or `gh pr edit` that sets a title or
-#     body, is denied unless the pr skill loaded in the last 15 minutes.
 # Label, reviewer and ready-state edits pass: they carry no prose.
-#
-# Fail open: unparseable input or any other tool allows.
 
 set -uo pipefail
 

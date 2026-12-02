@@ -1,14 +1,5 @@
 #!/usr/bin/env bash
-# Git/shell command guards, ported from git-guards.js (OpenCode plugin).
-# PreToolUse on Bash. Denies:
-#   - direct push to main/master on the game repo (not volley-ai, not --force/--delete)
-#   - git rebase (never rebase; --abort/--quit allowed as the escape hatch)
-#   - git commit --no-verify/-n (pre-commit hooks must run)
-#   - new branch carrying a Linear id (sh-N) or a malformed feature/ name
-#   - gh pr close (Josh closes and merges challenges, not the swarm)
-#   - rm chained with other commands (separator/subshell/newline present)
-#   - standalone rm -rf (recursive AND force, any spelling)
-# Fail open: unparseable input or non-Bash tool always allows.
+# Denies shell commands the swarm must not run; hooks/README.md lists them.
 
 set -euo pipefail
 
