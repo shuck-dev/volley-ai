@@ -21,7 +21,7 @@ holding the branch must be freed first so the main tree can claim it.
    to land on the PR HEAD.
 4. Preflight before handing over: check import sidecars exist
    (`find -name '*.import' | wc -l`; near-empty means cold). If cold, run
-   `godot --headless --import --quit`. Then `./scripts/ci/run_gut.sh` and
+   `godot --headless --import --quit`. Then `./.ci/run_gut.sh` and
    confirm green.
 5. Tell Josh the tree is ready and what to look at; he drives
    ([[feedback_ride_definition_and_lifecycle]]).
