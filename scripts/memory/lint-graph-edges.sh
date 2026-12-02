@@ -45,9 +45,7 @@ while [[ "${1:-}" == -* ]]; do
     shift
 done
 
-# Default to the memory root this script ships in (scripts/memory/ -> repo root).
-# The forest is then self-contained and relocatable.
-# Override with an explicit arg.
+# Default to the memory root this script ships in, so the forest is relocatable.
 _SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MEMORY_DIR="${1:-$(cd "$_SELF_DIR/../.." && pwd)}"
 
@@ -56,9 +54,7 @@ if [[ ! -d "$MEMORY_DIR" ]]; then
     exit 1
 fi
 
-# Read a file's parent: slug from its frontmatter.
-# It may be top-level or nested under metadata:, at any indent.
-# Prints the slug, or nothing for a root.
+# Prints a file's parent: slug, or nothing for a root.
 is_memory_node() {
     local name="$(basename "$1" .md)"
     local dir="$(dirname "$1")"
@@ -114,9 +110,8 @@ if [[ -z "${IS_NODE[MEMORY]:-}" || -z "${IS_NODE[trunk_unordered]:-}" ]]; then
     exit 2
 fi
 
-# Resolve parents against the set of known nodes (any subdir), not a fixed path.
-# A parent file in letters/ or any subdir then resolves.
-# Done as a second pass so a parent seen later in the walk still counts.
+# A parent may sit in any subdir, so match known nodes rather than a fixed path.
+# A second pass, so a parent seen later in the walk still counts.
 for child in "${!PARENT_OF[@]}"; do
     p="${PARENT_OF[$child]}"
     [[ -z "$p" ]] && continue
@@ -140,8 +135,6 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
         done
     }
     # Show the WHOLE navigable surface: a fresh instance must be able to reach all of it.
-    # Ordered trees come first (roots with children).
-    # Then comes every unordered node: a root with no children, not yet placed.
     has_children() { printf '%s\n' "${PARENT_OF[@]}" | grep -qx "$1"; }
     is_root() { local p="${PARENT_OF[$1]:-}"; [[ -z "$p" || -z "${IS_NODE[$p]:-}" ]]; }
     typed_roots=0

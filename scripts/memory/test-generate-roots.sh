@@ -285,8 +285,7 @@ make_trunk "$DIR5" "trunk_bb" "short"
 assert_exit "no truncation: exits 0 when under budget" 0 "$GEN" "$DIR5" --budget 10000
 
 # --- test 6: trunk_ filename with node_type: memory is still treated as a trunk ---
-# Normalizer-survival: the harness rewrites node_type to "memory" on any edit.
-# So detection must not rely on frontmatter node_type.
+# The harness rewrites node_type to "memory" on any edit, so detection cannot rely on it.
 
 DIR6=$(mktemp -d)
 trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4" "$DIR4B" "$DIR4C" "$DIR4D" "$DIR4E" "$DIR5" "$DIR6"' EXIT

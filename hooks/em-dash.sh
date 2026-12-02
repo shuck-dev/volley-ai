@@ -57,8 +57,7 @@ strip_markdown_code() {
   awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, "code"); print }'
 }
 
-# A lone "-" is shell syntax, not prose, as a stdin argument after a flag.
-# Examples are python3 -I - <<EOF and git apply -p1 -.
+# A lone "-" is shell syntax after a flag (python3 -I - <<EOF, git apply -p1 -).
 # It is also syntax when it feeds a heredoc, redirect, or pipe.
 strip_shell_dashes() {
   sed -E \
@@ -70,7 +69,6 @@ case "$tool_name" in
   Bash)
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
     [ -n "$cmd" ] || allow
-    # Prose surfaces (commit messages, PR bodies, redirects into .md/.txt) get both checks.
     # Other redirects and heredocs only get the em-dash check.
     # Their hyphens are flags, stdin markers (python3 -), or arithmetic.
     if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then

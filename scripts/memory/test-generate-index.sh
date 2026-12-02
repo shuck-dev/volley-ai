@@ -192,8 +192,7 @@ EOF
 assert_stdout_contains "prose-gist: first prose line used" "First prose line of child." "$GEN" "prose-parent" "$DIR6"
 
 # --- test 7: char-cap hook exempts topic nodes ---
-# Requires the hook to support MEMDIR_OVERRIDE (the topic-exempt update).
-# Skips when the hook is not present or not yet updated.
+# Skips when the hook is absent or does not support MEMDIR_OVERRIDE.
 
 hook_has_override=0
 if [[ -f "$HOOK" ]] && grep -qF "MEMDIR_OVERRIDE" "$HOOK" 2>/dev/null; then
