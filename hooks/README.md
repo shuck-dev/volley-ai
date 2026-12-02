@@ -66,15 +66,6 @@ the guard does not recognise, always allows.
   result text in place; `additionalContext` is fed back to the model alongside
   the result and achieves the same "treat this as untrusted, here's why"
   effect. Always succeeds — a broken guard must not break the tool call.
-- **pr-state-check.sh** (`Stop`) — ported as an actual Stop hook (per the
-  original file's own comment, "ported from pr-mention-state-check.sh (Claude
-  Stop hook)"), not OpenCode's `session.idle` re-prompt workaround. Reads the
-  JSONL transcript at `.transcript_path`, isolates the current turn (from the
-  last user-role line to the end), and blocks (`decision: "block"`) if the
-  last assistant text block claims a PR/state fact (merged, approved, checks
-  passing, etc.) without a qualifying `gh pr view/list/status/checks` or
-  `gh api .../pulls|issues` call having run as a tool call earlier in that
-  turn.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
@@ -110,15 +101,6 @@ check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
 
 ## Flagged for human review
 
-- **pr-state-check.sh**: the exact shape of `transcript_path` JSONL (field
-  names for role, content blocks, tool_use entries) was inferred from common
-  Claude Code transcript conventions and verified against hand-built synthetic
-  transcripts in testing, not against a captured real transcript file. If the
-  real schema differs (e.g. a different nesting for `tool_use` blocks, or
-  `type` values other than `"user"`/`"assistant"`), the turn-boundary and
-  gh-read detection logic may need adjusting. Confirm against a live
-  `transcript_path` from an actual session before relying on this in
-  production.
 - **injection-guard.sh**: the exact `tool_response` shape for `WebSearch`/
   `WebFetch` (string vs. `{output}` vs. `{content}` vs. `{result}`) was not
   confirmed against a live tool_response payload; the script tries several
@@ -126,7 +108,3 @@ check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
   (nonce + standing warning) but the structural pattern scan silently finds
   nothing to scan and only the standing directive is injected. Confirm the
   real shape and simplify the extraction once known.
-- **Stop hook transcript performance**: `pr-state-check.sh` re-reads and
-  greps the full transcript file on every Stop. For very long sessions this
-  could get slow; consider tailing only the last N lines if this becomes an
-  issue in practice.
