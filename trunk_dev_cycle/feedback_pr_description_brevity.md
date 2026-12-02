@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Keep challenge descriptions as short as possible
 parent: feedback_branches_and_prs
-description: Challenge bodies stay short: one sentence of what, one of why (only if non-obvious), plus any real risks. No session history or narrative padding.
+description: Challenge bodies are a bullet list of up to five, never a paragraph: one sentence of what, one of why (only if non-obvious), plus any real risks. No session history or narrative padding.
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 ---
@@ -14,7 +14,7 @@ Earlier feedback said challenge descriptions are narrative, not a changelog of f
 
 **How to apply:**
 
-Aim for one short paragraph or a 3-5 bullet list. Include:
+Write a bullet list, up to five bullets, one sentence each, and no paragraphs (Josh, 2026-12-02: "remove the short para part no ambiguity", after a minion's one paragraph ran to five lines). Include:
 - **What the challenge does**; one sentence.
 - **Why**; only if non-obvious from the issue title.
 - **Manual follow-up or risk**; only if present.
@@ -27,7 +27,8 @@ Cut:
 - Restatements of the commit message.
 
 **Good:**
-> Swap release.yml to Linux-only. macOS and Windows ship via their own channels; Web preview keeps its channel on `publish.yml`. Manual step: mark `html5-preview` upload "play in browser" on itch once.
+> * Swapped the release workflow to Linux only; macOS and Windows ship through their own channels.
+> * Manual step: mark the `html5-preview` upload "play in browser" on itch once.
 
 **Bad:**
 > This challenge addresses the issue where the preview deploy workflow was overwriting release builds on itch. After discussion in the session, we identified that the cleanest approach would be to... (three more paragraphs).

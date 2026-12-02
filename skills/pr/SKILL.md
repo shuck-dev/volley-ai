@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (short narrative prose, no changelog, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue (the branch's GitHub number does not). Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a bullet list of up to five, no changelog, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue (the branch's GitHub number does not). Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -9,11 +9,11 @@ Explain the change to a reviewer who was not in the conversation. Justify the wo
 
 Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no `(draft)` or `[WIP]` (GitHub tracks PR state). `docs: per-limb equip design`, not `docs(sh-404): per-limb equip design (draft)`.
 
-One short paragraph, or a 3-5 bullet list: what the PR does (one sentence), why (only if non-obvious from the issue title), any manual follow-up or risk (only if present). If the change has real themes, a subsection of prose each. Then stop.
+The body is a bullet list, up to five bullets, one sentence each: what the PR does, why (only if non-obvious from the issue title), any manual follow-up or risk (only if present). No paragraphs, no subsections. Then stop.
 
 The deeper rationale (rejected alternatives, full reasoning) goes in the committed doc or the code, not the body. Detail flows to the most durable surface: commit subject, then body, then doc/code. When a PR ships a design or spike doc, the body points at it. Test each sentence: explaining the change (keep) or relitigating the decision (cut, it belongs in the doc)?
 
-Cut: session history, rationale duplicating the issue AC, meta-commentary, a `## Test plan` or any verification checklist (the Ride covers it), a verb-bullet Summary (that is the diff talking).
+Cut: session history, rationale duplicating the issue AC, meta-commentary, a `## Test plan` or any verification checklist (the Ride covers it), a bullet that walks the diff (counts, file paths, every exemption).
 
 Tone: professional prose, complete sentences, past tense. No casual phrasing or fragments, no em dashes (use colons/commas), no AI-register words ("delve", "leverage", "robust"), no scope understatement ("small game").
 
