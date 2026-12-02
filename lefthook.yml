@@ -18,4 +18,4 @@ pre-commit:
       run: /home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh .
     hook-tests:
       glob: "hooks/**"
-      run: hooks/tests/em-dash.test.sh
+      run: for test in hooks/tests/*.test.sh; do "$test" || exit 1; done

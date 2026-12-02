@@ -71,8 +71,9 @@ if echo "$cmd" | grep -qE 'gh[[:space:]]+pr[[:space:]]+close([[:space:]]|$)'; th
 fi
 
 # no-verify guard: pre-commit hooks must run. --no-verify and -n are blocked.
-if echo "$cmd" | grep -qE 'git[[:space:]]+commit[[:space:]].*--no-verify' \
-  || echo "$cmd" | grep -qE 'git[[:space:]]+commit[[:space:]].* -n([[:space:]]|$)'; then
+# The scan stops at ; & | so a later command's own -n (grep -n) is not the commit's.
+if echo "$cmd" | grep -qE 'git[[:space:]]+commit[^;&|]*--no-verify' \
+  || echo "$cmd" | grep -qE 'git[[:space:]]+commit[^;&|]*[[:space:]]-n([[:space:]]|$)'; then
   deny "git commit --no-verify is blocked. Pre-commit hooks (gdlint, gdformat, gut) must run. Fix the failures instead of bypassing them."
 fi
 

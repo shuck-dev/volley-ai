@@ -21,8 +21,10 @@ the guard does not recognise, always allows.
 - **git-guards.sh** (`PreToolUse` / `Bash`) — direct push to main/master on the
   game repo (not `volley-ai`, not `--force`/`--delete`); `rm` chained with
   other commands via a separator/subshell/newline; standalone `rm -rf`
-  (recursive AND force, any spelling). Denies via
-  `hookSpecificOutput.permissionDecision: "deny"`.
+  (recursive AND force, any spelling); `git commit` with `--no-verify` or `-n`,
+  read only up to the next `;`, `&` or `|` so a later `grep -n` does not count.
+  Denies via `hookSpecificOutput.permissionDecision: "deny"`. Tests:
+  `hooks/tests/git-guards.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
