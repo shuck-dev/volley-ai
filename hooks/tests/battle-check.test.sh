@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+hook="$(cd "$(dirname "$0")/.." && pwd)/battle-check.sh"
+work="$(mktemp -d)"
+export VOLLEY_BATTLE_STAMPS="$work/stamps"
+transcript="$work/transcript.jsonl"
+passed=0
+failed=0
+
+decide() {
+  if jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test"}' | "$hook" | grep -q '"block"'; then
+    echo block
+  else
+    echo allow
+  fi
+}
+
+expect() {
+  local want="$1" label="$2"
+  local got
+  got="$(decide)"
+  if [ "$got" = "$want" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted $want, got $got"
+  fi
+}
+
+fresh() {
+  : > "$transcript"
+  find "$VOLLEY_BATTLE_STAMPS" -type f -delete 2>/dev/null
+}
+
+create() {
+  local title="$1" number="$2"
+  jq -nc --arg command "git push && gh pr create --draft --title \"$title\" --body \"x\"" --arg id "create$number" \
+    '{type: "assistant", message: {content: [{type: "tool_use", name: "Bash", id: $id, input: {command: $command}}]}}' >> "$transcript"
+  jq -nc --arg out "https://github.com/shuck-dev/volley/pull/$number" --arg id "create$number" --argjson error "${3:-false}" \
+    '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, is_error: $error, content: $out}]}}' >> "$transcript"
+}
+
+agent() {
+  jq -nc --arg type "$1" --arg prompt "$2" --argjson side "${3:-false}" \
+    '{type: "assistant", isSidechain: $side, message: {content: [{type: "tool_use", name: "Agent", id: "agent", input: {subagent_type: $type, description: "x", prompt: $prompt}}]}}' >> "$transcript"
+}
+
+user_says() {
+  jq -nc --arg text "$1" '{type: "user", message: {content: $text}}' >> "$transcript"
+}
+
+fresh
+expect allow "empty session"
+
+fresh; create "refactor: one price" 1313
+expect block "refactor with no reviewer"
+expect allow "same PR is asked once"
+
+fresh; create "refactor: one price" 1313; user_says "did you playtest?"
+expect block "a later user message does not hide it"
+
+fresh; create "feat!: wipe saves" 20
+expect block "breaking feature"
+
+fresh; create "docs: branch rule" 1314
+expect allow "docs title"
+
+fresh; create "chore: tidy" 21
+expect allow "chore title"
+
+fresh; create "refactor: one price" 1313; agent code-quality "Review PR #1313"
+expect allow "reviewer dispatched"
+
+fresh; agent code-quality "Review PR #1313"; create "refactor: one price" 1313
+expect block "reviewer before the PR opened"
+
+fresh; create "refactor: one price" 1313; agent general-purpose "Look at #1313"
+expect block "an agent that is not a reviewer"
+
+fresh; create "refactor: one price" 1313; agent code-quality "Review PR #131"
+expect block "reviewer sent at another PR"
+
+fresh; create "fix: one" 30; create "fix: two" 31; agent code-quality "Review #30"
+expect block "second of two PRs unreviewed"
+
+fresh; create "fix: one" 30 true
+expect allow "create that failed"
+
+fresh; create "fix: one" 30; agent code-quality "Review #30" true
+expect block "a minion's own dispatch does not count"
+
+printf 'not json\n' > "$transcript"
+expect allow "unparseable transcript"
+
+transcript="$work/missing.jsonl"
+expect allow "missing transcript"
+
+find "$work" -type f -delete
+find "$work" -depth -type d -empty -delete
+echo "battle-check hook: $passed passed, $failed failed"
+[ "$failed" -eq 0 ]

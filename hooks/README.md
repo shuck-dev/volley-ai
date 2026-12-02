@@ -30,6 +30,12 @@ the guard does not recognise, always allows.
   title or body, is denied unless that stamp is under 15 minutes old. Label,
   reviewer and ready-state edits pass. Registered in the volley repo's
   `.claude/settings.json`. Tests: `hooks/tests/pr-skill-gate.test.sh`.
+- **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
+  opened it with a `feat`, `fix`, `refactor` or `perf` title and dispatched no
+  reviewer agent naming its number afterwards. Other title types pass. It sees
+  a reviewer go out, not the battle finish, and not a PR a minion opened.
+  Registered in the volley repo's `.claude/settings.json`. Tests:
+  `hooks/tests/battle-check.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
