@@ -30,7 +30,7 @@ For breaking changes (save wipes, API renames, workflow-input shifts), use `feat
 
 ## Issue references
 
-**The GitHub issue number lives in the branch name only.** The repo is open source; readers follow GitHub links, not Linear. The branch is `feature/<gh-number>-<slug>` (the GitHub issue number, no `sh-` prefix, no `gh-` prefix). When a branch covers two issues, chain the numbers: `feature/691-692-slug`. A sweep has no ticket and no issue, so its branch is a plain `feature/<slug>` and its PR is not linked to Linear. Linear IDs (`SH-N`) are private and appear on no open surface: not the branch, not the title, not the body, not commits, not comments.
+**The GitHub issue number lives in the branch name only.** The repo is open source; readers follow GitHub links, not Linear. The branch is `<label>/<gh-number>-<slug>`: the prefix is the ticket's intent label (`feature/`, `bug/`, `refactor/`), then the GitHub issue number with no `sh-` or `gh-` prefix. When a branch covers two issues, chain the numbers: `feature/691-692-slug`. A sweep has no ticket and no issue, so its branch is a plain `feature/<slug>` and its PR is not linked to Linear. Linear IDs (`SH-N`) are private and appear on no open surface: not the branch, not the title, not the body, not commits, not comments.
 
 **Each surface carries one thing.** The branch name carries the GitHub issue number. The PR body and commits describe the change. With the number living in the branch, the body stays a clean description.
 
