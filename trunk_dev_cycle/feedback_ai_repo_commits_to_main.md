@@ -11,4 +11,4 @@ Changes to volley-ai (skills, agents, memory, scripts) commit directly on its `m
 
 **Why:** 2026-11-29, I opened volley-ai PRs #12 to #14 for a skill and agent change; Josh: "ai does not need prs right?" Branching also bit: local `main` ran ahead of `origin/main` with unpushed commits, so a branch cut from it carried 14 unrelated commits into the PR.
 
-**How to apply:** in volley-ai, commit on `main` with `-s`. Local `main` is often ahead of origin with Josh's unpushed commits, so a push publishes those too; check `git status -sb` and confirm before pushing. Relates to [[feedback_my_branches_go_in_a_worktree]], which applies to the game repo.
+**How to apply:** in volley-ai, commit on `main` with `-s`. Push after every commit, without asking ([[feedback_commit_memory_promptly]]). Local `main` can carry Josh's own unpushed commits, which the push publishes too; that is expected, since he wants the bank pushed. Relates to [[feedback_my_branches_go_in_a_worktree]], which applies to the game repo.
