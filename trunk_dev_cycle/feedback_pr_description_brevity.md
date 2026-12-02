@@ -14,7 +14,7 @@ Earlier feedback said challenge descriptions are narrative, not a changelog of f
 
 **How to apply:**
 
-Write a bullet list, up to five bullets, one sentence each, and no paragraphs (Josh, 2026-12-02: "remove the short para part no ambiguity", after a minion's one paragraph ran to five lines). Include:
+Write a bullet list, one sentence each (a single bullet for a really small PR, up to five otherwise), and no paragraphs (Josh, 2026-12-02: "remove the short para part no ambiguity", after a minion's one paragraph ran to five lines). Include:
 - **What the challenge does**; one sentence.
 - **Why**; only if non-obvious from the issue title.
 - **Manual follow-up or risk**; only if present.
