@@ -44,6 +44,16 @@ expect allow "spaced hyphen inside a fenced block" "$(write_call notes.md $'Run 
 expect deny "em dash inside an inline code span" "$(write_call notes.md "see \`a ${em} b\`")"
 expect deny "spaced hyphen outside a code span" "$(write_call notes.md 'run `ls` - then stop')"
 
+expect allow "bullet inside a blockquote" "$(write_call notes.md $'> - moved the wall\n> - painted the lawn')"
+expect allow "bullet inside a nested blockquote" "$(write_call notes.md '> > - moved the wall')"
+expect allow "blockquoted bullet in a heredoc before a commit" "$(bash_call "python3 - <<'EOF'
+text = \"> - moved the wall\\n> - painted the lawn\"
+EOF
+git commit -m 'tidy the notes'")"
+expect deny "spaced hyphen inside a blockquoted bullet" "$(write_call notes.md '> - the wall - it floats')"
+expect deny "spaced hyphen after a quote mark mid-line" "$(write_call notes.md 'the wall > - it floats')"
+expect deny "spaced hyphen in an escaped blockquoted bullet" "$(bash_call "git commit -m '> - the wall - it floats'")"
+
 expect deny "spaced hyphen in a commit message" "$(bash_call "git commit -m 'fix the wall - it floats'")"
 expect deny "spaced hyphen in a PR title" "$(bash_call "gh pr create --title 'Garden - painted' --body x")"
 expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b' > notes.md")"

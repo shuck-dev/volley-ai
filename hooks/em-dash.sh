@@ -53,9 +53,15 @@ check_scan() {
     return 0
   fi
   # Spaced-hyphen prose connector: [^ ] - (?!>)[^ ]  i.e. "word - word" but not "word ->word"
-  if printf '%s' "$scan" | grep -qE '[^ ] - [^>][^ ]|[^ ] - $'; then
+  if printf '%s' "$scan" | strip_quoted_bullets | grep -qE '[^ ] - [^>][^ ]|[^ ] - $'; then
     deny "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
   fi
+}
+
+# A bullet inside a blockquote ("> - item") is a list marker, not prose, when the
+# quote mark opens the line, a quoted string, or an escaped newline.
+strip_quoted_bullets() {
+  sed -E "s/(^|\\\\n|[\"'])([[:space:]]*>)+[[:space:]]+-[[:space:]]/\1/g"
 }
 
 # Inline code spans and fenced blocks are code, not prose, so the spaced-hyphen

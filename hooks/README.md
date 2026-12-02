@@ -43,7 +43,8 @@ the guard does not recognise, always allows.
   redirect/heredoc into a text file), since a bash command otherwise
   legitimately contains a dash as a search pattern. Even then, a lone dash that
   is shell syntax (a stdin argument after a flag, or one feeding a heredoc,
-  redirect or pipe) is ignored. In Edit and Write, inline code spans and fenced
+  redirect or pipe) is ignored. A bullet inside a blockquote is a list marker and
+  passes; prose hyphens in the same line still count. In Edit and Write, inline code spans and fenced
   blocks are code, so only the em-dash check reads them. Edit scans only
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
