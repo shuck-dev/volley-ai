@@ -24,7 +24,7 @@ EOF
 
 ## What goes in the subject
 
-Imperative mood, present tense, lowercase. Conventional Commit type required, one of the types Josh's local hook (`.ci/local/check_commit_msg.sh`, gitignored, run by `lefthook-local.yml`) allows: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, plus `art`, `writing`, `audio` and `tune` for the asset, narrative, sfx and tune labels. The release drafter turns the title type into the PR's label. No file paths, no symptom descriptions, no issue numbers in the subject. Example: `feat: fast timeout tests via custom_step`.
+Imperative mood, present tense, lowercase. Conventional Commit type required, one of the types Josh's local hook (`.ci/local/check_commit_msg.sh`, gitignored, run by `lefthook-local.yml`) allows: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, plus `asset`, `writing`, `audio` and `tune` for the asset, narrative, sfx and tune labels. The release drafter turns the title type into the PR's label. No file paths, no symptom descriptions, no issue numbers in the subject. Example: `feat: fast timeout tests via custom_step`.
 
 For breaking changes (save wipes, API renames, workflow-input shifts), use `feat!:` or `fix!:` on the subject. Autolabel maps the bang to the `breaking` label and release-drafter groups it under Breaking Changes.
 
