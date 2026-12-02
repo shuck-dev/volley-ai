@@ -24,12 +24,17 @@ the guard does not recognise, always allows.
   (recursive AND force, any spelling). Denies via
   `hookSpecificOutput.permissionDecision: "deny"`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
-  `mcp__linear__save_*`) — bans U+2014 and the spaced-hyphen prose connector
-  ( word - word ) on every prose-writing surface. Bash is scanned only when the
+  `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
+  (`word - word`) on every prose-writing surface. Bash is scanned only when the
   command writes prose to a permanent surface (commit, `gh pr create/edit`,
-  redirect/heredoc into a text file) — a bash command legitimately contains a
-  dash as a search pattern otherwise. Edit scans only `new_string`, never
-  `old_string` (matching a dash to remove it is the cure, not the violation).
+  redirect/heredoc into a text file), since a bash command otherwise
+  legitimately contains a dash as a search pattern. Even then, a lone dash that
+  is shell syntax (a stdin argument after a flag, or one feeding a heredoc,
+  redirect or pipe) is ignored. In Edit and Write, inline code spans and fenced
+  blocks are code, so only the em-dash check reads them. Edit scans only
+  `new_string`, never `old_string` (matching a dash to remove it is the cure,
+  not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
+  when `hooks/` changes.
 - **caps.sh** (`PreToolUse` / `mcp__linear__save_issue`,
   `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via

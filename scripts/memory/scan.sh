@@ -15,6 +15,10 @@ fi
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 stamp="${XDG_RUNTIME_DIR:-/tmp}/volley-memory-scan.stamp"
 
+# Stamp first: a reader that cuts the output short (| head) would otherwise kill
+# the script before the stamp lands, and the gate would block a real scan.
+touch "$stamp"
+
 for keyword in "$@"; do
   echo "== $keyword"
   grep -rIil --include='*.md' -e "$keyword" "$root" \
@@ -25,5 +29,3 @@ for keyword in "$@"; do
         echo "$name: $line"
       done
 done
-
-touch "$stamp"

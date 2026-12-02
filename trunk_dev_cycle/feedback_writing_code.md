@@ -13,3 +13,4 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_comment_check_fires_at_write_time]]: check the comment rule as each comment is written.
 - [[feedback_edit_config_as_text]]: change a checked-in config by editing its text, never by re-serialising it.
 - [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations.
+- [[feedback_fix_overzealous_hooks]]: a hook that blocks something legitimate gets fixed, with a test, not worked around.

@@ -58,6 +58,20 @@ check_scan() {
   fi
 }
 
+# Inline code spans and fenced blocks are code, not prose, so the spaced-hyphen
+# check skips them; the em-dash check still sees the original text.
+strip_markdown_code() {
+  awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, "code"); print }'
+}
+
+# A lone "-" is shell syntax, not prose, when it is a stdin argument after a flag
+# (python3 -I - <<EOF, git apply -p1 -) or feeds a heredoc, redirect, or pipe.
+strip_shell_dashes() {
+  sed -E \
+    -e 's/(^|[[:space:]])(-[[:alnum:]-]+)[[:space:]]+-([[:space:]]|$)/\1\2\3/g' \
+    -e 's/(^|[[:space:]])-[[:space:]]*(<|\||$)/\1\2/g'
+}
+
 case "$tool_name" in
   Bash)
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
@@ -66,7 +80,7 @@ case "$tool_name" in
     # Other redirects and heredocs only get the em-dash check: their hyphens are flags,
     # stdin markers (python3 -), or arithmetic.
     if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
-      check_scan "$cmd"
+      check_scan "$(printf '%s' "$cmd" | strip_shell_dashes)"
     elif echo "$cmd" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then
       check_scan "$cmd" 1
     fi
@@ -74,16 +88,14 @@ case "$tool_name" in
   Edit)
     file_path="$(jq -r '.tool_input.file_path // empty' <<<"$input")"
     scan="$(jq -r '.tool_input.new_string // empty' <<<"$input")"
-    skip=""
-    is_code_file "$file_path" && skip=1
-    check_scan "$scan" "$skip"
+    check_scan "$scan" 1
+    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | strip_markdown_code)"
     ;;
   Write)
     file_path="$(jq -r '.tool_input.file_path // empty' <<<"$input")"
     scan="$(jq -r '.tool_input.content // empty' <<<"$input")"
-    skip=""
-    is_code_file "$file_path" && skip=1
-    check_scan "$scan" "$skip"
+    check_scan "$scan" 1
+    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | strip_markdown_code)"
     ;;
   mcp__linear__save_*)
     scan="$(jq -r '[.tool_input.body, .tool_input.description, .tool_input.title, .tool_input.content] | map(select(. != null)) | join("\n")' <<<"$input")"
