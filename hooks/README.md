@@ -33,8 +33,8 @@ the guard does not recognise, always allows.
   redirect or pipe) is ignored. In Edit and Write, inline code spans and fenced
   blocks are code, so only the em-dash check reads them. Edit scans only
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
-  not the violation). Tests: run `hooks/tests/em-dash.test.sh` after any
-  change to the hook.
+  not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
+  when anything under `hooks/` changes.
 - **caps.sh** (`PreToolUse` / `mcp__linear__save_issue`,
   `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
