@@ -62,7 +62,7 @@ Let lefthook fire on commit. Do not run `lefthook run pre-commit` by hand. If a 
 
 ## Tests after every code change
 
-Run `./scripts/ci/run_gut.sh` after every code change. Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
+Run `./.ci/run_gut.sh` after every code change. Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
 
 ## ggut runtime expectations
 

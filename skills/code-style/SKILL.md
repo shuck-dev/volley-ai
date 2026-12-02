@@ -47,12 +47,12 @@ updates async; the load form bypasses it. See CLAUDE.md's "Known quirks."
 
 - Player-observable assertions over implementation details. Don't assert
   internal flag values when an external behaviour proves the same thing.
-- Run `./scripts/ci/run_gut.sh` before declaring done.
+- Run `./.ci/run_gut.sh` before declaring done.
 
 ## Test output is clean
 
 CI fails on any of these in the GUT output (gate lives in
-`scripts/ci/run_gut.sh` and `.github/workflows/test.yml`):
+`.ci/run_gut.sh` and `.github/workflows/test.yml`):
 
 - `WARNING:` / `ERROR:` / `SCRIPT ERROR:` / `USER WARNING:` / `USER ERROR:`
   lines (Godot's `push_warning` / `push_error`, addon noise, `ObjectDB

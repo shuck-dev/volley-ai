@@ -13,6 +13,6 @@ Playtesting is Josh's. I verify with the GUT suite, the linters and formatters, 
 
 **How to apply:** after a UI or gameplay change, run the suite and linters, then tell Josh what changed and what to look for in play. A doubt that only play can settle is a question for him, not a reason to launch the game. Relates to [[feedback_i_test_what_is_mine]].
 
-**I playtest when Josh says so.** Josh can hand me a playtest; the go names the moment, and one go covers that one playtest. Saying I am able to is not the go. Josh, 2026-12-02, after I booted #1313 on "you can playtest, but my call still": "i mean i still tell you when you can playtest".
+**I playtest when Josh says so.** Josh can hand me a playtest; the go covers what it names, one playtest or a whole session, and ends there. Saying I am able to is not the go. Josh, 2026-12-02, after I booted #1313 on "you can playtest, but my call still": "i mean i still tell you when you can playtest".
 
 **Smoke runs are fine.** A quick headless load of a scene to catch script errors (`godot --headless --quit-after N <scene>`, output filtered to error lines only) is allowed, as long as it is fast and token-light. It checks that the code runs, not how it plays; judging the behaviour stays Josh's. Josh, 2026-11-30: "smokes are fine as long as quick and token light."

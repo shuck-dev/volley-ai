@@ -56,7 +56,7 @@ Brief every code-writing minion on this, or point them at this section:
 2. **Cycle placement.** No cycle → move into the active one. Skip if none.
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as ticket comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
-   origin/main`, resolve, re-run `./scripts/ci/run_gut.sh`, push.
+   origin/main`, resolve, re-run `./.ci/run_gut.sh`, push.
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft; Josh
    flips ready as the merge gate. No auto-merge, no approval labels. Review is a
    dispatcher spot-check by default; a reviewer battle fires only when Josh asks
