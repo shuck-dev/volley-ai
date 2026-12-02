@@ -1,5 +1,5 @@
 ---
-description: Review diffs touching save/progression code for silent format drift. Fires on any diff under `scripts/progression/**`, or touching `SaveManager`, `ItemManager`, `ProgressionManager`, or `@export` on persisted resources.
+description: Review diffs touching save/progression code for silent format drift. Fires on any diff under `scripts/progression/**`, or touching `SaveManager`, `EconomyManager`, `BallManager`, `ProgressionManager`, or `@export` on persisted resources.
 mode: subagent
 model: deepseek/deepseek-v4-flash:low
 variant: low
@@ -10,7 +10,7 @@ permission:
     "gh pr diff*": allow
     "gh pr checks*": allow
     "gh pr list*": allow
-    "./scripts/ci/run_gut*": allow
+    "./.ci/run_gut*": allow
     "grep*": allow
     "rg*": allow
     "cat*": allow
@@ -59,7 +59,7 @@ Memory: `feedback_no_save_compat.md`. Shim-style fallbacks for old field names o
 - **Serialisation shape edits.** New or renamed keys in save dictionaries, changed nesting, changed array element types, changed resource paths that `load()` runs against old files.
 - **Version field handling.** If a `version` or `format_version` field exists and the change crosses it, the PR body must describe what the new version means and what happens to older files.
 - **Compat shim attempts.** Any `if data.has("old_field")` branch, any `.get("legacy_name", ...)` that maps to a renamed field, any try/except around a rename. Block on sight and point at the memory rule.
-- **Autoload order.** `SaveManager`, `ItemManager`, `ProgressionManager` boot in that order; a diff that reorders or inserts between them is a load-time risk.
+- **Autoload order.** `SaveManager`, `EconomyManager`, `BallManager`, `UpgradeManager`, `ProgressionManager` boot in that order; a diff that reorders or inserts between them is a load-time risk.
 - **Storage backend swaps.** Changes to `file_save_storage.gd` or the `SaveStorage` interface that alter where or how saves land on disk.
 
 ## Out of scope

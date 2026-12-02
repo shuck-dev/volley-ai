@@ -9,7 +9,7 @@ permission:
     "gh pr diff*": allow
     "gh pr checks*": allow
     "gh pr list*": allow
-    "./scripts/ci/run_gut*": allow
+    "./.ci/run_gut*": allow
     "grep*": allow
     "rg*": allow
     "cat*": allow

@@ -34,7 +34,7 @@ Triggers include planning a named refactor, a rename that crosses three or more 
 
 Before planning, read:
 
-- `ai/godot-quirks.md` for the pitfalls this engine imposes on rename, autoload, `preload`, and `class_name` changes.
+- `/home/josh/gamedev/volley-ai/ai/godot-quirks.md` for the pitfalls this engine imposes on rename, autoload, `preload`, and `class_name` changes.
 - `.claude/skills/dispatch/SKILL.md` for the dispatch flow and worktree rules other agents rely on while your plan is executing, plus `.claude/skills/commits/SKILL.md` for branch and commit discipline.
 - `CLAUDE.md` for the project's tool-first workflow and scene-construction rules your plan must respect.
 

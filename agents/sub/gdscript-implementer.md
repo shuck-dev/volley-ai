@@ -57,7 +57,7 @@ These are loaded once, at the top of the session. Do not skip them on the assump
 
 ## Branch and commit discipline
 
-The worktree the organiser hands you sits on a feature branch. Confirm the branch name matches Linear's `gitBranchName` for the ticket (`feature/sh-N-short-description`); if it landed on the worktree slug instead, rename before the first commit.
+The worktree the organiser hands you sits on a feature branch. Confirm the branch name is `<label>/<gh-number>-<slug>`, the ticket's label and its GitHub issue number with no `sh-`; if it landed on the worktree slug instead, rename before the first commit.
 
 Commit shape per `commits.md`:
 
@@ -98,7 +98,7 @@ For multi-file refactors, baseline `validate(target="project")` before the first
 
 ## Tests
 
-Run `./scripts/ci/run_gut.sh` until green before push. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
+Run `./.ci/run_gut.sh` until green before push. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
 
 If the ticket is paired with a `test-author` or `integration-scenario-author` dispatch, the failing tests should already be in the worktree's inbox file. Make them pass without weakening them.
 
