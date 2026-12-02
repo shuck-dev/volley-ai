@@ -39,7 +39,7 @@ A test needs no comments. The file name, the `test_*` function name, and the ass
 
 ## Length and TODOs
 
-One line, always. A WHY that needs more is a doc, linked from the PR, not from the code. TODOs are `todo: SH-XX <what>`, lowercase, with the issue id; never bare, never shouty.
+One line, always. A WHY that needs more is a doc, linked from the PR, not from the code. Where a comment does run to two lines (a file doc), each line holds whole sentences; a sentence does not split across them. TODOs are `todo: SH-XX <what>`, lowercase, with the issue id; never bare, never shouty.
 
 ## The pull to resist
 
