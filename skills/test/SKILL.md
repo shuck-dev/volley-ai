@@ -16,6 +16,8 @@ A case earns its place only if:
 - It asserts on **observable outcomes** (public state, emitted signals), never private fields.
 - It would **fail if the production logic were wrong**.
 
+**Pure logic ships with its tests.** A static or `RefCounted` function with no node and no autoload gets, per piece of logic, usually a normal, an edge, and an exceptional case, written with the change. Anything else gets a test only when Josh asks.
+
 Cut on sight:
 - Wiring / plumbing (connection tests break on every reroute). Test logic directly (construct
   the object, call the method); do not build a scene subtree to prove behaviour a direct call

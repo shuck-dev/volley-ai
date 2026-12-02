@@ -1,6 +1,6 @@
 ---
 name: feedback_only_write_tests_when_asked
-description: "Don't add test coverage proactively; write tests only when the user explicitly asks or it's the stated deliverable."
+description: "Pure logic ships with tests: usually a normal, an edge and an exceptional case per piece of logic. Everything else gets tests only when Josh asks or it is the stated deliverable."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -8,7 +8,9 @@ metadata:
 originSessionId: current
 ---
 
-Don't write tests as an unrequested side effect of other work (a bugfix, a refactor, a feature).
+**Pure logic ships with its tests.** When a change adds or reshapes pure logic (a static or `RefCounted` function, no node, no autoload), I write its cases with it: usually a normal, an edge, and an exceptional one per piece of logic. Logic tangled with an autoload gets its arithmetic lifted into a pure function first. Josh, 2026-12-02, on #1313: "for pure logic we want to add testing, usually a normal, edge, and exceptional per logic".
+
+Outside pure logic: don't write tests as an unrequested side effect of other work (a bugfix, a refactor, a feature).
 Write tests when the user asks for them, or when writing tests is itself the task.
 
 **Why:** Stated directly during the 2026-08-13 test-suite rework, while trimming `tests/unit/`
