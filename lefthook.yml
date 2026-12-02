@@ -1,5 +1,4 @@
-# volley-ai and the working-copy memory repo keep this same file at their roots.
-# Run `lefthook install` once in each.
+# volley-ai and the working-copy repo share this file; run `lefthook install` once in each.
 # hook-tests only fires where a hooks/ folder exists (volley-ai).
 no_auto_install: true
 

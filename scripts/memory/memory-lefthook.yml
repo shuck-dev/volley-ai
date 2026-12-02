@@ -1,6 +1,5 @@
 # Template: copy to the memory repo root as lefthook.yml and run `lefthook install` once.
 # Remove any existing .git/hooks/pre-commit first.
-# The lint script defaults to the memory repo, so no hardcoded path is needed here.
 no_auto_install: true
 
 output:

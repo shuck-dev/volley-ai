@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Fails when a parent: slug in the corpus has no matching .md file.
-# --tree renders the forest instead.
+# Fails when a parent: slug in the corpus has no matching .md file; --tree renders the forest.
 # parent: may sit at the top level or under metadata:, at any indent.
 
 set -euo pipefail

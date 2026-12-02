@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Emits MEMORY.md's CROWN: one line per trunk_ file, slug + gist.
 # Plain parentless nodes are NOT trunks and do NOT appear.
-# Exits 2 when the output would pass --budget chars (default 10000).
 
 set -euo pipefail
 
