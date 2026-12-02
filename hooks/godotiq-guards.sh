@@ -1,9 +1,5 @@
 #!/usr/bin/env bash
-# GodotIQ dot-directory guard, ported from godotiq-guards.js (OpenCode plugin).
-# PreToolUse matching tool name prefix mcp__godotiq__.
-# Blocks any call whose path argument touches a hidden (dot-prefixed) directory segment.
-# The arguments read are path, file, scene and expected_scene.
-# Fail open: unparseable input or a non-godotiq tool allows.
+# Blocks GodotIQ calls whose path arguments touch a hidden (dot-prefixed) directory.
 
 set -uo pipefail
 

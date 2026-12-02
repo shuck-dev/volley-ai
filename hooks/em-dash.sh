@@ -1,20 +1,6 @@
 #!/usr/bin/env bash
-# Em-dash / spaced-hyphen prose guard, ported from em-dash.js (OpenCode plugin).
-# That was itself ported from em-dash-pre-tool.sh.
-# Bans U+2014 and the spaced-hyphen connector ( word - word ) on every prose surface.
-# Per feedback_no_em_dashes.
-#
-# Scanning rules, mirroring the JS:
-#   - Bash: scans ONLY commands that write prose to a permanent surface.
-#     Those are a commit message, a PR create/edit, or a redirect into a text file.
-#     A command can legitimately CONTAIN an em dash as a search pattern.
-#     Other redirects and heredocs get only the em-dash check.
-#     Bash flags legitimately contain hyphens.
-#   - Edit: scan only the written side (new_string), never old_string.
-#   - Write: scan content.
-#   - Linear MCP tools (mcp__linear__save_*): scan body/description/title in full.
-#
-# Fail open: unparseable input or an unhandled tool/field always allows.
+# Bans U+2014 and the spaced-hyphen connector on prose surfaces.
+# Bash is scanned only when it writes prose, since a search pattern may contain a dash.
 
 set -uo pipefail
 

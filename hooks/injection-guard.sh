@@ -1,16 +1,5 @@
 #!/usr/bin/env bash
-# Untrusted-content guard, ported from injection-guard.js (OpenCode plugin).
-# That was itself ported from injection_guard.sh, the original Claude PostToolUse hook.
-# It runs on WebSearch and WebFetch.
-# It injects a standing untrusted-content directive as additionalContext for the model.
-# A per-invocation nonce and structural injection-pattern warnings go with it.
-# The model sees it ahead of the tool's own result text.
-#
-# Claude Code PostToolUse hooks cannot mutate tool_response content directly.
-# hookSpecificOutput.additionalContext is fed to the model alongside the tool result.
-# That has the same effect as the OpenCode tool.execute.after prepend.
-# The model reads it as a directive before trusting the content.
-#
+# PostToolUse hooks cannot rewrite a result, so the directive goes in additionalContext.
 # Always succeeds: a broken guard must not surface as a broken tool call.
 
 set -uo pipefail

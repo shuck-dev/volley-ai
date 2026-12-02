@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Stop hook: a feat, fix, refactor or perf PR this session opened needs a reviewer.
-# At least one reviewer agent must go out for it after it opened.
-# It blocks the stop once per PR, so a deliberate "needs none" is not asked again.
-# Other title types pass: boilerplate is Josh's to review and merge.
-#
-# It sees a reviewer going out, not the battle finishing.
+# Blocks the stop once per PR when a logic PR opened this session has no reviewer out.
 # It cannot see a PR that a minion opened.
-# Fail open: unparseable input never blocks.
 
 set -uo pipefail
 

@@ -1,12 +1,6 @@
 #!/usr/bin/env bash
-# Review-verdict guard, ported from review-verdict-guard.js (OpenCode plugin).
-# Blocks agents from posting verdict bodies to the PR conversation tab.
-# That is the self-approval trap: a verdict belongs in inline diff-line comments.
-#
-# Case 1: gh pr review --comment --body <non-empty>.
-# Case 2: gh api path matching pulls/.../reviews with -f body= but no -f comments=.
-#
-# Fail open: unparseable input or an unhandled tool never blocks.
+# Keeps verdict bodies off the PR conversation tab, the self-approval trap.
+# A verdict belongs in inline diff-line comments.
 
 set -uo pipefail
 

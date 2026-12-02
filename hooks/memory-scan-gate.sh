@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
-# Blocks creating a NEW memory node unless the forest was scanned in the last 15 minutes.
-# scripts/memory/scan.sh stamps the scan.
+# Blocks creating a NEW memory node unless scan.sh ran in the last 15 minutes.
 # Edits to existing nodes pass: extending a node is what a scan should lead to.
-# Per feedback_dedupe_before_new_memory and the reconcile skill.
-#
-# Fail open: unparseable input, other tools, or paths outside the banks allow.
 
 set -uo pipefail
 

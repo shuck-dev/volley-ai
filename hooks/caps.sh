@@ -1,18 +1,6 @@
 #!/usr/bin/env bash
-# Output-length caps, ported from caps.js (OpenCode plugin).
-# That was itself ported from the four *-body-cap Claude hooks.
-# Denies when THIS call sets a field longer than its cap.
+# Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
 # State-only saves (field absent) pass.
-# Fail open on unparseable input.
-#
-#   - linear-issue-body-cap: mcp__linear__save_issue, description > 600.
-#   - linear-comment-body-cap: mcp__linear__save_comment, body > 300.
-#   - synthesis-body-cap: Bash, gh ... bot-review.yml, -f body= > 300.
-#   - reviewer-inline-comment-cap: Bash, any "body":"..." > 300.
-#     It reads gh api POSTs to pulls/.../{reviews,comments}.
-#
-# Claude's MCP tool names are fully qualified (mcp__linear__save_issue and the like).
-# So no loose regex matching is needed here.
 
 set -uo pipefail
 
