@@ -1,21 +1,7 @@
 #!/usr/bin/env bash
-# Emits MEMORY.md's CROWN: one line per trunk root, slug + gist.
-#
-# A trunk is any .md file whose basename starts with `trunk_`.
-# Plain parentless nodes are NOT trunks and do NOT appear in the crown.
-#
-# Output (one line per trunk, sorted by filename slug):
-#
-#   <slug>  <gist>
-#
-# Cap: total output must stay under --budget chars (default 10000).
-# Exits 2 with a truncation notice on stderr when the cap would be exceeded.
-#
-# Usage:
-#
-#   generate-roots.sh [MEMORY_DIR] [--budget N]
-#
-# MEMORY_DIR defaults to ~/.claude/projects/-home-josh-gamedev-volley/memory
+# Emits MEMORY.md's CROWN: one line per trunk_ file, slug + gist.
+# Plain parentless nodes are NOT trunks and do NOT appear.
+# Exits 2 when the output would pass --budget chars (default 10000).
 
 set -euo pipefail
 

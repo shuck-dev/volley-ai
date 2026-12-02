@@ -1,19 +1,7 @@
 #!/usr/bin/env bash
-# Validates parent: frontmatter edges in the memory corpus.
-# Optionally renders the forest as a tree.
-#
-# Every parent: value must resolve to an existing .md file whose basename matches the slug.
-# Exits non-zero when any dangling parent is found.
-#
-# Usage:
-#
-#   - lint-graph-edges.sh [MEMORY_DIR] validates (default).
-#   - lint-graph-edges.sh --tree|tree [DIR] renders the forest.
-#
-# parent: may sit at the top level of the frontmatter or nested under metadata:.
-# Any indentation is read.
-# MEMORY_DIR defaults to ~/.claude/projects/-home-josh-gamedev-volley/memory.
-# So the hook runs with no arguments.
+# Fails when a parent: slug in the corpus has no matching .md file.
+# --tree renders the forest instead.
+# parent: may sit at the top level or under metadata:, at any indent.
 
 set -euo pipefail
 

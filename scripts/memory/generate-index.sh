@@ -1,25 +1,6 @@
 #!/usr/bin/env bash
-# Given ONE topic node slug, emits its index body.
-# That is a description line, then each direct child with a one-line gist.
-# Children are derived from the parent: edges that name it.
-#
-# A topic is any node with at least one child.
-# A child is a node whose parent: frontmatter names this slug.
-# Leaves have no children and are not touched.
-#
-# Output (written to stdout):
-#
-#   <description of the topic node>
-#
-#   Children:
-#   - <child-slug>: <gist>
-#   ...
-#
-# Usage:
-#
-#   generate-index.sh <slug> [MEMORY_DIR]
-#
-# MEMORY_DIR defaults to ~/.claude/projects/-home-josh-gamedev-volley/memory
+# Emits one topic node's index body: its description, then a gist per direct child.
+# Children are the nodes whose parent: names this slug.
 
 set -euo pipefail
 

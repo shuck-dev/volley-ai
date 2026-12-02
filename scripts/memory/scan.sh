@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Scan the memory forest for an existing rule before writing a new one.
-# Greps node names, descriptions and bodies for each keyword.
-# Then stamps the scan so the memory-scan-gate hook lets a new node be created.
-#
-# Usage: scan.sh KEYWORD [KEYWORD...]
+# The stamp lets the memory-scan-gate hook allow a new node.
 
 set -uo pipefail
 
