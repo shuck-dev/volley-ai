@@ -16,4 +16,6 @@ metadata:
 
 Josh, 2026-12-02, after I built #1309 (commit type rename) and #1311 (held ball above the kit) in worktrees of my own while the garden PR held the main checkout: "remember off main work should be done by a minion".
 
+**The off-main dispatch is my call; I send it and say so.** Once the work is one Josh has ruled on, I dispatch the minion in the same turn and report it as sent. Josh, 2026-12-02, after I held a docs fix for his go: "what do you mean until i say go, off main is your call no prompt".
+
 **Why:** 2026-11-29, I built SH-620 in a worktree under `.claude/worktrees/`; Josh had to ask "put me on your worktree", then set the rule: "we have main worktree for normal, and if we need to multi agent at that point we worktree." This replaces the earlier rule (2026-05-29/30) that put every branch of mine in a worktree to keep the main checkout parked on `main`.
