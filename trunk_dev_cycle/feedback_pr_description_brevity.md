@@ -27,8 +27,8 @@ Cut:
 - Restatements of the commit message.
 
 **Good:**
-> * Swapped the release workflow to Linux only; macOS and Windows ship through their own channels.
-> * Manual step: mark the `html5-preview` upload "play in browser" on itch once.
+> - Swapped the release workflow to Linux only; macOS and Windows ship through their own channels.
+> - Manual step: mark the `html5-preview` upload "play in browser" on itch once.
 
 **Bad:**
 > This challenge addresses the issue where the preview deploy workflow was overwriting release builds on itch. After discussion in the session, we identified that the cleanest approach would be to... (three more paragraphs).
