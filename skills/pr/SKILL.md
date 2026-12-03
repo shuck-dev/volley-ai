@@ -21,7 +21,7 @@ References: the branch name carries the GitHub `#N`. That does not link the PR i
 
 ## Linking the PR to its Linear issue
 
-Link it straight after `gh pr create`, every time, through the Linear API, not the Linear MCP (the MCP cannot set the link kind). Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
+Link it straight after `gh pr create`, every time, through the Linear API, which sets the link kind. Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
 
 ```
 curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "Authorization: $LINEAR_API_KEY" \
@@ -31,14 +31,14 @@ curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "A
 The Shuck team's automations move a linked issue on PR state: draft open to Dispatched, marked ready to Challenged, merged to Completed. The link kind (`GitLinkKind`, matching the UI picker) decides which of those fire:
 
 - `closes` ("Resolves"): the PR that finishes the issue. A single-PR issue's PR, or the main PR of several (the one whose merge completes the work). Its merge moves the issue to Completed.
-- `contributes` ("Contributes to"): every other PR of a multi-PR issue. It drives the open and ready moves, but its merge completes nothing, even when it is the last to merge.
-- `links` ("Related to"): reference only, no status automation.
+- `contributes` ("Contributes to"): every other PR of a multi-PR issue. It drives the open and ready moves; completing the issue stays with the `closes` PR.
+- `links` ("Related to"): a reference; the issue's status stays where it is.
 
-Every multi-PR issue needs exactly one `closes`; with all of them `contributes`, the issue never completes (SH-560 sat in Challenged after both its PRs merged). When the closing PR was opened as `contributes`, run the same mutation with `linkKind: closes` before it merges: the status moves on the merge event, so a link changed after the merge moves nothing, and the issue then goes to Completed by hand.
+Every multi-PR issue carries exactly one `closes`: the PR whose merge finishes the work. When that PR was opened as `contributes`, run the same mutation with `linkKind: closes` while it is still open, since the status moves on the merge event itself. An issue whose finishing PR already merged goes to Completed by hand. Why: SH-560's two PRs both merged as `contributes` and the issue stayed in Challenged.
 
-Read the link back to confirm its kind (`attachments { nodes { url metadata } }` on the issue; `metadata.linkKind`). Do not assume the PR moved the issue.
+Read the link back to confirm its kind (`attachments { nodes { url metadata } }` on the issue; `metadata.linkKind`), and read the issue's state after a merge to confirm it moved.
 
-Links accumulate as the record of related work; do not prune them. A closed or superseded PR stays attached. `attachmentDelete` is for a genuinely mistaken link only.
+Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
 
 Aliases: spell out Josh's zsh aliases on every public surface (body, commit, repo docs): `./.ci/run_gut.sh` not `ggut`, `git checkout -b` not `gcb`. A contributor or CI runner does not have them.
 

@@ -18,6 +18,8 @@ They have drifted before (differing node counts, nodes present on one side only)
 seems missing, check volley-ai before concluding it was never written.
 See [[feedback_rule_reconciliation]].
 
+The boot runs on the first message of every session, whatever its size: a quick code question gets its answer right after the boot, carried by it. (2026-12-03: I answered a soul question and three Linear turns before booting, and wrote negatively framed rules the boot would have caught.)
+
 First, render the forest. Run this and read the WHOLE output, never tail or head or grep it (a truncated
 tree is presence, not reading; the full render is the point):
 
