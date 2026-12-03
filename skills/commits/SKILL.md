@@ -36,18 +36,7 @@ For breaking changes (save wipes, API renames, workflow-input shifts), use `feat
 
 Why the branch is the number's only home: a closing verb in a body (`closes`/`fixes`/`resolves #N`) hands GitHub the issue-close on merge, which carries the linked Linear issue to Closed against the manual-merge intent. Keeping every number in the branch makes that form one nobody reaches for. See [`designs/ai/lane-semantics.md`](../../../designs/ai/lane-semantics.md).
 
-**Linear transitions: the Shuck team PR automations move the issue on PR state** (draft open to Dispatched, marked-ready to Challenged, no action on merge so Completed is manual). BUT those automations only fire on a PR that Linear has *linked* to the issue, and Linear forms that link by finding a Linear ID (`SH-N`) in the branch name, PR title, or PR body. A fully GitHub-facing PR with no `SH-N` anywhere is unlinked, so it drives no transition.
-
-The reconciliation, while branches stay GitHub-facing: link the PR yourself. The MCP Linear tools do not expose attachment linking, but the raw GraphQL API does. Script it with `$LINEAR_API_KEY` against `https://api.linear.app/graphql` using `attachmentLinkGitHubPR` with `issueId`, `url`, and a `linkKind` (the `GitLinkKind` enum). `attachmentDelete` drops a link. Do not put `SH-N` on an open surface to get the link. Confirm the link landed with a Linear read; do not assume the PR moved the issue.
-
-**`linkKind` is the relationship, and it is what handles multi-PR.** The enum (matching the UI picker):
-- `closes` ("Resolves"), the PR resolves the issue on merge. Use for a single-PR issue.
-- `contributes` ("Contributes to"), one of several PRs; moves the issue but does not solo-resolve. **Use this for every PR on a multi-PR issue.**
-- `links` ("Related to"), reference only, no status automation.
-
-**Links accumulate; they are the record of related work. Do not prune them.** Every PR that touched an issue stays attached, including closed and superseded ones; that trail is the point. The transition is governed by the `linkKind` (relationship), not by which attachments are present, so a closed PR linked as `contributes` does not need removing. `attachmentDelete` is for a genuinely mistaken link, not for tidying history. The merge automation is an AND across `contributes` PRs (the issue reaches the terminal state when the final one merges), so `contributes` (not `closes`) is what keeps one early merge from completing a multi-PR issue.
-
-Note for the Shuck team specifically: merge is set to no-action, so no `linkKind` completes an issue on merge today (Completed is always manual). The `closes` / `contributes` distinction still matters if that mapping is ever turned on, and `links` vs the others still controls whether the open / ready automations fire at all.
+**Linear transitions: the Shuck team PR automations move the issue on PR state** (draft open to Dispatched, marked-ready to Challenged, merged to Completed). BUT those automations only fire on a PR that Linear has *linked* to the issue, and Linear forms that link by finding a Linear ID (`SH-N`) in the branch name, PR title, or PR body. A fully GitHub-facing PR with no `SH-N` anywhere is unlinked, so it drives no transition. Do not put `SH-N` on an open surface to get the link: link the PR through the Linear API instead, with the link kind the `pr` skill sets out (Linking the PR to its Linear issue).
 
 ## Branch discipline
 
@@ -74,14 +63,7 @@ Don't background `ggut` to a poll-loop watching a file you didn't write. Run it 
 
 Push the branch with `-u` on first push. **Open the challenge as a draft** (`gh pr create --draft`); every challenge opens draft and stays draft. Josh flips it ready when he is choosing to merge; the dispatcher never marks it ready, not even on a clean battle. Draft does not block review: the spot-check and a full reviewer battle run on the draft exactly as on any challenge; ready is only the merge gate, not a review gate. After `gh pr create`, do not enable auto-merge.
 
-**Link the PR to its Linear issue right after `gh pr create`, every time.** The branch carries only the GitHub number, so Linear does not link the PR by itself. Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
-
-```
-curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "Authorization: $LINEAR_API_KEY" \
-  --data '{"query":"mutation { attachmentLinkGitHubPR(issueId: \"<uuid>\", url: \"<pr url>\", linkKind: closes) { success } }"}'
-```
-
-Use `closes` for a single-PR issue, `contributes` for one PR of several (see Issue references above). Read the issue back to confirm the PR is attached. A link added after the PR opens does not move the issue's status; say so rather than claiming it moved. The `gh` command names stay literal; the noun for the work in flight is "challenge."
+**Link the PR to its Linear issue right after `gh pr create`, every time,** through the Linear API: the `pr` skill (Linking the PR to its Linear issue) has the command and the link kind. The `gh` command names stay literal; the noun for the work in flight is "challenge."
 
 Do not merge yourself, and do not flip ready yourself. Both the ready-flip and the merge are Josh's by hand.
 
