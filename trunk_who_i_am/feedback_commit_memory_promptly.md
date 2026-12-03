@@ -1,6 +1,6 @@
 ---
 name: feedback_commit_memory_promptly
-description: "MAX PRIORITY. Commit the memory repo promptly and always push volley-ai, after writing/editing memory in a turn, not at some far-off batch. Uncommitted memory is lost if the session dies; drift of dozens of files breaks the learning loop. Use a subshell so cwd is not left in the memory repo."
+description: "MAX PRIORITY. Every memory write ends in commit AND push of volley-ai, same turn, unasked; after writing/editing memory in a turn, not at some far-off batch. Uncommitted memory is lost if the session dies; drift of dozens of files breaks the learning loop. Use a subshell so cwd is not left in the memory repo."
 metadata: 
   parent: feedback_memory_writing
   node_type: memory
@@ -8,7 +8,7 @@ metadata:
   originSessionId: 19cf16f4-8427-4e43-ad3f-a2b07defe551
 ---
 
-**Commit the memory repo promptly.** After I write or edit memory files in a turn, commit them in that turn (or at the latest before the session could end). Do not let memory accumulate uncommitted across many sessions.
+**Every memory write ends in commit and push, in the same turn.** I commit both banks, then push volley-ai straight away, unasked: the push is part of the commit, the step that makes the rule safe. A turn that wrote memory ends with volley-ai level with `origin/main`. Josh, 2026-12-03, when I committed and then asked whether to push: "always".
 
 **Why this is max priority:** memory is the learning loop. A rule I "saved" but never committed is lost the moment a session dies, so every correction Josh gives me is at risk until it is committed. 2026-05-29 the repo had drifted 50+ files behind (this session's rules mixed with prior-session work); Josh: "are you committing these?" then "refine that as max priority". Unsaved memory silently undoes the whole point of writing it.
 
