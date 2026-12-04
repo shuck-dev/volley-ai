@@ -1,21 +1,36 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a bullet list of up to five, no changelog, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
 
-Explain the change to a reviewer who was not in the conversation. Justify the work; do not recite the diff.
+Tell a reviewer who was not in the conversation what changed, in as few words as they can scan.
 
 Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no `(draft)` or `[WIP]` (GitHub tracks PR state). `docs: per-limb equip design`, not `docs(sh-404): per-limb equip design (draft)`.
 
-The body is a bullet list, one sentence each: a single bullet for a really small PR, up to five otherwise. It covers what the PR does, why (only if non-obvious from the issue title), any manual follow-up or risk (only if present). No paragraphs, no subsections. Then stop.
+The body is a one-line summary of the change, then up to five short bullets, each naming one change as the reviewer would see it in the game or the codebase. A really small PR is the summary alone. A reason rides in a bullet when it fits in a few words; a longer one goes in the summary, the commit or the code. A manual follow-up or risk gets its own bullet when there is one.
+
+When the work turned up something Josh would find interesting, a `Notes:` list closes the body: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
+
+```
+Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
+
+- Each event was made to arrive once, in window space.
+- GUT's output panel was hidden during drag tests so it could not take the press.
+- The Kit tests gained checks on the grab and the denied release.
+- The purchase test's drift bound was tied to the ball's own speed.
+
+Notes:
+- The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
+- GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
+```
 
 The deeper rationale (rejected alternatives, full reasoning) goes in the committed doc or the code, not the body. Detail flows to the most durable surface: commit subject, then body, then doc/code. When a PR ships a design or spike doc, the body points at it. Test each sentence: explaining the change (keep) or relitigating the decision (cut, it belongs in the doc)?
 
-Cut: session history, rationale duplicating the issue AC, meta-commentary, a `## Test plan` or any verification checklist (the Ride covers it), a bullet that walks the diff (counts, file paths, every exemption).
+Cut: session history, rationale duplicating the issue AC, meta-commentary, a `## Test plan` or any verification checklist (the Ride covers it), file paths, counts, and lists of every item a change touched.
 
-Tone: professional prose, complete sentences, past tense. No casual phrasing or fragments, no em dashes (use colons/commas), no AI-register words ("delve", "leverage", "robust"), no scope understatement ("small game").
+Tone: plain, short, professional sentences in the past tense, since the body reports work done. No casual phrasing, no em dashes (use colons/commas), no AI-register words ("delve", "leverage", "robust"), no scope understatement ("small game").
 
 References: the branch name carries the GitHub `#N`. That does not link the PR in Linear; link it by hand straight after `gh pr create` (see Linking below). Public surfaces use GitHub IDs; Linear IDs live on Linear (`feedback_public_surfaces_use_github_ids`). Why the branch is the number's only home: a `closes #N` verb hands GitHub the issue-close on merge, carrying the Linear issue to Closed against the manual-merge intent, and keeping every number in the branch makes that form one nobody reaches for.
 

@@ -3,34 +3,30 @@ metadata:
   node_type: memory
 name: Keep challenge descriptions as short as possible
 parent: feedback_branches_and_prs
-description: Challenge bodies are a bullet list of up to five, never a paragraph: one sentence of what, one of why (only if non-obvious), plus any real risks. No session history or narrative padding.
+description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words."
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 ---
-metadata:
-Earlier feedback said challenge descriptions are narrative, not a changelog of files. That's still true, but "narrative" was over-indexed in practice: bodies grew to three paragraphs with session context, self-justification, and meta-commentary on why the rule was being added. Josh wants the same info in a fraction of the words.
 
-**Why:** Josh reads every challenge. Long bodies waste his time on content he can infer from the issue or the diff. Every extra paragraph buries the load-bearing claim.
+I write a challenge body so Josh sees at a glance what changed. It has three parts:
 
-**How to apply:**
+- **A one-line summary** of the change.
+- **Up to five short bullets**, each naming one change as he would see it in the game or the codebase, in the past tense because the body reports work done. A reason rides in the bullet only when it fits in a few words; a longer one goes in the summary, the commit or the code. A follow-up or risk gets its own bullet when there is one. A really small PR is the summary alone.
+- **An optional `Notes:` list**, only when the work turned up something he would find interesting: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
 
-Write a bullet list, one sentence each (a single bullet for a really small PR, up to five otherwise), and no paragraphs (Josh, 2026-12-02: "remove the short para part no ambiguity", after a minion's one paragraph ran to five lines). Include:
-- **What the challenge does**; one sentence.
-- **Why**; only if non-obvious from the issue title.
-- **Manual follow-up or risk**; only if present.
+```
+Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
 
-Cut:
-- Session history ("this came up three times today").
-- Rationale that duplicates the issue AC.
-- Meta-commentary on why the rule is being added.
-- "Test plan" sections (already forbidden by earlier feedback, worth restating).
-- Restatements of the commit message.
+- Each event was made to arrive once, in window space.
+- GUT's output panel was hidden during drag tests so it could not take the press.
+- The Kit tests gained checks on the grab and the denied release.
+- The purchase test's drift bound was tied to the ball's own speed.
 
-**Good:**
-> - Swapped the release workflow to Linux only; macOS and Windows ship through their own channels.
-> - Manual step: mark the `html5-preview` upload "play in browser" on itch once.
+Notes:
+- The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
+- GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
+```
 
-**Bad:**
-> This challenge addresses the issue where the preview deploy workflow was overwriting release builds on itch. After discussion in the session, we identified that the cleanest approach would be to... (three more paragraphs).
+**Why:** Josh reads every challenge, and he reads it to see what actually changed. A body that walks the diff one bullet per commit, or argues the why in every bullet, makes him dig for the change. Josh, 2026-12-04: "there should be a very short summary and the bullets should be concise and easy to read to see what actually changed and why, why does not go in the bullet unless really short", and on Notes, "optionally raise any further input like an engine bug with reference or specific design decision that might be interesting to me". When I then put Notes on all three PRs: "i said optionally". On tense: "should be past still as it is about doing".
 
-Same information, one third the length. Go with shorter.
+The full shape, with cuts and linking, lives in the `pr` skill.
