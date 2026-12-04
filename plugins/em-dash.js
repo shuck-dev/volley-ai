@@ -26,9 +26,9 @@ const CODE_REDIRECT = />>?\s*[^\s]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<</
 const CODE_FILE = /\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|uid|py|js|ts|awk|toml|ini)$/i
 
 const EM_REASON =
-  "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+  "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, period, or parentheses, then retry."
 const HYPHEN_REASON =
-  "Spaced-hyphen prose connector detected. A hyphen used as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+  "Spaced-hyphen prose connector detected. A hyphen used as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, period, or parentheses, then retry."
 
 function isCodeFile(path) {
   return CODE_FILE.test(path)

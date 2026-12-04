@@ -34,14 +34,14 @@ check_scan() {
   local skip_hyphen_check="${2:-}"
   [ -n "$scan" ] || return 0
   if printf '%s' "$scan" | grep -qF "$EM"; then
-    deny "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+    deny "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, period, or parentheses, then retry."
   fi
   if [ -n "$skip_hyphen_check" ]; then
     return 0
   fi
   # Spaced-hyphen prose connector: [^ ] - (?!>)[^ ]  i.e. "word - word" but not "word ->word"
   if printf '%s' "$scan" | strip_quoted_bullets | grep -qE '[^ ] - [^>][^ ]|[^ ] - $'; then
-    deny "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+    deny "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, period, or parentheses, then retry."
   fi
 }
 
