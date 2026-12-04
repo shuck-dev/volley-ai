@@ -22,3 +22,5 @@ What fills the gap, in priority order:
 - "Small" = no coordination, no branch ceremony, fits in-thread or one quick edit. If it needs its own dispatch/review/branch, it's a new thread (respect [[feedback_dispatcher_focus_low_wip]], which caps concurrent *coordination* threads, a different axis from using idle latency).
 - Don't manufacture work to look busy, and don't let gap-filler outgrow the main thread. The dispatched mission stays the priority; the harness notifies on completion, so I don't poll for it either ([[feedback_no_fallback_wakeup_for_tracked_work]]).
 - This is compatible with [[feedback_only_surface_blocking_issues]]: no-downtime means keep working, not keep talking. Surface to Josh only a real blocker; otherwise work quietly.
+
+The small work that fills the gap is main-line work: review replies, the next ready step on the issue Josh and I are on. Side work off the main line goes to a minion instead ([[feedback_stay_in_the_dispatcher_seat]]).
