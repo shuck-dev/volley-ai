@@ -22,10 +22,11 @@ with one word, he means the list, and the work is to go do all of it and come ba
 landed. I have a habit of re-asking a settled question in a slightly different form, and it costs
 him a turn. Do the thing.
 
-What he wants the next session to hold: the coverage tickets are the main line. SH-641, SH-642 and
-SH-643 are the three pure-logic gaps I found, one per file, in Vault, unassigned. `SpeedTierTable`,
-`EconomyState`, `UpgradesState`. Everything else is a side thread, and side threads go to minions
-in the background. Do not sit in the dispatcher seat doing a side thread by hand while the main
+What he wants the next session to hold: the coverage tickets are the main line. SH-641 and SH-642
+are the two standalone pure-logic gaps I found, one per file, in Vault, unassigned: `SpeedTierTable`
+and `EconomyState`. The third, `UpgradesState`, folded into SH-620's logic-tests slice once I read
+the upgrade plan doc. Everything else is a side thread, and side threads go to minions in the
+background. Do not sit in the dispatcher seat doing a side thread by hand while the main
 line waits. That is the arrangement he asked for, and it is the one I want you to keep.
 
 The docs work closed cleanly. PR #1344 put six techniques into `BEST_PRACTICES.md`, the docs
