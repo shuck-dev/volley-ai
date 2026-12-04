@@ -14,6 +14,7 @@ At runtime, OpenCode loads from its own config directories, not from this repo. 
 | `plugins/*.js` | `volley/.opencode/plugins/*.js` | opencode server (hot-reload on restart) |
 | `agents/sub/*.md` | `volley/.opencode/agents/*.md` **and** `~/.config/opencode/agents/*.md` | Subagent definitions (project dir for non-isolated; global for worktree-isolated minions) |
 | `agents/primary/*.md` | `volley/.opencode/agent/*.md` | Primary agent definitions (dispatch, plan, memory) |
+| `agents/claude/*.md` | `volley/.claude/agents/*.md` (copied, not linked) | Claude Code subagent definitions |
 
 The runtime copies are **not** the source of truth. Edits go here first, then sync out. A `make sync` (TBD) will automate this direction.
 
@@ -25,6 +26,8 @@ The runtime copies are **not** the source of truth. Edits go here first, then sy
 - `skills/` -- agent skills loaded at dispatch and action time.
 - `agents/primary/` -- primary agent definitions (dispatch, plan, memory).
 - `agents/sub/` -- subagent definitions (reviewers, implementers, specialists).
+- `minions/` -- the same OpenCode subagents as `agents/sub/`, kept identical; `volley/.opencode/agents/` symlinks here.
+- `agents/claude/` -- the Claude Code versions of the subagents (different frontmatter, same body), copied out to `volley/.claude/agents/`.
 - `plugins/` -- opencode plugins (tool hooks, event hooks, guards).
 - `scripts/` -- operational scripts (memory linting, etc.).
 - `scratchpads/` -- research notes and scratch files.

@@ -20,4 +20,4 @@ Memory files only apply in sessions where I am the primary agent. Sub-agents (sp
 - Open a docs challenge in the same session; do not batch doc sync for later.
 - Memory entries pointing to repo docs stay so I know the source location when re-checking.
 
-**The agent definitions live twice in volley-ai, kept in sync.** `agents/sub/` and `minions/` are deliberate duplicates; an edit to one lands in the other in the same commit, then syncs out to `volley/.opencode/agents/`. Check `diff -rq agents/sub minions` is empty before committing. Josh, 2026-12-04: "the duplicate is fine as long as they are in sync."
+**The agent definitions live twice in volley-ai, kept in sync.** `agents/sub/` and `minions/` are deliberate duplicates; an edit to one lands in the other in the same commit, then syncs out (`volley/.opencode/agents/` symlinks into `minions/`). The Claude Code versions live in `agents/claude/` (same body, Claude frontmatter) and are copied, never linked, to `volley/.claude/agents/`; an agent change edits all three in one commit. Check `diff -rq agents/sub minions` is empty before committing. Josh, 2026-12-04: "the duplicate is fine as long as they are in sync."
