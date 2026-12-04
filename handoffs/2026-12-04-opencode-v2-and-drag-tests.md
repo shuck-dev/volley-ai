@@ -32,7 +32,7 @@ Grouping phase, after #1330 merges: move the integration tests into proper per-d
 - `deepseek-v4-flash` is a stale model id; the live one is `deepseek-flash`. Renamed in the OpenCode config and in all 42 subagent and minion definitions. Primary agents stay on `deepseek-v4-pro`.
 - Linear and context7 MCP were Claude-only; both are now in `~/.config/opencode/opencode.json` under `mcp.servers`.
 - The three guard hooks that had no OpenCode plugin (`pr-skill-gate`, `memory-scan-gate`, `battle-check`) are ported. `battle-check` is a best-effort port (observes create and dispatch on the tool hooks rather than the transcript) and needs a live-session check before trusting it.
-- The em-dash guard treats JS subtraction as a prose hyphen and blocks writes containing it. Worked around in the new plugins; a possible fix is to scope the write scan to prose extensions.
+- The em-dash plugin had drifted from `em-dash.sh`: it dropped the bash spaced-hyphen check and the code-file and code-span skips. Realigned, and the shell test suite ported to `plugins/tests/em-dash.test.js` (22 cases, green). The other ported gates (`git-guards`, `pr-skill-gate`, `battle-check`) still have no plugin test, though the shell side has `hooks/tests/` for each.
 
 ## In flight / uncommitted
 
