@@ -1,19 +1,22 @@
 ---
 name: code-style
-description: Pre-push checklist for implementer and reviewer agents. CODE_STYLE.md (in the volley repo) is the source of truth for the core conventions; this skill adds the rules that live outside it. Skim before declaring done.
+description: Pre-push checklist for implementer and reviewer agents. CODE_STYLE.md and BEST_PRACTICES.md (in the volley repo) are the source of truth for the core conventions; this skill adds the rules that live outside them. Skim before declaring done.
 ---
 
 # Code style
 
-Read `CODE_STYLE.md` at the root of the volley repo first. It is the source of
-truth, with an "All code" section that holds in every language and a "GDScript" one: blank line before every `if`, `@export` over `@onready` for child
-nodes, full-word names, descriptive variable names, one-line WHY-only comments,
-and tunables-live-in-data (`Resource` subclass once a cluster forms). Do not
+Read `CODE_STYLE.md` and `BEST_PRACTICES.md` at the root of the volley repo
+first. They are the source of truth, each with an "All code" section that holds
+in every language and a "GDScript" one. `CODE_STYLE.md` covers how code reads:
+blank line before every `if`, full-word names, descriptive variable names,
+one-line WHY-only comments, method order. `BEST_PRACTICES.md` covers how code is
+built: `@export` over `@onready` for child nodes, tunables-live-in-data
+(`Resource` subclass once a cluster forms), no singleton groups. Do not
 duplicate those rules here, with one deliberate exception: full words, restated
-below because it is the one agents break most. If this skill and CODE_STYLE.md
-ever disagree, CODE_STYLE.md wins and this skill needs fixing.
+below because it is the one agents break most. If this skill and either file
+ever disagree, the file wins and this skill needs fixing.
 
-This skill covers what CODE_STYLE.md does not, and reinforces the one rule agents break most.
+This skill covers what those files do not, and reinforces the one rule agents break most.
 
 ## Full words, no abbreviations
 
