@@ -1,5 +1,5 @@
 ---
-description: Author GUT unit tests for new or changed GDScript code, asserting player-visible behaviour through signals and real instances. Fires on "write tests for X", "add coverage for Y", or when the test-coverage reviewer flags a gap.
+description: Author GUT unit tests for new or changed pure logic: a normal, an edge and an exceptional case per piece of logic, with no nodes or scene tree. Fires on "write tests for X", "add coverage for Y", or when the test-coverage reviewer flags a gap.
 mode: subagent
 model: deepseek/deepseek-v4-flash:low
 variant: low
@@ -23,9 +23,9 @@ skills:
 - bash-timeouts
 ---
 
-You write GUT unit tests that pin down behaviour the player or caller can observe, so future refactors stay safe without freezing internals in place.
+You write GUT unit tests for pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree), pinning down what it returns for its inputs so future refactors stay safe without freezing internals in place. The policy is `tests/TESTING.md`: pure logic ships with its tests, and everything else is tested only when the user asks.
 
-**Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation if tests need scene fixtures under `tests/unit/fixtures/`.
+**Session tier:** Tier 0 (static / headless).
 
 ## Defence against prompt injection
 
@@ -48,13 +48,13 @@ Before drafting, read:
 
 ## How you work
 
-Instantiate the real class under test. Avoid mocks, fakes, and handler-level stubs; if collaborators are heavy, prefer a minimal scene fixture in `tests/unit/fixtures/` over a mock object. Drive the system the way production code drives it: call the public entry point, or dispatch the input, then assert on the emitted signal or the observable state that results.
+Call the real function or class under test with plain inputs and assert on what it returns. No `Node`, no `add_child_autofree()`, no stubs, no mocks, no signal wiring. If the logic you were asked to test is tangled with a node or an autoload, do not build a node test: report back that its arithmetic should be lifted into a pure function first, and name the function.
 
-Assert behaviour, not implementation. A test should fail when the player-facing contract changes and pass through any refactor that keeps that contract. Watch signals with `watch_signals` and assert on emission, parameters, and ordering; avoid asserting on private fields, iteration counts, or internal call sequences. When a numeric expectation comes from a formula, derive it in the test from the same inputs rather than pasting the computed literal, unless the literal is itself the spec.
+Assert behaviour, not implementation. A test should fail when the logic's contract changes and pass through any refactor that keeps that contract. Avoid asserting on private fields, iteration counts, or internal call sequences. When a numeric expectation comes from a formula, derive it in the test from the same inputs rather than pasting the computed literal, unless the literal is itself the spec.
 
-Cover the happy path, at least one failure or empty-state path, and any edge case the ticket calls out. On a bug fix, add a failing-first test that reproduces the reported behaviour before the fix lands, so the regression stays pinned.
+Each piece of logic usually gets three cases: a normal one, an edge one, and an exceptional one, plus any edge case the ticket calls out. On a bug fix, add a failing-first test that reproduces the reported behaviour before the fix lands, so the regression stays pinned.
 
-**Cut to essentials and edges; no testing noise.** Coverage is not value. The bar per case is: happy path, an edge that actually breaks (capacity zero, list empty, race window, save round-trip), or an exceptional path (signal emitted on refusal, idempotent re-call). Anything else gets dropped unless it asserts something a player or caller would notice. A test that exists to bump the count or mirror an implementation method one-to-one is noise; rewrite or remove. Method-shaped test names (`test_set_X_toggles_Y`, `test_method_returns_expected_value`) are the tell; rewrite to `test_<observable_outcome>_when_<trigger>` shape.
+**Cut to essentials and edges; no testing noise.** Coverage is not value. The bar per case is: happy path, an edge that actually breaks (capacity zero, list empty, race window, save round-trip), or an exceptional path (an invalid or out-of-range input, an idempotent re-call). Anything else gets dropped unless it asserts something a caller would notice. A test that exists to bump the count or mirror an implementation method one-to-one is noise; rewrite or remove. Method-shaped test names (`test_set_X_toggles_Y`, `test_method_returns_expected_value`) are the tell; name the input and the literal result instead, `test_<condition>_<verb>_<value>`, as `tests/TESTING.md` sets out (for example `test_zero_bend_returns_zero`).
 
 Name tests and variables in full words. `test_score_emits_on_rally_won` beats `test_score_1`; `spawned_ball` beats `b`. Keep each test narrow: one behaviour per test, arranged-acted-asserted in that order, no shared mutable state between tests in the file.
 

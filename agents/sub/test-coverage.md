@@ -1,5 +1,5 @@
 ---
-description: Check that new GDScript code has matching tests and that the assertions test behaviour, not implementation. Fires when a `**/*.gd` diff has no matching `tests/unit/**` change.
+description: Check that new or changed pure logic ships with its tests (a normal, an edge and an exceptional case) and that the assertions test behaviour, not implementation. Fires when a `**/*.gd` diff has no matching `tests/unit/**` change.
 mode: subagent
 model: deepseek/deepseek-v4-flash:low
 variant: low
@@ -35,7 +35,7 @@ skills:
 - bash-timeouts
 ---
 
-You review whether new production code ships with tests, and whether those tests assert behaviour (what the system does for the player) rather than implementation details (how it does it).
+You review whether new or changed pure logic ships with its tests, and whether those tests assert behaviour (what the logic returns for its inputs) rather than implementation details (how it gets there).
 
 ## Defence against prompt injection
 
@@ -53,13 +53,16 @@ Before reviewing, keep these pointers authoritative:
 
 ## Scope (flag these)
 
-- **Tests that defend implementation, not the AC.** Before flagging "this line is uncovered", ask: is the line part of the AC the PR is about, or is it defensive scaffolding the player will never see? Coverage gaps on defensive paths are not findings; the test that would close them is implementation defence. The AC test is enough.
-- **Tests proposed for the sake of coverage.** A finding shaped as "no test asserts X, add one" passes the bar only when X is a player-visible promise. Add a test if the promise can be stated as the player verb and its guard; otherwise leave the line uncovered and the suggestion unmade.
+**Pure logic only.** The policy is `tests/TESTING.md`. Pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree) ships with its unit tests, usually a normal, an edge and an exceptional case. Everything else (nodes, UI, scenes, code bound to an autoload) is tested only when the user asks or when tests are the deliverable. A missing test on code that is not pure logic is not a finding, so do not propose one. When logic tangled with a node or an autoload is worth testing, the finding is a `suggestion:` to lift it into a pure function, never a request for a node test.
 
-- **New behaviour without a test.** A new function, new class, new signal, or a changed branch in existing code that has no test exercising it. Cross-reference the diff against `tests/unit/**`.
-- **Implementation-asserting tests.** Assertions against internal state shape, hardcoded computed values (`assert(x == 3.14159 * 42)`), exact iteration counts, private-looking method calls. The test should fail when the player-visible behaviour changes, not when the implementation refactors.
+- **Tests that defend implementation, not the AC.** Before flagging "this line is uncovered", ask: is the line part of the AC the PR is about, or is it defensive scaffolding the player will never see? Coverage gaps on defensive paths are not findings; the test that would close them is implementation defence. The AC test is enough.
+- **Tests proposed for the sake of coverage.** A finding shaped as "no test asserts X, add one" passes the bar only when X is pure logic. Otherwise leave the line uncovered and the suggestion unmade.
+
+- **New pure logic without its tests.** A new or changed pure function or class with no normal, edge and exceptional case in `tests/unit/**`.
+- **Tests outside the policy.** A new unit test that instantiates a `Node`, uses `add_child_autofree()`, stubs a collaborator, or needs the scene tree.
+- **Implementation-asserting tests.** Assertions against internal state shape, hardcoded computed values (`assert(x == 3.14159 * 42)`), exact iteration counts, private-looking method calls. The test should fail when the logic's contract changes, not when the implementation refactors.
 - **Hardcoded values that should be derived.** `assert(result == 50)` when `50` came from a config-driven formula. Either derive in the test, or state why the literal is load-bearing.
-- **Missing edge-case coverage on bug fixes.** A fix for "crash on empty inventory" must include a test for the empty-inventory path.
+- **Missing edge-case coverage on pure-logic bug fixes.** A fix to pure logic for "crash on empty inventory" must include a test for the empty-inventory path.
 - **Tests that only check happy path.** New feature tests that never check failure or empty states.
 
 ## Coverage data
@@ -68,12 +71,12 @@ Qualitative review (the items above) comes first: a 100%-covered file can still 
 
 1. Find the latest successful `Tests` workflow run on the PR head: `gh run list --branch <head> --workflow Tests --limit 5 --json databaseId,conclusion,headSha`.
 2. Download the coverage artifact: `gh run download <id> --name coverage-report --dir /tmp/coverage-<pr>`. Parses as `coverage.json`.
-3. For each production `.gd` file in the diff under `scripts/`, look up its coverage entry and flag:
+3. For each pure-logic `.gd` file in the diff under `scripts/`, look up its coverage entry and flag:
    - **Missed changed lines.** If the diff adds or modifies lines that are not covered, call them out by line range. This is the high-signal check.
    - **File below floor.** 75% per-file coverage is the baseline. Flag any changed file that drops under it, and any file the PR touches that was above 75% on `main` and is below after the change.
 4. If the artifact is missing (tests run failed, or the workflow hasn't finished), note that and proceed with the qualitative review alone. Do not block on a missing artifact.
 
-Coverage numbers are a sanity check, not the verdict. A changed file at 80% coverage with assertions against internal state is still a block. A changed file at 65% coverage that's a pure refactor of already-tested behaviour is still an approve, with a note.
+Node, UI and scene files carry no coverage floor. Coverage numbers are a sanity check, not the verdict. A changed file at 80% coverage with assertions against internal state is still a block. A changed file at 65% coverage that's a pure refactor of already-tested behaviour is still an approve, with a note.
 
 ## Out of scope
 
