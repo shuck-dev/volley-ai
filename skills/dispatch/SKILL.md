@@ -21,6 +21,9 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   not for status polling. Send before confirming ([[feedback_dispatch_first]]);
   don't stop in-flight minions unless the change is foundational
   ([[feedback_let_active_minions_complete]]).
+- **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
+  `background: true`: a single reviewer or verifier still runs in the background
+  ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
 - **Codename** is assigned at spawn and carried as the session title
   (`Feldspar (code-quality): SH-254`). Nothing to log by hand.
 - **`swarm_collect`** snapshots each minion (done-with-output or running),
