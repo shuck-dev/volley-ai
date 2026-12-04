@@ -16,18 +16,79 @@ import { Plugin } from "@opencode/plugin"
 const EM = "—"
 const SPACED_HYPHEN = /[^ ] - (?!>)[^ ]/
 
-// Commands that write prose to a permanent surface.
+// Commands that write prose to a permanent surface get both checks.
 const PROSE_CMD =
-  /(^|[;&|\s])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)(\s|$)|gh pr (create|edit)|>>?\s*[^\s]*\.(md|txt|gd|tres|tscn|cfg|json|yml|yaml|sh)|<</
+  /(^|[;&|\s])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)(\s|$)|gh pr (create|edit)|>>?\s*[^\s]*\.(md|txt)(\s|$)/
 
-function violation(scan) {
+// Code redirects and heredocs only carry the em-dash check.
+const CODE_REDIRECT = />>?\s*[^\s]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<</
+
+const CODE_FILE = /\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|uid|py|js|ts|awk|toml|ini)$/i
+
+const EM_REASON =
+  "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+const HYPHEN_REASON =
+  "Spaced-hyphen prose connector detected. A hyphen used as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+
+function isCodeFile(path) {
+  return CODE_FILE.test(path)
+}
+
+// Inline code spans and fenced blocks are code, not prose, so the hyphen check skips them.
+function stripMarkdownCode(text) {
+  return String(text).replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "code")
+}
+
+// A bullet inside a blockquote is a list marker, not prose.
+function stripQuotedBullets(text) {
+  return String(text).replace(/(^|\n|\\n|["'])([ \t]*>)+[ \t]+-[ \t]/g, "$1")
+}
+
+// A lone dash after a flag (python3 -) is shell syntax, not prose.
+function stripShellDashes(text) {
+  return String(text)
+    .replace(/(^|\s)(-[a-zA-Z0-9-]+)\s+-(\s|$)/g, "$1$2$3")
+    .replace(/(^|\s)-\s*(<|\||$)/g, "$1$2")
+}
+
+function checkScan(scan, skipHyphen) {
   if (typeof scan !== "string" || scan.length === 0) return null
-  if (scan.includes(EM)) {
-    return "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+  if (scan.includes(EM)) return EM_REASON
+  if (skipHyphen) return null
+  if (SPACED_HYPHEN.test(stripQuotedBullets(scan))) return HYPHEN_REASON
+  return null
+}
+
+export function checkEvent(event) {
+  const args = event.input ?? {}
+
+  if (event.tool === "bash") {
+    const cmd = typeof args.command === "string" ? args.command : ""
+    if (!cmd) return null
+    if (PROSE_CMD.test(cmd)) return checkScan(stripShellDashes(cmd), false)
+    if (CODE_REDIRECT.test(cmd)) return checkScan(cmd, true)
+    return null
   }
-  if (SPACED_HYPHEN.test(scan)) {
-    return "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
+
+  if (event.tool === "edit" || event.tool === "write") {
+    const raw =
+      event.tool === "edit"
+        ? String(args.newString ?? args.new_string ?? "")
+        : String(args.content ?? "")
+    const path = String(args.path ?? args.filePath ?? "")
+    const em = checkScan(raw, true)
+    if (em) return em
+    if (isCodeFile(path)) return null
+    return checkScan(stripMarkdownCode(raw), false)
   }
+
+  if (/linear/i.test(event.tool) || /pr|issue|comment/i.test(event.tool)) {
+    const scan = [args.body, args.description, args.title, args.content]
+      .filter((v) => typeof v === "string")
+      .join("\n")
+    return checkScan(scan, false)
+  }
+
   return null
 }
 
@@ -35,32 +96,7 @@ export default Plugin.define({
   id: "em-dash",
   async setup(ctx) {
     await ctx.tool.hook("execute.before", (event) => {
-      const args = event.input ?? {}
-      let scan = ""
-
-      if (event.tool === "bash") {
-        const cmd = typeof args.command === "string" ? args.command : ""
-        if (!PROSE_CMD.test(cmd)) return // grep/sed patterns etc. are exempt
-        // Bash flags (e.g. `-F -`, `-s --no-edit`) legitimately contain hyphens;
-        // only the em-dash check applies to commands.
-        scan = ""
-        if (cmd.includes(EM)) scan = cmd
-      } else if (event.tool === "edit") {
-        // Only the written side. OpenCode edit args: newString (write),
-        // oldString (match target, exempt).
-        scan = String(args.newString ?? args.new_string ?? "")
-      } else if (event.tool === "write") {
-        scan = String(args.content ?? "")
-      } else if (/linear/i.test(event.tool) || /pr|issue|comment/i.test(event.tool)) {
-        // Linear/PR-shaped MCP text tools: scan body/description/title.
-        scan = [args.body, args.description, args.title, args.content]
-          .filter((v) => typeof v === "string")
-          .join("\n")
-      } else {
-        return
-      }
-
-      const reason = violation(scan)
+      const reason = checkEvent(event)
       if (reason) throw new Error(reason)
     })
   },
