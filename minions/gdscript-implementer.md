@@ -1,7 +1,7 @@
 ---
 description: Broad GDScript + scene implementation that ends with a PR open for the maintainer to merge. Fires when the dispatcher needs a Bash-equipped author specialist for a new feature, a refactor of an existing system, or scene-authoring work that requires committing changes. Distinct from `test-author` (writes GUT unit tests only) and `integration-scenario-author` (writes integration scenarios only); reach for those when the scope is test-only.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash: allow
@@ -17,6 +17,7 @@ permission:
 # linear tools (Claude allowlist): get_issue, list_issues, list_cycles, save_issue
 skills:
 - untrusted-content
+- godot-reference
 - commits
 - pr
 - code-comments

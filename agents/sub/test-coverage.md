@@ -1,7 +1,7 @@
 ---
 description: Check that new or changed pure logic ships with its tests (a normal, an edge and an exceptional case) and that the assertions test behaviour, not implementation. Fires when a `**/*.gd` diff has no matching `tests/unit/**` change.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:

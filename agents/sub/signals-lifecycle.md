@@ -1,7 +1,7 @@
 ---
 description: Review diffs touching Godot signals, tree lifecycle callbacks, or autoloads for orphans, freed-instance risks, and deferred-call discipline. Fires when diff contains `connect(`, `emit(`, `tree_exit`, or new autoloads.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:

@@ -1,7 +1,7 @@
 ---
 description: Review diffs touching save/progression code for silent format drift. Fires on any diff under `scripts/progression/**`, or touching `SaveManager`, `EconomyManager`, `BallManager`, `ProgressionManager`, or `@export` on persisted resources.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:
@@ -29,6 +29,7 @@ permission:
   task: deny
 skills:
 - untrusted-content
+- godot-reference
 - reviewers
 ---
 

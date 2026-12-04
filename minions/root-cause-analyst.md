@@ -1,7 +1,7 @@
 ---
 description: Separates symptoms from causes on Volley bugs. Rules out Godot engine quirks before blaming project code. Uses godotiq trace_flow, signal_map, dependency_graph, check_errors, and file_context to follow the actual execution path.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:
@@ -30,6 +30,7 @@ permission:
   # godotiq tools (Claude allowlist): mcp__godotiq__godotiq_trace_flow, mcp__godotiq__godotiq_signal_map, mcp__godotiq__godotiq_dependency_graph, mcp__godotiq__godotiq_check_errors, mcp__godotiq__godotiq_file_context, mcp__godotiq__godotiq_run, mcp__godotiq__godotiq_state_inspect, mcp__godotiq__godotiq_exec
 skills:
 - untrusted-content
+- godot-reference
 - bash-timeouts
 ---
 

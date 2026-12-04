@@ -1,7 +1,7 @@
 ---
 description: Author end-to-end integration tests that exercise multi-system flows as scenarios a player would trigger. Fires on "cover this flow end-to-end", "integration test for X feeds Y", or any bug that spans two or more subsystems.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash: allow
@@ -15,6 +15,7 @@ permission:
   task: deny
 skills:
 - untrusted-content
+- godot-reference
 - commits
 - code-style
 - test-efficiency

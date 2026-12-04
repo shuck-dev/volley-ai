@@ -1,7 +1,7 @@
 ---
 description: Review GDScript diffs for semantic quality issues gdlint cannot see: naming, duplication, dead code, scope creep, comment policy. Fires on any `**/*.gd` change.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:
@@ -29,6 +29,7 @@ permission:
   task: deny
 skills:
 - untrusted-content
+- godot-reference
 - reviewers
 - code-style
 - code-comments

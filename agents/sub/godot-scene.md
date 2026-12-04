@@ -1,7 +1,7 @@
 ---
 description: Review `.tscn` and `.tres` diffs for autoload order, @tool guards, UID stability, and scene-editing discipline. Fires on any `**/*.tscn` or `**/*.tres` change.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:

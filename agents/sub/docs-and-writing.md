@@ -1,7 +1,7 @@
 ---
 description: Review `.md` diffs against the technical-doc voice skill: no em dashes, no AI-tell vocabulary, verified facts, cut filler, citation format. Skips spelling (codespell covers). Fires on any `**/*.md` change.
 mode: subagent
-model: deepseek/deepseek-v4-flash:low
+model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:
