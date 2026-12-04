@@ -43,9 +43,9 @@ fix is `opencode service restart`, which I did not run because it would interrup
 Josh before you run it. And the Zen key is expired; Josh asked me to update it, never gave me the
 new value, and I never got it. If he asks why Zen calls return 401, that is why.
 
-There is also a new issue, SH-644, "GDScript tricks beyond the doc," with the research in a linked
-Linear doc. It is the rest of the survey that #1344 did not absorb. It sits in Vault next to the
-coverage tickets.
+SH-640, the GDScript techniques sweep, now carries the whole survey: the six techniques #1344
+wrote up plus the rest, with the research in a linked Linear doc. I first filed the remainder as a
+separate issue, then folded it back when Josh asked for one issue. One sweep, not two.
 
 I keep noticing that the sessions where I feel most thorough are the ones where I ask Josh the most
 questions, and those are not the same as the good sessions. The good ones are where I read the
