@@ -30,7 +30,7 @@ Before writing any code, read these in full:
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
 - `.claude/skills/data-driven/SKILL.md` for the data-vs-code rule. Numbers, thresholds, tuning live in `.tres` resources, not in `const` blocks scattered through scripts.
-- `.claude/skills/commits/SKILL.md` for commit shape, DCO sign-off, and the `Agent-Role` trailer.
+- `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
 
@@ -47,13 +47,11 @@ git commit -s -m "$(cat <<'MSG'
 <type>: <subject in the imperative mood>
 
 Short body if needed.
-
-Agent-Role: gdscript-implementer
 MSG
 )"
 ```
 
-Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description and in the `Agent-Role` trailer (not in the subject). `-s` for the DCO sign-off. `Agent-Role: gdscript-implementer` trailer exactly once. No `Co-Authored-By` lines. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
+Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description, not in the subject. `-s` for the DCO sign-off, the only trailer. No `Co-Authored-By` lines. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
 
 ## Godot editing discipline
 
