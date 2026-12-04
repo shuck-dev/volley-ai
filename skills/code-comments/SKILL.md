@@ -39,7 +39,7 @@ A test needs no comments. The file name, the `test_*` function name, and the ass
 
 ## Length and TODOs
 
-One line, always. A WHY that needs more is a doc, linked from the PR, not from the code. The rule holds in every language: GDScript, Python, shell and YAML. A block is two lines at most, and two is not usual; a file header is two or fewer as standard, three if justified. Each line holds whole sentences of at most 100 characters, and no sentence splits across lines. Clauses join with full stops and commas, so two thoughts become two short sentences, and a semicolon appears only inside a code span. `.ci/check_comments.py` enforces both in the volley repo. TODOs are `todo: SH-XX <what>`, lowercase, with the issue id; never bare, never shouty.
+One line, always. A WHY that needs more is a doc, linked from the PR, not from the code. The rule holds in every language: GDScript, Python, shell and YAML. A block is two lines at most, and two is not usual; a file header is two or fewer as standard, three if justified. Each line holds whole sentences of at most 100 characters, and no sentence splits across lines. Clauses join with full stops and commas, so two thoughts become two short sentences, and a semicolon appears only inside a code span. A line past 100 characters holds one sentence, so two long sentences take a line each. `.ci/check_comments.py` enforces all three in the volley repo. TODOs are `todo: SH-XX <what>`, lowercase, with the issue id; never bare, never shouty.
 
 ## The pull to resist
 
