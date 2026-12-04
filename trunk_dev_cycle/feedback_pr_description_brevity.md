@@ -11,22 +11,22 @@ originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 I write a challenge body so Josh sees at a glance what changed. It has three parts:
 
 - **A one-line summary** of the change.
-- **Up to five short bullets**, each naming one change as he would see it in the game or the codebase, in the past tense because the body reports work done. A reason rides in the bullet only when it fits in a few words; a longer one goes in the summary, the commit or the code. A follow-up or risk gets its own bullet when there is one. A really small PR is the summary alone.
+- **Up to five short bullets**, each naming one change as he would see it in the game or the codebase, in the past tense and active voice, naming what the author did ("Folded the comments doc into `CODE_STYLE.md`", not "The comments doc was folded"). A reason rides in the bullet only when it fits in a few words; a longer one goes in the summary, the commit or the code. A follow-up or risk gets its own bullet when there is one. A really small PR is the summary alone.
 - **An optional underlined `<ins>Notes</ins>` list**, only when the work turned up something he would find interesting: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
 
 ```
-Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
+Moved the drag tests onto real mouse input through `Input`, as a player's mouse arrives.
 
-- Each event was made to arrive once, in window space.
-- GUT's output panel was hidden during drag tests so it could not take the press.
-- The Kit tests gained checks on the grab and the denied release.
-- The purchase test's drift bound was tied to the ball's own speed.
+- Sent each event once, in window space.
+- Hid GUT's output panel during drag tests so it could not take the press.
+- Added checks on the Kit grab and the denied release.
+- Tied the purchase test's drift bound to the ball's own speed.
 
 <ins>Notes</ins>
 - The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
 - GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
 ```
 
-**Why:** Josh reads every challenge, and he reads it to see what actually changed. A body that walks the diff one bullet per commit, or argues the why in every bullet, makes him dig for the change. Josh, 2026-12-04: "there should be a very short summary and the bullets should be concise and easy to read to see what actually changed and why, why does not go in the bullet unless really short", and on Notes, "optionally raise any further input like an engine bug with reference or specific design decision that might be interesting to me". When I then put Notes on all three PRs: "i said optionally". On tense: "should be past still as it is about doing".
+**Why:** Josh reads every challenge, and he reads it to see what actually changed. A body that walks the diff one bullet per commit, or argues the why in every bullet, makes him dig for the change. Josh, 2026-12-04: "there should be a very short summary and the bullets should be concise and easy to read to see what actually changed and why, why does not go in the bullet unless really short", and on Notes, "optionally raise any further input like an engine bug with reference or specific design decision that might be interesting to me". When I then put Notes on all three PRs: "i said optionally". On tense: "should be past still as it is about doing", and "past tense is about what the author has done not the work".
 
 The full shape, with cuts and linking, lives in the `pr` skill.

@@ -14,12 +14,12 @@ The body is a one-line summary of the change, then up to five short bullets, eac
 When the work turned up something Josh would find interesting, an underlined `<ins>Notes</ins>` list closes the body: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
 
 ```
-Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
+Moved the drag tests onto real mouse input through `Input`, as a player's mouse arrives.
 
-- Each event was made to arrive once, in window space.
-- GUT's output panel was hidden during drag tests so it could not take the press.
-- The Kit tests gained checks on the grab and the denied release.
-- The purchase test's drift bound was tied to the ball's own speed.
+- Sent each event once, in window space.
+- Hid GUT's output panel during drag tests so it could not take the press.
+- Added checks on the Kit grab and the denied release.
+- Tied the purchase test's drift bound to the ball's own speed.
 
 <ins>Notes</ins>
 - The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
@@ -30,7 +30,7 @@ The deeper rationale (rejected alternatives, full reasoning) goes in the committ
 
 Cut: session history, rationale duplicating the issue AC, meta-commentary, a `## Test plan` or any verification checklist (the Ride covers it), file paths, counts, and lists of every item a change touched.
 
-Tone: plain, short, professional sentences in the past tense, since the body reports work done. No casual phrasing, no em dashes (use colons/commas), no AI-register words ("delve", "leverage", "robust"), no scope understatement ("small game").
+Tone: plain, short, professional sentences in the past tense and active voice, naming what the author did: "Folded the comments doc into `CODE_STYLE.md`", not "The comments doc was folded". No casual phrasing, no em dashes (use colons/commas), no AI-register words ("delve", "leverage", "robust"), no scope understatement ("small game").
 
 References: the branch name carries the GitHub `#N`. That does not link the PR in Linear; link it by hand straight after `gh pr create` (see Linking below). Public surfaces use GitHub IDs; Linear IDs live on Linear (`feedback_public_surfaces_use_github_ids`). Why the branch is the number's only home: a `closes #N` verb hands GitHub the issue-close on merge, carrying the Linear issue to Closed against the manual-merge intent, and keeping every number in the branch makes that form one nobody reaches for.
 
