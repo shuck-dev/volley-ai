@@ -1,11 +1,13 @@
-/** @type {import("@opencode-ai/plugin").Plugin} */
-export const GodotIQGuards = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      const tool = input.tool
+import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "godotiq-guards",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.before", (event) => {
+      const tool = event.tool
       if (!tool || !tool.startsWith("godotiq_")) return
 
-      const args = output?.args ?? {}
+      const args = event.input ?? {}
       const path = args.path ?? args.file ?? args.scene ?? args.expected_scene ?? ""
       if (typeof path !== "string" || path.length === 0) return
 
@@ -18,6 +20,6 @@ export const GodotIQGuards = async () => {
           "GodotIQ is for game files (scenes, scripts, assets), not config directories."
         )
       }
-    },
-  }
-}
+    })
+  },
+})

@@ -11,6 +11,8 @@
 //   - write: scan the content.
 //   - Linear/PR text MCP tools: scan their text args in full.
 
+import { Plugin } from "@opencode/plugin"
+
 const EM = "—"
 const SPACED_HYPHEN = /[^ ] - (?!>)[^ ]/
 
@@ -29,27 +31,27 @@ function violation(scan) {
   return null
 }
 
-/** @type {import("@opencode-ai/plugin").Plugin} */
-export const EmDash = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      const args = output?.args || {}
+export default Plugin.define({
+  id: "em-dash",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.before", (event) => {
+      const args = event.input ?? {}
       let scan = ""
 
-      if (input.tool === "bash") {
+      if (event.tool === "bash") {
         const cmd = typeof args.command === "string" ? args.command : ""
         if (!PROSE_CMD.test(cmd)) return // grep/sed patterns etc. are exempt
         // Bash flags (e.g. `-F -`, `-s --no-edit`) legitimately contain hyphens;
         // only the em-dash check applies to commands.
         scan = ""
         if (cmd.includes(EM)) scan = cmd
-      } else if (input.tool === "edit") {
+      } else if (event.tool === "edit") {
         // Only the written side. OpenCode edit args: newString (write),
         // oldString (match target, exempt).
         scan = String(args.newString ?? args.new_string ?? "")
-      } else if (input.tool === "write") {
+      } else if (event.tool === "write") {
         scan = String(args.content ?? "")
-      } else if (/linear/i.test(input.tool) || /pr|issue|comment/i.test(input.tool)) {
+      } else if (/linear/i.test(event.tool) || /pr|issue|comment/i.test(event.tool)) {
         // Linear/PR-shaped MCP text tools: scan body/description/title.
         scan = [args.body, args.description, args.title, args.content]
           .filter((v) => typeof v === "string")
@@ -60,6 +62,6 @@ export const EmDash = async () => {
 
       const reason = violation(scan)
       if (reason) throw new Error(reason)
-    },
-  }
-}
+    })
+  },
+})

@@ -4,12 +4,14 @@
 //
 // Fail open: a guard that cannot parse its input does not throw.
 
-/** @type {import("@opencode-ai/plugin").Plugin} */
-export const GitGuards = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      if (input.tool !== "bash") return
-      const cmd = output?.args?.command
+import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "git-guards",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.before", (event) => {
+      if (event.tool !== "bash") return
+      const cmd = event.input?.command
       if (typeof cmd !== "string" || cmd.length === 0) return
 
       // block-direct-push-to-main on volley game repo only, not volley-ai.
@@ -40,6 +42,6 @@ export const GitGuards = async () => {
         }
         // Standalone plain rm: allowed.
       }
-    },
-  }
-}
+    })
+  },
+})

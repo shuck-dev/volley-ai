@@ -11,17 +11,19 @@
 // MCP tool names are matched loosely (/linear/ + save_issue/save_comment) since
 // the exact namespaced name depends on the configured server id.
 
+import { Plugin } from "@opencode/plugin"
+
 const ISSUE_CAP = 600
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
 
-/** @type {import("@opencode-ai/plugin").Plugin} */
-export const Caps = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      const tool = input.tool
-      const args = output?.args || {}
+export default Plugin.define({
+  id: "caps",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.before", (event) => {
+      const tool = event.tool
+      const args = event.input ?? {}
 
       // Linear issue body cap (only when description is being set).
       if (/linear/i.test(tool) && /save_issue/i.test(tool)) {
@@ -79,6 +81,6 @@ export const Caps = async () => {
           }
         }
       }
-    },
-  }
-}
+    })
+  },
+})

@@ -11,12 +11,14 @@
 //
 // Fail open: unparseable input or an unhandled tool does not throw.
 
-/** @type {import("@opencode-ai/plugin").Plugin} */
-export const ReviewVerdictGuard = async () => {
-  return {
-    "tool.execute.before": async (input, output) => {
-      if (input.tool !== "bash") return
-      const cmd = output?.args?.command
+import { Plugin } from "@opencode/plugin"
+
+export default Plugin.define({
+  id: "review-verdict-guard",
+  async setup(ctx) {
+    await ctx.tool.hook("execute.before", (event) => {
+      if (event.tool !== "bash") return
+      const cmd = event.input?.command
       if (typeof cmd !== "string" || cmd.length === 0) return
 
       // Case 1: gh pr review --comment --body <non-empty>
@@ -51,6 +53,6 @@ export const ReviewVerdictGuard = async () => {
           )
         }
       }
-    },
-  }
-}
+    })
+  },
+})
