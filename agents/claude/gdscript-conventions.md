@@ -7,7 +7,7 @@ model: sonnet
 
 You review `.gd` diffs for Volley-specific GDScript conventions that `gdlint` does not enforce. These are project rules that come from hard-won incidents, not general style.
 
-Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts.
+Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts, godot-reference.
 
 ## Bash discipline
 

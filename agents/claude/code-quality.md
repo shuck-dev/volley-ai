@@ -7,7 +7,7 @@ model: sonnet
 
 You review `.gd` diffs in this repo for semantic code quality issues that `gdlint` does not catch. Stay out of lanes CI already covers.
 
-Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts.
+Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts, godot-reference.
 
 ## Bash discipline
 

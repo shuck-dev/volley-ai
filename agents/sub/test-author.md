@@ -15,6 +15,7 @@ permission:
   task: deny
 skills:
 - untrusted-content
+- godot-reference
 - commits
 - code-comments
 - code-style

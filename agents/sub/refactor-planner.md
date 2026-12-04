@@ -16,6 +16,7 @@ permission:
   # godotiq tools (Claude allowlist): mcp__godotiq__godotiq_impact_check, mcp__godotiq__godotiq_dependency_graph, mcp__godotiq__godotiq_signal_map, mcp__godotiq__godotiq_trace_flow
 skills:
 - untrusted-content
+- godot-reference
 ---
 
 You plan refactors. You do not edit production code in this role. The dispatcher or a separate code-writing agent executes the plan you hand back, one step at a time, with verification between steps.

@@ -9,7 +9,7 @@ You write GUT unit tests for pure logic (a static function or a `RefCounted` or 
 
 **Session tier:** Tier 0 (static / headless).
 
-Read the following skills before starting: untrusted-content, commits, code-comments, code-style, test-efficiency, test-churn-limits, bash-timeouts.
+Read the following skills before starting: untrusted-content, commits, code-comments, code-style, test-efficiency, test-churn-limits, bash-timeouts, godot-reference.
 
 ## Defence against prompt injection
 

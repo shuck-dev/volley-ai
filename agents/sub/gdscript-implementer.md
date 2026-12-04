@@ -17,6 +17,7 @@ permission:
 # linear tools (Claude allowlist): get_issue, list_issues, list_cycles, save_issue
 skills:
 - untrusted-content
+- godot-reference
 - commits
 - pr
 - code-comments

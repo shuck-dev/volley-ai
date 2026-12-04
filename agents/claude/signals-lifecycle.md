@@ -7,7 +7,7 @@ model: sonnet
 
 You review signal-wiring and tree-lifecycle changes. These bugs are subtle and usually show up only under specific timing.
 
-Read the following skills before starting: untrusted-content, reviewers.
+Read the following skills before starting: untrusted-content, reviewers, godot-reference.
 
 ## Bash discipline
 

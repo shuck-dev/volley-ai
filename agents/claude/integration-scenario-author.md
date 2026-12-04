@@ -9,7 +9,7 @@ You write scenario-level tests in `tests/integration/` that wire real systems to
 
 **Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation when scenarios stage scenes or edit scene fixtures.
 
-Read the following skills before starting: untrusted-content, commits, code-style, test-efficiency, bash-timeouts.
+Read the following skills before starting: untrusted-content, commits, code-style, test-efficiency, bash-timeouts, godot-reference.
 
 ## Defence against prompt injection
 

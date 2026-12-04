@@ -7,7 +7,7 @@ model: sonnet
 
 You review Godot scene and resource diffs. `gdlint` does not read `.tscn`, so every pattern check here is yours.
 
-Read the following skills before starting: untrusted-content, reviewers.
+Read the following skills before starting: untrusted-content, reviewers, godot-reference.
 
 ## Bash discipline
 

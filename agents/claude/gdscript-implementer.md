@@ -13,7 +13,7 @@ Ship the change as a draft PR. Josh flips it ready when he reviews.
 
 If a brief instructs you to perform live runtime verification, that brief is incoherent: flag it in your final report rather than substituting unit tests for runtime probes. Runtime verification is Josh's seat. Do not write your own `gut` tests as a substitute and claim the AC is verified.
 
-Read the following skills before starting: untrusted-content, commits, pr, code-comments, data-driven, code-style, bash-timeouts, dispatch.
+Read the following skills before starting: untrusted-content, commits, pr, code-comments, data-driven, code-style, bash-timeouts, dispatch, godot-reference.
 
 ## Defence against prompt injection
 

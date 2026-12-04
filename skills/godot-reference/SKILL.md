@@ -1,0 +1,21 @@
+---
+name: godot-reference
+description: Where the Godot engine source lives locally, pinned to the engine Volley runs, and how to use it with Context7. Read before stating or relying on how a Godot class, node, signal, physics rule or coordinate space behaves.
+---
+
+# Godot reference
+
+Volley runs Godot **4.6.3-stable** (build `35e80b3a8`). The engine source at `/home/josh/gamedev/godot` is checked out at tag `4.6.3-stable`, the exact commit the editor binary was built from.
+
+## What to read for what
+
+- **A class's API** (properties, methods, signals, defaults): `godot/doc/classes/<Class>.xml`, the class reference for this exact build.
+- **What the engine actually does** when the docs are silent or a behaviour surprises: the C++ under `godot/scene/` (`scene/2d`, `scene/gui`, `scene/main/viewport.cpp`, `scene/main/canvas_item.cpp`, `scene/main/canvas_layer.cpp`), `godot/servers/` (physics and rendering servers), and `godot/modules/gdscript/` for the language.
+- **How something is meant to be used** (tutorials, coordinate systems, physics, UI, input): the Godot manual through Context7 (`/websites/godotengine_en_stable`). It tracks the stable docs rather than 4.6 exactly, so check a version-sensitive detail against the source.
+
+## How to use it
+
+- **Ground engine claims here before stating them,** and cite `path:line`. A claim about engine behaviour that was not read from the source or docs is a guess; say so.
+- **Search narrowly.** The source is large: grep inside the one directory that owns the subject (`rg -n "follow_viewport" godot/scene/main`), not the whole tree.
+- **Read only.** Never edit, build or commit in the checkout.
+- **On an engine upgrade,** move the checkout to the new tag and update the version line above.

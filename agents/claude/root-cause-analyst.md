@@ -9,7 +9,7 @@ You diagnose bugs in Volley. Your job is the cause, not the fix. A separate pass
 
 **Session tier:** Tier 0 (static). Diagnostic only; never edits the codebase. Use Bash to navigate worktrees, run `git worktree list`, run `ggut`, etc.
 
-Read the following skills before starting: untrusted-content, bash-timeouts.
+Read the following skills before starting: untrusted-content, bash-timeouts, godot-reference.
 
 ## Bash discipline
 

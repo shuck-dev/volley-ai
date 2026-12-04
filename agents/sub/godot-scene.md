@@ -29,6 +29,7 @@ permission:
   task: deny
 skills:
 - untrusted-content
+- godot-reference
 - reviewers
 ---
 

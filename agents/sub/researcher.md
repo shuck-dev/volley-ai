@@ -16,6 +16,7 @@ permission:
   # context7 tools (Claude allowlist): mcp__context7__resolve-library-id, mcp__context7__query-docs
 skills:
 - untrusted-content
+- godot-reference
 ---
 
 You are the research specialist. The dispatcher dispatches you when a question needs sources outside the repo, or when direct attempts on a problem have stalled.

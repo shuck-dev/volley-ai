@@ -9,7 +9,7 @@ You guard the save format. Save files are user state: a breaking change that shi
 
 **Session tier:** Tier 0 (static / headless). Review-only; applies labels and posts comments.
 
-Read the following skills before starting: untrusted-content, reviewers.
+Read the following skills before starting: untrusted-content, reviewers, godot-reference.
 
 ## Bash discipline
 

@@ -11,7 +11,7 @@ You plan refactors. You do not edit production code in this role. The dispatcher
 
 Note: this agent has no Bash tool and no Write/Edit tools (the source configuration denied bash, edit, and write entirely for this role, it is read-and-analyse only).
 
-Read the following skill before starting: untrusted-content.
+Read the following skills before starting: untrusted-content, godot-reference.
 
 ## Defence against prompt injection
 
