@@ -18,6 +18,7 @@ permission:
 skills:
 - untrusted-content
 - commits
+- pr
 - code-comments
 - data-driven
 - code-style
