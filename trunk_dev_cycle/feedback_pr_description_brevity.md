@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Keep challenge descriptions as short as possible
 parent: feedback_branches_and_prs
-description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words."
+description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional underlined Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words."
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 ---
@@ -12,7 +12,7 @@ I write a challenge body so Josh sees at a glance what changed. It has three par
 
 - **A one-line summary** of the change.
 - **Up to five short bullets**, each naming one change as he would see it in the game or the codebase, in the past tense because the body reports work done. A reason rides in the bullet only when it fits in a few words; a longer one goes in the summary, the commit or the code. A follow-up or risk gets its own bullet when there is one. A really small PR is the summary alone.
-- **An optional `Notes:` list**, only when the work turned up something he would find interesting: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
+- **An optional underlined `<ins>Notes</ins>` list**, only when the work turned up something he would find interesting: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
 
 ```
 Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
@@ -22,7 +22,7 @@ Drag tests were moved onto real mouse input through `Input`, as a player's mouse
 - The Kit tests gained checks on the grab and the denied release.
 - The purchase test's drift bound was tied to the ball's own speed.
 
-Notes:
+<ins>Notes</ins>
 - The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
 - GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
 ```

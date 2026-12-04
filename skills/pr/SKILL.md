@@ -11,7 +11,7 @@ Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Code
 
 The body is a one-line summary of the change, then up to five short bullets, each naming one change as the reviewer would see it in the game or the codebase. A really small PR is the summary alone. A reason rides in a bullet when it fits in a few words; a longer one goes in the summary, the commit or the code. A manual follow-up or risk gets its own bullet when there is one.
 
-When the work turned up something Josh would find interesting, a `Notes:` list closes the body: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
+When the work turned up something Josh would find interesting, an underlined `<ins>Notes</ins>` list closes the body: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
 
 ```
 Drag tests were moved onto real mouse input through `Input`, as a player's mouse arrives.
@@ -21,7 +21,7 @@ Drag tests were moved onto real mouse input through `Input`, as a player's mouse
 - The Kit tests gained checks on the grab and the denied release.
 - The purchase test's drift bound was tied to the ball's own speed.
 
-Notes:
+<ins>Notes</ins>
 - The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
 - GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
 ```
