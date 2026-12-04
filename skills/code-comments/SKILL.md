@@ -1,6 +1,6 @@
 ---
 name: code-comments
-description: Code-comment policy every minion follows when writing code. The code, its names, and its tests carry the meaning; a comment is the rare exception for a WHY the code cannot hold. Read before writing or editing any source file.
+description: Code-comment policy every minion follows when writing code. The code, its names, and its tests carry the meaning; a `#` comment is the rare exception for a WHY the code cannot hold, and every public surface carries a `##` editor docstring. Read before writing or editing any source file.
 ---
 
 # Code comments
@@ -19,11 +19,9 @@ When a comment has nowhere to sit, that is the signal to read: it wants to expla
 
 ## The two comment kinds
 
-`##` is Godot's documentation comment; it attaches to the declaration directly below and surfaces in the editor. Same bar: one line naming a non-obvious WHY for that declaration, kept adjacent (a blank line breaks the attachment). One line per declaration; a WHY that needs a paragraph is a doc, not a docstring.
+`##` is Godot's documentation comment; it attaches to the declaration directly below and surfaces in the editor as a tooltip and in the class reference. Every public surface carries one: the class, its public methods, its signals, its exported and public variables. It says what the thing is for its caller, not how it works inside, in one line kept adjacent (a blank line breaks the attachment). New code gets them on its public surface, and edited code gains them on the parts I touch. Josh, 2026-12-04: "yes all get comment, as they are editor docstrings".
 
-Only the public surface takes one: the class, its public methods, its signals, its exported and public variables.
-
-The class docstring (the file doc under `extends`) is at most two lines, and exists only to explain what the code cannot: why the class is shaped the way it is, a constraint, a choice a careful reader would question. If it restates what the class name and code already say ("A panel that shows the shop", "Handles ball physics"), it should not exist; most classes need none. Josh, 2026-11-30: "file docs should be no more than two lines, and only exist to explain, if it reiterates stuff already in the code it should not exist." A private member is read by whoever is already reading the body, so its name is the whole explanation. Leading an underscore-prefixed function or variable with a `##` documents an API nobody can call.
+The class docstring (the file doc under `extends`) is at most two lines and says what the class is for its caller. It supersedes Josh's 2026-11-30 rule that a file doc exists only to explain; the two-line cap from that rule stands. A private member is read by whoever is already reading the body, so its name is the whole explanation. Leading an underscore-prefixed function or variable with a `##` documents an API nobody can call.
 
 `#` is an inline comment, same bar again: a single line, only for the WHY the code can't hold, on or directly above the line it explains. A private function body is the place this is least likely to be earned: signal handlers and helpers get the explanation from their names, and the reason they exist belongs to the public entry that reaches them.
 
