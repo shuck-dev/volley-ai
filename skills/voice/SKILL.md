@@ -22,7 +22,7 @@ A technical doc is load-bearing. A reader builds on it, so a wrong claim propaga
 
 Technical prose carries information. Any word that carries none is noise between the reader and the fact.
 
-- **No preamble.** Open on the subject. "This document describes the approach we will take to..." is throat-clearing; start with what the thing is or does.
+- **No preamble.** Open on the subject, with no greeting such as "Welcome.". "This document describes the approach we will take to..." is throat-clearing; start with what the thing is or does.
 - **No filler qualifiers.** "It is worth noting that", "in order to", "for the purposes of", "it should be mentioned", "as previously discussed". Cut them whole; the sentence is complete without them.
 - **No hedging as decoration.** "Somewhat", "fairly", "generally", "in most cases" belong only where they state a real bound. If the behaviour has an exception, name the exception; do not gesture at it with "usually".
 - **No implementation detail.** A doc says what a thing does and why. File paths, class, method and variable names, and call order stay in the code, so a small code change leaves the doc true.
@@ -36,6 +36,7 @@ Technical prose carries information. Any word that carries none is noise between
 - **State the core idea once, plainly, near the top.** If a design turns on one insight (invert the wiring; the controller holds nothing), name it in a sentence a reader can carry, then let the detail follow from it.
 - **Order by dependency, not by discovery.** Present a concept before the thing that uses it. The reader should never meet a term they have not been given.
 - **Collapse repeated mechanics into a table or list.** Nine parallel "how X resolves" paragraphs are a table with two columns. A table a reader scans beats prose they must parse.
+- **One topic, one section.** When two sections cover the same subject (tunables under two headings, blank lines split by language), merge them into one, with the narrower case inside it.
 - **A heading names its content, not its rhetoric.** "Bounds become Area2D zones" tells the reader what is inside; "A better approach" does not.
 
 ## The opening answers what and why
@@ -63,9 +64,9 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 - Not a narrative. Events are ordered by dependency and causation, not told as a story.
 - Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. What a design doc holds and leaves out is in `docs/process/design-docs.md`. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
-- Not decorated. No metaphor, no rhetorical build, no loaded close. The last sentence states a fact or ends; it does not land a punch.
+- Not decorated. No metaphor, no rhetorical build, no loaded close, no folksy turn ("the kinder call"): state the instruction plainly. The last sentence states a fact or ends; it does not land a punch.
 - Not em dashes. Colons, semicolons, commas, full stops.
-- Not exclamation marks, except inside `Volley!`.
+- Not exclamation marks, except inside `Volley!`. Nothing follows its `!` directly: word the sentence so the name sits inside it ("keep Volley! code easy to change", not "in Volley!: the rules"). A possessive `Volley!'s` and a quoted trademark are fine.
 
 ## Positive framing
 

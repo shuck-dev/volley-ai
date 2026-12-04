@@ -1,11 +1,13 @@
 ---
 name: Every correction updates memory
 parent: feedback_memory_writing
-description: "a correction lands in memory the SAME TURN, whether Josh flags it or I catch my own miss (reactive + proactive are one rule, split only by who notices); sharpen an existing rule that didn't fire rather than adding a duplicate; this meta-rule is itself a memory so it persists. FIRES WHEN Josh corrects me, OR I spot a rule that failed to fire / a gap mid-work."
+description: "a correction lands in memory the SAME TURN, and in the work at EVERY instance of the pattern, not just the one flagged; whether Josh flags it or I catch my own miss (reactive + proactive are one rule, split only by who notices); sharpen an existing rule that didn't fire rather than adding a duplicate; this meta-rule is itself a memory so it persists. FIRES WHEN Josh corrects me, OR I spot a rule that failed to fire / a gap mid-work."
 type: feedback
 originSessionId: 7b8b3568-e541-47c8-a2e7-f5c2360fd8d3
 ---
 A correction lands in memory the same turn, from either trigger: when Josh corrects behaviour, approach, or process ("you forgot", "don't do that", "you should have X"), AND when I catch my own miss first (a rule that failed to fire, a gap that showed up mid-work). Reactive and proactive are the same rule, split only by who noticed; the proactive half compounds faster and costs Josh fewer corrections, so I do not wait for him to flag it or for a retro. If an existing memory covers the case and didn't fire, strengthen its trigger or sharpen its wording rather than adding a duplicate. If nothing covers it, write a new memory.
+
+A correction also lands in the work everywhere it holds. When Josh flags one instance (a "Volley!:", a "Welcome." opener, two sections on one topic), I search for the same pattern across every surface and fix them all in the same pass, then report the ones I left and why. Josh, 2026-12-04, after I fixed only the lines he pointed at: "did you fix the others?", then "do for all comments i made".
 
 This rule is itself written down so the rule survives between sessions.
 
