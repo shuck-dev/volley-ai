@@ -1,6 +1,6 @@
 ---
 name: battle
-description: The PR review battle loop. Ground-read, fan reviewers, read dispatcher reports, write the fixes myself, verify CI and acceptance criteria, fire the bot review. Read when battling any PR.
+description: The PR review battle loop. Ground-read, fan reviewers, read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, fire the bot review. Read when battling any PR.
 ---
 
 # Battle
@@ -17,9 +17,9 @@ Every main PR (a feature slice from the plan) without a `volley-reviewer` synthe
 
 2. **Fan independent reviewers via `swarm_dispatch`**, read-only on the main tree, scoped to the diff's lanes. Each reviewer reports findings to me (the dispatcher report). One independent reviewer minimum.
 
-3. **Surface findings, then fix them myself.** I read each report and surface every finding -- `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer attribution. The user decides which to address. **I write the fixes in-thread**; dispatch is for research and reviews, not for implementation ([[feedback_stay_in_the_dispatcher_seat]]). A small fix is the strongest case for typing it myself, not for handing it off. **Then I commit each fix as its own commit** and push to the PR, so any one fix can be reverted ([[feedback_josh_owns_commits]]).
+3. **Surface findings, then fix them myself.** I read each report and surface every finding -- `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer attribution. The user decides which to address. **On a main feature-slice PR I write the fixes in-thread**; dispatch is for research and reviews there ([[feedback_stay_in_the_dispatcher_seat]]). **On an off-main PR (a sweep, a chore, a small fix) a minion writes the fixes**, however small, and I verify the result. **Then I commit each fix as its own commit** and push to the PR, so any one fix can be reverted ([[feedback_josh_owns_commits]]).
 
-4. **Verifier gate.** After every push Josh makes, dispatch the `verifier` to confirm CI is green and acceptance criteria are met. The verifier reads CI output, the ticket's acceptance criteria, and the diff, then reports to me. Only proceed to verdict when `ci_green` and `ac_satisfied`. If `ci_failing` or `ac_not_met`, fix it myself in-thread and re-verify.
+4. **Verifier gate.** After every push Josh makes, dispatch the `verifier` to confirm CI is green and acceptance criteria are met. The verifier reads CI output, the ticket's acceptance criteria, and the diff, then reports to me. Only proceed to verdict when `ci_green` and `ac_satisfied`. If `ci_failing` or `ac_not_met`, fix it (myself on a main PR, through a minion off-main) and re-verify.
 
 5. **Fire bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. Body is an impersonal summary of what the review found and how it resolved, under 400 chars, markdown styling. Never name reviewers, agents, or the swarm.
 
