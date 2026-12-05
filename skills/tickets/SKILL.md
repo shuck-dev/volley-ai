@@ -31,7 +31,7 @@ The user story fits discoveries and spikes too, and the actor is any human user:
 
 ### Keep the body to the story
 
-The body is the so-that and its acceptance criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link. A ticket describes player or system work, so when you combine tickets the new one describes the work it delivers (linkage via `duplicateOf`), a split's children each describe their own slice (linkage via `parentId`), and a refactor sweep describes the codebase end state it reaches.
+The body is the so-that and its acceptance criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link. A ticket describes player or system work, so when you combine tickets the new one describes the work it delivers (linkage via `duplicateOf`), a split's children each describe their own slice (linkage via `parentId`), and a refactor sweep describes the codebase end state it reaches. A prefactor gets no ticket of its own: it is an acceptance criterion on the ticket whose work it enables (Josh, 2026-12-05: "prefactors dont need tickets").
 
 ## Concept and spike tickets stay open
 

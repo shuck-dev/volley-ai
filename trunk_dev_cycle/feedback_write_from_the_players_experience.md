@@ -32,7 +32,8 @@ serves, not player-only.
 - **System story is the escape hatch** for irreducibly-internal work with no player
   outcome; use it rarely, never to relabel a tech task. Most "system" work is the HOW of
   a user story, not its own ticket (the TimeoutManager restructure is a prefactor note
-  on the venue-movement story, not a separate ticket).
+  on the venue-movement story, not a separate ticket;
+  [[feedback_prefactors_ride_in_the_enabled_ticket]]).
 
 The climb to make every time, instance to root: a clumsy title -> the rule it breaks ->
 the link between that rule and the PR/commit/AC rules -> the one thing they all serve,
