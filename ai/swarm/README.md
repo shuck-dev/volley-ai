@@ -72,26 +72,19 @@ Gru owns every merge back. Minions do not merge each other's worktrees, and they
 
 ## Commit discipline
 
-Minions commit like a proper team. Each code-writing minion stages and commits its own changes from its worktree, with a DCO sign-off and a Conventional Commits subject the `commit-msg` hook accepts: `test: pin coverage for shop-upgrade race`, `refactor: extract paddle AI state machine`. The codename goes in the subject as a trailing tag like `[slartibartfast]`, and the role lives in an `Agent-Role:` trailer in the commit body. The commit author is Josh (per DCO), so minion identity lives in the subject tag and the trailer, not the author field.
+Minions commit like a proper team. Each code-writing minion stages and commits its own changes from its worktree, with a bare Conventional Commits subject and a DCO sign-off: `test: pin coverage for shop-upgrade race`, `refactor: extract paddle AI state machine`. The codename lives in the dispatch description, not on the commit. The commit author is Josh (per DCO), so the history carries no per-minion field.
 
 Shape:
 
 ```
-refactor(SH-99): explicit types in rack_display [slartibartfast]
+refactor: explicit types in rack_display
 
 Body prose.
 
-Agent-Role: code-quality
 Signed-off-by: Josh Hartley <josh@hartley.best>
 ```
 
-One trailer, one role name from the stable pool (`code-quality`, `test-author`, `docs-tender`, and so on, matching the agents under `.claude/agents/`). No `Co-Authored-By:`, because without a real GitHub account backing the email, that line adds no avatar value. Codename stays in the subject tag; adding it as a trailer would duplicate what's already there.
-
-Gru-authored commits skip the trailer. The absence is itself the signal that no minion wore the keyboard; a commit with no `Agent-Role:` came from the main thread directly.
-
-Query across history: `git log --pretty='%(trailers:key=Agent-Role)' | sort | uniq -c`.
-
-Gru merges worktrees back without squashing, preserving per-minion attribution in the commit history. When the Dandori Challenge opens, Gru writes the body in-thread (per the `pr` skill); the reader can scan the commit list to see which minion produced which change.
+One trailer, `Signed-off-by:`, from `-s`. No `Co-Authored-By:` and no agent trailer.
 
 Review happens in the Dandori Challenge, never on local files. "Ready for your review" means the branch is pushed, the Dandori Challenge is open, and the reviewer fan-out has posted at the current HEAD. Local file-review bypasses the inline-findings surface and the reviewer pool entirely.
 

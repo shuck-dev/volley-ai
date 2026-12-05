@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Keep brackets out of challenge titles
 parent: feedback_codenames
-description: PR/commit titles carry the `SH-N type: subject` format without brackets. Codenames live in agent dispatch descriptions and in commit-body trailers.
+description: PR/commit titles carry the `SH-N type: subject` format without brackets. Codenames live in agent dispatch descriptions, not on the commit.
 type: feedback
 originSessionId: 94cc4c04-cdf0-42ec-8706-e2ea78278a1f
 ---
@@ -18,8 +18,6 @@ Examples from main: `SH-342 outline rework: structural index`, `SH-341 docs: spe
 
 - PR titles: `SH-N type: subject`. Lowercase the conventional-commit type. No brackets, no parens, no colon-separated codename. The number from `gh` (`(#591)`) is appended on merge by the squash tooling, not by me.
 - Commit titles (the lefthook-prepended SH prefix preserves the same shape): `SH-N type: subject`. No brackets in the subject.
-- Codenames go in two places only:
-  - The Agent dispatch `description` field, so it shows in Josh's CLI (`feedback_codename_in_dispatch`).
-  - The commit-body `Agent-Role:` trailer when an agent authored, alongside other trailers (`feedback_agent_role_trailer`).
+- Codenames go in one place only: the agent dispatch `description` field, so it shows in Josh's CLI (`feedback_codename_in_dispatch`).
 
 A separate but related point Josh hit me with the same turn: dispatched reviewers must post their findings as **inline review comments at the offending line**, not as main-thread blocks. Brief every reviewer dispatch with that requirement explicit; do not assume the agent will infer it. See `feedback_review_comment_discipline`.

@@ -22,7 +22,7 @@ global DCO check):
 - Subject is `type: subject`, type in {fix, feat, chore, docs, refactor, test, style, perf, build,
   ci}, optional `!` for breaking changes. No scope parens: `fix(ci):` is rejected, just `fix:`.
 - No `SH-N` ticket prefix in the subject (Linear syncs via branch/PR, not the commit).
-- No `[Codename]` tag anywhere in the subject (move it to an `Agent-Role:` trailer if needed).
+- No `[Codename]` tag anywhere in the subject.
 - **Total message length (every line combined, including all trailers) must be under 300 chars.**
   Raised from 200 to 300 on 2026-08-15 because the standard `Co-Authored-By:` + `Claude-Session:`
   trailers this session appends already run ~130 chars, and `-s` adds a `Signed-off-by:` trailer
