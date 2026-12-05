@@ -60,6 +60,7 @@ expect "-R with --head resolves" "PR #1350" "$(payload 'gh pr create -R shuck-de
 expect "chained after push" "PR #1348" "$(payload 'git push -u origin HEAD && gh pr create --draft' "$url" | run)"
 expect "string response" "PR #1348" "$(payload 'gh pr create --draft' '"https://github.com/shuck-dev/volley/pull/1348"' | run)"
 expect "reminder names the battle skill" "battle skill" "$(payload 'gh pr create --draft' "$url" | run)"
+expect "off-stream PR gets one reviewer" "off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer" "$(payload 'gh pr create --draft' "$url" | run)"
 
 repo="$work/merged"
 expect "merged PR on the current branch ignored" "the PR just opened" "$(payload 'gh pr create --draft | tail -1' "$none" | run)"

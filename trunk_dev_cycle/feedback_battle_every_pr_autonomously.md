@@ -1,6 +1,6 @@
 ---
 name: feedback_battle_every_pr_autonomously
-description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Small boilerplate PRs (dev tooling, chores, quick fixes) are Josh's to review and merge as he goes; no battle. FIRES WHEN a PR opens or gets new commits after a battle."
+description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. FIRES WHEN a PR opens or gets new commits after a battle."
 metadata:
   node_type: memory
   parent: feedback_battle_nature
@@ -26,9 +26,7 @@ comment-cleared ([[feedback_approve_means_verified]]). Design calls still go to 
 ([[feedback_raise_design_calls_in_chat]]); merging is still his. A request-changes verdict does not
 end my turn at the loop: refine-and-rebattle is mine to drive ([[feedback_rebattle_is_mine_too]]).
 
-**Off-main logic PRs get one general reviewer.** A small PR off main that changes behaviour (a bug fix, a refactor of logic) gets a single `code-quality` reviewer, read-only, findings to me; no full battle. Once it approves, I fire the bot review so the PR shows it was reviewed (Josh: "1301 didnt get a review?", then yes to the bot approval). Pure boilerplate (a sweep of blank lines or docs, an editor re-save, config with no behaviour) gets none. Josh, 2026-11-30: "for off main prs that change logic i would add one general reviewer."
-
-**Main PRs only.** A main PR carries a feature slice from the plan. Small boilerplate PRs (a dev panel tweak, a chore, a one-file fix) Josh reviews and merges himself as he goes, so I open them and report, with no battle. Josh, 2026-11-30, when I queued #1285 (dev panel collapsed by default) for a battle: "most of the time you only need to battle main prs, the smaller boilerplate i just review and merge as i go."
+**Off-stream PRs get one reviewer, as standard.** Every PR that is not a main feature slice (a sweep, a chore, docs, config, a small fix, an editor re-save) gets exactly one reviewer: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits. It runs read-only and reports findings to me; no full battle. Once it approves, I fire the bot review so the PR shows it was reviewed. Any fix on it goes through a minion ([[feedback_stay_in_the_dispatcher_seat]]). Main feature slices keep the full path-matched battle above. History: 2026-11-30 Josh split this, one `code-quality` reviewer for an off-main logic PR ("for off main prs that change logic i would add one general reviewer", after "1301 didnt get a review?") and none for boilerplate he reviewed as he merged ("the smaller boilerplate i just review and merge as i go", on #1285). Josh, 2026-12-05, folding both into one standard: "lets make the standard off stream work gets one reviewer".
 
 Josh 2026-06-06: "I'll give you more autonomy, every pr gets a battle and rebattle
 without my intervention."

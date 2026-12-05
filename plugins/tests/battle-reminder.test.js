@@ -87,4 +87,10 @@ esac
   it("strips an owner prefix from -H", async () => {
     assert.match(await remind(join(work, "merged"), "gh pr create -H me:other/branch"), /PR #1360/)
   })
+
+  it("gives an off-stream PR one reviewer", async () => {
+    const text = await remind(join(work, "merged"), "gh pr create --draft --head feature/1-x")
+    assert.match(text, /off-stream PR \(a sweep, chore, docs, config or small fix\) gets one reviewer/)
+    assert.doesNotMatch(text, /Josh to review/)
+  })
 })

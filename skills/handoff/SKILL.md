@@ -12,7 +12,7 @@ A handoff is the project state the next me needs and cannot rebuild cheaply: wha
 Read each of these live before writing a line; the conversation's sense of it drifts.
 
 1. **Checkouts.** `git -C /home/josh/gamedev/volley status -sb`, the current branch, and `git worktree list` (any minion worktree still present is in-flight work).
-2. **Open PRs.** `gh pr list --state open --json number,title,headRefName,isDraft`, and for each: merged-into state, whether it is reviewed (main PR battled, off-main logic PR reviewed, boilerplate left to Josh), and CI.
+2. **Open PRs.** `gh pr list --state open --json number,title,headRefName,isDraft`, and for each: merged-into state, whether it is reviewed (main PR battled, off-stream PR given its one reviewer), and CI.
 3. **The plan.** The project's PR plan document in Linear (for upgrades, "Upgrade loop PR plan"): which slice is open, which is next.
 4. **Linear.** Tickets created or moved this session, and their cycle.
 5. **In flight.** Any minion still running, and what it was asked to do.

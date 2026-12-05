@@ -104,5 +104,5 @@ done
 
 jq -n --arg pending "$pending" '{
   decision: "block",
-  reason: ("battle-check: opened with no reviewer dispatched:" + $pending + ". Load the battle skill and battle it now: a main PR gets its path-matched reviewers, an off-main logic PR gets one code-quality reviewer. If it needs none (a sweep, boilerplate), say why, then stop.")
+  reason: ("battle-check: opened with no reviewer dispatched:" + $pending + ". Load the battle skill and battle it now: a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits. Then stop.")
 }'

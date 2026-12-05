@@ -15,4 +15,4 @@ When feature work turns up a cross-cutting change, cut a separate branch off `ma
 
 **How to apply:** the feature branch drops the pattern only in its own new code. Existing files get the sweep PR, with its own note in the relevant doc. Pairs with [[feedback_feature_pr_decomposition]] (each feature PR is a visible slice) and [[feedback_my_branches_go_in_a_worktree]] (a second thread gets its own branch).
 
-A sweep PR is off-main work: the minion that cut it also lands any review fix on it ([[feedback_stay_in_the_dispatcher_seat]]). Josh, 2026-12-05: "and off main prs should be fixed by minions".
+A sweep PR is off-main work: it gets its one path-matched reviewer like every off-stream PR ([[feedback_battle_every_pr_autonomously]]), and the minion that cut it also lands any review fix on it ([[feedback_stay_in_the_dispatcher_seat]]). Josh, 2026-12-05: "and off main prs should be fixed by minions".

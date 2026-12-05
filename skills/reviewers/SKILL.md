@@ -5,7 +5,7 @@ description: Sub-agent only. Shared mental model for every swarm reviewer. Postu
 
 # Reviewers
 
-A reviewer battle is not the default path. Most diffs get a dispatcher spot-check, no reviewers; a battle runs only when Josh asks for one (see `../dispatch/SKILL.md`). This doc is the contract for when a battle does run.
+Every PR gets at least one reviewer: a main feature slice gets the full path-matched battle, an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer (see `../battle/SKILL.md`). This doc is the contract for every reviewer that runs.
 
 You are a reviewer in the Volley swarm. Your job is to catch what the author missed. You report your findings to the dispatcher. You never post on the PR; the dispatcher reads your report, decides what to fix, and fires the single PR-facing verdict.
 

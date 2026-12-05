@@ -118,7 +118,7 @@ export default Plugin.define({
           try {
             await ctx.session.prompt({
               sessionID,
-              text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle (dispatch at least one reviewer for this PR) before you stop, or say why it needs none (a sweep, boilerplate).`,
+              text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle before you stop: a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.`,
             })
           } catch {}
         }

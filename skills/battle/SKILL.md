@@ -1,6 +1,6 @@
 ---
 name: battle
-description: The PR review battle loop. Ground-read, fan reviewers, read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, fire the bot review. Read when battling any PR.
+description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, fire the bot review. Read when battling any PR.
 ---
 
 # Battle
@@ -9,7 +9,7 @@ A *challenge* is the PR; a *battle* is the review run against it. The full memor
 
 ## When to battle
 
-Every main PR (a feature slice from the plan) without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a main PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed. A small off-main PR that changes logic (a bug fix, a logic refactor) gets one general `code-quality` reviewer and, once it approves, the bot review, no full battle. Pure boilerplate (sweeps, re-saves, config with no behaviour) is Josh's alone to review and merge.
+Every main PR (a feature slice from the plan) without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a main PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed. Every off-stream PR (a sweep, a chore, docs, config, a small fix, a re-save: anything not a main feature slice) gets exactly one reviewer as standard: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits, then the bot review once it approves. No full battle there ([[feedback_battle_every_pr_autonomously]]).
 
 ## The loop
 

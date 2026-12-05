@@ -36,8 +36,8 @@ the guard does not recognise, always allows.
 - **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A create piped through `| tail` leaves no URL, so the number falls
-  back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep is answered
-  with "needs none, because ...". It sees a reviewer go out, not the battle
+  back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep gets its one
+  path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
   finish, and not a PR a minion opened. Registered in the volley repo's
   `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
 - **battle-reminder.sh** (`PostToolUse` / `Bash`): after a successful

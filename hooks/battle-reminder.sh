@@ -49,6 +49,6 @@ fi
 jq -n --arg subject "$subject" '{
   hookSpecificOutput: {
     hookEventName: "PostToolUse",
-    additionalContext: ("battle-reminder: " + $subject + " was just opened. Load the battle skill and battle it now, before ending the turn. A main PR gets its path-matched reviewers, an off-main logic PR gets one code-quality reviewer, and a pure sweep or boilerplate PR is Josh to review: say so and why.")
+    additionalContext: ("battle-reminder: " + $subject + " was just opened. Load the battle skill and battle it now, before ending the turn. A main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.")
   }
 }'
