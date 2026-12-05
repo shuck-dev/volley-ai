@@ -8,6 +8,12 @@ transcript="$work/transcript.jsonl"
 passed=0
 failed=0
 
+mkdir -p "$work/bin"
+printf '#!/usr/bin/env bash\necho 1350\n' > "$work/bin/gh"
+chmod +x "$work/bin/gh"
+oldpath="$PATH"
+export PATH="$work/bin:$PATH"
+
 decide() {
   if jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test"}' | "$hook" | grep -q '"block"'; then
     echo block
@@ -34,10 +40,10 @@ fresh() {
 }
 
 create() {
-  local title="$1" number="$2"
-  jq -nc --arg command "git push && gh pr create --draft --title \"$title\" --body \"x\"" --arg id "create$number" \
-    '{type: "assistant", message: {content: [{type: "tool_use", name: "Bash", id: $id, input: {command: $command}}]}}' >> "$transcript"
-  jq -nc --arg out "https://github.com/shuck-dev/volley/pull/$number" --arg id "create$number" --argjson error "${3:-false}" \
+  local title="$1" number="$2" suffix="${4:-}" out="${5:-https://github.com/shuck-dev/volley/pull/$2}"
+  jq -nc --arg command "git push && gh pr create --draft --title \"$title\" --body \"x\"$suffix" --arg id "create$number" --arg cwd "$work" \
+    '{type: "assistant", cwd: $cwd, gitBranch: "feature/1-x", message: {content: [{type: "tool_use", name: "Bash", id: $id, input: {command: $command}}]}}' >> "$transcript"
+  jq -nc --arg out "$out" --arg id "create$number" --argjson error "${3:-false}" \
     '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, is_error: $error, content: $out}]}}' >> "$transcript"
 }
 
@@ -64,10 +70,19 @@ fresh; create "feat!: wipe saves" 20
 expect block "breaking feature"
 
 fresh; create "docs: branch rule" 1314
-expect allow "docs title"
+expect block "docs title"
 
-fresh; create "chore: tidy" 21
-expect allow "chore title"
+fresh; create "test: upgrade rules" 1352
+expect block "test title"
+
+fresh; create "chore: tidy" 21; agent code-quality "Sweep, reviewed #21"
+expect allow "sweep answered by a reviewer naming it"
+
+fresh; create "feat: piped" 1350 false " | tail -1" "draft"
+expect block "piped create, number from the branch's PR"
+
+fresh; create "feat: piped" 1350 false " | tail -1" "draft"; agent code-quality "Review PR #1350"
+expect allow "piped create, reviewer names the branch's PR"
 
 fresh; create "refactor: one price" 1313; agent code-quality "Review PR #1313"
 expect allow "reviewer dispatched"
@@ -89,6 +104,14 @@ expect allow "create that failed"
 
 fresh; create "fix: one" 30; agent code-quality "Review #30" true
 expect block "a minion's own dispatch does not count"
+
+fresh; create "feat: piped" 1350 true " | tail -1" "draft"
+expect allow "failed piped create"
+
+fresh; create "feat: piped" 1350 false " | tail -1" "draft"
+mkdir -p "$work/nogh"; PATH="$work/nogh:/usr/bin:/bin"
+expect allow "piped create, no gh to resolve the PR"
+PATH="$oldpath"
 
 printf 'not json\n' > "$transcript"
 expect allow "unparseable transcript"

@@ -1,11 +1,15 @@
-// Re-prompts once when a logic PR opened this session has no reviewer
+// Re-prompts once when a PR opened this session has no reviewer
 // dispatched against it. Ported from battle-check.sh, observing the create and
 // the dispatch on the tool hooks instead of the Claude transcript.
 //
 // Best-effort port: the dispatch tool names and the bash result shape should be
 // confirmed on a live session before trusting it.
 
+import { execFile } from "node:child_process"
+import { promisify } from "node:util"
 import { Plugin } from "@opencode/plugin"
+
+const run = promisify(execFile)
 
 const REVIEWERS = new Set([
   "code-quality",
@@ -20,9 +24,18 @@ const REVIEWERS = new Set([
   "devils-advocate",
   "repetition-reviewer",
 ])
-const CONVENTIONAL = /\b(feat|fix|refactor|perf)(\([^)]*\))?!?:/
 const CREATE = /gh\s+pr\s+create/
 const PR_URL = /github\.com\/shuck-dev\/volley\/pull\/(\d+)/
+
+// A piped create leaves no URL in the output; the branch's PR is the fallback.
+async function branchPr(cwd) {
+  try {
+    const { stdout } = await run("gh", ["pr", "view", "--json", "number", "-q", ".number"], { cwd, timeout: 5000 })
+    return /^\d+$/.test(stdout.trim()) ? Number(stdout.trim()) : null
+  } catch {
+    return null
+  }
+}
 
 function mentions(brief, number) {
   return new RegExp("(^|[^0-9])" + number + "([^0-9]|$)").test(brief)
@@ -66,17 +79,18 @@ export default Plugin.define({
       }
     })
 
-    await ctx.tool.hook("execute.after", (event) => {
+    await ctx.tool.hook("execute.after", async (event) => {
       if (event.tool !== "bash" || event.status !== "completed") return
       const cmd = event.input?.command
-      if (typeof cmd !== "string" || !CREATE.test(cmd) || !CONVENTIONAL.test(cmd)) return
+      if (typeof cmd !== "string" || !CREATE.test(cmd)) return
 
       const content = event.result?.content
       const output = typeof content === "string" ? content : ""
       const match = output.match(PR_URL)
-      if (!match) return
+      const number = match ? Number(match[1]) : await branchPr(ctx.directory ?? process.cwd())
+      if (!number) return
 
-      record(event.sessionID).set(Number(match[1]), { reviewed: false, reminded: false })
+      record(event.sessionID).set(number, { reviewed: false, reminded: false })
     })
 
     const controller = new AbortController()
@@ -92,7 +106,7 @@ export default Plugin.define({
           try {
             await ctx.session.prompt({
               sessionID,
-              text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle (dispatch at least one reviewer for this PR) before you stop.`,
+              text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle (dispatch at least one reviewer for this PR) before you stop, or say why it needs none (a sweep, boilerplate).`,
             })
           } catch {}
         }

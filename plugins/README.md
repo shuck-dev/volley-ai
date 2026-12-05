@@ -19,6 +19,13 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **caps.js** — the four output-length caps: Linear issue body (600), Linear
   comment (300), synthesis verdict body (300), reviewer inline comment (300).
 
+- **battle-check.js**: re-prompts once at `session.idle` when a PR opened this
+  session (any title type) has no reviewer dispatched; a piped create falls back to
+  the branch's PR. Mirrors `hooks/battle-check.sh`.
+- **battle-reminder.js**: after a successful `gh pr create`, prepends a "battle it
+  now" reminder to the bash result. Mirrors `hooks/battle-reminder.sh`. Tests:
+  `plugins/tests/battle-reminder.test.js`.
+
 Verified firing in OpenCode (em dash, rm -rf, gh pr merge all blocked with the
 ported messages).
 

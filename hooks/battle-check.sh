@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Blocks the stop once per PR when a logic PR opened this session has no reviewer out.
+# Blocks the stop once per PR when a PR opened this session has no reviewer out.
 # It cannot see a PR that a minion opened.
 
 set -uo pipefail
@@ -14,36 +14,64 @@ stamps="${VOLLEY_BATTLE_STAMPS:-${XDG_RUNTIME_DIR:-/tmp}/volley-battle-check}"
 
 [ -n "$transcript_path" ] && [ -f "$transcript_path" ] || allow
 
-unreviewed="$(jq -Rnr '
+# Every successful `gh pr create` in the session, as {at, number, cwd, branch}; number is null
+# when the output carried no pull URL (a piped create).
+creates="$(jq -Rnc '
   def flat: if type == "array" then map(.text? // "") | join("\n") else tostring end;
-  def reviewers: ["code-quality", "gdscript-conventions", "signals-lifecycle",
-    "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
-    "ci-and-workflows", "docs-and-writing", "devils-advocate", "repetition-reviewer"];
 
   [inputs | fromjson? | select(.isSidechain != true)] as $rows
   | [$rows[] | select(.type == "user") | .message.content | arrays | .[]
       | select(.type == "tool_result" and .is_error != true)
       | {id: .tool_use_id, out: (.content | flat)}] as $results
+  | $rows | to_entries[] | select(.value.type == "assistant") | .key as $at | .value as $row
+  | $row.message.content | arrays | .[] | select(.type == "tool_use" and .name == "Bash")
+  | . as $create
+  | select(($create.input.command // "") | test("gh\\s+pr\\s+create"))
+  | ($results[] | select(.id == $create.id) | .out) as $out
+  | {at: $at, cwd: $row.cwd, branch: $row.gitBranch,
+     number: (($out | capture("github\\.com/shuck-dev/volley/pull/(?<n>[0-9]+)") | .n) // null)}
+' "$transcript_path" 2>/dev/null)"
+
+[ -n "$creates" ] || allow
+
+resolved="[]"
+
+while IFS= read -r create; do
+  number="$(jq -r '.number // empty' <<<"$create")"
+
+  if [ -z "$number" ]; then
+    cwd="$(jq -r '.cwd // empty' <<<"$create")"
+    branch="$(jq -r '.branch // empty' <<<"$create")"
+
+    if [ -n "$cwd" ] && [ -d "$cwd" ]; then
+      number="$(cd "$cwd" && timeout 5 gh pr view ${branch:+"$branch"} --json number -q .number 2>/dev/null)"
+    fi
+  fi
+
+  [[ "$number" =~ ^[0-9]+$ ]] || continue
+
+  resolved="$(jq -c --argjson create "$create" --arg number "$number" '. + [{at: $create.at, number: $number}]' <<<"$resolved")"
+done <<<"$creates"
+
+unreviewed="$(jq -Rnr --argjson creates "$resolved" '
+  def reviewers: ["code-quality", "gdscript-conventions", "signals-lifecycle",
+    "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
+    "ci-and-workflows", "docs-and-writing", "devils-advocate", "repetition-reviewer"];
+
+  [inputs | fromjson? | select(.isSidechain != true)] as $rows
   | [$rows | to_entries[] | select(.value.type == "assistant") | .key as $at
       | .value.message.content | arrays | .[] | select(.type == "tool_use")
-      | {at: $at, name, id, input}] as $uses
-  | $uses[]
-  | select(.name == "Bash")
-  | . as $create
-  | ($create.input.command // "") as $command
-  | select($command | test("gh\\s+pr\\s+create"))
-  | select($command | test("(--title|-t)[ =]+[^a-z]?(feat|fix|refactor|perf)(\\([^)]*\\))?!?:"))
-  | ($results[] | select(.id == $create.id) | .out
-      | capture("github\\.com/shuck-dev/volley/pull/(?<number>[0-9]+)") | .number) as $number
+      | {at: $at, name, input}] as $uses
+  | $creates[] | . as $create
   | select(
       any($uses[];
         .name == "Agent"
         and .at >= $create.at
         and (.input.subagent_type as $type | reviewers | index($type) != null)
         and (((.input.description // "") + " " + (.input.prompt // ""))
-          | test("(^|[^0-9])" + $number + "([^0-9]|$)")))
+          | test("(^|[^0-9])" + $create.number + "([^0-9]|$)")))
       | not)
-  | $number
+  | $create.number
 ' "$transcript_path" 2>/dev/null | sort -u)"
 
 [ -n "$unreviewed" ] || allow
@@ -65,5 +93,5 @@ done
 
 jq -n --arg pending "$pending" '{
   decision: "block",
-  reason: ("battle-check: opened with no reviewer dispatched:" + $pending + ". Load the battle skill and battle it now: a main PR gets its path-matched reviewers, an off-main logic PR gets one code-quality reviewer. If it needs none, say why, then stop.")
+  reason: ("battle-check: opened with no reviewer dispatched:" + $pending + ". Load the battle skill and battle it now: a main PR gets its path-matched reviewers, an off-main logic PR gets one code-quality reviewer. If it needs none (a sweep, boilerplate), say why, then stop.")
 }'
