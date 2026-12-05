@@ -28,6 +28,6 @@ Merged today: #1349–#1357, #1355, #1356. SH-620 and SH-601 are Completed.
 3. Main stream after SH-526: the cycle 18 leftovers are SH-581 Court Refactor (Medium), SH-603 and SH-564 (Low). Cycle 19 holds SH-645 and SH-646 (bugs filed today, not fixed, per Josh) plus the upgrade tickets. Josh picks; don't assume an order.
 
 ## In flight / uncommitted
-- **Jade (docs-tender)** is writing the math pages in the main tree. It got three successive briefs: concept pages for non-experts, then grouped by domain folder. The old flat pages (`vectors.md`, `angles-and-trig.md`, `constant-speed-arc.md`, `curves-and-turning.md`, `rates-and-steps.md`, `logarithms.md`) may still be in `docs/math/` beside the new `geometry/`. Check that only the domain layout survives before committing.
+- **Update:** the math docs are committed to #1359 (`476caff`): four domain folders, six pages, the stale flat pages deleted, and every number re-checked by script. A docs-and-writing reviewer is on them. If it approves, fire #1359's bot review. Physics runs at **120** ticks a second (`project.godot`), not 60; the arc tests step at 1/60, the stricter case.
 - Stashes are all from before today (the 1278 menu re-save, the 1074 cheater, a main WIP). Untouched.
 - About 20 old minion worktrees sit under `volley-worktrees/`. None is from today, and none was cleaned; some may hold unpushed work.
