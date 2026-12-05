@@ -11,6 +11,6 @@ When feature work turns up a cross-cutting change, cut a separate branch off `ma
 
 **Why:** 2026-11-29, during SH-620 (player upgrades) I found the godot#75582 preload workaround no longer reproduced on 4.6.3. Josh: "make a different pr for a sweep", then "make sure that is in ai". The sweep landed as #1281, separate from the upgrades work; the new feature file just never added the workaround.
 
-**No ticket for a sweep.** A sweep needs no Linear ticket and no GitHub issue: cut `feature/<slug>` off main with a plain descriptive name (e.g. `feature/code-style-method-order`), no number, and open the PR unlinked. Josh, 2026-11-30, rejecting a ticket I was opening for a file-doc sweep: "ok for sweeps let not create new tickets."
+**No ticket for a sweep.** A sweep needs no Linear ticket and no GitHub issue: cut `chore/<slug>` off main with a plain descriptive name (e.g. `chore/one-sentence-docstrings`), no number, since the branch guard requires a GitHub number on any `feature/` branch, and open the PR unlinked. Josh, 2026-11-30, rejecting a ticket I was opening for a file-doc sweep: "ok for sweeps let not create new tickets."
 
 **How to apply:** the feature branch drops the pattern only in its own new code. Existing files get the sweep PR, with its own note in the relevant doc. Pairs with [[feedback_feature_pr_decomposition]] (each feature PR is a visible slice) and [[feedback_my_branches_go_in_a_worktree]] (a second thread gets its own branch).
