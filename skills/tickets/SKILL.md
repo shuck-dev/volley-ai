@@ -43,4 +43,6 @@ Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and
 
 ## Self-check before save
 
+The save itself is Josh's go: I show the draft in chat and create the issue only after he says yes (Josh, 2026-12-05: "also ask for save issue").
+
 A finished ticket is one story shape inside twelve lines, a title that names the subject and reads alone, a human user as the actor, and acceptance criteria that each name an outcome the user observes, with every supporting fact attached as a link. Before saving, list the team's open projects and file the ticket under the one its work belongs to. When none fits, the ticket goes in with no project, which is fine (Josh, 2026-12-04: "when creating ticket always check", then "no project fine if not found"). The status, assignee, and estimate rules are their own memories: new tickets go into the next cycle unless it is full, and a breaking bug into the current one, tickets are never assigned (collaborators pick up their own), and tickets carry no estimate.
