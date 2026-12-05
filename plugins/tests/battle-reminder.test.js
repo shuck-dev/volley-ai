@@ -29,3 +29,54 @@ describe("battle-reminder PR_URL", () => {
     assert.equal([..."draft\n".matchAll(PR_URL)].length, 0)
   })
 })
+
+describe("battle-reminder PR resolution without a URL", async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, chmodSync } = await import("node:fs")
+  const { execFileSync } = await import("node:child_process")
+  const { tmpdir } = await import("node:os")
+  const { join } = await import("node:path")
+
+  const work = mkdtempSync(join(tmpdir(), "battle-reminder-"))
+  mkdirSync(join(work, "bin"))
+  writeFileSync(
+    join(work, "bin", "gh"),
+    `#!/usr/bin/env bash
+case "$*" in
+  *"--head feature/1-x "*"--state open"*) echo 1350 ;;
+  *"--head other/branch "*"--state open"*) echo 1360 ;;
+esac
+`,
+  )
+  chmodSync(join(work, "bin", "gh"), 0o755)
+  for (const [dir, branch] of [["open", "feature/1-x"], ["merged", "merged/branch"]]) {
+    mkdirSync(join(work, dir))
+    execFileSync("git", ["init", "-q", "-b", branch, join(work, dir)])
+  }
+  process.env.PATH = `${join(work, "bin")}:${process.env.PATH}`
+
+  const { default: plugin } = await import("../battle-reminder.js")
+
+  async function remind(directory, command) {
+    let handler
+    await plugin.setup({ directory, tool: { hook: async (_name, fn) => { handler = fn } } })
+    const event = { tool: "bash", status: "completed", input: { command }, result: { content: "draft\n" } }
+    await handler(event)
+    return event.result.content
+  }
+
+  it("names the open PR on the current branch", async () => {
+    assert.match(await remind(join(work, "open"), "gh pr create --draft | tail -1"), /PR #1350/)
+  })
+
+  it("ignores a branch whose PR is not open", async () => {
+    assert.match(await remind(join(work, "merged"), "gh pr create --draft | tail -1"), /the PR just opened/)
+  })
+
+  it("honours --head over the current branch", async () => {
+    assert.match(await remind(join(work, "merged"), "gh pr create --draft --head other/branch"), /PR #1360/)
+  })
+
+  it("strips an owner prefix from -H", async () => {
+    assert.match(await remind(join(work, "merged"), "gh pr create -H me:other/branch"), /PR #1360/)
+  })
+})

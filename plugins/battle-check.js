@@ -28,9 +28,23 @@ const CREATE = /gh\s+pr\s+create/
 const PR_URL = /github\.com\/shuck-dev\/volley\/pull\/(\d+)/
 
 // A piped create leaves no URL in the output; the branch's PR is the fallback.
-async function branchPr(cwd) {
+const HEAD_FLAG = /(?:--head|-H)[\s=]+["']?([^\s"']+)/
+
+// The create's own --head names the branch; else the tree's current branch. Only an open PR counts.
+async function branchPr(cwd, cmd) {
   try {
-    const { stdout } = await run("gh", ["pr", "view", "--json", "number", "-q", ".number"], { cwd, timeout: 5000 })
+    let head = cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "")
+    if (!head) {
+      const { stdout } = await run("git", ["branch", "--show-current"], { cwd, timeout: 5000 })
+      head = stdout.trim()
+    }
+    if (!head) return null
+
+    const { stdout } = await run(
+      "gh",
+      ["pr", "list", "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
+      { cwd, timeout: 5000 },
+    )
     return /^\d+$/.test(stdout.trim()) ? Number(stdout.trim()) : null
   } catch {
     return null
@@ -87,7 +101,7 @@ export default Plugin.define({
       const content = event.result?.content
       const output = typeof content === "string" ? content : ""
       const match = output.match(PR_URL)
-      const number = match ? Number(match[1]) : await branchPr(ctx.directory ?? process.cwd())
+      const number = match ? Number(match[1]) : await branchPr(ctx.directory ?? process.cwd(), cmd)
       if (!number) return
 
       record(event.sessionID).set(number, { reviewed: false, reminded: false })

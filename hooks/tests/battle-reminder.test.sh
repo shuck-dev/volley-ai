@@ -7,9 +7,23 @@ passed=0
 failed=0
 
 mkdir -p "$work/bin"
-printf '#!/usr/bin/env bash\necho 1350\n' > "$work/bin/gh"
+cat > "$work/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+# Open PRs by head branch; any other head has none open (its PR merged).
+case "$*" in
+  *"--state open"*"--head"*|*"--head"*"--state open"*) ;;
+  *) echo 1352; exit 0 ;;
+esac
+case "$*" in
+  *"--head feature/1-x "*) echo 1350 ;;
+  *"--head other/branch "*) echo 1360 ;;
+esac
+STUB
 chmod +x "$work/bin/gh"
 oldpath="$PATH"
+git init -q -b feature/1-x "$work"
+git init -q -b merged/branch "$work/merged"
+repo="$work"
 
 # Prints the reminder text, or nothing when the hook stays quiet.
 run() {
@@ -18,7 +32,7 @@ run() {
 
 payload() {
   local command="$1" response="$2"
-  jq -n --arg command "$command" --argjson response "$response" --arg cwd "$work" \
+  jq -n --arg command "$command" --argjson response "$response" --arg cwd "$repo" \
     '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}, tool_response: $response}'
 }
 
@@ -39,10 +53,16 @@ export PATH="$work/bin:$oldpath"
 
 expect "url in output" "PR #1348" "$(payload 'gh pr create --draft --title "feat: x"' "$url" | run)"
 expect "test: title still reminds" "PR #" "$(payload 'gh pr create --draft --title "test: x"' "$url" | run)"
-expect "piped, number from gh pr view" "PR #1350" "$(payload 'gh pr create --draft --title "feat: x" | tail -1' "$none" | run)"
+expect "piped, number from the branch open PR" "PR #1350" "$(payload 'gh pr create --draft --title "feat: x" | tail -1' "$none" | run)"
 expect "chained after push" "PR #1348" "$(payload 'git push -u origin HEAD && gh pr create --draft' "$url" | run)"
 expect "string response" "PR #1348" "$(payload 'gh pr create --draft' '"https://github.com/shuck-dev/volley/pull/1348"' | run)"
 expect "reminder names the battle skill" "battle skill" "$(payload 'gh pr create --draft' "$url" | run)"
+
+repo="$work/merged"
+expect "merged PR on the current branch ignored" "the PR just opened" "$(payload 'gh pr create --draft | tail -1' "$none" | run)"
+repo="$work"
+expect "--head honoured over the current branch" "PR #1360" "$(payload 'gh pr create --draft --head other/branch | tail -1' "$none" | run)"
+expect "--head owner prefix stripped" "PR #1360" "$(payload 'gh pr create --draft -H me:other/branch | tail -1' "$none" | run)"
 
 export PATH="$work/nogh:/usr/bin:/bin"
 expect "no gh, falls back to wording" "the PR just opened" "$(payload 'gh pr create --draft | tail -1' "$none" | run)"

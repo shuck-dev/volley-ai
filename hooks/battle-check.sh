@@ -29,6 +29,7 @@ creates="$(jq -Rnc '
   | select(($create.input.command // "") | test("gh\\s+pr\\s+create"))
   | ($results[] | select(.id == $create.id) | .out) as $out
   | {at: $at, cwd: $row.cwd, branch: $row.gitBranch,
+     command: ($create.input.command // ""),
      number: (($out | capture("github\\.com/shuck-dev/volley/pull/(?<n>[0-9]+)") | .n) // null)}
 ' "$transcript_path" 2>/dev/null)"
 
@@ -41,10 +42,17 @@ while IFS= read -r create; do
 
   if [ -z "$number" ]; then
     cwd="$(jq -r '.cwd // empty' <<<"$create")"
-    branch="$(jq -r '.branch // empty' <<<"$create")"
+    command="$(jq -r '.command' <<<"$create")"
+    head="$(jq -r '.branch // empty' <<<"$create")"
 
-    if [ -n "$cwd" ] && [ -d "$cwd" ]; then
-      number="$(cd "$cwd" && timeout 5 gh pr view ${branch:+"$branch"} --json number -q .number 2>/dev/null)"
+    if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+      head="${BASH_REMATCH[2]#*:}"
+    elif [ -z "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
+      head="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+    fi
+
+    if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
+      number="$(cd "$cwd" && timeout 5 gh pr list --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
     fi
   fi
 

@@ -23,9 +23,17 @@ number="$(jq -r '.tool_response | tojson' <<<"$input" 2>/dev/null \
 
 if [ -z "$number" ]; then
   cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
+  head=""
 
-  if [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    number="$(cd "$cwd" && timeout 5 gh pr view --json number -q .number 2>/dev/null)"
+  # The create's own --head/-H names the branch; else the tree's current branch, whose open PR only.
+  if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+    head="${BASH_REMATCH[2]#*:}"
+  elif [ -n "$cwd" ] && [ -d "$cwd" ]; then
+    head="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+  fi
+
+  if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
+    number="$(cd "$cwd" && timeout 5 gh pr list --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 fi
 

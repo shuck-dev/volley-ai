@@ -9,7 +9,18 @@ passed=0
 failed=0
 
 mkdir -p "$work/bin"
-printf '#!/usr/bin/env bash\necho 1350\n' > "$work/bin/gh"
+cat > "$work/bin/gh" <<'STUB'
+#!/usr/bin/env bash
+# Open PRs by head branch; any other head has none open (its PR merged).
+case "$*" in
+  *"--state open"*"--head"*|*"--head"*"--state open"*) ;;
+  *) echo 1352; exit 0 ;;
+esac
+case "$*" in
+  *"--head feature/1-x "*) echo 1350 ;;
+  *"--head other/branch "*) echo 1360 ;;
+esac
+STUB
 chmod +x "$work/bin/gh"
 oldpath="$PATH"
 export PATH="$work/bin:$PATH"
@@ -111,7 +122,19 @@ expect allow "failed piped create"
 fresh; create "feat: piped" 1350 false " | tail -1" "draft"
 mkdir -p "$work/nogh"; PATH="$work/nogh:/usr/bin:/bin"
 expect allow "piped create, no gh to resolve the PR"
-PATH="$oldpath"
+PATH="$work/bin:$oldpath"
+
+fresh; create "feat: piped" 1350 false " | tail -1" "draft"; agent code-quality "Review PR #1352"
+expect block "a merged PR's number is not taken"
+
+fresh; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"; agent code-quality "Review PR #1350"
+expect block "--head names the PR, not the current branch"
+
+fresh; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"; agent code-quality "Review PR #1360"
+expect allow "--head PR reviewed"
+
+fresh; create "feat: piped" 1370 false " --head gone/branch | tail -1" "draft"
+expect allow "no open PR on the head, so no number"
 
 printf 'not json\n' > "$transcript"
 expect allow "unparseable transcript"
