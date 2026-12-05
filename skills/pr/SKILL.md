@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Read the PR's mergeable state after create, after every push, and when a PR it is stacked on merges, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -54,6 +54,12 @@ Every multi-PR issue carries exactly one `closes`: the PR whose merge finishes t
 Read the link back to confirm its kind (`attachments { nodes { url metadata } }` on the issue; `metadata.linkKind`), and read the issue's state after a merge to confirm it moved.
 
 Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
+
+## Keeping the PR mergeable
+
+I read the PR's mergeable state (`gh pr view <n> --json mergeable`) after `gh pr create`, after every push, and whenever a PR it is stacked on merges. `UNKNOWN` means GitHub is still computing it, so I read again shortly after. On `CONFLICTING`, I merge `origin/main` into the branch (`git fetch origin && git merge origin/main`, never a rebase, per the `commits` skill), resolve, commit, push, and read the state again until it reads `MERGEABLE`.
+
+A branch stacked on a parent that squash-merged conflicts on the parent's own files even when the content is identical, because the squash commit shares no history with the parent's commits. I confirm the parent's content landed unchanged (`git diff <parent-commit> origin/main -- <files>` empty), then resolve those files by taking the branch's side (`git checkout --ours -- <files>`). Why: #1356 was stacked on #1354; when #1354 squash-merged, #1356 went `CONFLICTING` and Josh had to point it out (2026-12-05: "add to pr to check for conflicts").
 
 Aliases: spell out Josh's zsh aliases on every public surface (body, commit, repo docs): `./.ci/run_gut.sh` not `ggut`, `git checkout -b` not `gcb`. A contributor or CI runner does not have them.
 

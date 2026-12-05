@@ -13,7 +13,7 @@ Every main PR (a feature slice from the plan) without a `volley-reviewer` synthe
 
 ## The loop
 
-1. **Ground-read before dispatch.** Query review state, mergeable, HEAD, checks, and reviewDecision. Know the review state before re-treading it.
+1. **Ground-read before dispatch.** Query review state, mergeable, HEAD, checks, and reviewDecision. Know the review state before re-treading it. A `CONFLICTING` PR gets the `pr` skill's merge-main pass (Keeping the PR mergeable) before reviewers fan.
 
 2. **Fan independent reviewers via `swarm_dispatch`**, read-only on the main tree, scoped to the diff's lanes. Each reviewer reports findings to me (the dispatcher report). One independent reviewer minimum.
 

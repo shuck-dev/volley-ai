@@ -151,7 +151,7 @@ Research outputs are not paired. `researcher`, `design-doc-reader`, `refactor-pl
 
 ### Merge conflict
 
-Three kinds, three responses. **Kind A**, worktree against worktree before either Dandori Challenge opens: Gru resolves mechanical conflicts and halts on semantic ones to ask Josh. **Kind B**, a PR goes stale against `main`: the GitHub merge queue handles it; Gru does not. **Kind C**, two queued PRs conflict with each other: Gru flags a design smell. PRs are meant to be independent; two that fight in the queue were split wrong.
+Three kinds, three responses. **Kind A**, worktree against worktree before either Dandori Challenge opens: Gru resolves mechanical conflicts and halts on semantic ones to ask Josh. **Kind B**, a PR conflicts with `main`: the branch's owner merges `origin/main` in and resolves, as the `pr` skill sets out (Keeping the PR mergeable). **Kind C**, two queued PRs conflict with each other: Gru flags a design smell. PRs are meant to be independent; two that fight in the queue were split wrong.
 
 ## Sync points
 
