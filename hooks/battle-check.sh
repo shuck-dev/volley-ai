@@ -43,16 +43,19 @@ while IFS= read -r create; do
   if [ -z "$number" ]; then
     cwd="$(jq -r '.cwd // empty' <<<"$create")"
     command="$(jq -r '.command' <<<"$create")"
-    head="$(jq -r '.branch // empty' <<<"$create")"
+    head=""
+    repo=""
 
     if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
       head="${BASH_REMATCH[2]#*:}"
-    elif [ -z "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-      head="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+    fi
+
+    if [[ "$command" =~ (--repo|-R)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+      repo="${BASH_REMATCH[2]}"
     fi
 
     if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-      number="$(cd "$cwd" && timeout 5 gh pr list --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
+      number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
     fi
   fi
 

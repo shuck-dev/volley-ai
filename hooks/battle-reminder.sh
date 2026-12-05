@@ -24,16 +24,19 @@ number="$(jq -r '.tool_response | tojson' <<<"$input" 2>/dev/null \
 if [ -z "$number" ]; then
   cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
   head=""
+  repo=""
 
-  # The create's own --head/-H names the branch; else the tree's current branch, whose open PR only.
+  # Only the create's own --head/-H names a branch; the payload cwd is the session's, not where the command ran.
   if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
     head="${BASH_REMATCH[2]#*:}"
-  elif [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    head="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+  fi
+
+  if [[ "$command" =~ (--repo|-R)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+    repo="${BASH_REMATCH[2]}"
   fi
 
   if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    number="$(cd "$cwd" && timeout 5 gh pr list --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
+    number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 fi
 

@@ -36,7 +36,7 @@ the guard does not recognise, always allows.
 - **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A create piped through `| tail` leaves no URL, so the number falls
-  back to the open PR for the create's `--head`/`-H`, else its branch (`gh pr list --head`); a merged PR is never taken. A sweep is answered
+  back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep is answered
   with "needs none, because ...". It sees a reviewer go out, not the battle
   finish, and not a PR a minion opened. Registered in the volley repo's
   `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
@@ -44,7 +44,7 @@ the guard does not recognise, always allows.
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
   ends. The PR number comes from a pull URL in the tool response, else
-  the open PR for `--head`/`-H` or the `cwd`'s branch, else the text says "the PR just opened".
+  the open PR for the create's `--head`/`-H` (never the cwd's branch), else the text says "the PR just opened".
   Never blocks; fails open. OpenCode mirror: `plugins/battle-reminder.js`.
   Tests: `hooks/tests/battle-reminder.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,

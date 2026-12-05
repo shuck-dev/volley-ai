@@ -89,11 +89,14 @@ expect block "test title"
 fresh; create "chore: tidy" 21; agent code-quality "Sweep, reviewed #21"
 expect allow "sweep answered by a reviewer naming it"
 
-fresh; create "feat: piped" 1350 false " | tail -1" "draft"
-expect block "piped create, number from the branch's PR"
+fresh; create "feat: piped" 1350 false " --head feature/1-x | tail -1" "draft"
+expect block "piped create, number from the --head PR"
 
-fresh; create "feat: piped" 1350 false " | tail -1" "draft"; agent code-quality "Review PR #1350"
-expect allow "piped create, reviewer names the branch's PR"
+fresh; create "feat: piped" 1350 false " --head feature/1-x | tail -1" "draft"; agent code-quality "Review PR #1350"
+expect allow "piped create, reviewer names the --head PR"
+
+fresh; create "feat: piped" 1350 false " -R shuck-dev/volley -H feature/1-x | tail -1" "draft"
+expect block "-R with -H still resolves"
 
 fresh; create "refactor: one price" 1313; agent code-quality "Review PR #1313"
 expect allow "reviewer dispatched"
@@ -119,16 +122,16 @@ expect block "a minion's own dispatch does not count"
 fresh; create "feat: piped" 1350 true " | tail -1" "draft"
 expect allow "failed piped create"
 
-fresh; create "feat: piped" 1350 false " | tail -1" "draft"
+fresh; create "feat: piped" 1350 false " --head feature/1-x | tail -1" "draft"
 mkdir -p "$work/nogh"; PATH="$work/nogh:/usr/bin:/bin"
 expect allow "piped create, no gh to resolve the PR"
 PATH="$work/bin:$oldpath"
 
-fresh; create "feat: piped" 1350 false " | tail -1" "draft"; agent code-quality "Review PR #1352"
-expect block "a merged PR's number is not taken"
+fresh; create "feat: piped" 1350 false " | tail -1" "draft"
+expect allow "no --head: the session branch's open PR is not guessed"
 
 fresh; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"; agent code-quality "Review PR #1350"
-expect block "--head names the PR, not the current branch"
+expect block "--head names the PR, not the session branch"
 
 fresh; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"; agent code-quality "Review PR #1360"
 expect allow "--head PR reviewed"

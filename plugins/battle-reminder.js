@@ -15,20 +15,18 @@ const CREATE = /(^|[;&|(]|\n)\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*gh\s+pr\s+create
 const PR_URL = /github\.com\/[^/\s"]+\/[^/\s"]+\/pull\/(\d+)/g
 
 const HEAD_FLAG = /(?:--head|-H)[\s=]+["']?([^\s"']+)/
+const REPO_FLAG = /(?:--repo|-R)[\s=]+["']?([^\s"']+)/
 
-// The create's own --head names the branch; else the tree's current branch. Only an open PR counts.
+// Only the create's own --head names a branch; the session's cwd is not where the command ran.
 async function branchPr(cwd, cmd) {
   try {
-    let head = cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "")
-    if (!head) {
-      const { stdout } = await run("git", ["branch", "--show-current"], { cwd, timeout: 5000 })
-      head = stdout.trim()
-    }
+    const head = cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "")
     if (!head) return null
 
+    const repo = cmd.match(REPO_FLAG)?.[1]
     const { stdout } = await run(
       "gh",
-      ["pr", "list", "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
+      ["pr", "list", ...(repo ? ["-R", repo] : []), "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
       { cwd, timeout: 5000 },
     )
     return /^\d+$/.test(stdout.trim()) ? String(stdout.trim()) : null

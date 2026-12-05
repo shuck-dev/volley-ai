@@ -64,12 +64,20 @@ esac
     return event.result.content
   }
 
-  it("names the open PR on the current branch", async () => {
-    assert.match(await remind(join(work, "open"), "gh pr create --draft | tail -1"), /PR #1350/)
+  it("names the open PR for --head", async () => {
+    assert.match(await remind(join(work, "merged"), "gh pr create --draft --head feature/1-x"), /PR #1350/)
   })
 
-  it("ignores a branch whose PR is not open", async () => {
-    assert.match(await remind(join(work, "merged"), "gh pr create --draft | tail -1"), /the PR just opened/)
+  it("does not guess the session branch without --head", async () => {
+    assert.match(await remind(join(work, "open"), "gh pr create --draft | tail -1"), /the PR just opened/)
+  })
+
+  it("does not guess after a cd into a worktree", async () => {
+    assert.match(await remind(join(work, "open"), "cd /tmp/wt && gh pr create --draft"), /the PR just opened/)
+  })
+
+  it("honours -R with --head", async () => {
+    assert.match(await remind(join(work, "merged"), "gh pr create -R shuck-dev/volley --head feature/1-x"), /PR #1350/)
   })
 
   it("honours --head over the current branch", async () => {
