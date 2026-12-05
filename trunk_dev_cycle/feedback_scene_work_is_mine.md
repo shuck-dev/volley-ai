@@ -1,5 +1,5 @@
 ---
-name: feedback_scene_work_is_joshs
+name: feedback_scene_work_is_mine
 description: "I can author and change scene files (.tscn/.tres) like any other file, even while Josh has them open: his editor no longer saves on run, so it offers a reload instead of overwriting. The care point left is a tab with unsaved changes, and reload errors. FIRES when I am about to edit a .tscn, .tres, or project.godot."
 metadata:
   parent: feedback_what_to_delegate

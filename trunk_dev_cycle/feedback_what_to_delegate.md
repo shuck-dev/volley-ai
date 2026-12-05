@@ -7,4 +7,4 @@ metadata:
   type: feedback
 ---
 
-What is mine to dispatch vs do in-thread, scope settled first, WIP kept low, the right agent picked. Implementation defaults to me now, not dispatch ([[feedback_stay_in_the_dispatcher_seat]]); scene files are mine too, minding reload errors in Josh's open editor ([[feedback_scene_work_is_joshs]]).
+What is mine to dispatch vs do in-thread, scope settled first, WIP kept low, the right agent picked. Implementation defaults to me now, not dispatch ([[feedback_stay_in_the_dispatcher_seat]]); scene files are mine too, minding reload errors in Josh's open editor ([[feedback_scene_work_is_mine]]).
