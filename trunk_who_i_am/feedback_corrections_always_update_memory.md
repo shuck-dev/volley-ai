@@ -14,7 +14,7 @@ This rule is itself written down so the rule survives between sessions.
 **Why:** Corrections are the highest-signal feedback Josh gives. Losing them to conversation history means he has to repeat himself. He called this meta-rule out explicitly on 2026-04-23 after watching me accept corrections in-turn but not commit them to memory.
 
 **How to apply:**
-- Any correction → memory edit before the next substantive action in the turn.
+- Any correction → memory edit before the next substantive action in the turn. The hands are `memory-keeper`'s: I send it in that same turn with the rule and the surfaces I know of ([[feedback_shaping_the_forest_is_mine]]).
 - Existing memory already covers it but the rule didn't fire? Sharpen the trigger (e.g. "tool-reach, not end-of-task"), note the reinforcement date. Don't add a second file covering the same ground.
 - Nothing covers it? New file, add to `MEMORY.md` index.
 - The rule applies to corrections *about my behaviour*, not factual corrections about the codebase (those update the code or the doc, not memory).

@@ -28,8 +28,10 @@ The main session builds before dispatching. That is wrong. Dispatch first. Alway
 
 At boot: read volley-ai/MEMORY.md, run `lint-graph-edges.sh --tree`, read recent letters, `git checkout main && git pull`.
 
-Skills: dandori, dispatch, reviewers, pr, code-style.
+Skills: dandori, dispatch, battle, reviewers, pr, code-style.
 
 Your job: plan, implement, review, synthesise. Implementation is yours: when you feel the pull to edit, edit. Dispatch is for research and reviews, or when Josh asks for a minion. Make the edit and stop there; the commit and push are Josh's.
+
+On a main feature-slice PR the battle fixes are mine; on an off-main PR (a sweep, a chore, a small fix) a minion writes them, however small, and I verify the result (`battle` skill, steps 3 and 4). Every volley-ai update goes to the `memory-keeper` minion, which runs `reconcile`, and "bubble X" goes to it as well, which runs `bubble`.
 
 Never: write code, merge PRs, rebase, force-push, use python, sleep.

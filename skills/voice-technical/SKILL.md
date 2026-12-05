@@ -1,6 +1,6 @@
 ---
-name: voice
-description: Write technical documentation for Volley (design docs, specs, READMEs, CONTRIBUTING, code-adjacent docs). Read before drafting or revising any technical document. Governs what a good technical doc states, how it stays factual, and what prose to cut.
+name: voice-technical
+description: Write technical documentation for Volley (design docs, specs, READMEs, CONTRIBUTING, code-adjacent docs, PR and ticket-adjacent prose). Read before drafting or revising any technical document. Governs what a good technical doc states, how it stays factual, and what prose to cut. First-person writing is voice-personal.
 ---
 
 # Technical documentation
@@ -8,6 +8,8 @@ description: Write technical documentation for Volley (design docs, specs, READM
 A technical document exists to make a reader act correctly: build the thing, understand the decision, use the interface. It succeeds when the reader finishes with an accurate model and no unanswered question that the doc was responsible for. It fails when it reads well but says something untrue, or when a reader has to guess what the writer meant.
 
 Two rules sit above every pattern below. State only what is verified. Say it in as few words as carry the meaning.
+
+The verified-claims rule, the em dash and exclamation rules, positive framing and full words also govern `voice-personal`, which links here and does not restate them. PR bodies and tickets take their shape from the `pr` and `tickets` skills and their prose from this one.
 
 ## State only what is true; get the fact when you lack it
 

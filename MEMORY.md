@@ -11,7 +11,7 @@ The same forest lives in two places:
 - `/home/josh/.claude/projects/-home-josh-gamedev-volley/memory/` : the working copy the tooling
   reads and writes by default. Its own git repo, no remote.
 
-A write to one is only half the work; land it in both, then commit each. When the two disagree,
+A write to one is only half the work; the `memory-keeper` minion lands it in both and commits each. When the two disagree,
 reconcile ONTO the golden text rather than overwriting it: read volley-ai's version first and add
 to it, because the working copy can carry edits that lost content the golden side still holds.
 They have drifted before (differing node counts, nodes present on one side only), so when a rule

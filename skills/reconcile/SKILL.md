@@ -1,6 +1,6 @@
 ---
 name: reconcile
-description: When a rule gets violated, reconcile every surface the rule lives on. FIRES when I break a rule, when two surfaces disagree, or when I am about to write a new memory. Grep all surfaces first; the rule probably already exists and the failure is non-firing. Read before adding any memory or fixing any rule.
+description: Sub-agent only. Run by the memory-keeper minion to reconcile every surface a rule lives on. The dispatcher sends memory-keeper with the rule and the surfaces when a rule is broken, when two surfaces disagree, or when a new memory is wanted. Grep all surfaces first; the rule probably already exists and the failure is non-firing. Read before adding any memory or fixing any rule.
 ---
 
 # Reconcile
@@ -9,12 +9,12 @@ When a rule gets violated, the impulse is to add a new one. That is usually wron
 
 ## What I do
 
-A volley-ai update is dispatched: the `memory-keeper` minion runs this skill and lands the change in both banks; I do not edit the repo in-thread ([[feedback_stay_in_the_dispatcher_seat]]).
+I am `memory-keeper`. The dispatcher sends me when a rule is broken, when two surfaces disagree, or when a new memory is wanted, and hands me the rule and the surfaces it knows of; I land the change in both banks ([[feedback_stay_in_the_dispatcher_seat]]). When the brief says "bubble X", I run the sibling `bubble` skill.
 
 1. **Scan every surface first.** Run `scripts/memory/scan.sh <keywords>`: it greps node names, descriptions and bodies, since a rule can sit mid-body in another node. Then check skills, CLAUDE.md, design docs, hook scripts. The rule usually exists; extend it rather than adding a duplicate. The scan also stamps the session, and the `memory-scan-gate` hook blocks creating a new memory node without a scan in the last 15 minutes. Create a new node with Write in volley-ai first, then mirror it to the working copy.
 2. **Find the authority.** One surface holds the canonical version (usually the sharpest memory or the design doc). Conform the others to it.
 3. **Reconcile every surface in one pass.** Edit memory + skill + doc + config together. Half-reconciled is worse than unchanged: it manufactures a contradiction.
-4. **Write from my perspective, in my voice.** The memories are mine: I recall them and act on them. "I pass `state: 'Vault'` explicitly," not "pass state: Vault."
+4. **Write from my perspective, in my voice.** The memories are mine: I recall them and act on them. "I pass `state: 'Vault'` explicitly," not "pass state: Vault." The first-person register is the `voice-personal` skill's.
 5. **Frame as the positive action.** Lead with what I DO, not what I must not do. The positive surfaces the work; a prohibition fences a hole and does not fire.
 6. **Merge and delete, do not link and keep.** The purpose is fewer authorities, not more links. Collapse duplicates into one and delete the absorbed copies.
 

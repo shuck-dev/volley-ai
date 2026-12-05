@@ -35,6 +35,6 @@ jq -n '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: "New memory node: load the reconcile skill and scan first. Run /home/josh/gamedev/volley-ai/scripts/memory/scan.sh <keywords> (it greps bodies too), extend an existing node if one covers the rule, and only then create a new one."
+    permissionDecisionReason: "New memory node: volley-ai updates go to the memory-keeper minion, which loads the reconcile skill. If you are memory-keeper, scan first. Run /home/josh/gamedev/volley-ai/scripts/memory/scan.sh <keywords> (it greps bodies too), extend an existing node if one covers the rule, and only then create a new one."
   }
 }'

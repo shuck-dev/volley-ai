@@ -42,7 +42,7 @@ File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug namin
 <minions running, worktrees, stashes; "none" if clean>
 ```
 
-Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole.
+Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
 
 ## Land it
 
