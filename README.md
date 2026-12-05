@@ -10,7 +10,7 @@ At runtime, OpenCode loads from its own config directories, not from this repo. 
 
 | Source (this repo) | Runtime copy | Loaded by |
 |---|---|---|
-| `skills/**/SKILL.md` | `~/.config/opencode/skills/<name>/SKILL.md` | Dispatcher and minion agents |
+| `skills/**/SKILL.md` | `~/.config/opencode/skills` and `volley/.opencode/skills`, both symlinked here | Dispatcher and minion agents |
 | `plugins/*.js` | `volley/.opencode/plugins/*.js` | opencode server (hot-reload on restart) |
 | `agents/sub/*.md` | `volley/.opencode/agents/*.md` **and** `~/.config/opencode/agents/*.md` | Subagent definitions (project dir for non-isolated; global for worktree-isolated minions) |
 | `agents/primary/*.md` | `volley/.opencode/agent/*.md` | Primary agent definitions (dispatch, plan, memory) |
