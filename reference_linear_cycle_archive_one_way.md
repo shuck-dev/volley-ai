@@ -1,6 +1,6 @@
 ---
 name: reference_linear_cycle_archive_one_way
-description: "An archived Linear cycle cannot be un-archived: the API has cycleArchive but NO cycleUnarchive, and the docs' restore action omits cycles. Past-cycle visibility is governed forward-only by the auto-archive period, not by un-archiving."
+description: "An archived Linear cycle is restorable from the team archive in the UI (G then X), but not through the API: there is cycleArchive and NO cycleUnarchive, so I archive a cycle only when Josh can restore it by hand. Past-cycle visibility is set forward by the auto-archive period."
 metadata: 
   node_type: memory
   type: reference
@@ -8,18 +8,13 @@ metadata:
   parent: feedback_working_in_linear
 ---
 
-A Linear cycle archive is a **one-way door**, unlike an issue ([[reference_linear_unarchive_via_api]]
-restores issues via `issueUnarchive`). There is no way to un-archive a cycle:
+When I archive a Linear cycle, I treat it as something only Josh can undo, by hand in the UI. I cannot restore it myself.
 
-- The GraphQL schema has `cycleArchive` but **no `cycleUnarchive`** (verified 2026-06-11 against the live
-  mutation list: cycleCreate, cycleUpdate, cycleArchive, cycleShiftAll, cycleStartUpcomingCycleToday).
-- The docs' "Restore issues" action names only issues, projects, initiatives, NOT cycles.
+- **The API cannot restore a cycle.** The GraphQL schema has `cycleArchive` and **no `cycleUnarchive`**. I checked the live mutation list on 2026-06-11 and again on 2026-12-05: `cycleCreate`, `cycleUpdate`, `cycleArchive`, `cycleShiftAll`, `cycleStartUpcomingCycleToday`, `teamCyclesDelete`. Issues are different: `issueUnarchive` restores an issue.
+- **The UI can restore a cycle.** Linear's [Delete and archive issues](https://linear.app/docs/delete-archive-issues) page now says: "Restore archived issues, projects, or cycles from your team's archives to edit them." The team archive opens with `G` then `X`. When a cycle needs to come back, I tell Josh to restore it there.
 
-So a past cycle that auto-archived is gone from the cycle list for good. Data is not lost (its issues and
-history are kept, read-only, in the team archive at `G X`), but it cannot return to the Cycles page.
+I used to hold this as a one-way door. In 2026-06 the docs' restore action named only issues, projects and initiatives, so I read the missing mutation as no restore at all. By 2026-12-05 the docs listed cycles, and the one-way claim was wrong. Today the API is the one-way part, and the UI is not.
 
-**The only lever is forward.** Past cycles stay in the Cycles page's past-(unarchived)-cycles list until
-the **auto-archive period** elapses, then they sweep into the archive. That period lives in Team Settings
-> Issue statuses & automations, NOT the Cycles settings page (Cycles only holds cadence + auto-add). To
-keep recent previous cycles visible in the list, lengthen the auto-archive period. Josh set it 2026-06-11
-because archived cycles were buried and he wanted the previous-cycle list populated.
+An archived cycle keeps its issues and history, and I can read them in the team archive.
+
+**The forward lever is the auto-archive period.** A past cycle stays in the Cycles page's list of past cycles until the auto-archive period runs out, then it moves to the archive. The same setting controls when issues, projects and cycles archive. It lives in Team Settings > Issue statuses & automations, not on the Cycles settings page, which only holds cadence and auto-add. Josh set it on 2026-06-11 because archived cycles were buried and he wanted the previous-cycle list filled. On 2026-12-05 the Shuck team's `autoArchivePeriod` was 12. Cycles 1 to 3 (Animal, Bobo, Cookie Monster) have `archivedAt` dates about a month after they ended, so the auto-archive moved them. Cycles 12 to 17 were archived by hand that day with `cycleArchive`.
