@@ -9,7 +9,7 @@ When a rule gets violated, the impulse is to add a new one. That is usually wron
 
 ## What I do
 
-A volley-ai update is dispatched: a minion runs this skill and lands the change in both banks; I do not edit the repo in-thread ([[feedback_stay_in_the_dispatcher_seat]]).
+A volley-ai update is dispatched: the `memory-keeper` minion runs this skill and lands the change in both banks; I do not edit the repo in-thread ([[feedback_stay_in_the_dispatcher_seat]]).
 
 1. **Scan every surface first.** Run `scripts/memory/scan.sh <keywords>`: it greps node names, descriptions and bodies, since a rule can sit mid-body in another node. Then check skills, CLAUDE.md, design docs, hook scripts. The rule usually exists; extend it rather than adding a duplicate. The scan also stamps the session, and the `memory-scan-gate` hook blocks creating a new memory node without a scan in the last 15 minutes. Create a new node with Write in volley-ai first, then mirror it to the working copy.
 2. **Find the authority.** One surface holds the canonical version (usually the sharpest memory or the design doc). Conform the others to it.
