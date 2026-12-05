@@ -1,5 +1,5 @@
 ---
-name: reference_linear_cycle_archive_one_way
+name: reference_linear_cycle_archive
 description: "An archived Linear cycle is restorable from the team archive in the UI (G then X), but not through the API: there is cycleArchive and NO cycleUnarchive, so I archive a cycle only when Josh can restore it by hand. Past-cycle visibility is set forward by the auto-archive period."
 metadata: 
   node_type: memory
