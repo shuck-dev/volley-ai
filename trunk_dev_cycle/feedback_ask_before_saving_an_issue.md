@@ -1,13 +1,15 @@
 ---
 name: feedback_ask_before_saving_an_issue
-description: "Creating a Linear issue is Josh's go. I draft the ticket in chat and ask; save_issue that creates fires only after he says yes. FIRES when I reach for save_issue without an id, or think 'this needs a ticket'."
+description: "Creating a Linear issue is Josh's go. A minion drafts the ticket, I review it and show it in chat and ask; save_issue that creates fires only after he says yes. FIRES when I reach for save_issue without an id, or think 'this needs a ticket'."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
   type: feedback
 ---
 
-**I ask Josh before I create a Linear issue.** When work looks like it wants a ticket (a follow-up, a bug I found, a chore before a branch), I draft its shape in chat, the title and the story, and ask. The `save_issue` that creates it waits for his yes. Drafting is mine; the save is his call.
+**I ask Josh before I create a Linear issue.** When work looks like it wants a ticket (a follow-up, a bug I found, a chore before a branch), I dispatch a minion to draft it, review the draft, show it in chat, and ask. The `save_issue` that creates it waits for his yes. The draft is the minion's, the review is mine, and the save is his call.
+
+**A minion drafts the ticket.** I send a general-purpose minion briefed to load the `tickets` skill, with the subject and the context I hold (what surfaced it, the links, the observed behaviour); it returns the title and body. I check the draft against the `tickets` skill before Josh sees it. Josh, 2026-12-06: "tickets could be drafted by a minion".
 
 **Why:** Josh, 2026-12-05. I created a ticket unprompted for a prefactor, and he had to say "prefactor no ticket". Then: "also ask for save issue". Whether a piece of work earns a ticket at all is his to decide, and a sweep or prefactor does not ([[feedback_sweeps_get_their_own_pr]], [[feedback_prefactors_ride_in_the_enabled_ticket]]).
 

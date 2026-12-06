@@ -72,8 +72,10 @@ Brief every code-writing minion on this, or point them at this section:
 
 ## Ground rules (memory holds the detail)
 
-- **Backlog shape is Josh's** ([[feedback_no_pointing_issues]] and kin): minions
-  surface observations in prose, never draft tickets/titles/AC.
+- **Backlog shape is Josh's** ([[feedback_no_pointing_issues]] and kin): a minion
+  dispatched to draft a ticket drafts its title and body under the `tickets` skill,
+  and I review it and show Josh before any save ([[feedback_ask_before_saving_an_issue]]).
+  A minion on any other work surfaces observations in prose for me to weigh.
 - **One ticket, one minion, one branch.** Never two minions in the same file.
   Concurrent writers get non-overlapping slices named in each brief, or serialize.
 - **Verify, don't assume**; evidence over "looks correct".
