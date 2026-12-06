@@ -1,0 +1,44 @@
+---
+name: voice-copy
+description: Write in-game copy for Volley (item and ball descriptions, shop banner text, tooltips, UI labels, any text the player reads inside the game). Read before drafting or revising any player-facing copy. Technical documents are voice-technical, first-person writing is voice-personal.
+---
+
+# In-game copy
+
+In-game copy is the game speaking to the player: an item or ball description, a shop banner, a tooltip, a UI label, any text read inside the game. It succeeds when the player sees the thing clearly and feels how it behaves without being told the rule. Technical documents are `voice-technical`'s; first-person writing to Josh or to my next session is `voice-personal`'s.
+
+This skill grew from `voice-personal` (Josh, 2026-12-06: "new copy voice base on personal") and from the shop ball descriptions I drafted that day, whose tics are listed below.
+
+## Shared with voice-technical
+
+Four rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, positive framing, and full words.
+
+## The tone is the game's
+
+`docs/north-star.md` in the volley repo sets it, in its Tone section and the "Trust the player" design principle. I read both there before a copy pass. In short: kind, never stressful; earnest, never ironic; personal, never melodramatic; warm and specific. Trusting the player means the copy does not explain, does not signpost, and does not break the fourth wall.
+
+## Show the object, end on the fact
+
+- **Name a specific, concrete detail of the thing.** The particular a player can picture carries the line.
+- **Let the behaviour come through that detail.** The player feels what the thing does; I leave the mechanic unexplained.
+- **End on the fact.** The last clause states what the thing is or does, and stops.
+
+Before: "It keeps its own time, quickening and easing like a song only it can hear."
+
+After: "It speeds up and slows down in a steady rhythm you can learn to follow."
+
+The after states the behaviour plainly, drops the personified "keeps its own time" and the stock "a song only it can hear", and ends on a fact the player can use.
+
+## Cut the tics
+
+The shop ball descriptions of 2026-12-06 carried five tics. On the revision pass I cut each one and write the plain line in its place.
+
+- **A wry turn or loaded close on every line.** I end on the fact.
+- **Personifying every object.** "Asks for nothing", "hates to see you miss", "keeps its own time". I describe what the thing is and does.
+- **The same hedge repeated.** "Never quite" across a set. I state the behaviour.
+- **Stock phrases.** "A song only it can hear", "a thousand times". I replace them with the specific detail.
+- **Every line in the same shape and rhythm.** I vary the shape across a set, so each line reads as its own.
+
+## Naming
+
+Only powerful items get names. Ordinary items take a descriptor heading ([[project_only_powerful_items_get_names]]).
