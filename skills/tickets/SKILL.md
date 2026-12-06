@@ -41,6 +41,8 @@ An exploration frames a question and leaves the answer to the doer. Title it as 
 
 Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and parent tickets via `relatedTo` and `parentId`; record blocking via `blockedBy`. If a fact only matters to the file-time reader, it belongs in a link.
 
+Research and technical notes gathered for a ticket go in a Linear document, and the ticket links to that document. Neither the ticket body nor a Linear comment carries the notes.
+
 ## Self-check before save
 
 The save itself is Josh's go: I show the draft in chat and create the issue only after he says yes (Josh, 2026-12-05: "also ask for save issue").

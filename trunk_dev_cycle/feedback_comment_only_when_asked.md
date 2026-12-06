@@ -27,3 +27,10 @@ applies even when the finding is clearly correct and non-controversial. Filing a
 new issue is a separate action from commenting on an existing one; this rule is
 specifically about comments on existing issues, not a blanket freeze on Linear
 writes.
+
+**Notes I gather for a ticket go in a Linear document, and the ticket links to it.**
+Research and technical notes (engine findings, API surveys, option comparisons)
+go in a Linear document. The ticket carries a link to that document rather than
+the notes themselves, in a comment or in its body (`tickets` skill, Links over
+restatement). Josh, 2026-12-06, when I was about to post Godot 4.7 engine notes
+as comments on SH-637 and SH-638: "ai notes go in a doc", then "linear doc".
