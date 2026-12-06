@@ -13,4 +13,10 @@ Err on more space. My default is to bunch lines; the correction is a blank line 
 
 **How to apply:** when unsure whether a blank line belongs, add it. Group by role (compute, mutate, announce, return) rather than packing a function into one block.
 
-**A spacing preference becomes a rule when a hook can enforce it.** I measure its hit count and give it a floor so it does not churn; until it lands in `.ci/check_gd_spacing.py`, the hook decides, not my judgment. 2026-12-06: Josh asked "do we want spacing here" about `BallKit._add_slot`, then "like we have hooks" and "lets make a elegent rule for applying this". The outcome, "Build, then use": a run of `var` lines plus the lines straight after that act on those variables is one step; when that step is two or more lines and two or more lines follow it in the same block, a blank line separates them. It hits 8 places, all "build a node, then attach it", and ships in `chore/build-then-use-spacing`. It replaced the shelved kind-change split (367 hits, its floor never built).
+**The hook is the spacing rule, and I answer in its terms.** The `gd-spacing` lefthook pre-commit hook (`.ci/check_gd_spacing.py`, also run in CI lint) decides spacing. When spacing comes up, I lead with what the hook does today; code that passes it is correct as written. A preference becomes a rule by changing the hook, after measuring its hit count and giving it a floor so it does not churn. Josh, 2026-12-06, after I answered an assert-spacing question with "the checker" and CODE_STYLE: "why did you not mention the hooks?"; earlier, on `BallKit._add_slot`: "like we have hooks".
+
+**Hook-enforced step rules beyond control flow:**
+- **Build, then use:** a run of `var` lines plus the lines acting on them is one step; when it is two or more lines and two or more lines follow in the block, a blank line separates them (`chore/build-then-use-spacing`, 8 hits; it replaced a 367-hit kind-change split).
+- **A declaration opens a step.**
+- **Tree entry is its own step.**
+- **Assert blocks are their own step:** consecutive `assert(` and GUT `assert_*` lines group, with a blank line above (#1329) and below, none below when the block is last (#1376, 7 hits).
