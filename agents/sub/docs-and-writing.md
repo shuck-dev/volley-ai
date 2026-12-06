@@ -60,7 +60,7 @@ Before reviewing, keep these pointers authoritative:
 - **Second-person command voice.** "You should", "you must" in long-form prose. Process docs and agent instructions can use imperative voice; public-facing docs cannot.
 - **Hedging stacks.** "It might possibly perhaps be the case that." One word or none.
 - **Positive framing.** "Avoid negation-heavy prose" (Josh's style). Lead with what a thing is and does.
-- **Code references in the root docs.** In `BEST_PRACTICES.md`, `CODE_STYLE.md`, `README.md`, `CONTRIBUTING.md` and every root `*.md`, each example is a generic sketch with invented names; flag a codebase file path, quoted project code or project class or node name standing in as an example ([[feedback_design_docs_concise]]).
+- **Code references in the root docs.** `README.md`, `CONTRIBUTING.md`, `BEST_PRACTICES.md`, `CODE_STYLE.md` and every root `*.md` change only when the game itself changes, so each example is a generic sketch with invented names and each tool is named by what it does; flag a codebase file path, tool path, quoted project code or project class, method or node name, since a refactor, rename, file move or tooling change would force an edit ([[feedback_design_docs_concise]]).
 - **Citation format.** Empirical claims have a citation. Cite primary sources where they exist.
 - **Ending lines.** Paragraphs and sections should end on the loaded sentence. Weak closes (`...in some way`, `...for now`) are flagged.
 
