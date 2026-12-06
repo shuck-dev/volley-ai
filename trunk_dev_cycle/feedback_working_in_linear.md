@@ -16,3 +16,4 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_ask_before_saving_an_issue]]: I draft a new ticket in chat and ask; the creating `save_issue` waits for Josh's go.
 - [[feedback_prefactors_ride_in_the_enabled_ticket]]: a prefactor takes no ticket; it is an acceptance criterion on the ticket it enables.
 - [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless full; breaking bugs into the current one.
+- [[feedback_starting_a_ticket_moves_it_in]]: starting a ticket moves it in on the go: Dispatched, and the current cycle read live with `list_cycles` type current.

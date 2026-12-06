@@ -10,6 +10,9 @@ a ceremony and not a lifecycle stage; it is the thinking that makes the fan-out
 sharp: what the units are, what each touches, where the scope ends, how it lands,
 and writing that down as the plan I navigate by.
 
+On the go to start a ticket, I move it in before the first recon: Dispatched,
+current cycle ([[feedback_starting_a_ticket_moves_it_in]]).
+
 The substance, not a checklist to march:
 
 - **Break into units.** What are the genuinely separate pieces of work, and which
