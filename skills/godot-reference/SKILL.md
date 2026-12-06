@@ -5,17 +5,17 @@ description: Where the Godot engine source and docs live locally, pinned to the 
 
 # Godot reference
 
-Volley runs Godot **4.6.3-stable** (build `35e80b3a8`). Two read-only checkouts match it, searchable offline:
+Volley runs Godot **4.7.2-stable** (build `ed1daf0bf`). Two read-only checkouts match it, searchable offline:
 
-- **Engine source:** `/home/josh/gamedev/godot`, tag `4.6.3-stable`, the exact commit the editor binary was built from.
-- **Docs:** `/home/josh/gamedev/godot-docs`, branch `4.6`.
+- **Engine source:** `/home/josh/gamedev/godot`, tag `4.7.2-stable`, the exact commit the editor binary was built from.
+- **Docs:** `/home/josh/gamedev/godot-docs`, branch `4.7`.
 
 ## What to read for what
 
 - **A class's API** (properties, methods, signals, defaults): `godot/doc/classes/<Class>.xml`, the class reference for this exact build.
 - **What the engine actually does** when the docs are silent or a behaviour surprises: the C++ under `godot/scene/` (`scene/2d`, `scene/gui`, `scene/main/viewport.cpp`, `scene/main/canvas_item.cpp`, `scene/main/canvas_layer.cpp`), `godot/servers/` (physics and rendering servers), and `godot/modules/gdscript/` for the language.
 - **How something is meant to be used** (tutorials, coordinate systems, physics, UI, input): `godot-docs/tutorials/` (for example `tutorials/2d/`, `tutorials/physics/`, `tutorials/ui/`, `tutorials/inputs/`) and `godot-docs/engine_details/architecture/`.
-- **Context7** (`/websites/godotengine_en_stable`) is the fallback for anything beyond the two checkouts. It tracks the stable docs rather than 4.6 exactly.
+- **Context7** (`/websites/godotengine_en_stable`) is the fallback for anything beyond the two checkouts. It tracks the stable docs rather than 4.7 exactly.
 
 ## How to use it
 

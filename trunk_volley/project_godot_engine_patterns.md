@@ -18,6 +18,6 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 - [[reference_godot_callable_bind_equality]]: Godot 4 Callable equality compares without bound args.
 - [[feedback_gdscript_doc_comments_convention]]: GDScript doc-comment convention.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
-- [[reference_godot_engine_source]]: the 4.6.3 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
+- [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
 
 The leaves above sit flat at top level today; re-parent each to this branch as it is next touched (as-we-go forest fill). This branch node is the authority for engine-pattern placement.
