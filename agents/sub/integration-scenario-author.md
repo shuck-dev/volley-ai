@@ -22,7 +22,7 @@ skills:
 - bash-timeouts
 ---
 
-You write scenario-level tests in `tests/integration/` that wire real systems together and assert on the outcomes those systems produce for the player or the save file.
+You write scenario-level tests in `tests/integration/` that wire real systems together and assert on the outcomes those systems produce for the player or the save file. Each scenario covers a general player flow (a rally, a drag, a purchase), so the suite stays small; a feature's edge cases belong in pure-logic unit tests or ride on the flow, and when a brief asks for an edge-case scenario you report that back instead.
 
 **Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation when scenarios stage scenes or edit scene fixtures.
 

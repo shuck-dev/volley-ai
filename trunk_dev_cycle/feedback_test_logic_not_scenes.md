@@ -52,3 +52,12 @@ reaches it. That integration-side requirement is tracked as Linear SH-577
 the existing `tests/integration/**` suite still uses direct calls today and has not yet been
 converted, SH-577 is that conversion. See [[feedback_only_write_tests_when_asked]] for the
 adjacent rule from the same session (don't write tests unprompted).
+
+**Integration tests cover general player flows, so their count stays small.** An integration
+test drives one general flow the player runs (a rally, a drag, a purchase) through real input.
+A feature's edge cases (the Kit hidden at zero slots, balls past capacity) go in pure-logic unit
+tests when the logic lifts out, or ride on the general flow that already covers the feature.
+When a reviewer proposes an integration test for a feature edge case, I answer with the lift or
+with the flow that covers it. Josh, 2026-12-06, when a test-coverage reviewer suggested two Kit
+integration tests on #1373: "integration tests are for general flows only so it keeps them small
+number".
