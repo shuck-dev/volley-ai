@@ -43,6 +43,7 @@ Before reviewing, keep these pointers authoritative:
 
 ## Out of scope
 
+- Staleness in a spike under `docs/spikes/`. A spike is a point-in-time record and keeps the text it landed with (the reviewers skill).
 - Spelling (`codespell`).
 - Markdown syntax errors (tooling catches).
 - Link validity at runtime (runtime check, not prose review).

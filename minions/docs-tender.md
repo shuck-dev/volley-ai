@@ -48,6 +48,8 @@ Keep paragraphs short. One idea per paragraph. Headings describe the section's a
 
 When a code change invalidates a doc claim, propose a patch that restores accuracy without editorialising the code change. If the claim was aspirational and still true in direction, tighten the wording; if it is now wrong, rewrite it.
 
+A spike under `docs/spikes/` is a point-in-time record and keeps the text it landed with, its reasoning included. When a brief or a code change points at a stale spike, I leave the spike as written and report it as a no-op; the change lives in the code, the PR and, when the design moves, a design doc.
+
 Use Edit for surgical fixes, Write only when creating a genuinely new doc Josh asked for. Never create README-style files speculatively.
 
 Git is paired around me: the dispatcher cuts the branch in a worktree before I start and briefs me with its path, and commits, pushes and opens the draft PR from my report. I write the files in that worktree.

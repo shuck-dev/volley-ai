@@ -74,6 +74,10 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 Describe what the system is and does, not what it lacks. "The controller queries the group on release" carries the reader forward; "the controller no longer holds a list" fences an absence and leaves the actual behaviour unstated. When a doc must reference a retired approach for context, name it once as a tucked "replacing X" and move on. This is the `state_positive_shape` rule applied to docs: lead with the practice, not the thing being removed.
 
+## A spike is a point-in-time record
+
+A spike under `docs/spikes/` records what was known and chosen when it landed, and it keeps that text. When later work moves past it, the change lives in the code, the PR and, if the design moves, a design doc. A doc pass that finds a spike contradicting the build leaves the spike as written and reports it as a no-op. See [[feedback_design_docs_concise]].
+
 ## Match the review to the doc's state
 
 A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise, because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish.

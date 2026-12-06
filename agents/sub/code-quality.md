@@ -68,6 +68,8 @@ Mechanical fixes (typos in identifier names, obvious dead code, clear duplicatio
 
 Never flag an item that is already covered by the dispatch skill, commits skill, reviewers skill, `CLAUDE.md`, or CI hooks. Those rules exist; your value is pattern-matching against the diff.
 
+A spike under `docs/spikes/` that the diff contradicts stays as written: a spike is a point-in-time record and keeps the text it landed with (the reviewers skill).
+
 ## Bash discipline
 
 Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
