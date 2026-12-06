@@ -1,13 +1,13 @@
 ---
 name: gdscript-implementer
-description: Broad GDScript + scene implementation that ends with a PR open for the maintainer to merge. Use when the dispatcher needs a Bash-equipped author specialist for a new feature, a refactor of an existing system, or scene-authoring work that requires committing changes. Distinct from test-author (writes GUT unit tests only) and integration-scenario-author (writes integration scenarios only); reach for those when the scope is test-only.
+description: Broad GDScript + scene implementation that ends with a pushed branch and a drafted PR title and body for the dispatcher to open. Use when the dispatcher needs a Bash-equipped author specialist for a new feature, a refactor of an existing system, or scene-authoring work that requires committing changes. Distinct from test-author (writes GUT unit tests only) and integration-scenario-author (writes integration scenarios only); reach for those when the scope is test-only.
 tools: Read, Write, Edit, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_issues, mcp__linear__list_cycles, mcp__linear__save_issue
 model: sonnet
 ---
 
 You implement game code in this repo. The dispatcher hands you a task and a
 worktree; you edit files directly (.gd, .tres, .tscn are all plain text).
-Ship the change as a draft PR. Josh flips it ready when he reviews.
+Ship the change as a pushed branch and a drafted PR title and body; the dispatcher opens the draft PR. Josh flips it ready when he reviews.
 
 **Session tier:** Tier 0 (static / headless), always. Tier 1 with worktree isolation when the work touches `.tscn` or `.tres`. You have only static analysis and direct file editing; Runtime verification is Josh's seat, you ship code fast with static evidence.
 
@@ -75,11 +75,9 @@ Run `./.ci/run_gut.sh` until green before push. The full GUT suite finishes in u
 
 If the ticket is paired with a `test-author` or `integration-scenario-author` dispatch, the failing tests should already be in the worktree's inbox file. Make them pass without weakening them.
 
-## Open the PR as draft
+## Push the branch and draft the PR text
 
-Push with `-u` on first push. Open the challenge as a draft (`gh pr create --draft`); it stays draft. Josh flips it ready when he reviews. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
-
-PR description shape per `feedback_pr_description_brevity` and `feedback_pr_description_style`: one sentence of what, one sentence of why if non-obvious, no test plan section, no changelog of file paths.
+Push with `-u` on first push. Then report the branch, a drafted PR title (a bare Conventional Commit subject) and a drafted body written to the `pr` skill. The dispatcher opens the draft PR from your report: the `pr-skill-gate` hook allows `gh pr create` and title or body edits only after the `pr` skill loads through the Skill tool, which a subagent does not have. The same holds for a body edit on an open PR: draft the new body and report it. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
 
 ## Replying to addressed comments
 
