@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Stacked PRs stack by base branch only, and a change below merges up through every branch above, bottom to top. Read the PR's mergeable state after create, after every push, and when a PR it is stacked on merges, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -55,19 +55,13 @@ Read the link back to confirm its kind (`attachments { nodes { url metadata } }`
 
 Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
 
-## Stacking PRs
+## Branching from main
 
-When PRs build on each other, I stack them by base branch: I open each one as a draft with `gh pr create --draft --base <branch-below>`, so its diff shows only its own change. I stack refactors and sweeps, whose PRs have nothing to play between them; feature slices go one at a time through the PR plan instead ([[feedback_feature_pr_decomposition]]).
-
-When a branch in the stack changes (main merged in, a fix pushed), I merge it into every branch above it in order, bottom to top (`git merge <branch-below>` on each, then push), so each branch stays on top of its base. When the bottom PR squash-merges, the next one up takes `main` by merge and its conflicts resolve as the next section describes.
-
-The `gh stack` extension (github/gh-stack) stays installed; while we merge rather than rebase, base-branch stacking is the shape that fits. Why: an official GitHub stack assumes a rebase and force-push workflow, and we merge `main` in and push new commits on top, as the `commits` skill sets out. On 2026-12-06 I had linked SH-84's folder PRs into stack #1426; once I merged main into the bottom branch, GitHub showed "Some branches in this stack have diverged and must be rebased". Josh asked "is it worth it?", I recommended against it, he said "y", and I unstacked #1426 and kept the PRs stacked by base.
+Every PR branches from `main`. Work that builds on an open PR waits in the plan, and starts from `main` once that PR has merged. This holds for feature slices, refactors and sweeps alike ([[feedback_feature_pr_decomposition]]). Why: on 2026-12-06 I stacked SH-84's folder PRs by base branch, then linked them as a `gh stack` (#1426) that wanted rebases once I merged `main` into its bottom branch, so I unstacked it. Josh then chose one shape for every PR: "lets not stack at all".
 
 ## Keeping the PR mergeable
 
-I read the PR's mergeable state (`gh pr view <n> --json mergeable`) after `gh pr create`, after every push, and whenever a PR it is stacked on merges. `UNKNOWN` means GitHub is still computing it, so I read again shortly after. On `CONFLICTING`, I merge `origin/main` into the branch (`git fetch origin && git merge origin/main`, never a rebase, per the `commits` skill), resolve, commit, push, and read the state again until it reads `MERGEABLE`.
-
-A branch stacked on a parent that squash-merged conflicts on the parent's own files even when the content is identical, because the squash commit shares no history with the parent's commits. I confirm the parent's content landed unchanged (`git diff <parent-commit> origin/main -- <files>` empty), then resolve those files by taking the branch's side (`git checkout --ours -- <files>`). Why: #1356 was stacked on #1354; when #1354 squash-merged, #1356 went `CONFLICTING` and Josh had to point it out (2026-12-05: "add to pr to check for conflicts").
+I read the PR's mergeable state (`gh pr view <n> --json mergeable`) after `gh pr create` and after every push. `UNKNOWN` means GitHub is still computing it, so I read again shortly after. On `CONFLICTING`, I merge `origin/main` into the branch (`git fetch origin && git merge origin/main`, never a rebase, per the `commits` skill), resolve, commit, push, and read the state again until it reads `MERGEABLE`. Why: Josh, 2026-12-05, when #1356 sat `CONFLICTING` unnoticed: "add to pr to check for conflicts".
 
 Aliases: spell out Josh's zsh aliases on every public surface (body, commit, repo docs): `./.ci/run_gut.sh` not `ggut`, `git checkout -b` not `gcb`. A contributor or CI runner does not have them.
 
