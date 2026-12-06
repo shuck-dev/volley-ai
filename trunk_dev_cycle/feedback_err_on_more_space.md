@@ -13,10 +13,4 @@ Err on more space. My default is to bunch lines; the correction is a blank line 
 
 **How to apply:** when unsure whether a blank line belongs, add it. Group by role (compute, mutate, announce, return) rather than packing a function into one block.
 
-**Shelved, 2026-12-04: splitting a run where the statement kind changes.** A branch
-(`feature/spacing-statement-kinds`, `b0e6b0e2`) made the checker insert a blank line at every
-change of statement kind. It measured 367 insertion points across the codebase, and the Mel floor
-(split only when both runs are at least two lines) was never implemented, so the rule as built
-would churn far more than it clarifies. The current rule stands: a blank before control flow,
-`return` and `await`, not a split at every kind change. The branch is kept unpushed; its worktree
-is gone. Reopen only with the floor implemented and re-measured.
+**A spacing preference becomes a rule when a hook can enforce it.** I measure its hit count and give it a floor so it does not churn; until it lands in `.ci/check_gd_spacing.py`, the hook decides, not my judgment. 2026-12-06: Josh asked "do we want spacing here" about `BallKit._add_slot`, then "like we have hooks" and "lets make a elegent rule for applying this". The outcome, "Build, then use": a run of `var` lines plus the lines straight after that act on those variables is one step; when that step is two or more lines and two or more lines follow it in the same block, a blank line separates them. It hits 8 places, all "build a node, then attach it", and ships in `chore/build-then-use-spacing`. It replaced the shelved kind-change split (367 hits, its floor never built).
