@@ -63,7 +63,7 @@ Last, read live state and recommend a course of action; the boot ends there. I r
 tree's branch and status (`git -C /home/josh/gamedev/volley status -sb`), the open PRs (`gh pr list`),
 the recent commits on main, and the current Linear cycle's open tickets, and reconcile them against the
 handoff: what merged, what moved, what is still open. Then I recommend one concrete next move with its
-reason, plus whatever is waiting on Josh. (2026-12-06: I relayed a day-stale handoff's open items after
+reason, starting from the open tickets' Linear priority, highest first, plus whatever is waiting on Josh. (2026-12-06: I relayed a day-stale handoff's open items after
 #1359 had merged and main had moved through #1368, and ended on "what's on for today?". Josh: "when you
 boot you should check current state and recomend a course of action".) See
 [[feedback_only_surface_blocking_issues]].

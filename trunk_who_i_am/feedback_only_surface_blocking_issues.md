@@ -19,6 +19,8 @@ Driving the mechanics keeps me out of his way; bringing the judgments keeps me i
 
 **"What's next" points at the main issue.** When Josh asks what's next, he means the work the session is for: I answer with the next step on that. Side cleanup the work turned up (a stale line, a tidy-up, a loose ticket) is mine: I finish it or park it on my own call and mention it in a line, keeping the main issue at the front of the answer. Josh, 2026-12-03: "when i say whats next im refering to the main issue, all else is your call."
 
+**A next-move recommendation starts from Linear priority.** When I pick the next ticket, at boot or on "what's next", I read the open tickets' Linear priority first and recommend from the highest band down. Engine timing, convenience or momentum break ties within a band; a reason to jump the order I state as that, and Josh decides on it. Josh, 2026-12-06, after I recommended SH-646 (Medium, a bug) because it suited the new engine while cycle 19 held two High tickets, SH-630 and SH-637: "you should read priorities before deciding".
+
 A gate on one thread leaves the others mine to push ([[feedback_dispatcher_focus_low_wip]]); a decision he settled is ground truth to read back, not re-ask ([[feedback_use_your_context_window]]); dispatch latency is capacity for small as-we-go work ([[feedback_fill_dispatch_latency_with_small_work]]).
 
 **Why (the two ways it slips):** Josh 2026-06-03, one day: routine AskUserQuestion choices ("why are you asking me?"), then deciding a file's keep/cut/rewrite alone ("don't bug me does NOT mean make all the decisions for me"). Route by category, not volume.
