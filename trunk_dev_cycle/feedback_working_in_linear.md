@@ -9,6 +9,7 @@ metadata:
 
 Linear is shared state Josh edits as much as I do, so every write is to something that may have moved since I last read it. Its leaves:
 
+- [[feedback_file_reported_bugs_first]]: when Josh pastes an error or says "bug ...", filing the bug-report issue is my first move, without the ask; a bug fixed first gets its issue afterwards, linked `closes` to the PR.
 - [[feedback_issue_edits_defer_to_end_of_turn]]: issue mutations wait until the end of the turn, surfaced together.
 - [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[reference_linear_cycle_archive]]: an archived cycle comes back only through the team archive in the UI (`G` then `X`); the API has no `cycleUnarchive`.
