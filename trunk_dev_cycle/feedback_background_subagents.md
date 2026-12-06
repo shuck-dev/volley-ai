@@ -14,7 +14,9 @@ blocking on the minion buys nothing and burns the gap that is capacity for the
 next piece of work ([[feedback_fill_dispatch_latency_with_small_work]]).
 
 This holds for parallel research, independent audits, long investigations, and
-every implementer or reviewer dispatch. Don't serialise out of habit.
+every implementer or reviewer dispatch. Don't serialise out of habit. My own
+long shell commands go to the background the same way
+([[feedback_background_long_commands]]).
 
 **How to apply, by harness:**
 - **OpenCode, a fan-out:** use `swarm_dispatch`. It is non-blocking by design and
