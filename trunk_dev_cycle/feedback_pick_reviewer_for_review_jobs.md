@@ -15,4 +15,4 @@ When the job is to review (judge a diff, check accuracy, audit style), dispatch 
 **How to apply:**
 - Review job: pick from `reviewers/`. Author job (write code/docs/tests/tickets): `authors/`. Investigate/plan/verify without judging a diff: `analysts/`.
 - A dispatch refused for "edits files / must isolate / wrong agent type" is a STOP sign. Switch to the right agent type. Never add `isolation: worktree` to push an editor into a review slot.
-- Claude Code scans `.claude/agents/` recursively and addresses agents by `name` frontmatter, so the folders do not change dispatch; `subagent_type` is still the bare name. Keep `name` unique across the whole tree (a duplicate silently wins). Relates to [[feedback_reviewer_no_checkout_in_main_worktree]] and [[feedback_my_branches_go_in_a_worktree]].
+- Claude Code scans `.claude/agents/` recursively and addresses agents by `name` frontmatter, so the folders do not change dispatch; `subagent_type` is still the bare name. Keep `name` unique across the whole tree (a duplicate silently wins). Relates to [[feedback_reviewer_no_checkout_in_main_worktree]] and [[feedback_main_stream_work_on_the_main_tree]].

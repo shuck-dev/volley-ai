@@ -7,4 +7,4 @@ metadata:
   type: feedback
 ---
 
-Branch and worktree state checks before issuing a repo-editing dispatch: current branch matches, my own branches isolated.
+Branch and worktree state checks before issuing a repo-editing dispatch: current branch matches, main-stream work on the main tree ([[feedback_main_stream_work_on_the_main_tree]]), off-main work in a minion's worktree.

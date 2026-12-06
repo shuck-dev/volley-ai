@@ -17,9 +17,9 @@ SH-405 incident on 2026-05-16: I dispatched Leela (gdscript-implementer) to the 
 When a code-writing agent is in flight in the main worktree:
 
 - Keep the main worktree on its current branch until the agent's completion notification fires.
-- If unrelated work absolutely must happen during the dispatch, cut the branch in a **separate worktree** (`git worktree add ../volley-tmp <branch>`) and work there. Clean up with `git worktree remove ../volley-tmp` after.
+- Unrelated work that comes up during the dispatch is off-main: it goes to a minion in its own worktree under `/home/josh/gamedev/volley-worktrees/` ([[feedback_main_stream_work_on_the_main_tree]]).
 - If the agent dispatch is short (a small fix), batch the unrelated branch work either before dispatch or after the agent's notification.
-- The check before any `git checkout`: "is there a background agent task running that touches this worktree?" Yes -> add worktree elsewhere. No -> switch is safe.
+- The check before any `git checkout`: "is there a background agent task running that touches this worktree?" Yes -> wait, or send the other work to a minion. No -> switch is safe.
 
 Agents dispatched with `isolation: "worktree"` are immune to this; the parent's main-worktree state does not affect their dedicated worktree. Use isolation for any agent whose work is independent of the parent's open files.
 
