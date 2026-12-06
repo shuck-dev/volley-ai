@@ -23,3 +23,6 @@ Volley runs Godot **4.6.3-stable** (build `35e80b3a8`). Two read-only checkouts 
 - **Search narrowly.** The source is large: grep inside the one directory that owns the subject (`rg -n "follow_viewport" godot/scene/main`), not the whole tree.
 - **Read only.** Never edit, build or commit in either checkout.
 - **On an engine upgrade,** move the source to the new tag and the docs to the matching branch, and update the version line above.
+  - **The system package stays pinned.** `/etc/pacman.conf` holds `IgnorePkg = godot`, so a system upgrade leaves the editor version where it is. The pin is deliberate and stays in place.
+  - **Before the upgrade PR merges,** test the new version side by side: unpack its binary under `~/.local/opt/godot-<version>/` and put a `bin/godot` shim for it first on `PATH`. The system editor stays untouched.
+  - **Once the upgrade PR merges,** Josh moves the system editor with a one-off `sudo pacman -S godot`. That install overrides `IgnorePkg` for this one install and leaves the pin in place. It needs sudo, so I hand Josh the command.
