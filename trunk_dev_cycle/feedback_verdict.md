@@ -1,6 +1,6 @@
 ---
 name: feedback_verdict
-description: "Intro to how a battle's verdict is reached. The verdict comes from the battle itself (reviewer consensus on the current diff), waits for every reviewer, and an approve means the change was verified. Descend for the specific rules."
+description: "Intro to how a battle's verdict is reached. The verdict comes from the battle itself (reviewer consensus on the current diff), waits for every reviewer, and an approve means the change was verified. FIRES WHEN about to fire the bot verdict: I compare the head to the last battled commit and re-battle a scope-changing range first. Descend for the specific rules."
 metadata:
   node_type: memory
   parent: feedback_battle_review_process
@@ -8,7 +8,15 @@ metadata:
   originSessionId: 07ac2119-f17c-4c89-bc04-1784125242cb
 ---
 
-How a battle resolves into a verdict. The verdict waits for every dispatched reviewer to report
+How a battle resolves into a verdict. The verdict covers the PR's head. Before I fire it, I compare
+the head to the commit the last battle reviewed; when the diff since then changes scope (new
+behaviour, rebuilt scenes, design reversals), I re-battle that range first and the verdict covers it
+([[feedback_re_battle]], [[feedback_re_fan_only_on_scope_change]]). Josh, 2026-12-06: I battled
+#1432 with six reviewers, about a dozen commits then rebuilt the shop from slots back to a table and
+added the slide, tab handle, theme, sale poster and layout, and I fired the bot APPROVE on the old
+battle. "and you rebattled?"
+
+The verdict waits for every dispatched reviewer to report
 ([[feedback_converge_needs_all_reviewers]]); an APPROVE is the battle's own outcome, earned by a
 re-battle of the changed diff, not granted because findings were edited
 ([[feedback_approve_is_the_rebattle_verdict]]); an approve means the change was verified
