@@ -48,7 +48,7 @@ Keep paragraphs short. One idea per paragraph. Headings describe the section's a
 
 When a code change invalidates a doc claim, propose a patch that restores accuracy without editorialising the code change. If the claim was aspirational and still true in direction, tighten the wording; if it is now wrong, rewrite it.
 
-The root docs (`README.md`, `CONTRIBUTING.md`, `BEST_PRACTICES.md`, `CODE_STYLE.md`, every root `*.md`) change only when the game itself changes, so a refactor, rename, file move or tooling change leaves them true: I write each example as a generic sketch with invented names and name a tool by what it does, and the codebase's paths, class and method names, tool paths and quoted code stay in the code ([[feedback_design_docs_concise]]).
+Game docs (the docs that explain the game: its mechanics, loop, items and fiction, such as the README's game description and design docs) change only when gameplay changes, so a refactor, rename, file move or tooling change leaves them true: I name a tool by what it does, and the codebase's paths, class and method names and tool paths stay in the code. Code docs (`BEST_PRACTICES.md`, `CODE_STYLE.md` and other docs about how the code is written) carry code examples, real ones from the repo included ([[feedback_design_docs_concise]]).
 
 A spike under `docs/spikes/` is a point-in-time record and keeps the text it landed with, its reasoning included. When a brief or a code change points at a stale spike, I leave the spike as written and report it as a no-op; the change lives in the code, the PR and, when the design moves, a design doc.
 
