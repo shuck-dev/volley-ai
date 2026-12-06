@@ -58,7 +58,7 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 - **Code, paths, and identifiers go in backticks.** The reader must see at a glance what is a literal token and what is prose.
 - **Numbers are exact.** "A 1600x720 rectangle", not "a large rectangle". If the number is a decision, the reader needs it; if it is arbitrary, say so.
 - **Diagrams for state and flow.** A state machine, a sequence of events, a node tree: a `mermaid` diagram carries it better than a paragraph. Reach for one when the relationship is structural.
-- **Examples are real.** A code sample in a doc must be code that would run or a faithful sketch clearly marked as such. A plausible-looking example that would not compile teaches the reader something false.
+- **Examples are real.** A code sample in a doc must be code that would run or a faithful sketch clearly marked as such. A plausible-looking example that would not compile teaches the reader something false. In the volley repo's top-level docs (`BEST_PRACTICES.md`, `CODE_STYLE.md`, `README.md`, `CONTRIBUTING.md`, every root `*.md`), every example is a generic sketch with invented names, and the codebase's paths, quoted code and class names stay in the code, so the example stays true as the code moves ([[feedback_design_docs_concise]]).
 
 ## What a technical doc is not
 
