@@ -17,6 +17,6 @@ Err on more space. My default is to bunch lines; the correction is a blank line 
 
 **Hook-enforced step rules beyond control flow:**
 - **Build, then use:** a run of `var` lines plus the lines acting on them is one step; when it is two or more lines and two or more lines follow in the block, a blank line separates them (`chore/build-then-use-spacing`, 8 hits; it replaced a 367-hit kind-change split).
-- **A declaration opens a step.**
-- **Tree entry is its own step.**
+- **A declaration opens a step:** a `var` after another statement in its block gets a blank line above; consecutive vars (multi-line included) stay together, and a comment or annotation above a var travels with it (Josh's `test_dragging.gd` var landing mid-run, 25 hits).
+- **Tree entry is its own step:** a blank line above and below `add_child`, `add_sibling` and `reparent`, consecutive calls grouped, because `_ready` runs inside that call: before it configures a node out of the tree, after it runs on a node in the tree (Josh: "add child should be spaced on both sides", 54 hits).
 - **Assert blocks are their own step:** consecutive `assert(` and GUT `assert_*` lines group, with a blank line above (#1329) and below, none below when the block is last (#1376, 7 hits).
