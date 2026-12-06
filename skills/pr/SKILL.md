@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Read the PR's mergeable state after create, after every push, and when a PR it is stacked on merges, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Stacked PRs become an official GitHub stack through `gh stack link`. Read the PR's mergeable state after create, after every push, and when a PR it is stacked on merges, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -54,6 +54,12 @@ Every multi-PR issue carries exactly one `closes`: the PR whose merge finishes t
 Read the link back to confirm its kind (`attachments { nodes { url metadata } }` on the issue; `metadata.linkKind`), and read the issue's state after a merge to confirm it moved.
 
 Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
+
+## Stacking PRs
+
+When PRs build on each other, I make them an official GitHub stack with the `gh stack` extension (github/gh-stack, installed here), so GitHub shows and tracks them as one chain. Pointing each PR's base at the branch below is only the start. I open each PR as a draft with `gh pr create --draft` as usual, then link them bottom to top: `gh stack link <bottom> ... <top>`. It takes PR numbers, branch names or PR URLs and needs no local tracking. A stack number as the first argument appends the rest to that existing stack. I read the stack back with `gh stack view` and give Josh the stack URL. Why: I had stacked SH-84's three folder PRs by base branch only, and Josh asked "did you not create a stack?", then "lik a offical gh stack". I ran `gh stack link 1424 1425`, which made stack #1426 (`https://github.com/shuck-dev/volley/stack/1426`), on 2026-12-06.
+
+The extension also has `init`, `add`, `submit`, `sync`, `view`, `merge` and `rebase`; the docs are at https://gh.io/stacks. A stacked branch takes `main` by merge, as the next section describes, because the `commits` skill rules out rebasing. Merging the stack is Josh's call.
 
 ## Keeping the PR mergeable
 

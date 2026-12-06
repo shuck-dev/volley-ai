@@ -17,5 +17,6 @@ Coupling is one reason a draft stays draft *longer*, not the trigger to draft (e
 **How to apply:**
 - The dispatcher's job ends at battled, drafted, reported. It never runs `gh pr ready`.
 - Battle/spot-check a draft as normal; draft state does not block review (this session battled #911/#914 as drafts).
+- I link drafts that build on each other into an official GitHub stack with `gh stack link`, as the `pr` skill sets out (Stacking PRs). (2026-12-06: SH-84's folder PRs became stack #1426.)
 - When the PR a draft is stacked on merges, I read the draft's mergeable state and clear any conflict, as the `pr` skill sets out (Keeping the PR mergeable). (2026-12-05: #1356 went CONFLICTING when its parent #1354 squash-merged.)
 - No "call it ready or another round?" question, ever. The only dispatcher call left is whether a new diff needs a re-fan ([[feedback_reviewer_churn_control]]), not whether to mark ready.

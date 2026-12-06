@@ -11,7 +11,7 @@ How a change travels from a branch to main, and what Josh's merge words mean. It
 
 - [[feedback_feature_pr_decomposition]]: each PR is a visible slice; mechanics before polish; one open PR per feature.
 - [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no ticket.
-- [[feedback_coupled_prs_are_drafts]]: every PR opens draft and stays draft; only Josh flips it ready.
+- [[feedback_coupled_prs_are_drafts]]: every PR opens draft and stays draft; only Josh flips it ready; PRs that build on each other become an official `gh stack`.
 - [[feedback_fresh_branch_after_merge]]: never pile commits onto a merged branch; cut a new one off main.
 - [[feedback_merge_word_is_enough]]: "merging" or "continue" is the merge; move on.
 - [[feedback_read_the_pr_branch_not_main]]: investigate an open PR on its branch, not main.
