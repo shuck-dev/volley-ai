@@ -18,7 +18,7 @@ Twelve roles, grouped by what they produce. The **impl pool** writes artefacts: 
 | [`test-author`](../../.claude/agents/authors/test-author.md) | GUT unit tests per `tests/TESTING.md` |
 | [`integration-scenario-author`](../../.claude/agents/authors/integration-scenario-author.md) | Cross-system flows in `tests/integration/` |
 | [`refactor-planner`](../../.claude/agents/analysts/refactor-planner.md) | Sequenced plans backed by `impact_check`, `dependency_graph`, `signal_map` |
-| [`researcher`](../../.claude/agents/analysts/researcher.md) | context7 and web findings; written to scratchpad, not chat |
+| [`researcher`](../../.claude/agents/analysts/researcher.md) | local Godot source and docs, web, and context7 findings; written to scratchpad, not chat |
 | [`root-cause-analyst`](../../.claude/agents/analysts/root-cause-analyst.md) | Symptom to cause; rules out Godot quirks first via `trace_flow` and `signal_map` |
 
 ### Reviewer pool
