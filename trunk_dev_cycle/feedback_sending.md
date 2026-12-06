@@ -9,6 +9,8 @@ metadata:
 
 Sending the minion: how the dispatch is issued and the isolation regime around it.
 
+**Every minion that writes works in its own worktree under `/home/josh/gamedev/volley-worktrees/`.** The swarm plugin makes it for an `isolate: true` author; for a minion with no Bash (`docs-tender`) I cut it myself before I send, and brief the minion with that path. This holds when the branch the minion serves is checked out in the main tree: git keeps one branch to one checkout, so I cut a child branch off it in the worktree (`git worktree add -b <child> /home/josh/gamedev/volley-worktrees/<slug> <branch>`) and merge the child into the branch in the main tree from the minion's report. The main tree at `/home/josh/gamedev/volley` holds my own in-thread work and Josh's play; read-only minions (reviewers, analysts) read there too. Authority: [[feedback_worktree_isolation_killed]]. 2026-12-06: my drawer branch (`feature/1312-shop-drawer`) was checked out in the main tree, I reasoned "the branch is already here, so the minion can write here", and sent `docs-tender` to edit docs in the main tree. Josh: "why is a minion on main?"
+
 The current path is the swarm tools, [[feedback_swarm_dispatch_tools]]: swarm_dispatch fans minions out in parallel and non-blocking, codename carried as the session title, isolate:true for writers. Descend there for how a dispatch goes out today.
 
 Every dispatch goes out in the background, without exception ([[feedback_background_subagents]]). That one fires on every send, whether through the swarm tools or a plain `subagent` call; read it before any other child here.
