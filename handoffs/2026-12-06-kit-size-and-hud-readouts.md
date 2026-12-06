@@ -16,7 +16,7 @@ The only uncommitted file is `scenes/court.tscn`: the editor added `uid://dy6p4p
 ## Open PRs
 | PR | What | State | Next |
 |---|---|---|---|
-| #1376 | `ci`: the "Build, then use" spacing rule in `check_gd_spacing.py`, 9 fixes, CODE_STYLE | CI green. code-quality review was dispatched and its result hadn't come back | Read the review. If it approves, fire the bot review. If Josh says go on `add_child` isolation, the same minion adds it here and it gets a re-review |
+| #1376 | `ci`: the "Build, then use" spacing rule in `check_gd_spacing.py`, 9 fixes, CODE_STYLE | code-quality approved. The floor now counts statement starts only (`532fabb0`). Runtime checked: clean, `--fix` idempotent. CI green, bot APPROVE fired | Josh merges. If he says go on `add_child` isolation, a minion adds it in a new PR |
 | #1377 | `chore`: UIDs on path-only refs (wall, miss_zone) | godot-scene approved, CI green, bot APPROVE fired | Josh merges |
 
 Merged today: #1370 (Godot 4.7.2), #1372, #1373 (SH-637 Kit Size), #1374, #1375. SH-636 and SH-637 are Completed.
@@ -37,7 +37,7 @@ SH-630, on the branch above. After it, by priority:
 - SH-628 Invisible Right Wall (Medium). It may be stale.
 
 ## In flight / uncommitted
-- No minions running when written, except the code-quality reviewer on #1376. It reports to a session that is ending, so the next session re-dispatches one reviewer if #1376 has no verdict.
+- No minions running.
 - About 25 worktrees sit under `volley-worktrees/`. This session's: build-then-use-spacing, ext-resource-uids (both open PRs), and loose-ball-spawn, paddle-export-order and remove-venue-bound-draw (all merged, safe to remove). The rest predate today and may hold unpushed work.
 - Stashes are all from before today and untouched.
 - Godot 4.7.2 is the system editor, pinned (`IgnorePkg = godot`). The engine source and docs checkouts are on 4.7.2 and 4.7.
