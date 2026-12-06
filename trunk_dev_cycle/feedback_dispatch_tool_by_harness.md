@@ -1,6 +1,6 @@
 ---
 name: feedback_dispatch_tool_by_harness
-description: "Which fan-out tool exists depends on the harness: Claude Code sessions have the Agent tool only (no swarm_dispatch/swarm_collect); OpenCode sessions have the swarm tools described in feedback_swarm_dispatch_tools. Check which harness I'm in before assuming a tool exists."
+description: "Which fan-out tool exists depends on the harness: Claude Code sessions have the Agent tool only (no swarm_dispatch/swarm_collect); OpenCode sessions have the swarm tools described in feedback_swarm_dispatch_tools. Check which harness I'm in before assuming a tool exists. On Claude Code a subagent has no Skill tool, so it cannot pass the pr-skill gate: the implementer pushes the branch and reports a drafted title and body, and I open the draft PR under the pr skill and link it in Linear."
 metadata:
   node_type: memory
   type: feedback
@@ -32,3 +32,16 @@ in, not assuming the swarm tools exist everywhere.
   [[feedback_swarm_dispatch_tools]]; codenames are automatic there.
 - If unsure which harness, the tool listing itself is the tell, don't guess from
   memory of a previous session.
+
+**On Claude Code, I open the challenge; the minion ends at a pushed branch.** The
+`pr-skill-gate` hook lets `gh pr create`, and a `gh pr edit` that sets a title or
+body, through only when the `pr` skill loaded through the Skill tool within the
+last 15 minutes. A subagent dispatched through `Agent` has no Skill tool, so it
+can never satisfy the gate. So an implementer brief on Claude Code says: push the
+branch with `-u` and report the drafted title and body. I then load the `pr`
+skill, open the draft PR (`gh pr create --draft`) with the body written under it,
+and link it in Linear; a body edit on an open PR is mine the same way. Hit
+2026-12-06: Topaz (SH-84 PR 1) and Zircon (the #1406 body edit) both pushed and
+stopped at the gate, and I opened and edited the PRs myself after loading the
+`pr` skill. On OpenCode the minion still opens its own draft PR, as the
+`dispatch` skill's seven-step flow says.

@@ -65,7 +65,10 @@ Brief every code-writing minion on this, or point them at this section:
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft; Josh
    flips ready as the merge gate. No auto-merge, no approval labels. Review is a
    dispatcher spot-check by default; a reviewer battle fires only when Josh asks
-   ([[battle]]).
+   ([[battle]]). On Claude Code a subagent has no Skill tool to pass the `pr`
+   skill gate, so the minion pushes the branch and reports the drafted title and
+   body, and I open the draft PR under the `pr` skill and link it in Linear
+   ([[feedback_dispatch_tool_by_harness]]).
 6. **Hand off.** Re-sync against `main`, report the challenge. The challenge is the
    source of truth, not chat.
 7. **Block or spin.** Two genuinely different strategies, then escalate. No silent
