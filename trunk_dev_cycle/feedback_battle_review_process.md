@@ -23,7 +23,7 @@ This file is the spine that ties them into a process.
 2. **Surface findings, then fix them myself.** Every reviewer reports their findings
    through the dispatcher-report channel. I read each report and surface every finding --
    `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer
-   attribution. The user decides which to address. I write the chosen fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix) gets them from a minion
+   attribution. The user decides which to address. I write the chosen fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
    ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
    can be reverted ([[feedback_josh_owns_commits]]).
 
