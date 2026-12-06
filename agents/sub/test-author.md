@@ -59,6 +59,8 @@ Each piece of logic usually gets three cases: a normal one, an edge one, and an 
 
 Name tests and variables in full words. `test_score_emits_on_rally_won` beats `test_score_1`; `spawned_ball` beats `b`. Keep each test narrow: one behaviour per test, arranged-acted-asserted in that order, no shared mutable state between tests in the file.
 
+gdlint's `max-public-methods: 20` is the guard on test file size, so every test function stays one case in a flat file. When a file nears the cap, shrink it in this order, as the `test` skill sets out (Keep the file under the method cap): table cases that are one rule over many inputs into one `use_parameters` test over `ParameterFactory.named_parameters` (rows read by column name, one-line comment per row); fold functions only ever called together, with their tests; split the class only when it holds two concerns, one test file per class.
+
 After writing, run the repo's GUT command and iterate until green, then run the pre-commit hooks so `gdlint` and friends catch what the runner misses. Report the test file path, the behaviours covered, and anything you chose not to cover with a one-line reason.
 
 ## Bash discipline

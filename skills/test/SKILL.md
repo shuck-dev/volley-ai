@@ -26,9 +26,19 @@ Cut on sight:
   would prove faster and without the fixture drifting from production (`feedback_test_logic_not_scenes`).
 - Hollow tells: subject prop never read, guard reachable only by impossible direct call, re-asserting an engine guarantee.
 - Coverage-chasing: a case exists to catch a failure, never to move a number.
-- Near-duplicate cases: one rule over many inputs is one `use_parameters` table, not N functions.
+- Near-duplicate cases: one rule over many inputs is one parameterized table (below), not N functions.
 
 Name each case by what it tests; match sibling names in the file. Depth lives in `tests/TESTING.md` and `feedback_hollow_test_tells`.
+
+## Keep the file under the method cap
+
+gdlint's `max-public-methods: 20` is the guard on test file size. Each test function stays one case in a flat file, so the count keeps measuring the file. When a file nears the cap, I shrink it in this order:
+
+1. **Table one rule over many inputs.** One test with `use_parameters` over a `ParameterFactory.named_parameters` table, so rows read by column name (`p.time_to_contact`), each row carrying a one-line comment on what it proves.
+2. **Fold functions only ever called together** into one, and fold their tests with them.
+3. **Split the class only when it holds two concerns**, one test file per class.
+
+`tests/unit/paddle/test_paddle_swing_math.gd` is the worked example: folding three timing helpers and tabling their cases took it from 20 test functions to 5. The contributor-facing form is `tests/TESTING.md`; the why is `feedback_test_file_size_by_table_fold_split`.
 
 **Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with its own save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`).
 
