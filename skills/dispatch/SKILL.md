@@ -57,7 +57,7 @@ Brief every code-writing minion on this, or point them at this section:
    the GitHub mirror mints `#N` moments later). Branch
    `<label>/<gh-number>-<slug>`, the ticket's label as prefix; commit the claim on it,
    never `main`.
-2. **Cycle placement.** No cycle → move into the active one. Skip if none.
+2. **Cycle placement.** A ticket I start comes into the active cycle, whether it had no cycle or sat in a later one (Josh authorises this edit: "and when you start bring into cycle"). Skip if no cycle is active.
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as ticket comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
    origin/main`, resolve, re-run `./.ci/run_gut.sh`, push.
