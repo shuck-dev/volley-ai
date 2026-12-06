@@ -30,6 +30,8 @@ Cut on sight:
 
 Name each case by what it tests; match sibling names in the file. Depth lives in `tests/TESTING.md` and `feedback_hollow_test_tells`.
 
+**Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with its own save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`).
+
 ## Keep tests fast (sub-5ms)
 
 1. **Drive the system directly, do not wait for a frame.** Emit the driving signal. Call `_process(delta)` / `_physics_process(delta)` with synthetic delta. Reach for `await get_tree().process_frame` only when the SceneTree is the system under test.

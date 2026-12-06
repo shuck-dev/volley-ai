@@ -126,7 +126,7 @@ If three genuinely different approaches fail on the same blocker (not three mino
 
 Specific recovery shortcuts before you hit the three-strike rule:
 
-- `GAME_NOT_RUNNING` → `run(play)` or accept this is Tier 0 work and adjust.
+- `GAME_NOT_RUNNING` → treat this as Tier 0 work and adjust. A game run is Josh's playtest: booting it writes his real save.
 - `NODE_NOT_FOUND` → `scene_tree(detail="brief")` for the correct path.
 - `BLOCKED` from `node_ops(validate=true)` → read the validation field, adjust position or scale, retry.
 - `SCRIPT_ERRORS` → `check_errors(scope="scene")`, fix, retry.

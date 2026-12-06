@@ -1,6 +1,6 @@
 ---
 name: feedback_playtesting_is_joshs
-description: "I do not run the game to test it: no headless scene runs to judge behaviour, no scripted clicks through menus, no exported builds booted to see behaviour. Playtesting is Josh's, and I playtest only when Josh tells me to, each time. My checks are the test suite, gdformat, gdlint, the import, and reading code. FIRES when I am about to launch the game, a scene, or a SceneTree script to see whether something works."
+description: "I do not run the game to test it: no headless scene runs to judge behaviour, no scripted clicks through menus, no exported builds booted to see behaviour. Playtesting is Josh's, and I playtest only when Josh tells me to, each time. My checks are the test suite, gdformat, gdlint, the import, and reading code. A game boot, headless included, writes Josh's real save, so no session or minion boots it. FIRES when I am about to launch the game, a scene, or a SceneTree script, or type `godot --path .` without `--import`."
 metadata:
   parent: feedback_verifying_work
   node_type: memory
@@ -15,4 +15,4 @@ Playtesting is Josh's. I verify with the GUT suite, the linters and formatters, 
 
 **I playtest when Josh says so.** Josh can hand me a playtest; the go covers what it names, one playtest or a whole session, and ends there. Saying I am able to is not the go. Josh, 2026-12-02, after I booted #1313 on "you can playtest, but my call still": "i mean i still tell you when you can playtest".
 
-**Smoke runs are fine.** A quick headless load of a scene to catch script errors (`godot --headless --quit-after N <scene>`, output filtered to error lines only) is allowed, as long as it is fast and token-light. It checks that the code runs, not how it plays; judging the behaviour stays Josh's. Josh, 2026-11-30: "smokes are fine as long as quick and token light."
+**Runtime checks go through the suite, because a boot writes Josh's save.** Running the project (`godot --headless --path .`, with or without `--quit-after`, a scene, or GodotIQ `run(play)`) loads the real autoloads, and they save on boot into `~/.local/share/godot/app_userdata/Volley!/save_data.json`, rotating its backups. For a runtime check I use `./.ci/run_gut.sh` (its tests write to their own storage), `godot --headless --path . --import`, or a script that loads neither the main scene nor a saving autoload. 2026-12-06: I ran headless boots several times to look for runtime errors; Josh's progress survived, since a boot saves back what it loaded, but all three rolling backups (`save_data.1` to `.3`) ended up identical and his backup history was gone. This replaces the 2026-11-30 smoke-run allowance ("smokes are fine as long as quick and token light"), which predates knowing a boot writes the save.
