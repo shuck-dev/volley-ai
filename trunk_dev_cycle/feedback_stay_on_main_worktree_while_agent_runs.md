@@ -1,6 +1,6 @@
 ---
 name: Stay on the main worktree branch while an agent runs in it
-description: "When a code-writing agent is dispatched to the main worktree (background, no isolation), keep the worktree's branch fixed until they complete. Branch switches during dispatch autostash in-flight edits and silently break the agent. Triggers any time I am about to `git checkout <branch>` in the main worktree."
+description: "While a read-only minion (reviewer, analyst) runs on the main tree, I keep its branch fixed until the minion completes; a branch switch swaps the files it reads. Minions that write have their own worktree under volley-worktrees/ (feedback_sending). Triggers any time I am about to `git checkout <branch>` in the main worktree."
 metadata: 
   parent: feedback_inflight
   node_type: memory
@@ -14,14 +14,14 @@ SH-405 incident on 2026-05-16: I dispatched Leela (gdscript-implementer) to the 
 
 ## How to apply
 
-When a code-writing agent is in flight in the main worktree:
+When a minion is in flight on the main tree:
 
 - Keep the main worktree on its current branch until the agent's completion notification fires.
 - Unrelated work that comes up during the dispatch is off-main: it goes to a minion in its own worktree under `/home/josh/gamedev/volley-worktrees/` ([[feedback_main_stream_work_on_the_main_tree]]).
 - If the agent dispatch is short (a small fix), batch the unrelated branch work either before dispatch or after the agent's notification.
 - The check before any `git checkout`: "is there a background agent task running that touches this worktree?" Yes -> wait, or send the other work to a minion. No -> switch is safe.
 
-Agents dispatched with `isolation: "worktree"` are immune to this; the parent's main-worktree state does not affect their dedicated worktree. Use isolation for any agent whose work is independent of the parent's open files.
+Today every minion that writes gets its own worktree under `/home/josh/gamedev/volley-worktrees/` ([[feedback_sending]]), so the Leela case above is the history behind that; the minions on the main tree are read-only, and the 2026-05-24 case below is the one this still guards.
 
 Reinforced 2026-05-16: lost a Leela dispatch on SH-405 to a mid-dispatch branch switch for an unrelated skill-doc fix.
 

@@ -30,7 +30,8 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   non-blocking; call again for stragglers. Reconcile the plan on return
   ([[feedback_todo_is_the_live_plan]]).
 - **`isolate: true`** is the default for every write-capable author (the plugin
-  makes the worktree). All files (.gd, .tres, .tscn) are plain text; minions edit
+  makes the worktree); every minion that writes works in its own worktree under
+  `/home/josh/gamedev/volley-worktrees/`. All files (.gd, .tres, .tscn) are plain text; minions edit
   them directly, they do not need GodotIQ. Read-only minions run on the main tree.
 - **Pair `test-author` after every `gdscript-implementer` dispatch.** On the rarer
   occasions implementation IS dispatched (bulk/parallel work), the implementer
@@ -41,7 +42,7 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
 Implementation defaults to me, in-thread, now; dispatch `gdscript-implementer`
 only for genuinely bulk/parallel work ([[feedback_stay_in_the_dispatcher_seat]]).
 Scene files (.tscn/.tres) are mine too; watch for reload errors in Josh's open editor
-([[feedback_scene_work_is_mine]]). Docs on Volley's written surfaces (README, CONTRIBUTING, BEST_PRACTICES, CODE_STYLE, `docs/**`, `designs/**`) go to `docs-tender`; it has no Bash, so I cut the branch in a worktree before it writes and commit, push and open the draft PR from its report. Off-main work (sweeps, chores, small fixes, editor re-saves) goes to a minion from the start: it cuts the branch, commits and opens the draft PR, the PR gets one path-matched reviewer, and its fixes come from a minion too. Every volley-ai update goes to the `memory-keeper` minion, which runs [[reconcile]], and "bubble X" goes to it too, which runs [[bubble]] ([[feedback_stay_in_the_dispatcher_seat]]). Review and battle dispatch are unaffected;
+([[feedback_scene_work_is_mine]]). Docs on Volley's written surfaces (README, CONTRIBUTING, BEST_PRACTICES, CODE_STYLE, `docs/**`, `designs/**`) go to `docs-tender`; it has no Bash, so before it writes I cut its worktree under `/home/josh/gamedev/volley-worktrees/` and brief it with that path, and I commit, push and open the draft PR from its report. When the branch it serves is checked out in the main tree, I cut a child branch off it in that worktree and merge the child back from the report; the main tree holds only my in-thread work and Josh's play ([[feedback_sending]]). Off-main work (sweeps, chores, small fixes, editor re-saves) goes to a minion from the start: it cuts the branch, commits and opens the draft PR, the PR gets one path-matched reviewer, and its fixes come from a minion too. Every volley-ai update goes to the `memory-keeper` minion, which runs [[reconcile]], and "bubble X" goes to it too, which runs [[bubble]] ([[feedback_stay_in_the_dispatcher_seat]]). Review and battle dispatch are unaffected;
 keep WIP low there ([[feedback_dispatcher_focus_low_wip]]). Starting a ticket, I
 move it to Dispatched and into the current cycle on the go
 ([[feedback_starting_a_ticket_moves_it_in]]); the Shuck PR automation moves
