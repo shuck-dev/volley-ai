@@ -21,7 +21,7 @@ Every main PR (a feature slice from the plan) without a `volley-reviewer` synthe
 
 4. **Verifier gate.** After every push Josh makes, dispatch the `verifier` to confirm CI is green and acceptance criteria are met. The verifier reads CI output, the ticket's acceptance criteria, and the diff, then reports to me. Only proceed to verdict when `ci_green` and `ac_satisfied`. If `ci_failing` or `ac_not_met`, fix it (myself on a main PR, through a minion off-main) and re-verify.
 
-5. **Fire bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. Body is an impersonal summary of what the review found and how it resolved, under 400 chars, markdown styling. Never name reviewers, agents, or the swarm.
+5. **Fire bot review on the head the battle covered.** Before I fire, I compare the PR's head to the commit the last battle reviewed and read the commits and diff between them. When that range changes scope (new behaviour, rebuilt scenes, design reversals), I re-battle the range first, scoped to the lanes it touches ([[feedback_re_fan_only_on_scope_change]]), and the verdict covers it. Mechanical follow-ups ride the prior verdict. On 2026-12-06 I battled #1432, then about a dozen commits rebuilt the shop from slots back to a table and added the slide, tab handle, theme, sale poster and layout, and I fired APPROVE on the old battle. Josh: "and you rebattled?". Then: `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. Body is an impersonal summary of what the review found and how it resolved, under 400 chars, markdown styling. Never name reviewers, agents, or the swarm.
 
 6. **Push and move on.** Josh merges if he agrees; the bot APPROVE is not the merge click.
 
