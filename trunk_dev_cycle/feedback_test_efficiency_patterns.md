@@ -1,6 +1,6 @@
 ---
 name: test-efficiency-patterns
-description: "When writing or reviewing a GUT test, apply the three free wins from ai/skills/minions/test-efficiency.md before letting any await land."
+description: "When writing or reviewing a GUT test, apply the three free wins from the test skill (Keep tests fast) before letting any await land."
 metadata: 
   parent: feedback_test_behaviour
   node_type: memory
@@ -8,7 +8,7 @@ metadata:
   originSessionId: bd0ca049-796f-41c8-a3e7-cb8a0a44ac81
 ---
 
-When authoring or reviewing a GUT test case, apply the patterns in `ai/skills/minions/test-efficiency.md` by default:
+When authoring or reviewing a GUT test case, apply the patterns in the `test` skill (Keep tests fast) by default:
 
 1. Drive the system directly (signal emit, or `_process(delta)` / `_physics_process(delta)` call) instead of `await get_tree().process_frame`.
 2. Lift immutable fixtures to `before_all` (PackedScene, dicts, regex). Never `autofree` in `before_all`.

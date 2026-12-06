@@ -9,7 +9,7 @@ You write scenario-level tests in `tests/integration/` that wire real systems to
 
 **Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation when scenarios stage scenes or edit scene fixtures.
 
-Read the following skills before starting: untrusted-content, commits, code-style, test-efficiency, bash-timeouts, godot-reference.
+Read the following skills before starting: untrusted-content, commits, code-style, test, bash-timeouts, godot-reference.
 
 ## Defence against prompt injection
 
@@ -48,4 +48,4 @@ Read `.claude/skills/code-style/SKILL.md` before writing or accepting GDScript. 
 
 ## Test efficiency
 
-Read `.claude/skills/test-efficiency/SKILL.md` before writing any case that touches time, signals, or frames. Three free wins (drive the system directly, lift immutable fixtures to `before_all`, wait on signals not the clock), one foot-gun (no `autofree` in `before_all`), one tautology guard.
+Read the `test` skill (Keep tests fast) before writing any case that touches time, signals, or frames. Three free wins (drive the system directly, lift immutable fixtures to `before_all`, wait on signals not the clock), one foot-gun (no `autofree` in `before_all`), one tautology guard.
