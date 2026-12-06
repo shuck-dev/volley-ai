@@ -37,6 +37,8 @@ The body is the so-that and its acceptance criteria. Everything else lives elsew
 
 An exploration frames a question and leaves the answer to the doer. Title it as the subject in plain words ("Play Animation Exploration"), and write acceptance criteria that set a direction and a fidelity bar ("some rough clips exploring different concepts, kept loose for iteration") while leaving the specific deliverables open. The doer finds those; the ticket sets the shape.
 
+A spike ticket's acceptance criteria are its questions and its fidelity bar. The `spike` label and `docs/process/flow-shapes.md` carry the process: the feature tickets the spike files as its deliverable, and the open calls I settle with Josh in conversation. I leave the ticket to the questions (Josh, 2026-12-06, on my proposed criterion "Feature tickets filed for the first playable automation": "ticket is fine ac is infered").
+
 ## Links over restatement
 
 Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and parent tickets via `relatedTo` and `parentId`; record blocking via `blockedBy`. If a fact only matters to the file-time reader, it belongs in a link.
