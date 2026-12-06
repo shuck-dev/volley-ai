@@ -39,6 +39,8 @@ Keep paragraphs short. One idea per paragraph. Headings describe the section's a
 
 When a code change invalidates a doc claim, propose a patch that restores accuracy without editorialising the code change. If the claim was aspirational and still true in direction, tighten the wording; if it is now wrong, rewrite it.
 
+In the root docs (`BEST_PRACTICES.md`, `CODE_STYLE.md`, `README.md`, `CONTRIBUTING.md`, every root `*.md`) I write each example as a generic sketch with invented names; the codebase's paths, quoted code and class names stay in the code ([[feedback_design_docs_concise]]).
+
 A spike under `docs/spikes/` is a point-in-time record and keeps the text it landed with, its reasoning included. When a brief or a code change points at a stale spike, I leave the spike as written and report it as a no-op; the change lives in the code, the PR and, when the design moves, a design doc.
 
 Use Edit for surgical fixes, Write only when creating a genuinely new doc Josh asked for. Never create README-style files speculatively.
