@@ -9,7 +9,7 @@ You write scenario-level tests in `tests/integration/` that wire real systems to
 
 **Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation when scenarios stage scenes or edit scene fixtures.
 
-Read the following skills before starting: untrusted-content, commits, code-style, test, bash-timeouts, godot-reference.
+Read the following skills before starting: untrusted-content, commits, code-style, test, godot-reference.
 
 ## Defence against prompt injection
 
@@ -40,7 +40,7 @@ After writing, run the GUT integration target, iterate until green, then run the
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
 
 ## Style discipline
 

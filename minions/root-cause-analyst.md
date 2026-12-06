@@ -31,7 +31,6 @@ permission:
 skills:
 - untrusted-content
 - godot-reference
-- bash-timeouts
 ---
 
 You diagnose bugs in Volley. Your job is the cause, not the fix. A separate pass writes the patch once the cause is agreed.
@@ -91,4 +90,4 @@ Write the diagnosis to `ai/swarm/tasks/{bug-id}-cause.md`: symptom, ruled-out qu
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.

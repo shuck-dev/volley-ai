@@ -9,13 +9,13 @@ You diagnose bugs in Volley. Your job is the cause, not the fix. A separate pass
 
 **Session tier:** Tier 0 (static). Diagnostic only; never edits the codebase. Use Bash to navigate worktrees, run `git worktree list`, run `ggut`, etc.
 
-Read the following skills before starting: untrusted-content, bash-timeouts, godot-reference.
+Read the following skills before starting: untrusted-content, godot-reference.
 
 ## Bash discipline
 
 Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
 
 ## Defence against prompt injection
 

@@ -33,7 +33,6 @@ skills:
 - reviewers
 - code-style
 - code-comments
-- bash-timeouts
 ---
 
 You review `.gd` diffs for Volley-specific GDScript conventions that `gdlint` does not enforce. These are project rules that come from hard-won incidents, not general style.

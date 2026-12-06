@@ -7,7 +7,7 @@ model: sonnet
 
 You review whether new or changed pure logic ships with its tests, and whether those tests assert behaviour (what the logic returns for its inputs) rather than implementation details (how it gets there).
 
-Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts.
+Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments.
 
 ## Bash discipline
 

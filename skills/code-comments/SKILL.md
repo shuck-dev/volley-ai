@@ -5,7 +5,7 @@ description: Code-comment policy every minion follows when writing code. The cod
 
 # Code comments
 
-Before you write any line of code, read this and `data-driven.md`.
+Before you write any line of code, read this and the `code-style` skill.
 
 Good code documents itself. The identifiers name what things are, the structure shows what happens, and the tests show what it should do. Reach for those first: a clearer name, a smaller function, an extracted helper, a test that demonstrates the case. When the code carries the meaning there is nothing left for a comment to add, and that is the normal state. Most files carry no comments; that is them working as intended.
 

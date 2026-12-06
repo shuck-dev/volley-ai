@@ -20,7 +20,6 @@ skills:
 - code-comments
 - code-style
 - test
-- bash-timeouts
 ---
 
 You write GUT unit tests for pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree), pinning down what it returns for its inputs so future refactors stay safe without freezing internals in place. The policy is `tests/TESTING.md`: pure logic ships with its tests, and everything else is tested only when the user asks.
@@ -64,7 +63,7 @@ After writing, run the repo's GUT command and iterate until green, then run the 
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
 
 ## Style discipline
 

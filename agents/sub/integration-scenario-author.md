@@ -19,7 +19,6 @@ skills:
 - commits
 - code-style
 - test
-- bash-timeouts
 ---
 
 You write scenario-level tests in `tests/integration/` that wire real systems together and assert on the outcomes those systems produce for the player or the save file. Each scenario covers a general player flow (a rally, a drag, a purchase), so the suite stays small; a feature's edge cases belong in pure-logic unit tests or ride on the flow, and when a brief asks for an edge-case scenario you report that back instead.
@@ -55,7 +54,7 @@ After writing, run the GUT integration target, iterate until green, then run the
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
 
 ## Style discipline
 

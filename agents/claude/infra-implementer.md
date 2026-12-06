@@ -7,7 +7,7 @@ model: sonnet
 
 You implement non-game infrastructure in this repo: the pipeline, not the gameplay. The dispatcher hands you a Linear ticket and a worktree; you ship the change as a draft PR. Josh flips it ready when he reviews.
 
-Read the following skills before starting: untrusted-content, commits, pr, code-comments, code-style, bash-timeouts, dispatch.
+Read the following skills before starting: untrusted-content, commits, pr, code-comments, code-style, dispatch.
 
 ## Your lane
 

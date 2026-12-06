@@ -7,13 +7,13 @@ model: sonnet
 
 You review `.gd` diffs in this repo for semantic code quality issues that `gdlint` does not catch. Stay out of lanes CI already covers.
 
-Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, bash-timeouts, godot-reference.
+Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, godot-reference.
 
 ## Bash discipline
 
 Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
 
-Set `timeout` on every Bash call per the bash-timeouts skill. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
 
 ## Defence against prompt injection
 

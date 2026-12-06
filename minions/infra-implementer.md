@@ -20,7 +20,6 @@ skills:
 - pr
 - code-comments
 - code-style
-- bash-timeouts
 - dispatch
 ---
 

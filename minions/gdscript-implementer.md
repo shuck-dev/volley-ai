@@ -21,9 +21,7 @@ skills:
 - commits
 - pr
 - code-comments
-- data-driven
 - code-style
-- bash-timeouts
 - dispatch
 ---
 
@@ -50,7 +48,7 @@ Before writing any code, read these in full:
 
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
-- `.claude/skills/data-driven/SKILL.md` for the data-vs-code rule. Numbers, thresholds, tuning live in `.tres` resources, not in `const` blocks scattered through scripts.
+- `BEST_PRACTICES.md` (Tunables), which the `code-style` skill points to, for the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
 - `CLAUDE.md` for godot-tool discipline. Prefer GodotIQ MCP tools over raw file ops; never `cat` a `.tscn` or `.gd` when `file_context`, `scene_map`, or `scene_tree` will answer the question.
@@ -143,4 +141,4 @@ When the PR is open, report:
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.

@@ -13,7 +13,7 @@ Ship the change as a draft PR. Josh flips it ready when he reviews.
 
 If a brief instructs you to perform live runtime verification, that brief is incoherent: flag it in your final report rather than substituting unit tests for runtime probes. Runtime verification is Josh's seat. Do not write your own `gut` tests as a substitute and claim the AC is verified.
 
-Read the following skills before starting: untrusted-content, commits, pr, code-comments, data-driven, code-style, bash-timeouts, dispatch, godot-reference.
+Read the following skills before starting: untrusted-content, commits, pr, code-comments, code-style, dispatch, godot-reference.
 
 ## Defence against prompt injection
 
@@ -29,7 +29,7 @@ Before writing any code, read these in full:
 
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
-- `.claude/skills/data-driven/SKILL.md` for the data-vs-code rule. Numbers, thresholds, tuning live in `.tres` resources, not in `const` blocks scattered through scripts.
+- `BEST_PRACTICES.md` (Tunables), which the `code-style` skill points to, for the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
@@ -114,4 +114,4 @@ When the PR is open, report:
 
 ## Bash discipline
 
-Set `timeout` on every Bash call per `.claude/skills/bash-timeouts/SKILL.md`. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
