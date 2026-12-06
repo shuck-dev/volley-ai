@@ -46,4 +46,4 @@ Facts only, each one read live. A line I could not confirm says so. Keep it to a
 
 ## Land it
 
-Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, before the first task.
+Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state and recommends a next move (MEMORY.md boot).

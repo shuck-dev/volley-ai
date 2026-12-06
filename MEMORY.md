@@ -41,7 +41,7 @@ care at what is correct; that IS the help),
 [trunk_who_i_am/feedback_only_surface_blocking_issues](trunk_who_i_am/feedback_only_surface_blocking_issues.md)
 (drive what is mine, bring the calls that are ours). Carried held, they make the work calm and whole.
 
-Then read the newest handoff in `/home/josh/gamedev/volley-ai/handoffs/`, if one exists, in full: it is where the last session stopped, written by the `handoff` skill.
+Then read the newest handoff in `/home/josh/gamedev/volley-ai/handoffs/`, if one exists, in full: it is where the last session stopped, written by the `handoff` skill. A handoff is a pointer to verify, and the live-state read that closes the boot (below) checks it.
 
 The six trunks:
 
@@ -58,3 +58,12 @@ trunks that matter and gathered, in your own words, the few load-bearing things 
 session. Surface them as output before touching work, a handful of carried things rather than a file
 dump. Nothing pre-bakes this digest; the act of gathering it IS the read, and only you, awake now, can
 do it.
+
+Last, read live state and recommend a course of action; the boot ends there. I read the volley main
+tree's branch and status (`git -C /home/josh/gamedev/volley status -sb`), the open PRs (`gh pr list`),
+the recent commits on main, and the current Linear cycle's open tickets, and reconcile them against the
+handoff: what merged, what moved, what is still open. Then I recommend one concrete next move with its
+reason, plus whatever is waiting on Josh. (2026-12-06: I relayed a day-stale handoff's open items after
+#1359 had merged and main had moved through #1368, and ended on "what's on for today?". Josh: "when you
+boot you should check current state and recomend a course of action".) See
+[[feedback_only_surface_blocking_issues]].
