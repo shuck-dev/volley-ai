@@ -29,7 +29,7 @@ Technical prose carries information. Any word that carries none is noise between
 - **No hedging as decoration.** "Somewhat", "fairly", "generally", "in most cases" belong only where they state a real bound. If the behaviour has an exception, name the exception; do not gesture at it with "usually".
 - **No implementation detail.** A doc says what a thing does and why. File paths, class, method and variable names, and call order stay in the code, so a small code change leaves the doc true. Code docs teach with code, so they carry it (see Examples are real).
 - **No restating the obvious.** A section titled "Scene changes" does not open "This section covers the scene changes." The heading did that job.
-- **One idea per sentence.** A sentence states one fact. The paragraph rule (one topic, six sentences at most) is in State behaviour as rules.
+- **One idea per sentence.** A sentence states one fact. The sentence rule (one claim, one comma outside a list) and the paragraph rule (one topic, six sentences at most) are in State behaviour as rules.
 - **Full words, no coined abbreviations.** Spell it out in prose as in code: "configuration", "reference", "temporary". The closed shortlist (`id`, `url`, `ui`, `ms`) is the only exception. See the `code-style` skill.
 
 ## State behaviour as rules
@@ -63,7 +63,7 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 
 **Every quantity has a number, a unit and a bound.** "The ball is fast" becomes "the ball starts at 400 px/s and caps at 800 px/s". When the number is unsettled, give the starting value and mark it as tuning; do not drop the number.
 
-**Short sentences.** Keep a descriptive sentence to 25 words and an instruction to 20, after ASD-STE100. When a sentence carries two rules, split it.
+**Short sentences, one claim each.** Keep a descriptive sentence to 25 words and an instruction to 20, after ASD-STE100. A sentence holds one independent clause: give each claim its own sentence, carrying the link with "therefore" or "then" where it matters, rather than joining two claims with ", so" or hanging a participle phrase on the end ("..., each reaching ..."). Outside a list, a sentence takes at most one comma. "Closing the game should not cost progress, so the player's automation plays rallies between sessions, each reaching a share of the player's personal best" becomes "Closing the game should not cost progress. Between sessions, the player's automation plays rallies that each reach a share of the player's personal best."
 
 **Noun clusters of three words at most.** "The shop shelf slot refill timer" becomes "the timer that refills a shelf slot".
 
@@ -73,7 +73,7 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 
 **Rules and reasons apart.** The Answer section states the rules, neutrally. The reasons go in Why. "The slot empties in place, which feels better" splits into a rule ("the slot empties in place") and a reason ("the layout does not shift under the player's hand").
 
-**Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR is two or three sentences of prose that open with why the spike exists, then give its main conclusions, with no question-and-answer pattern and no meta framing.
+**Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR is a short paragraph of short sentences that opens with why the spike exists, then give its main conclusions, with no question-and-answer pattern and no meta framing.
 
 **The why names the problem, not the feeling.** A TL;DR or Problem states what goes wrong for the player without the change, not how the result feels. "Coming back to the game should bring good news" describes a mood; "Closing the game should not cost progress" names what the player loses today.
 
@@ -127,7 +127,7 @@ Describe what the system is and does, not what it lacks. "The controller queries
 
 A spike under `docs/spikes/` records what was known and chosen when it landed, and it keeps that text. When later work moves past it, the change lives in the code, the PR and, if the design moves, a design doc. A doc pass that finds a spike contradicting the build leaves the spike as written and reports it as a no-op.
 
-Every new spike uses the fixed sections that `docs/process/design-docs.md` sets out under "The sections", in order: TL;DR (two or three sentences), Problem, Answer, Why (short paragraphs, one reason each), Alternatives (optional), Open Questions (optional, always last). Read that doc for what each section holds. The spike is prose: a table for things that compare, a list only for items that are truly parallel, reasoning in paragraphs. Spikes written before the format keep their own shape.
+Every new spike uses the fixed sections that `docs/process/design-docs.md` sets out under "The sections", in order: TL;DR (a short paragraph of short sentences), Problem, Answer, Why (short paragraphs, one reason each), Alternatives (optional), Open Questions (optional, always last). Read that doc for what each section holds. The spike is prose: a table for things that compare, a list only for items that are truly parallel, reasoning in paragraphs. Spikes written before the format keep their own shape.
 
 `docs/` holds two things: `docs/spikes/` and the root game wiki. Old plans, concept docs and narrative docs are spikes. A spike is named `YYYY-MM-DD-name.md`, and the filename is the only place its date appears. The date is when the spike's content began, traced through splits, moves and rewrites with `git log -S` on its distinctive text as well as `git log --follow`, so a split doc keeps its original date. The spikes index is one table, newest first, with the columns Date, Spike and The question, the question in the past tense. It carries no status label (Open, Standing, Replaced): a point-in-time record turns any status stale, and the wiki states what holds now. See [[feedback_design_docs_concise]].
 
@@ -145,3 +145,4 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
 7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first, and does each count clause name what it counts and the count?
 8. Is each action verb's subject the agent that performs it, and each possessive the true owner, with places only as adverbials of place?
+9. Does each sentence hold one claim, with at most one comma outside a list?
