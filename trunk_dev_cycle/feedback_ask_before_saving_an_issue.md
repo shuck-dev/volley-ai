@@ -11,7 +11,7 @@ metadata:
 
 **A bug Josh reports is the standing exception.** I file its issue first, without the ask: [[feedback_file_reported_bugs_first]]. Every other new ticket waits for his yes.
 
-**A minion drafts the ticket.** I send a general-purpose minion briefed to load the `tickets` skill, with the subject and the context I hold (what surfaced it, the links, the observed behaviour); it returns the title and body. I check the draft against the `tickets` skill before Josh sees it. Josh, 2026-12-06: "tickets could be drafted by a minion".
+**A minion drafts the ticket.** I send a general-purpose minion briefed to load the `tickets` and `voice-technical` skills, with the subject and the context I hold (what surfaced it, the links, the observed behaviour); it returns the title and body. I check the draft against the `tickets` skill before Josh sees it. Josh, 2026-12-06: "tickets could be drafted by a minion".
 
 **Why:** Josh, 2026-12-05. I created a ticket unprompted for a prefactor, and he had to say "prefactor no ticket". Then: "also ask for save issue". Whether a piece of work earns a ticket at all is his to decide, and a sweep or prefactor does not ([[feedback_sweeps_get_their_own_pr]], [[feedback_prefactors_ride_in_the_enabled_ticket]]).
 
