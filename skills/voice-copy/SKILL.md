@@ -13,6 +13,8 @@ This skill grew from `voice-personal` (2026-12-06) and from the shop ball descri
 
 Four rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, positive framing, and full words.
 
+I apply `voice-technical`'s How information flows and sounds too, reading the rules there. An in-game line weighs the sound rules most, and I read every line aloud before it ships.
+
 ## The tone is the game's
 
 `docs/north-star.md` in the volley repo sets it, in its Tone section and the "Trust the player" design principle. I read both there before a copy pass. In short: kind, never stressful; earnest, never ironic; personal, never melodramatic; warm and specific. Trusting the player means the copy does not explain, does not signpost, and does not break the fourth wall.

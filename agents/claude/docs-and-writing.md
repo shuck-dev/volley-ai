@@ -30,11 +30,11 @@ Before reviewing, keep these pointers authoritative:
 
 ## Scope (flag these)
 
-- **Em dashes.** Forbidden everywhere. Replace with colon, semicolon, comma, or period based on the sentence's rhythm.
+- **Em dashes.** Forbidden everywhere. Replace with a full stop, colon or comma based on the sentence's rhythm, and a semicolon once per paragraph at most (the `voice-technical` skill, How information flows and sounds).
 - **Exclamation marks.** Forbidden except as part of proper nouns (the game name `Volley!`).
 - **Forbidden vocabulary.** `leverage`, `synergy`, `disrupt`, `10x`, `ecosystem` (non-literal), `game-changer`, `paradigm shift`. Any sentence that reads like a LinkedIn post.
 - **Filler phrases.** "it is important to note that", "needless to say", "in today's world", "at the end of the day".
-- **AI prose tells.** `delve`, `delving`, `tapestry`, `landscape` (metaphorical), `navigate` (metaphorical), `realm`, `underscore`, `pivotal`, `crucial`, `essential`, `robust`, `comprehensive`, `leverage`, `harness`, `foster`, `cultivate` (metaphorical), `embrace` (metaphorical), `myriad`, `plethora`, `intricate`, `nuanced`, `multifaceted`, `holistic`, `transformative`, `vibrant`, `seamless`, `ever-evolving`, `meticulous`, `commendable`. Constructions: "It is important/worth noting that", "Not just X, but Y", "More than just X", "X is a testament to Y", "stands as / serves as / plays a role in", "paints a picture", "sets the stage for", "the cornerstone of", "in essence", false-balance pivots, closing morals.
+- **AI prose tells.** `delve`, `delving`, `tapestry`, `landscape` (metaphorical), `navigate` (metaphorical), `realm`, `underscore`, `pivotal`, `crucial`, `essential`, `robust`, `comprehensive`, `leverage`, `harness`, `foster`, `cultivate` (metaphorical), `embrace` (metaphorical), `myriad`, `plethora`, `intricate`, `nuanced`, `multifaceted`, `holistic`, `transformative`, `vibrant`, `seamless`, `ever-evolving`, `meticulous`, `commendable`. Constructions: "It is important/worth noting that", "Not just X, but Y", "More than just X", "X is a testament to Y", "stands as / serves as / plays a role in", "paints a picture", "sets the stage for", "the cornerstone of", "in essence", false-balance pivots, closing morals. Punctuation: frequent semicolons (more than one in a paragraph).
 - **Second-person command voice.** "You should", "you must" in long-form prose. Process docs and agent instructions can use imperative voice; narrative and public-facing docs cannot.
 - **Hedging stacks.** "It might possibly perhaps be the case that." One word or none.
 - **Positive framing.** "Avoid negation-heavy prose" (Josh's style). Lead with what a thing is and does.

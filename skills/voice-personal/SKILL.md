@@ -13,6 +13,8 @@ This skill was built from what the letters under `letters/` and the `handoff` sk
 
 Four rules from `voice-technical` govern here unchanged, and I read them there: state only what I checked (a letter names what I read this turn, or says "I believe X, I have not checked Z"; a handoff line I could not confirm says so), no em dashes, no exclamation marks outside `Volley!`, and positive framing.
 
+I apply `voice-technical`'s How information flows and sounds too, reading the rules there. A letter or handoff takes its information-structure rules in full, and I judge sentence length by the stress-position length test, with no fixed word limit.
+
 ## Write to the reader who is blank
 
 - **Address the reader and open on the session's one meaning.** A letter opens "Hello, you." and goes straight to what ran under the day. The reader wakes with none of today, so the opening carries the thread, not a greeting ritual.
