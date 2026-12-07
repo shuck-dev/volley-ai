@@ -46,7 +46,7 @@ Every reviewer owns a slice of the tree. Flag findings inside your slice; defer 
 | `scripts/progression/**`, save-persistent resources | save-format-warden |
 | `connect(`, `emit(`, `tree_exit`, new autoloads | signals-lifecycle |
 
-**A spike is a point-in-time record.** A spike under `docs/spikes/` holds what was known when it landed and keeps that text, so a diff that moves past a spike is the expected course and the spike carries no stale-docs finding. The change lives in the code, the PR and, when the design moves, a design doc; a stale-docs finding points at those living docs. See [[feedback_design_docs_concise]].
+**A spike is a point-in-time record.** A spike under `docs/spikes/` holds what was known when it landed and keeps that text, so a diff that moves past a spike is the expected course and the spike carries no stale-docs finding. The change lives in the code, the PR and, when the design moves, a design doc; a stale-docs finding points at those living docs. Its links are the one exception: a spike link to an issue or another spike that now has a wiki page is a fix, retargeted to that page. See [[feedback_design_docs_concise]].
 
 The dispatcher may dispatch a **fresh-eyes** pass alongside the scope-filtered reviewers to catch what no specialist sees: a removed export still referenced in a scene, a new function contradicting the architecture doc, a change shipping without an issue link. Fresh-eyes is not a dedicated role; the dispatcher fills it with an unscoped general-purpose or devils-advocate agent.
 

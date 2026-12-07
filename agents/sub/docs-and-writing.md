@@ -73,7 +73,7 @@ Before reviewing, keep these pointers authoritative:
 
 ## Out of scope
 
-- Staleness in a spike under `docs/spikes/`. A spike is a point-in-time record and keeps the text it landed with (the reviewers skill).
+- Staleness in a spike under `docs/spikes/`. A spike is a point-in-time record and keeps the text it landed with (the reviewers skill). Its links are the exception: a spike link to an issue or another spike that now has a wiki page is a fix, retargeted to that page, not staleness.
 - In-game copy: player-facing strings in `.tres`, `.tscn` and UI scripts (the copy-reviewer).
 - Spelling (`codespell`).
 - Markdown syntax errors (tooling catches).
