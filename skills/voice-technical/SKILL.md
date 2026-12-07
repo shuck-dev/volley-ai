@@ -55,9 +55,11 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 
 **Present tense, active voice, for behaviour.** "The ball bounces", not "the ball would bounce" or "the ball will bounce". Passive only when the actor is unknown or does not matter. A design not yet built is still described in present tense inside its spike; the spike's date marks it as a proposal.
 
-**One term per concept, defined before first use.** Pick the word ("pool", "slot", "time away") and use it every time; never swap in a synonym for variety. Define a term in the sentence that first uses it, or in the TL;DR.
+**One term per concept, named after a thing the system has, defined before first use.** Pick the word ("pool", "slot", "post-session time") and use it every time; never swap in a synonym for variety. Build the term on something the game already defines and can point to, such as a session (launch to last save), rather than a loose span or a word with another common meaning: "time away" is vague, "offline" reads as network, "closed" names the window rather than the span, and "post-session time: from a session's last save to the next launch" names the span by its edges. Define a term in the sentence that first uses it, or in the TL;DR.
 
 **A specific verb and a named object.** Replace verbs that hide the effect ("handles", "manages", "deals with", "processes", "takes care of") with the effect itself: "the shelf manages purchases" becomes "the shelf removes the bought ball and charges its price". Replace vague quantifiers ("some", "several", "various", "a few", "things") with the count or the named set.
+
+**A count clause names the noun and the number.** A clause about quantity names what is counted and gives the count or where the count comes from, with an active verb for each source. "And the automation owned sets how many run" hides both behind a participle hung on the subject; "Autoplay plays one, the feeder adds one per loaded ball, and the dog returns missed balls so play continues" names each source and its count.
 
 **Every quantity has a number, a unit and a bound.** "The ball is fast" becomes "the ball starts at 400 px/s and caps at 800 px/s". When the number is unsettled, give the starting value and mark it as tuning; do not drop the number.
 
@@ -72,6 +74,8 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 **Rules and reasons apart.** The Answer section states the rules, neutrally. The reasons go in Why. "The slot empties in place, which feels better" splits into a rule ("the slot empties in place") and a reason ("the layout does not shift under the player's hand").
 
 **Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR is two or three sentences of prose that open with why the spike exists, then give its main conclusions, with no question-and-answer pattern and no meta framing.
+
+**The why names the problem, not the feeling.** A TL;DR or Problem states what goes wrong for the player without the change, not how the result feels. "Coming back to the game should bring good news" describes a mood; "Closing the game should not cost progress" names what the player loses today.
 
 Before marking a technical doc done, read each behaviour sentence and check its slots: trigger, actor, effect, amount, limit. Fill the empty ones or mark them as open.
 
@@ -135,9 +139,9 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 
 1. Is every factual claim (path, name, signature, number, sequence) something you read and confirmed, not recalled? If any is from memory, verify it now.
 2. Is every behaviour in present tense, with what is proposed marked by the spike's date or a verb of change, never by "would" or "will"?
-3. Can a reader who knows nothing of this work read the opening and know why the doc exists?
-4. Does every term appear before the thing that uses it?
+3. Can a reader who knows nothing of this work read the opening and know why the doc exists, stated as what goes wrong for the player without the change rather than how the result feels?
+4. Is every term built on a thing the system has, and does it appear before the thing that uses it?
 5. Read each paragraph and cut every word that carries no information. Most first drafts lose a quarter of their length and nothing else.
 6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
-7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first?
+7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first, and does each count clause name what it counts and the count?
 8. Is each action verb's subject the agent that performs it, and each possessive the true owner, with places only as adverbials of place?
