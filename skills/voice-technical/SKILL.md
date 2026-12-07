@@ -44,7 +44,7 @@ Vague technical prose comes from two faults: a sentence leaves a slot empty (who
 
 **The predicate states the function, not a by-product.** In a sentence about a part of the system, the predicate (the verb phrase that says what the subject does) states the part's function: its role in the mechanism. A by-product, a consequence that follows from that role, takes its own sentence after it. Before: "The feeder and the dog extend that time." After: "The feeder and the dog complete the loop. Together, they keep Sam rallying between sessions." Corrects: a predicate stating a by-product instead of the subject's function.
 
-**Open with the keyword that names the condition.** Put the condition before the effect, so a reader skips a rule that does not apply.
+**Open with the keyword that names the condition.** Put the condition before the effect, so a reader skips a rule that does not apply. The effect then takes the stress position (How information flows and sounds). Before: "Meanwhile, the game shows the pool's total in a notification at each launch with soul in the pool." After: "When a session starts with soul still in the pool, the game announces the total." Corrects: a condition trailing into the stress position, which leaves the sentence ending on a qualifier instead of its point.
 
 | Keyword | Condition | Example |
 |---|---|---|
