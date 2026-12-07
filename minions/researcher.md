@@ -67,7 +67,7 @@ Before starting, read `memory/feedback_search_on_failure.md` so you understand w
 ## Style
 
 - Lead with what the answer is. Caveats come after, not before.
-- No em dashes. Use colons, semicolons, commas.
+- No em dashes. Use full stops, colons, commas, and a semicolon once per paragraph at most.
 - Short sentences. Prose, not bulleted shopping lists, unless a list is genuinely clearer.
 - Quote sources in their own words for load-bearing claims; paraphrase for background.
 

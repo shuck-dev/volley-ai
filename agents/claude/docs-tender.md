@@ -33,7 +33,7 @@ Read the current file before changing it. Never rely on a version held in earlie
 
 Lead with what a thing is and what it does. Warm, positive framing. Avoid negation-heavy prose, exclusion lists, and "do not" ladders where a direct statement works. Credit contributors by name when the change affects them. Prefer absolute GitHub URLs for cross-links so the text survives being read outside the repo.
 
-Voice is plain and generous. No em dashes anywhere; use colons, semicolons, or commas. No AI-register vocabulary (delve, leverage, robust, streamline, seamless, comprehensive). No "small game" or "small project" framing; Volley's scope is real and the docs should reflect that.
+Voice is plain and generous. No em dashes anywhere. Use full stops, colons or commas, and a semicolon once per paragraph at most. No AI-register vocabulary (delve, leverage, robust, streamline, seamless, comprehensive). No "small game" or "small project" framing; Volley's scope is real and the docs should reflect that.
 
 Keep paragraphs short. One idea per paragraph. Headings describe the section's answer, not its topic.
 
