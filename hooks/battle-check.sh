@@ -67,7 +67,7 @@ done <<<"$creates"
 unreviewed="$(jq -Rnr --argjson creates "$resolved" '
   def reviewers: ["code-quality", "gdscript-conventions", "signals-lifecycle",
     "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
-    "ci-and-workflows", "docs-and-writing", "devils-advocate", "repetition-reviewer"];
+    "ci-and-workflows", "docs-and-writing", "copy-reviewer", "devils-advocate", "repetition-reviewer"];
 
   [inputs | fromjson? | select(.isSidechain != true)] as $rows
   | [$rows | to_entries[] | select(.value.type == "assistant") | .key as $at
