@@ -188,14 +188,30 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 
 ## Check before done
 
-1. Is every factual claim (path, name, signature, number, sequence) something you read and confirmed, not recalled? If any is from memory, verify it now.
-2. Is every behaviour in present tense, with what is proposed marked by the spike's date or a verb of change, never by "would" or "will"?
-3. Can a reader who knows nothing of this work read the opening and know why the doc exists, stated as what goes wrong for the player without the change rather than how the result feels?
-4. Is every term built on a thing the system has, and does it appear before the thing that uses it, with a casual definition as a separate short sentence just before the sentence that first uses it and its formal definition in a Terms table at the end? Does each term defined elsewhere link its page, spike or issue at its first mention in each major section where it matters, with no links in headings and no links on everyday words?
-5. Read each paragraph and cut every word that carries no information. Most first drafts lose a quarter of their length and nothing else.
-6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
-7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first and an introductory temporal adverbial only where its event is a precondition of the main clause, and does each count clause name what it counts and the count?
-8. Is each action verb's subject the agent that performs it, its predicate the part's function rather than a by-product, and each possessive the true owner, with a locative or mode noun only as an adverbial of place or condition, the game as agent only of software actions, each collective noun in running prose naming its members where they matter and any possessive on it a real owner, and no agent hidden in an introductory prepositional phrase such as "With both,"?
-9. Does each sentence hold one independent clause, with at most one comma outside a list, link to the sentence before through sentence order, a shared subject, a sentence-initial conjunctive adverb or, where the sentences have no logical order, given-new chaining that opens each on given, concrete information, and use each word family once across it and the sentence before, defined terms aside?
-10. Does each sentence open on given information in the topic position and end on new, stressed information in the stress position, with its subject next to its verb? Does each paragraph hold at most one semicolon? Read every TL;DR, heading and line of copy aloud: does each one say smoothly, with no clotted consonants or sibilant runs, and end on a stressed content word?
-11. Read each paragraph whole: can you name its line of progression, from the topic sentence through every sentence that moves along it?
+Read the doc top-down in three levels: document, then paragraph, then sentence. Structure comes first, so sentence polish is not spent on text that moves.
+
+### Document (cohesion)
+
+1. Can a reader who knows nothing of this work read the opening and know why the doc exists, stated as what goes wrong for the player without the change rather than how the result feels?
+2. Do the sections run from least to most detail, with reference material such as the Terms table at the end?
+3. Does each section have one function? Gopen and Swan hold each unit of discourse to a single function.
+4. Do the TL;DR, Answer, Why and Terms agree, with no contradiction between them?
+5. Is every term built on a thing the system has, and does it keep one meaning throughout? Does each term get a casual definition as a separate short sentence just before the sentence that first uses it, and its formal definition in the Terms table, so nothing is used before its definition?
+6. Does each term defined elsewhere link its page, spike or issue at its first mention in each major section where it matters, with no links in headings and no links on everyday words?
+
+### Paragraph (through-line)
+
+7. Read each paragraph whole: does a topic sentence name its line of progression, and does every sentence move along it?
+8. Does each sentence link to the one before through sentence order, a shared subject, a sentence-initial conjunctive adverb or, where the sentences have no logical order, given-new chaining that opens each on given, concrete information?
+9. Does each paragraph hold one topic, at most six sentences and at most one semicolon?
+
+### Sentence
+
+10. Is every factual claim (path, name, signature, number, sequence) something you read and confirmed, not recalled, with no guess, "presumably" or reasoned-around gap? Verify it now, or name it as an explicit open question.
+11. Is every behaviour in present tense, with what is proposed marked by the spike's date or a verb of change, never by "would" or "will"?
+12. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first and an introductory temporal adverbial only where its event is a precondition of the main clause, and does each count clause name what it counts and the count?
+13. Is each action verb's subject the agent that performs it, its predicate the part's function rather than a by-product, and each possessive the true owner, with a locative or mode noun only as an adverbial of place or condition, the game as agent only of software actions, each collective noun in running prose naming its members where they matter and any possessive on it a real owner, and no agent hidden in an introductory prepositional phrase such as "With both,"?
+14. Does each sentence hold one independent clause, with at most one comma outside a list, and use each word family once across it and the sentence before, defined terms aside?
+15. Does each sentence open on given information in the topic position and end on new, stressed information in the stress position, with its subject next to its verb?
+16. Cut every word that carries no information. Most first drafts lose a quarter of their length and nothing else.
+17. Read every TL;DR, heading and line of copy aloud: does each one say smoothly, with no clotted consonants or sibilant runs, and end on a stressed content word?
