@@ -78,6 +78,8 @@ Describe what the system is and does, not what it lacks. "The controller queries
 
 A spike under `docs/spikes/` records what was known and chosen when it landed, and it keeps that text. When later work moves past it, the change lives in the code, the PR and, if the design moves, a design doc. A doc pass that finds a spike contradicting the build leaves the spike as written and reports it as a no-op.
 
+Every new spike uses the fixed sections that `docs/process/design-docs.md` sets out under "The sections", in order: TL;DR (two or three sentences), Problem, Answer, Why (short paragraphs, one reason each), Alternatives (optional), Open Questions (optional, always last). Read that doc for what each section holds. The spike is prose: a table for things that compare, a list only for items that are truly parallel, reasoning in paragraphs. Spikes written before the format keep their own shape.
+
 `docs/` holds two things: `docs/spikes/` and the root game wiki. Old plans, concept docs and narrative docs are spikes. A spike is named `YYYY-MM-DD-name.md`, and the filename is the only place its date appears. The date is when the spike's content began, traced through splits, moves and rewrites with `git log -S` on its distinctive text as well as `git log --follow`, so a split doc keeps its original date. The spikes index is one table, newest first, with the columns Date, Spike and The question, the question in the past tense. It carries no status label (Open, Standing, Replaced): a point-in-time record turns any status stale, and the wiki states what holds now. See [[feedback_design_docs_concise]].
 
 ## Match the review to the doc's state
