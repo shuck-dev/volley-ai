@@ -7,6 +7,8 @@ description: How to shape a Linear ticket, the three story shapes, title, outcom
 
 A ticket is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, the team working its own board), so write from whoever's experience the work serves.
 
+Load `voice-technical` before drafting; its rules govern a ticket's prose.
+
 ## The three shapes
 
 A ticket is a **user story**, a **system story**, or a **bug report**. The user story is the default; the others are for narrower cases below.
@@ -26,6 +28,7 @@ The user story fits discoveries and spikes too, and the actor is any human user:
 ### Acceptance criteria
 
 - Each acceptance criterion is a **checkable outcome**: for a user story, what the player observes ("the character refuses with an animation"); for a system story, the system's observable behaviour or property. The implementation (the class, method, field, save-shape) lives in the linked spike or design doc.
+- Each acceptance criterion is a rule in `voice-technical`'s sense: the condition keyword first (When, While, If, Where), the agent as the subject (the player, Sam or a named piece, with a place, a mode or the software never the agent of an in-world act), the predicate stating the function, one independent clause, and a count naming the counted noun. Before: "The player sees how many balls the feeder keeps in play, and an upgrade raises that number." After: "Hovering over the feeder shows how many balls it keeps in play." and "Each level of the balls-in-play upgrade adds one ball to that number." Corrects: two independent clauses in one criterion.
 - Phrase each acceptance criterion as the result, fresh words, so it reads as an outcome rather than an echo of the lead-in verb.
 - On a design or in-flight ticket, write the acceptance criteria as the open **questions** the work must answer, and label it `spec` or `narrative`; Feature is for settled work.
 
