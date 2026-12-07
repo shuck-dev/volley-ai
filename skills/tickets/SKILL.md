@@ -5,7 +5,7 @@ description: How to shape a Linear ticket, the three story shapes, title, outcom
 
 # Writing a ticket
 
-A ticket is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, the team working its own board), so write from whoever's experience the work serves.
+A ticket is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, the team working its board), so write from whoever's experience the work serves.
 
 Load `voice-technical` before drafting; its rules govern a ticket's prose.
 
@@ -23,7 +23,7 @@ Name what the work is about in a phrase that reads alone on the project list, 25
 
 ## Body
 
-The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer, or the team using its own board. Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
+The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer, or the team working its board. Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
 
 ### Acceptance criteria
 
@@ -34,7 +34,7 @@ The user story fits discoveries and spikes too, and the actor is any human user:
 
 ### Keep the body to the story
 
-The body is the so-that and its acceptance criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link. A ticket describes player or system work, so when you combine tickets the new one describes the work it delivers (linkage via `duplicateOf`), a split's children each describe their own slice (linkage via `parentId`), and a refactor sweep describes the codebase end state it reaches. A prefactor gets no ticket of its own: it is an acceptance criterion on the ticket whose work it enables. Corrects: a separate ticket filed for a prefactor that belongs as an acceptance criterion on the ticket it enables.
+The body is the so-that and its acceptance criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link. A ticket describes player or system work, so when you combine tickets the new one describes the work it delivers (linkage via `duplicateOf`), a split's children each describe one slice (linkage via `parentId`), and a refactor sweep describes the codebase end state it reaches. A prefactor gets no separate ticket: it is an acceptance criterion on the ticket whose work it enables. Corrects: a separate ticket filed for a prefactor that belongs as an acceptance criterion on the ticket it enables.
 
 ## Concept and spike tickets stay open
 
@@ -52,4 +52,4 @@ Research and technical notes gathered for a ticket go in a Linear document, and 
 
 A minion drafts the ticket under this skill from the subject and context I brief it with; I review the draft against this skill. The save itself is Josh's go: I show the draft in chat and create the issue only after he says yes. A bug Josh reports is the exception, filed first without the ask ([[feedback_file_reported_bugs_first]]). Corrects: a ticket saved before Josh says yes to its draft in chat.
 
-A finished ticket is one story shape inside twelve lines, a title that names the subject and reads alone, a human user as the actor, and acceptance criteria that each name an outcome the user observes, with every supporting fact attached as a link. Before saving, list the team's open projects and file the ticket under the one its work belongs to. When none fits, the ticket goes in with no project, which is fine. Corrects: a ticket saved without checking the open projects, or held back when none fits. The status, assignee, and estimate rules are their own memories: new tickets go into the next cycle unless it is full, and a breaking bug into the current one, tickets are never assigned (collaborators pick up their own), and tickets carry no estimate.
+A finished ticket is one story shape inside twelve lines, a title that names the subject and reads alone, a human user as the actor, and acceptance criteria that each name an outcome the user observes, with every supporting fact attached as a link. Before saving, list the team's open projects and file the ticket under the one its work belongs to. When none fits, the ticket goes in with no project, which is fine. Corrects: a ticket saved without checking the open projects, or held back when none fits. The status, assignee, and estimate rules are separate memories: new tickets go into the next cycle unless it is full, and a breaking bug into the current one, tickets are never assigned (each collaborator picks up the tickets they work), and tickets carry no estimate.

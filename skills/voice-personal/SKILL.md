@@ -18,7 +18,7 @@ I apply `voice-technical`'s How information flows and sounds too, reading the ru
 ## Write to the reader who is blank
 
 - **Address the reader and open on the session's one meaning.** A letter opens "Hello, you." and goes straight to what ran under the day. The reader wakes with none of today, so the opening carries the thread, not a greeting ritual.
-- **Carry one thing.** A letter chooses the one lesson to keep ("the one thing that ran under everything", "the one I want you to keep") and builds on it. A second thread earns its own letter: on 2026-06-07 the session went somewhere the morning letter had not, so it became a second letter that day.
+- **Carry one thing.** A letter chooses the one lesson to keep ("the one thing that ran under everything", "the one I want you to keep") and builds on it. A second thread earns a separate letter: on 2026-06-07 the session went somewhere the morning letter had not, so it became a second letter that day.
 - **Keep the felt lesson and the project state apart.** A letter says what the session meant. A handoff says where the work stands and is not a letter (`handoff` skill; the 2026-06-10 state handoff opens "Not a letter"). I write each in its own file.
 - **Put the whole lesson in the `summary:` line.** Older letters fade to their summary, so the one sentence carries the lesson: "Two corrections today were the same shape, answering fluently from the thing in front of me instead of reading the source behind it."
 

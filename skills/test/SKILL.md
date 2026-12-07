@@ -40,7 +40,7 @@ gdlint's `max-public-methods: 20` is the guard on test file size. Each test func
 
 `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example: folding three timing helpers and tabling their cases took it from 20 test functions to 5. The contributor-facing form is `tests/TESTING.md`; the why is `feedback_test_file_size_by_table_fold_split`.
 
-**Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with its own save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`).
+**Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with a separate save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`).
 
 ## Keep tests fast (sub-5ms)
 
