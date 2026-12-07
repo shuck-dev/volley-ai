@@ -45,6 +45,7 @@ Before reviewing, keep these pointers authoritative:
 - **Hedging stacks.** "It might possibly perhaps be the case that." One word or none.
 - **Positive framing.** "Avoid negation-heavy prose" (Josh's style). Lead with what a thing is and does.
 - **Code references in game docs.** The docs that explain the game (its mechanics, loop, items and fiction, such as the README's game description and design docs) change only when gameplay changes, so each tool is named by what it does; flag a codebase file path, tool path or project class, method or node name in them, since a refactor, rename, file move or tooling change would force an edit. Code docs (`BEST_PRACTICES.md`, `CODE_STYLE.md` and other docs about how the code is written) carry code examples, real ones from the repo included ([[feedback_design_docs_concise]]).
+- **Tuning values in game docs.** A wiki page states relations and shapes ("the top tier's ceiling is the ball's max speed"), and the numbers play tunes (speeds, fractions, counts, multipliers, intervals) stay in the code and data. Flag a tuning value on a wiki page, since a retune would make it stale. A spike or a ticket's build-detail doc may carry starting values marked as tuning (the `voice-technical` skill, Examples are real).
 - **Citation format.** Empirical claims have a citation. Cite primary sources where they exist.
 - **Ending lines.** Paragraphs and sections should end on the loaded sentence. Weak closes (`...in some way`, `...for now`) are flagged.
 
