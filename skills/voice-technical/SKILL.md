@@ -38,6 +38,8 @@ Vague technical prose comes from two faults: a sentence leaves a slot empty (who
 
 **One rule, one sentence, every slot filled.** A mechanic is a trigger, an actor, an effect and an amount: "When the player buys a ball, the shelf empties that slot." Name the actor as the subject. A sentence with no trigger, no actor or no amount is not a rule yet.
 
+**The subject is the agent; the possessive is the owner.** In an active sentence the grammatical subject is the agent, the entity that performs the verb's action, and a possessive (`'s`, `its`, `their`) names the owner. A noun for a place or container (the court, the shop, the kit) is never the subject of an action verb ("plays", "earns", "serves") and never takes a possessive of ownership. It appears as an adverbial of place: "the court plays rallies" becomes "the player's automation plays rallies on the court", and "the court's automation" becomes "the player's automation".
+
 **Open with the keyword that names the condition.** Put the condition before the effect, so a reader skips a rule that does not apply.
 
 | Keyword | Condition | Example |
@@ -138,3 +140,4 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 5. Read each paragraph and cut every word that carries no information. Most first drafts lose a quarter of their length and nothing else.
 6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
 7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first?
+8. Is each action verb's subject the agent that performs it, and each possessive the true owner, with places only as adverbials of place?
