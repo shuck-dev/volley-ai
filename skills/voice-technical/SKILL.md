@@ -38,7 +38,7 @@ Vague technical prose comes from two faults: a sentence leaves a slot empty (who
 
 **One rule, one sentence, every slot filled.** A mechanic is a trigger, an actor, an effect and an amount: "When the player buys a ball, the shelf empties that slot." Name the actor as the subject. A sentence with no trigger, no actor or no amount is not a rule yet.
 
-**The subject is the agent; the possessive is the owner.** In an active sentence the grammatical subject is the agent, the entity that performs the verb's action, and a possessive (`'s`, `its`, `their`) names the owner. A noun for a place or container (the court, the shop, the kit) is never the subject of an action verb ("plays", "earns", "serves") and never takes a possessive of ownership. It appears as an adverbial of place: "the court plays rallies" becomes "the player's automation plays rallies on the court", and "the court's automation" becomes "the player's automation".
+**The subject is the agent; the possessive is the owner.** In an active sentence the grammatical subject is the agent, the entity that performs the verb's action, and a possessive (`'s`, `its`, `their`) names the owner. A noun for a place or container (the court, the shop, the kit) is never the subject of an action verb ("plays", "earns", "serves") and never takes a possessive of ownership. It appears as an adverbial of place: "the court plays rallies" becomes "the player's automation runs rallies on the court", and "the court's automation" becomes "the player's automation".
 
 **Open with the keyword that names the condition.** Put the condition before the effect, so a reader skips a rule that does not apply.
 
@@ -59,11 +59,13 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 
 **A specific verb and a named object.** Replace verbs that hide the effect ("handles", "manages", "deals with", "processes", "takes care of") with the effect itself: "the shelf manages purchases" becomes "the shelf removes the bought ball and charges its price". Replace vague quantifiers ("some", "several", "various", "a few", "things") with the count or the named set.
 
-**A count clause names the noun and the number.** A clause about quantity names what is counted and gives the count or where the count comes from, with an active verb for each source. "And the automation owned sets how many run" hides both behind a participle hung on the subject; "Autoplay plays one, the feeder adds one per loaded ball, and the dog returns missed balls so play continues" names each source and its count.
+**A count clause names the noun and the number.** A clause about quantity names what is counted and gives the count or where the count comes from, with an active verb for each source. "And the automation owned sets how many run" hides both behind a participle hung on the subject; "Autoplay runs one, the feeder adds one per loaded ball, and the dog returns missed balls so rallies continue" names each source and its count.
 
 **Every quantity has a number, a unit and a bound.** "The ball is fast" becomes "the ball starts at 400 px/s and caps at 800 px/s". When the number is unsettled, give the starting value and mark it as tuning; do not drop the number.
 
-**Short sentences, one claim each.** Keep a descriptive sentence to 25 words and an instruction to 20, after ASD-STE100. A sentence holds one independent clause: give each claim its own sentence, carrying the link with "therefore" or "then" where it matters, rather than joining two claims with ", so" or hanging a participle phrase on the end ("..., each reaching ..."). Outside a list, a sentence takes at most one comma. "Closing the game should not cost progress, so the player's automation plays rallies between sessions, each reaching a share of the player's personal best" becomes "Closing the game should not cost progress. Between sessions, the player's automation plays rallies that each reach a share of the player's personal best."
+**Short sentences, one claim each.** Keep a descriptive sentence to 25 words and an instruction to 20, after ASD-STE100. A sentence holds one independent clause: give each claim its own sentence, carrying the link with "therefore" or "then" where it matters, rather than joining two claims with ", so" or hanging a participle phrase on the end ("..., each reaching ..."). Outside a list, a sentence takes at most one comma. "Closing the game should not cost progress, so the player's automation plays rallies between sessions, each reaching a share of the player's personal best" becomes "Closing the game should not cost progress. Between sessions, the player's automation runs rallies that each reach a share of their personal best."
+
+**Each word's root once across neighbouring sentences.** A word or its root (player, plays, play) appears once in a sentence and the one after it, except a defined term used as that term. For the second mention, pick a different exact verb or a pronoun. "The player's automation plays rallies ... With the dog, play continues" becomes "the player's automation runs rallies that each reach a share of their personal best ... With the dog, rallies continue."
 
 **Noun clusters of three words at most.** "The shop shelf slot refill timer" becomes "the timer that refills a shelf slot".
 
@@ -145,4 +147,4 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
 7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first, and does each count clause name what it counts and the count?
 8. Is each action verb's subject the agent that performs it, and each possessive the true owner, with places only as adverbials of place?
-9. Does each sentence hold one claim, with at most one comma outside a list?
+9. Does each sentence hold one claim, with at most one comma outside a list, and no word or root repeated within it or from the sentence before, defined terms aside?
