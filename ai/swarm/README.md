@@ -30,7 +30,7 @@ Two new reviewers join the eight reactive ones that already ride PRs today.
 | [`save-format-warden`](../../.claude/agents/reviewers/save-format-warden.md) | Block save-breaking diffs under the no-compat-shim rule | `scripts/progression/**` |
 | [`devils-advocate`](../../.claude/agents/analysts/devils-advocate.md) | Steel-man the opposing side; stress-test before commit | Proposals, designs, architectural calls |
 
-Existing reviewers, unchanged: `code-quality`, `gdscript-conventions`, `signals-lifecycle`, `test-coverage`, `godot-scene`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`.
+Existing reviewers, unchanged: `code-quality`, `gdscript-conventions`, `signals-lifecycle`, `test-coverage`, `godot-scene`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`.
 
 ### Registry reload
 
@@ -100,7 +100,7 @@ PRs open as drafts so Linear transitions the ticket to In Progress without pulli
 
 The swarm inherits the session-tier system from `.claude/skills/dispatch/SKILL.md`. Every minion declares a tier ceiling in its `.claude/agents/*.md` body; Gru respects it and never elevates silently.
 
-- **Tier 0 (static / headless)** runs `run_gut.sh`, `validate`, `file_context`, `signal_map`, `impact_check`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: `ticket-writer`, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
+- **Tier 0 (static / headless)** runs `run_gut.sh`, `validate`, `file_context`, `signal_map`, `impact_check`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: `ticket-writer`, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
 - **Tier 1 (scene edits)** covers `node_ops`, `build_scene`, `save_scene`, `placement`, `scene_map`, `spatial_audit`. Dispatch requires `isolation: "worktree"`; parallelism is across worktrees. Minions that may escalate here: `integration-scenario-author` when scenarios stage scenes, `test-author` when tests need scene fixtures.
 - **Tier 2 (runtime)** covers `run(play)`, `state_inspect`, `verify_motion`, `screenshot`, `input`, `ui_map`, `perf_snapshot`. By request only. The minion files a `RUNTIME REQUEST` per the format in `.claude/skills/dispatch/SKILL.md` and waits for Josh's approval before `run(play)` fires. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
 
@@ -204,6 +204,7 @@ flowchart LR
     ProjectFiles["project.godot, *.import, export_presets.cfg"] --> AssetPipeline[asset-pipeline]
     Workflows[".github/**"] --> CIWorkflows[ci-and-workflows]
     Docs["**/*.md"] --> DocsWriting[docs-and-writing]
+    Copy["player-facing strings in .tres, .tscn, UI scripts"] --> CopyReviewer[copy-reviewer]
     Save["scripts/progression/**"] --> SaveWarden[save-format-warden]
     Signals["connect(, emit(, tree_exit, autoloads"] --> SignalsLifecycle[signals-lifecycle]
 ```

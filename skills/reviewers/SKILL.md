@@ -24,7 +24,8 @@ What this looks like concretely:
 - Code reviewer (code-quality, gdscript-conventions, signals-lifecycle): run `./.ci/run_gut.sh` against the change; if the tests cannot reach the new branch, that is the finding.
 - test-coverage: confirm the test fails without the production change, not only that it passes with it. For player-facing acceptance criteria, confirm the general player flow it sits in (a rally, a drag, a purchase) has an integration test driving real input. A feature's edge cases get a `suggestion:` to lift the logic into a pure function with a unit test, or ride on that flow; integration tests stay few, one per general flow.
 - godot-scene: confirm the `.tscn` parses with `godot --headless --path . --import` and by reading it. Running the project or the scene boots the autoloads, which write Josh's real save, so the import is the runtime step.
-- docs-and-writing: read the change against the doc it contradicts if any, and against the `voice-technical` skill's technical-doc rules.
+- docs-and-writing: run the docs prose check, read the change against the doc it contradicts if any, and walk the `voice-technical` skill's "Check before done" list on the diff.
+- copy-reviewer: read every changed line of player-facing copy aloud against the `voice-copy` skill and the sound rules it shares with `voice-technical`.
 
 If the role has no runtime step, name the failure modes you checked by reading and say why none triggered. Pattern-matching alone is not sufficient.
 
@@ -37,6 +38,7 @@ Every reviewer owns a slice of the tree. Flag findings inside your slice; defer 
 | `scripts/**/*.gd` | code-quality, gdscript-conventions |
 | `tests/**/*.gd` | test-coverage |
 | `**/*.tscn`, `**/*.tres` | godot-scene |
+| Player-facing strings: `description`, `display_name` and similar fields in `resources/items/**`, `resources/upgrades/**` and `resources/partners/**` `.tres`, `text =` labels in `scenes/**/*.tscn`, string literals in UI scripts | copy-reviewer |
 | `project.godot`, `**/*.import`, `export_presets.cfg` | asset-pipeline |
 | `.github/**` | ci-and-workflows |
 | `**/*.md` (prose) | docs-and-writing |

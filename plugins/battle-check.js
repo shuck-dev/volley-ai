@@ -21,6 +21,7 @@ const REVIEWERS = new Set([
   "asset-pipeline",
   "ci-and-workflows",
   "docs-and-writing",
+  "copy-reviewer",
   "devils-advocate",
   "repetition-reviewer",
 ])
