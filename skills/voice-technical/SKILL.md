@@ -17,7 +17,7 @@ A technical doc is load-bearing. A reader builds on it, so a wrong claim propaga
 
 - **Never write a claim you have not checked.** File paths, function names, signatures, types, group names, default values, sequence of events: read the source and confirm each before you write it. A claim that "sounds right" is the tell that you are writing from memory, not from the code.
 - **When you lack a fact, get it, do not paper over it.** Read the file, run the command, check the config, ask the person who knows. A doc that reasons around a gap ("the controller presumably resolves this at startup") has planted a guess dressed as fact. If a fact is genuinely unknowable at write time, name it as open: "the eviction order is unspecified; confirm before relying on it."
-- **Mark what is proposed versus what exists.** A design doc or plan describes something not built yet. Keep the tense honest: "the controller becomes an autoload" (proposed) reads differently from "the controller is an autoload" (done). A reader must always know whether a sentence describes today or the plan.
+- **Mark what is proposed versus what exists.** A design doc or plan describes something not built yet, in present tense like any behaviour: "the controller is an autoload", not "would be" or "will be". A spike's dated filename marks its whole text as a proposal. In a doc that mixes today and the plan, the verb of change marks the plan: "the controller becomes an autoload". A reader must always know whether a sentence describes today or the plan.
 - **Cite the source that grounds a claim.** A path, a line, a linked doc, an issue number. The reader follows the citation to verify; the writer earns trust by making verification cheap.
 
 ## Cut prose that does no work
@@ -29,8 +29,51 @@ Technical prose carries information. Any word that carries none is noise between
 - **No hedging as decoration.** "Somewhat", "fairly", "generally", "in most cases" belong only where they state a real bound. If the behaviour has an exception, name the exception; do not gesture at it with "usually".
 - **No implementation detail.** A doc says what a thing does and why. File paths, class, method and variable names, and call order stay in the code, so a small code change leaves the doc true. Code docs teach with code, so they carry it (see Examples are real).
 - **No restating the obvious.** A section titled "Scene changes" does not open "This section covers the scene changes." The heading did that job.
-- **One idea per sentence, one subject per paragraph.** A paragraph is about one thing. When it turns to a second thing, start a new paragraph.
+- **One idea per sentence.** A sentence states one fact. The paragraph rule (one topic, six sentences at most) is in State behaviour as rules.
 - **Full words, no coined abbreviations.** Spell it out in prose as in code: "configuration", "reference", "temporary". The closed shortlist (`id`, `url`, `ui`, `ms`) is the only exception. See the `code-style` skill.
+
+## State behaviour as rules
+
+Vague technical prose comes from two faults: a sentence leaves a slot empty (who acts, on what trigger, by how much, up to what limit), and a term drifts between names. Write every behaviour so each slot is filled and every term is fixed.
+
+**One rule, one sentence, every slot filled.** A mechanic is a trigger, an actor, an effect and an amount: "When the player buys a ball, the shelf empties that slot." Name the actor as the subject. A sentence with no trigger, no actor or no amount is not a rule yet.
+
+**Open with the keyword that names the condition.** Put the condition before the effect, so a reader skips a rule that does not apply.
+
+| Keyword | Condition | Example |
+|---|---|---|
+| When | An event | When a rally ends in a miss, the feeder serves the next ball. |
+| While | A state that holds | While autoplay is on, the paddle tracks the ball. |
+| If ... then | An edge case or failure | If the pool is full, then rallies played away earn nothing. |
+| Where | An owned upgrade or optional feature | Where the player owns the dog, the dog returns balls to the feeder. |
+
+Keywords combine: "While autoplay is on, when the ball passes the paddle, the rally ends."
+
+**Put each edge case in its own If sentence, directly after its rule.** "A purchase can fail" leaves the reader guessing; "If the player has less soul than the price, then the shop refuses the sale" does not.
+
+**Present tense, active voice, for behaviour.** "The ball bounces", not "the ball would bounce" or "the ball will bounce". Passive only when the actor is unknown or does not matter. A design not yet built is still described in present tense inside its spike; the spike's date marks it as a proposal.
+
+**One term per concept, defined before first use.** Pick the word ("pool", "slot", "time away") and use it every time; never swap in a synonym for variety. Define a term in the sentence that first uses it, or in the TL;DR.
+
+**A specific verb and a named object.** Replace verbs that hide the effect ("handles", "manages", "deals with", "processes", "takes care of") with the effect itself: "the shelf manages purchases" becomes "the shelf removes the bought ball and charges its price". Replace vague quantifiers ("some", "several", "various", "a few", "things") with the count or the named set.
+
+**Every quantity has a number, a unit and a bound.** "The ball is fast" becomes "the ball starts at 400 px/s and caps at 800 px/s". When the number is unsettled, give the starting value and mark it as tuning; do not drop the number.
+
+**Short sentences.** Keep a descriptive sentence to 25 words and an instruction to 20, after ASD-STE100. When a sentence carries two rules, split it.
+
+**Noun clusters of three words at most.** "The shop shelf slot refill timer" becomes "the timer that refills a shelf slot".
+
+**One topic per paragraph, six sentences at most.** When a paragraph turns to a second topic, start a new one.
+
+**Plain verbs over phrasal verbs.** A phrasal verb often has several meanings; a single verb has one. "The dog takes over the fetch" becomes "the dog fetches"; "sets up the court" becomes "places the court".
+
+**Rules and reasons apart.** The Answer section states the rules, neutrally. The reasons go in Why. "The slot empties in place, which feels better" splits into a rule ("the slot empties in place") and a reason ("the layout does not shift under the player's hand").
+
+**Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR names the questions and gives each its answer.
+
+Before marking a technical doc done, read each behaviour sentence and check its slots: trigger, actor, effect, amount, limit. Fill the empty ones or mark them as open.
+
+Sources: [EARS, Easy Approach to Requirements Syntax](https://alistairmavin.com/ears/); [Google developer style guide: clause order](https://developers.google.com/style/clause-order), [tense](https://developers.google.com/style/tense), [voice](https://developers.google.com/style/voice); [Microsoft Writing Style Guide: simple words, concise sentences](https://learn.microsoft.com/en-us/style-guide/word-choice/use-simple-words-concise-sentences); [Diátaxis: reference](https://diataxis.fr/reference/) and [explanation](https://diataxis.fr/explanation/); [ASD-STE100 Simplified Technical English](https://www.asd-ste100.org/), the aerospace controlled-language standard (rules here are taken from secondary sources; the official text needs registration), with its [Wikipedia summary](https://en.wikipedia.org/wiki/Simplified_Technical_English). Retrieved 2026-12-07.
 
 ## Structure carries the meaning
 
@@ -62,7 +105,7 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 ## What a technical doc is not
 
-- Not an essay. It argues nothing for effect; it states what is and what will be.
+- Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense.
 - Not a narrative. Events are ordered by dependency and causation, not told as a story.
 - Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. What a design doc holds and leaves out is in `docs/process/design-docs.md`. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
@@ -89,8 +132,9 @@ A draft and a shipping doc want different scrutiny. On a mid-iteration draft, st
 ## Check before done
 
 1. Is every factual claim (path, name, signature, number, sequence) something you read and confirmed, not recalled? If any is from memory, verify it now.
-2. Does the tense separate what exists from what is proposed?
+2. Is every behaviour in present tense, with what is proposed marked by the spike's date or a verb of change, never by "would" or "will"?
 3. Can a reader who knows nothing of this work read the opening and know why the doc exists?
 4. Does every term appear before the thing that uses it?
 5. Read each paragraph and cut every word that carries no information. Most first drafts lose a quarter of their length and nothing else.
 6. Is there a guess anywhere, a "presumably" or a reasoned-around gap? Replace it with a checked fact or an explicit open question.
+7. Does every behaviour sentence fill its slots (trigger, actor, effect, amount, limit), with the condition keyword first?
