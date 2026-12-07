@@ -69,7 +69,7 @@ Keywords combine: "While autoplay is on, when the ball passes the paddle, the ra
 
 **Rules and reasons apart.** The Answer section states the rules, neutrally. The reasons go in Why. "The slot empties in place, which feels better" splits into a rule ("the slot empties in place") and a reason ("the layout does not shift under the player's hand").
 
-**Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR is two or three sentences of prose stating what the spike concluded, with no question-and-answer pattern and no meta framing.
+**Name the result, not the act of writing.** "This spike works out how selling works" and "this section explores" report the writing. Say what was found: "Selling returns half the ball's price." A TL;DR is two or three sentences of prose that open with why the spike exists, then give its main conclusions, with no question-and-answer pattern and no meta framing.
 
 Before marking a technical doc done, read each behaviour sentence and check its slots: trigger, actor, effect, amount, limit. Fill the empty ones or mark them as open.
 
