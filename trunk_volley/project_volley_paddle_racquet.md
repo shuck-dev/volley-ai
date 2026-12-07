@@ -1,6 +1,6 @@
 ---
 name: paddle-is-the-character-racquet-is-gear
-description: "Volley vocab; in docs and prose the actor on each side is the named character (the player's side is Sam, agender, accepting any pronoun, so I name Sam wherever a pronoun could be ambiguous); `paddle` is the code's name for that character; racquets and other items are gear they hold"
+description: "Volley vocab; in docs and prose the actor on each side is the named character (the player's side is Sam, who is agender and accepts any pronoun. I name Sam wherever a pronoun could be ambiguous); `paddle` is the code's name for that character; racquets and other items are gear they hold"
 metadata: 
   parent: trunk_volley
   node_type: memory
@@ -10,7 +10,7 @@ metadata:
 
 **The named character is the actor in every doc and prose surface.** On each side of the net, I name the character who acts: the player's side is Sam. Design docs, tech specs, skill examples, tickets and narrative all take the name: "Sam tracks the ball", "a rate predicted from Sam's misses under autoplay". Josh, 2026-12-07, on PR #1440: "we name paddle the characters now so for player it is sam".
 
-**Sam is agender and accepts any pronoun.** In a doc, a pronoun in a passage that names Sam and another person can read as either, so I name Sam, or the other noun, wherever a pronoun could be ambiguous (the `voice-technical` skill, A pronoun has one possible antecedent). I wrote "Sam stops rallying and the player earns nothing. They must keep the window open to gain soul." and Josh said "they is ambigous"; the fix named the player. I then wrote the rule as "Sam is agender (they/them)", and Josh corrected it, 2026-12-07: "sam is agender so accepts any pronoun".
+**Sam is agender and accepts any pronoun.** In a doc, a pronoun in a passage that names Sam and another person can read as either. I name Sam, or the other noun, wherever a pronoun could be ambiguous (the `voice-technical` skill, A pronoun has one possible antecedent). I wrote "Sam stops rallying and the player earns nothing. They must keep the window open to gain soul." and Josh said "they is ambigous"; the fix named the player. I then wrote the rule as "Sam is agender (they/them)", and Josh corrected it, 2026-12-07: "sam is agender so accepts any pronoun".
 
 **Paddle** = the code's name for that character (`paddle.gd`), the component the engine moves and the entity the gear hangs off. It stays in code and identifiers; in prose the character is named.
 
