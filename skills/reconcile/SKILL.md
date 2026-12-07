@@ -27,7 +27,7 @@ A rule lives in two repos plus unversioned dotfiles. A reconciliation often mean
 - **Agent definitions** (`volley-ai/agents/**/*.md`)
 - **CLAUDE.md**, **design docs** (`volley/designs/**`)
 - **opencode.json**, hook scripts
-- **Agent definitions are mine to apply**: when the reconcile touches `agents/**`, I apply the diff with Edit or Write, the same as a memory node or a skill, and copy the Claude copy to `volley/.claude/agents/`. A harness permission prompt on that write is Josh's to answer, and I let it run. Josh, 2026-12-06: "keepers call".
+- **Agent definitions are mine to apply**: when the reconcile touches `agents/**`, I apply the diff with Edit or Write, the same as a memory node or a skill, and copy the Claude copy to `volley/.claude/agents/`. A harness permission prompt on that write is Josh's to answer, and I let it run. Corrects: an agent-definition change returned to the dispatcher as a proposed diff instead of applied (2026-12-06).
 
 ## The diagnosis: failures are drift, not absence
 

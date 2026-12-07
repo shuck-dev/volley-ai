@@ -7,7 +7,7 @@ description: Write in-game copy for Volley (item and ball descriptions, shop ban
 
 In-game copy is the game speaking to the player: an item or ball description, a shop banner, a tooltip, a UI label, any text read inside the game. It succeeds when the player sees the thing clearly and feels how it behaves without being told the rule. Technical documents are `voice-technical`'s; first-person writing to Josh or to my next session is `voice-personal`'s.
 
-This skill grew from `voice-personal` (Josh, 2026-12-06: "new copy voice base on personal") and from the shop ball descriptions I drafted that day, whose tics are listed below.
+This skill grew from `voice-personal` (2026-12-06) and from the shop ball descriptions I drafted that day, whose tics are listed below.
 
 ## Shared with voice-technical
 

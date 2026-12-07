@@ -57,11 +57,11 @@ Links accumulate as the record of related work: every PR that touched the issue 
 
 ## Branching from main
 
-Every PR branches from `main`. Work that builds on an open PR waits in the plan, and starts from `main` once that PR has merged. This holds for feature slices, refactors and sweeps alike ([[feedback_feature_pr_decomposition]]). Why: on 2026-12-06 I stacked SH-84's folder PRs by base branch, then linked them as a `gh stack` (#1426) that wanted rebases once I merged `main` into its bottom branch, so I unstacked it. Josh then chose one shape for every PR: "lets not stack at all".
+Every PR branches from `main`. Work that builds on an open PR waits in the plan, and starts from `main` once that PR has merged. This holds for feature slices, refactors and sweeps alike ([[feedback_feature_pr_decomposition]]). Why: on 2026-12-06 I stacked SH-84's folder PRs by base branch, then linked them as a `gh stack` (#1426) that wanted rebases once I merged `main` into its bottom branch, so I unstacked it. Corrects: a PR based on another open PR's branch, which needs rebases once `main` merges into the bottom of the stack.
 
 ## Keeping the PR mergeable
 
-I read the PR's mergeable state (`gh pr view <n> --json mergeable`) after `gh pr create` and after every push. `UNKNOWN` means GitHub is still computing it, so I read again shortly after. On `CONFLICTING`, I merge `origin/main` into the branch (`git fetch origin && git merge origin/main`, never a rebase, per the `commits` skill), resolve, commit, push, and read the state again until it reads `MERGEABLE`. Why: Josh, 2026-12-05, when #1356 sat `CONFLICTING` unnoticed: "add to pr to check for conflicts".
+I read the PR's mergeable state (`gh pr view <n> --json mergeable`) after `gh pr create` and after every push. `UNKNOWN` means GitHub is still computing it, so I read again shortly after. On `CONFLICTING`, I merge `origin/main` into the branch (`git fetch origin && git merge origin/main`, never a rebase, per the `commits` skill), resolve, commit, push, and read the state again until it reads `MERGEABLE`. Corrects: a PR left `CONFLICTING` unnoticed after a push (#1356, 2026-12-05).
 
 Aliases: spell out Josh's zsh aliases on every public surface (body, commit, repo docs): `./.ci/run_gut.sh` not `ggut`, `git checkout -b` not `gcb`. A contributor or CI runner does not have them.
 
