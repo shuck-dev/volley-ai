@@ -7,7 +7,7 @@ description: Writing a GitHub PR body (a one-line summary, up to five short bull
 
 Tell a reviewer who was not in the conversation what changed, in as few words as they can scan.
 
-Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no `(draft)` or `[WIP]` (GitHub tracks PR state). `docs: per-limb equip design`, not `docs(sh-404): per-limb equip design (draft)`.
+Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Codename]` prefix, no `(draft)` or `[WIP]` (GitHub tracks PR state). `docs: per-limb equip design`, not `docs(sh-404): per-limb equip design (draft)`. PRs are squash-merged, so the title is the commit subject that lands: a breaking change takes the bang here (`feat!:`), settings keys included at minor severity, per the commits skill (What goes in the subject).
 
 The body is a one-line summary of the change, then up to five short bullets, each naming one change as the reviewer would see it in the game or the codebase. A really small PR is the summary alone. A reason rides in a bullet when it fits in a few words; a longer one goes in the summary, the commit or the code. A manual follow-up or risk gets a separate bullet when there is one. A gap the change itself opens, such as a new file nothing links to yet, is fixed in the PR and listed as a change.
 

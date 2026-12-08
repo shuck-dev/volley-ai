@@ -64,7 +64,7 @@ In-game copy sits mostly at the sentence and sound levels of `voice-technical`'s
 ## Out of scope
 
 - Scene and resource structure: UIDs, autoload order, `[ext_resource]` entries (the godot-scene reviewer).
-- Save-format drift in persisted resources (the save-format-warden).
+- Drift in persisted player data, including resource keys (the save-format-warden).
 - Markdown prose (the docs-and-writing reviewer).
 - Typos (`codespell`).
 

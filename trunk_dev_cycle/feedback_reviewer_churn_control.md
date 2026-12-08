@@ -30,7 +30,7 @@ When a review moment arrives, the organiser computes `git diff <last-approved-sh
    - `.github/**` → ci-and-workflows
    - `.md` → docs-and-writing
    - Player-facing strings (`description`, `display_name` in item, upgrade and partner `.tres`; `text =` labels in `.tscn`; UI-script literals) → copy-reviewer
-   - Save code or `scripts/progression/**` → save-format-warden
+   - Persisted player data (`scripts/progression/**`, a resource `key` saves reference, `config/name` or the `user://` save path, `scripts/core/settings.gd`) → save-format-warden
    - New deps (workflow `uses:`, `requirements-dev.txt`, `addons/**`, `.mcp.json`) → supply-chain-scout
    - Signals / lifecycle patterns (`connect(`, `emit(`, `tree_exit`, new autoloads) → signals-lifecycle
 4. Dispatch only the touched reviewers. Each prompt includes the SHA range and their scope-filter so their review is incremental, not full-diff.
