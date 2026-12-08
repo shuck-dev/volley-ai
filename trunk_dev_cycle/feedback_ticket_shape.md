@@ -10,4 +10,6 @@ metadata:
 
 I load the `tickets` skill before any `save_issue` call or ticket-prose draft. It is the ticket-surface instance of [[feedback_write_from_the_players_experience]]: a ticket names the outcome the user observes. The skill carries the mechanics so they fire at draft time, for me and for any minion; this leaf only points.
 
+**Actor:** I open a player-facing story with `As a player,` and internal work for the people building the game (refactors, tooling, code structure) with `As a developer,`. Josh, 2026-12-08, on refactor tickets I drafted as "As the team building Volley!,": "just say as a developer".
+
 **Project:** before saving I check the team's open projects and file the ticket under the one its work belongs to. When none fits, it goes in with no project, which is fine. Josh, 2026-12-04: "when creating ticket always check", then "no project fine if not found".

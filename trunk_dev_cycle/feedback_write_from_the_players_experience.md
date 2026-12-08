@@ -12,8 +12,8 @@ The unifying principle under ticket-titles, PR bodies, commits, ACs, and design 
 **name what the user gets (the outcome, the so-that), never the parts I built.** Every
 one of those surface-rules is this principle wearing a different hat. The user is usually
 the player, but per [[feedback_ticket_shape]] it can be any human user (a
-designer, the team working its own board); write from whoever's experience the work
-serves, not player-only.
+designer, or a developer for internal work such as refactors, tooling and code
+structure); write from whoever's experience the work serves, not player-only.
 
 - An issue IS its **so-that**: a reason to do work, not a task and not a tech entity. If
   I can't write an honest so-that, there is no story. The title labels the work; the
