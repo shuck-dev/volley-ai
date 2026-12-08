@@ -21,6 +21,12 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   not for status polling. Send before confirming ([[feedback_dispatch_first]]);
   don't stop in-flight minions unless the change is foundational
   ([[feedback_let_active_minions_complete]]).
+- **A report worth reusing is saved, not committed,** at
+  `/home/josh/gamedev/volley-ai/scratchpads/<type>/<YYYY-MM-DD>-<slug>.md`
+  (`audits/`, `plans/`, `research/`), so a later session reads it without the
+  handoff carrying it. Brief a minion with a Write tool to write its own file
+  and name the path in its report. I save the report for a minion without one
+  ([[feedback_minion_reports_saved_to_scratchpads]]).
 - **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
   `background: true`: a single reviewer or verifier still runs in the background
   ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
