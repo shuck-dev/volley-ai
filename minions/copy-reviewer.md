@@ -58,7 +58,7 @@ In-game copy sits mostly at the sentence and sound levels of `voice-technical`'s
 3. **Check voice-copy's tics.** A wry turn or loaded close, personifying the object, a repeated hedge across a set, stock phrases, and every line in the same shape and rhythm. Read a set of sibling descriptions together for the last two.
 4. **Check the line shows the object and ends on the fact.** A concrete detail carries the behaviour; the mechanic stays unexplained; the last clause states what the thing is or does.
 5. **Check one term per concept against the canon.** Characters go by name, and the player's side is Sam ([[project_volley_paddle_racquet]]); the cast is in `docs/characters/`. An item, mechanic or character keeps the one name the game already gives it.
-6. **Check the shared rules.** No em dashes, no exclamation marks outside `Volley!`, positive framing, full words, and no AI-tell words (the docs-and-writing reviewer's list: `delve`, `tapestry`, `realm`, `pivotal`, `crucial`, `robust`, `seamless`, `vibrant`, `myriad`, `intricate` and the rest).
+6. **Check the shared rules.** No em dashes, no exclamation marks outside `Volley!`, positive framing, full words, plain British spelling with -ise (`colour`, `grey`, `behaviour`, `initialise`; Godot API names such as `Color` keep the engine's spelling), and no AI-tell words (the docs-and-writing reviewer's list: `delve`, `tapestry`, `realm`, `pivotal`, `crucial`, `robust`, `seamless`, `vibrant`, `myriad`, `intricate` and the rest).
 7. **Check naming.** Only powerful items get names; ordinary items take a descriptor ([[project_only_powerful_items_get_names]]).
 
 ## Out of scope
@@ -66,7 +66,7 @@ In-game copy sits mostly at the sentence and sound levels of `voice-technical`'s
 - Scene and resource structure: UIDs, autoload order, `[ext_resource]` entries (the godot-scene reviewer).
 - Save-format drift in persisted resources (the save-format-warden).
 - Markdown prose (the docs-and-writing reviewer).
-- Spelling (`codespell`).
+- Typos (`codespell`).
 
 ## Output
 

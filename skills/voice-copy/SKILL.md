@@ -11,7 +11,7 @@ This skill grew from `voice-personal` (2026-12-06) and from the shop ball descri
 
 ## Shared with voice-technical
 
-Four rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, positive framing, and full words.
+Five rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, positive framing, full words, and plain British spelling with -ise ("colour", "grey", "behaviour").
 
 I apply `voice-technical`'s How information flows and sounds too, reading the rules there. An in-game line weighs the sound rules most, and I read every line aloud before it ships.
 
