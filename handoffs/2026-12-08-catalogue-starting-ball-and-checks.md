@@ -8,7 +8,8 @@ Merged today, all squash: #1451 catalogue (SH-661), #1452 starting old ball (SH-
 ## Open PRs
 | PR | What | State | Next |
 |---|---|---|---|
-| #1460 | CI: fail PRs changing more than 1000 lines (additions plus deletions, no exclusions, matches GitHub's +/−) | draft, mergeable, earlier version approved and verified | ci-and-workflows re-review of the total-count rewrite (c6ccf4d0, b4bf542d) was running at handoff; then verifier, bot APPROVE |
+| #1460 | CI: fail PRs changing more than 1000 lines (additions plus deletions, no exclusions, matches GitHub's +/−) | draft, mergeable, total-count rewrite approved by ci-and-workflows | verifier was running at handoff; then bot APPROVE |
+| #1462 | CI: shellcheck, ruff, blank-line rules for .sh and .py, full-words check across .gd/.py/.sh | draft, opened by me from Pyrite's branch | ci-and-workflows review was running at handoff; then verifier, bot APPROVE. 21 legacy GDScript names sit in an allowlist for a later rename sweep |
 | #1461 | British spelling for our own identifiers | draft, CI green, verified, bot APPROVE fired | Josh merges |
 
 ## Waiting on Josh
@@ -23,8 +24,7 @@ Merged today, all squash: #1451 catalogue (SH-661), #1452 starting old ball (SH-
 Cycle 19's next High is SH-662 Feeder, now unblocked by the catalogue. It is visual work, so Josh's eyes are needed. The save-slice audit (Malachite) found five slices are public-field bags with rules in managers; BallState first, then PartnersState, then the small ones.
 
 ## In flight / uncommitted
-- Pyrite (infra-implementer) on `chore/shell-style-checks`, worktree `volley-worktrees/shell-style-checks`: shellcheck plus blank-line rules for `.sh`, ruff plus blank-line rules for `.py`, and a full-words check across `.gd`, `.py`, `.sh`. It pushes and reports; I open the PR and send ci-and-workflows.
-- ci-and-workflows re-reviewing #1460.
+- Verifier on #1460; ci-and-workflows on #1462. No minion worktrees left.
 - Stashes: three, all predating today, untouched.
 
 ## Rules landed today (both banks)
