@@ -30,6 +30,15 @@ yourself shortening a word to save space, that is the signal to write it out. Th
 variable, function, and file names, to comments, and to the prose in design docs and PR bodies.
 A reviewer who sees a coined abbreviation flags it.
 
+## British spelling, with -ise
+
+Our own names and comments use plain British spelling with -ise: `colour`, `centre`,
+`behaviour`, `grey`, `analyse`, `catalogue`, `serialise`, `initialise`. Godot API names
+keep the engine's spelling, so a line reads `@export var colour := Color.WHITE` and calls
+`get_center()`. The full-words check in CI reads `.ci/dictionary_en_gb.txt`, codespell's
+Oxford dictionary with -ize flipped to -ise. See `voice-technical` (Full words, Plain British
+spelling).
+
 ## Resource and script UIDs
 
 - Every `.tres` file declares `uid="uid://…"` at the top.

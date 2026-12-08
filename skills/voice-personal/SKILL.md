@@ -11,7 +11,7 @@ This skill was built from what the letters under `letters/` and the `handoff` sk
 
 ## Shared with voice-technical
 
-Four rules from `voice-technical` govern here unchanged, and I read them there: state only what I checked (a letter names what I read this turn, or says "I believe X, I have not checked Z"; a handoff line I could not confirm says so), no em dashes, no exclamation marks outside `Volley!`, and positive framing.
+Five rules from `voice-technical` govern here unchanged, and I read them there: state only what I checked (a letter names what I read this turn, or says "I believe X, I have not checked Z"; a handoff line I could not confirm says so), no em dashes, no exclamation marks outside `Volley!`, positive framing, and plain British spelling with -ise.
 
 I apply `voice-technical`'s How information flows and sounds too, reading the rules there. A letter or handoff takes its information-structure rules in full, and I judge sentence length by the stress-position length test, with no fixed word limit.
 
