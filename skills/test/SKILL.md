@@ -20,6 +20,8 @@ A case earns its place only if:
 
 **Integration tests cover general player flows only** (a rally, a drag, a purchase), driven through real input, so their count stays small. A feature's edge cases go in pure-logic unit tests when the logic lifts out, or ride on the general flow (`feedback_test_logic_not_scenes`).
 
+**An integration test drives a flow a player triggers.** I name the player action that starts it before I write the test. Wiring only a developer reaches (a dev-only save clear, driven by emitting `save_cleared` by hand) is not a player flow: its pure logic gets unit tests, and the rest stays untested. A reviewer finding that wiring is untested gets weighed against these rules before any test is added (`feedback_test_logic_not_scenes`).
+
 Cut on sight:
 - Wiring / plumbing (connection tests break on every reroute). Test logic directly (construct
   the object, call the method); do not build a scene subtree to prove behaviour a direct call
@@ -28,7 +30,7 @@ Cut on sight:
 - Coverage-chasing: a case exists to catch a failure, never to move a number.
 - Near-duplicate cases: one rule over many inputs is one parameterized table (below), not N functions.
 
-Name each case by what it tests; match sibling names in the file. Depth lives in `tests/TESTING.md` and `feedback_hollow_test_tells`.
+Name each case by what it tests, literally: the condition and the outcome in plain words, with no figure of speech (`test_too_little_soul_cannot_buy_an_item`, not `test_an_item_out_of_reach_cannot_be_bought`). Match sibling names in the file (`feedback_test_names_flat_condition_outcome`). Depth lives in `tests/TESTING.md` and `feedback_hollow_test_tells`.
 
 ## Keep the file under the method cap
 

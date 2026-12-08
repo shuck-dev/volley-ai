@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Plain words, no jargon like register."
+description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register."
 metadata:
   node_type: memory
   type: feedback
@@ -14,6 +14,12 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
   - `test_apex_below_ceiling_returns_arc_bend` (not `_uses_the_tuned_bend`)
   - `test_clamped_apex_equals_height_max` (not `_lands_at_the_ceiling`)
 - **Player-observable behaviour:** name the behaviour the player sees (a dragged ball heads back down). The SAME physics fact named at the ball/gameplay layer gets the behaviour form; at the `CourtPhysics` return-value layer it gets input-and-result. The layer the test sits at decides, not the underlying fact.
+
+**The name is literal.** I write the condition and the outcome in plain words, each naming a thing the test sets up or checks. A figure of speech (an item "out of reach", a "freshly loaded" court, a ball that "waits") makes the reader translate it back to the real condition. Josh, 2026-12-08, on #1451 and #1452:
+
+- `test_an_item_out_of_reach_cannot_be_bought` ("a bit of a metaphor") became `test_too_little_soul_cannot_buy_an_item`.
+- `test_a_bought_item_stands_in_a_freshly_loaded_court` ("freshly loaded court?") became `test_a_bought_item_is_in_the_court_when_it_loads`.
+- `test_the_starting_ball_waits_on_the_court_when_a_new_game_opens` ("balls dont wait") became `test_a_new_game_starts_with_the_old_ball_on_the_court`.
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome. Match the file's existing names over a global template.
 
