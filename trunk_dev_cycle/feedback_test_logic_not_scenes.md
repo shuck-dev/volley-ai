@@ -61,3 +61,11 @@ When a reviewer proposes an integration test for a feature edge case, I answer w
 with the flow that covers it. Josh, 2026-12-06, when a test-coverage reviewer suggested two Kit
 integration tests on #1373: "integration tests are for general flows only so it keeps them small
 number".
+
+**An integration test drives a flow a player triggers.** Before I write one, I name the player
+action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
+save clear, checked by emitting `save_cleared` by hand, is that kind of wiring. Its pure logic gets unit tests, and
+wiring that is neither a player flow nor pure logic stays untested. When a reviewer flags wiring as
+untested, I weigh the finding against these test rules before I add a test. Josh, 2026-12-08, on
+`test_a_cleared_save_is_given_the_starting_ball_again`: "this is not a player flow". A reviewer had
+flagged the wiring as untested, and I added the test without weighing it against these rules.
