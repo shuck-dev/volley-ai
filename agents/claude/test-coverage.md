@@ -35,7 +35,7 @@ Before reviewing, keep these pointers authoritative:
 - **Integration tests cover general player flows only.** `tests/integration/**` holds one test per general flow (a rally, a drag, a purchase), so the count stays small. A feature edge case (a slot count of zero, a capacity overflow) gets a `suggestion:` to lift its logic into a pure function with a unit test, or is left to the general flow that covers the feature.
 - **Tests proposed for the sake of coverage.** A finding shaped as "no test asserts X, add one" passes the bar only when X is pure logic. Otherwise leave the line uncovered and the suggestion unmade.
 
-- **New pure logic without its tests.** A new or changed pure function or class with no normal, edge and exceptional case in `tests/unit/**`.
+- **New pure logic without its tests.** A new or changed pure function or class with no normal case in `tests/unit/**`, or with no edge or exceptional case where its input has a real one. The three cases are a ceiling, not a quota: a missing edge case on logic with no real edge is not a finding, and a test that restates half of another case gets a `suggestion:` to cut it.
 - **Tests outside the policy.** A new unit test that instantiates a `Node`, uses `add_child_autofree()`, stubs a collaborator, or needs the scene tree.
 - **Implementation-asserting tests.** Assertions against internal state shape, hardcoded computed values (`assert(x == 3.14159 * 42)`), exact iteration counts, private-looking method calls. The test should fail when the logic's contract changes, not when the implementation refactors.
 - **Hardcoded values that should be derived.** `assert(result == 50)` when `50` came from a config-driven formula. Either derive in the test, or state why the literal is load-bearing.
