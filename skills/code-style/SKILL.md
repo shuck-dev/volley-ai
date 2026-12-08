@@ -39,6 +39,12 @@ A reviewer who sees a coined abbreviation flags it.
 - Files renamed via plain rename (not `file_ops`) lose their `uid://` anchor.
   Flag any `.gd.uid` / `.tscn.uid` change that doesn't correspond to an
   intentional move.
+- A hand-written UID uses Godot's 34-character alphabet, `a` to `y` and `0` to
+  `8`, and fits a signed 64-bit int: 13 characters at most, no higher than
+  `uid://d4n4ub6itg400` (`godot/core/io/resource_uid.cpp:51-53`). I generate one
+  by encoding a random 62-bit int in that alphabet
+  ([[reference_godot_uid_alphabet]] has the command). Flag a UID holding `z` or
+  `9`: Godot falls back to the path and the editor regenerates it.
 
 ## Class-name async cache
 
