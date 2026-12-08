@@ -18,6 +18,7 @@ Agent worktrees are scratch space, not long-lived checkouts. They come down at t
 - Revision cycle on the same branch → create a fresh `git worktree add` off the branch (seconds)
 - Reviewer agents are Tier 0 and don't take a worktree at all; they `gh pr diff` against origin
 - Organiser-side challenges (docs, CI tweaks) also drop their worktree on push
+- PR verified → I remove its worktree then. When the verifier returns `ci_green` and `ac_satisfied`, the worktree comes down in that same turn, ahead of the verdict. Josh, 2026-12-08: "once a pr is verified the worktree should be removed".
 - Worktree paths live at `/home/josh/gamedev/volley-<short-slug>/` as siblings to the main workspace, not in `/tmp/` (non-persistent) and not buried under `.claude/worktrees/`
 
 The one exception is the main workspace at `/home/josh/gamedev/volley/`, which stays. Sweep merged local branches alongside worktrees with `git branch --merged origin/main | grep -v main | xargs git branch -D`.
