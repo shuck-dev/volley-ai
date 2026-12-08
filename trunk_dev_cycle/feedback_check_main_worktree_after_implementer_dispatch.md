@@ -15,7 +15,7 @@ metadata:
 **How to apply:**
 
 - After every implementer task returns, run `git status --short` in the main worktree before doing anything else.
-- For any unexpected change to `.tres`, `.import`, `.uid`, or any `resources/**` file, `git diff` it. If it strips fields or swaps UIDs, `git checkout HEAD -- <path>`.
+- For any unexpected change to `.tres`, `.import`, `.uid`, or any `resources/**` file, `git diff` it and sort it ([[feedback_editor_resaves_over_switched_branch]]). Where it carries another branch's content (a dropped node, a reset value, an old UID), I restore it with `git checkout HEAD -- <path>`. Where it is the editor normalising the current file (a property dropped at its default, a stamped `unique_id`), I commit it in its own editor re-save PR.
 - Audit refactor branches for the same pattern: `git log main..<branch> -- '*.tres' '*.import' 'resources/'` to confirm none of the branches committed similar damage.
 - If `git checkout` is blocked by a missing-hook error (`align_branch_prefix.sh: No such file or directory`), the checkout still completed; the post-checkout hook is what failed. Verify with `git status --short`.
 - This applies even when the implementer claims it did not touch resources. The Godot import pipeline runs whenever the editor inspects a scene that references the resource.

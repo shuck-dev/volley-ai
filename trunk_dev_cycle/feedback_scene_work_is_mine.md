@@ -13,7 +13,7 @@ Scene work is mine to do, the same as scripts: adding nodes, building a UI, wiri
 **Editing while his editor is open.** Josh usually has the Godot editor open on the same checkout. Since 2026-12-02 his **Editor Settings, Run, Auto Save, Save Before Running** is off, so running the game no longer writes every open scene back to disk. When I change a scene on disk, the editor offers to reload it, so I no longer ask him to close tabs first.
 - What can still overwrite me is a tab with unsaved changes that he then saves. Read the file on disk right before editing it, and read the diff before committing, so his newer edits are built on, never lost.
 - Tell him which files changed so he reloads them rather than saving over them.
-- A scene saved while the editor held an older script can carry stale properties (2026-12-01: `top_y = null`, an old `ray_count` default). Drop those lines before committing.
+- A scene saved while the editor held an older script can carry stale properties (2026-12-01: `top_y = null`, an old `ray_count` default). Drop those lines before committing. An editor write of the current file in its own form (a property dropped at its default) I commit in its own editor re-save PR ([[feedback_editor_resaves_over_switched_branch]]).
 
 **Watch for reload errors.** After I change a `.tscn`, `.tres`, `project.godot`, or add a new `class_name` or autoload:
 - A new autoload or `class_name` may need a full editor restart, not just Project, Reload Current Project (2026-11-29: reload left "UpgradeManager not declared"; quitting the editor fixed it).
