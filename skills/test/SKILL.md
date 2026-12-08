@@ -16,7 +16,7 @@ A case earns its place only if:
 - It asserts on **observable outcomes** (public state, emitted signals), never private fields.
 - It would **fail if the production logic were wrong**.
 
-**Pure logic ships with its tests.** A static or `RefCounted` function with no node and no autoload gets, per piece of logic, usually a normal, an edge, and an exceptional case, written with the change. Anything else gets a test only when Josh asks.
+**Pure logic ships with its tests.** A static or `RefCounted` function with no node and no autoload gets, per piece of logic, usually a normal, an edge, and an exceptional case, written with the change. The three cases are a ceiling, not a quota. I write the cases the logic has: where it has no real edge or exceptional input, its tests stop at the cases it has. A test that restates half of another case is cut. (`feedback_only_write_tests_when_asked`). Anything else gets a test only when Josh asks.
 
 **Integration tests cover general player flows only** (a rally, a drag, a purchase), driven through real input, so their count stays small. A feature's edge cases go in pure-logic unit tests when the logic lifts out, or ride on the general flow (`feedback_test_logic_not_scenes`).
 

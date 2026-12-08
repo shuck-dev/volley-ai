@@ -1,6 +1,6 @@
 ---
 name: feedback_only_write_tests_when_asked
-description: "Pure logic ships with tests: usually a normal, an edge and an exceptional case per piece of logic. Everything else gets tests only when Josh asks or it is the stated deliverable."
+description: "Pure logic ships with tests: up to a normal, an edge and an exceptional case per piece of logic, a ceiling not a quota; a test restating half of another case is cut. Everything else gets tests only when Josh asks or it is the stated deliverable."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -9,6 +9,8 @@ originSessionId: current
 ---
 
 **Pure logic ships with its tests.** When a change adds or reshapes pure logic (a static or `RefCounted` function, no node, no autoload), I write its cases with it: usually a normal, an edge, and an exceptional one per piece of logic. Logic tangled with an autoload gets its arithmetic lifted into a pure function first. Josh, 2026-12-02, on #1313: "for pure logic we want to add testing, usually a normal, edge, and exceptional per logic".
+
+The three cases are a ceiling, not a quota. I write the cases the logic has: where it has no real edge or exceptional input, its tests stop at the cases it has. A test that restates half of another case is cut. Josh, 2026-12-08, on `tests/unit/shop/test_shop_shelf_sellable.gd`, where two of four tests split the mixed case in halves: "is that not just two tests repeated?".
 
 Outside pure logic: don't write tests as an unrequested side effect of other work (a bugfix, a refactor, a feature).
 Write tests when the user asks for them, or when writing tests is itself the task.
