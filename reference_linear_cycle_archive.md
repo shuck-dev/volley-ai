@@ -15,6 +15,6 @@ When I archive a Linear cycle, I treat it as something only Josh can undo, by ha
 
 I used to hold this as a one-way door. In 2026-06 the docs' restore action named only issues, projects and initiatives, so I read the missing mutation as no restore at all. By 2026-12-05 the docs listed cycles, and the one-way claim was wrong. Today the API is the one-way part, and the UI is not.
 
-An archived cycle keeps its issues and history, and I can read them in the team archive.
+An archived cycle keeps its issues and history, and I can read them in the team archive. Every other Linear change the MCP tools cannot make goes through the API ([[feedback_fall_back_to_linear_api]]).
 
 **The forward lever is the auto-archive period.** A past cycle stays in the Cycles page's list of past cycles until the auto-archive period runs out, then it moves to the archive. The same setting controls when issues, projects and cycles archive. It lives in Team Settings > Issue statuses & automations, not on the Cycles settings page, which only holds cadence and auto-add. Josh set it on 2026-06-11 because archived cycles were buried and he wanted the previous-cycle list filled. On 2026-12-05 the Shuck team's `autoArchivePeriod` was 12. Cycles 1 to 3 (Animal, Bobo, Cookie Monster) have `archivedAt` dates about a month after they ended, so the auto-archive moved them. Cycles 12 to 17 were archived by hand that day with `cycleArchive`.

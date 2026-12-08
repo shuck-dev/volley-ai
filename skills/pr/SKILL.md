@@ -55,6 +55,8 @@ Read the link back to confirm its kind (`attachments { nodes { url metadata } }`
 
 Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
 
+The same API covers any Linear change the MCP tools cannot make; how I build and send those requests is [[feedback_fall_back_to_linear_api]].
+
 ## Branching from main
 
 Every PR branches from `main`. Work that builds on an open PR waits in the plan, and starts from `main` once that PR has merged. This holds for feature slices, refactors and sweeps alike ([[feedback_feature_pr_decomposition]]). Why: on 2026-12-06 I stacked SH-84's folder PRs by base branch, then linked them as a `gh stack` (#1426) that wanted rebases once I merged `main` into its bottom branch, so I unstacked it. Corrects: a PR based on another open PR's branch, which needs rebases once `main` merges into the bottom of the stack.
