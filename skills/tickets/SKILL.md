@@ -5,7 +5,7 @@ description: How to shape a Linear ticket, the three story shapes, title, outcom
 
 # Writing a ticket
 
-A ticket is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, the team working its board), so write from whoever's experience the work serves.
+A ticket is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, or a developer for internal work), so write from whoever's experience the work serves.
 
 Load `voice-technical` before drafting; its rules govern a ticket's prose.
 
@@ -13,7 +13,7 @@ Load `voice-technical` before drafting; its rules govern a ticket's prose.
 
 A ticket is a **user story**, a **system story**, or a **bug report**. The user story is the default; the others are for narrower cases below.
 
-- **User story:** `As a player,` / `I want X.` / `So that Y.`, then the acceptance criteria.
+- **User story:** `As a player,` (or `As a developer,`) / `I want X.` / `So that Y.`, then the acceptance criteria.
 - **System story:** a bare action verb opens (`ADD`, `MOVE`, `EXTRACT`, `SPLIT`, `REWRITE`), then the statement, then `So that`, then the acceptance criteria. The verb is bare text, no square brackets.
 - **Bug report:** Summary, Steps to Reproduce, Expected, Actual, Environment, then the acceptance criteria.
 
@@ -23,7 +23,7 @@ Name what the work is about in a phrase that reads alone on the project list, 25
 
 ## Body
 
-The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer, or the team working its board. Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
+The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer or a developer. Player-facing work opens `As a player,`. Internal work for the people building the game (refactors, tooling, code structure) opens `As a developer,`. Corrects: refactor tickets drafted as "As the team building Volley!," (Josh, 2026-12-08: "just say as a developer"). Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
 
 ### Acceptance criteria
 
