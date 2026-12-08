@@ -32,7 +32,7 @@ The runtime copies are **not** the source of truth. Edits go here first, then sy
 - `plugins/` -- opencode plugins (tool hooks, event hooks, guards).
 - `commands/` -- OpenCode slash commands; Claude Code reaches the same skills as `/<skill>` directly.
 - `scripts/` -- operational scripts (memory linting, etc.).
-- `scratchpads/` -- research notes and scratch files.
+- `scratchpads/` -- minion reports by type (`audits/`, `plans/`, `research/`), gitignored and uncommitted.
 
 ## Plugins
 

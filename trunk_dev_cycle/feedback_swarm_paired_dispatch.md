@@ -22,7 +22,7 @@ Known pair triggers in this repo:
 - Integration-scenario-author may pair with implementer on the same worktree when the integration test is as load-bearing as unit tests for the same commit.
 
 When **not** to pair:
-- Research outputs inform implementation but do not ship alongside it. Researcher, design-doc-reader, refactor-planner write to the scratchpad and the implementer reads them. No pairing.
+- Research outputs inform implementation but do not ship alongside it. Researcher, design-doc-reader and refactor-planner reports are saved to `volley-ai/scratchpads/<type>/` ([[feedback_minion_reports_saved_to_scratchpads]]) and the implementer reads them. No pairing.
 - Devils-advocate reviews the plan, not the commit. No pairing.
 - Reviewer agents run on the challenge diff after the commit; their verdict is separate. No pairing.
 

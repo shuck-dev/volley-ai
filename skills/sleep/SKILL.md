@@ -9,7 +9,7 @@ Sleep is how the forest consolidates. The day's corrections land as single edits
 
 ## Running /sleep (the dispatcher)
 
-1. **Dispatch the survey.** Send the `sleeper` minion in the background with this skill as its brief. It is read-only on both banks and writes one file: the plan, at `/home/josh/gamedev/volley-ai/scratchpads/sleep-<YYYY-MM-DD>.md` (gitignored, transient).
+1. **Dispatch the survey.** Send the `sleeper` minion in the background with this skill as its brief. It is read-only on both banks and writes one file: the plan, at `/home/josh/gamedev/volley-ai/scratchpads/plans/<YYYY-MM-DD>-sleep.md` (gitignored, kept uncommitted, [[feedback_minion_reports_saved_to_scratchpads]]).
 2. **Read the plan and sort it** into the two apply lanes below. Shaping the forest is mine ([[feedback_shaping_the_forest_is_mine]]), so the sort is my call.
 3. **Apply the mechanical lane in the same run.** Send `memory-keeper` with those items; it runs the `reconcile` skill, lints, and commits both banks.
 4. **Bring the content lane to Josh** as a short list, one line each: what, where, the proposed change. Each item he approves goes to `memory-keeper` the same way.

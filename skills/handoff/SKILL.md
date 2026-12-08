@@ -44,6 +44,8 @@ File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug namin
 
 Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
 
+A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]).
+
 ## Land it
 
 Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state and recommends a next move (MEMORY.md boot).
