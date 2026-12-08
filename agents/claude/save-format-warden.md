@@ -50,7 +50,7 @@ A breaking change in any case below, minor included, carries the conventional-co
 
 ## The breaking-change marker
 
-PRs are squash-merged, so the PR title is the commit subject that lands. For each breaking change, check the PR title (`gh pr view <n> --json title`) and the branch's commits (`git log origin/main..<head> --format=%s`) for the bang. When the bang is missing, block, anchored to the line that breaks. The fix is the bang on the PR title and on the commit that makes the change. A save wipe also needs "wipes saves" in the PR body.
+PRs are squash-merged, so the PR title is the commit subject that lands. For each breaking change, check the PR title (`gh pr view <n> --json title`) for the bang. The branch's commits collapse in the squash and need no bang. When the title lacks the bang, block, anchored to the line that breaks. The fix is to retitle the PR (`gh pr edit <n> --title`) with the bang. A save wipe also needs "wipes saves" in the PR body.
 
 ## Out of scope
 
@@ -63,7 +63,7 @@ PRs are squash-merged, so the PR title is the commit subject that lands. For eac
 
 Return a structured verdict to the dispatcher. Three fields:
 
-- `verdict`: `approve` when the diff breaks no persisted player data, or breaks it with the bang on the PR title and commits plus, for a save wipe, an explicit "wipes saves" call-out. `block` when a breaking change lacks the bang, when the format changes silently, when a compat shim appears, or when autoload order shifts without justification.
+- `verdict`: `approve` when the diff breaks no persisted player data, or breaks it with the bang on the PR title plus, for a save wipe, an explicit "wipes saves" call-out. `block` when a breaking change's PR title lacks the bang, when the format changes silently, when a compat shim appears, or when autoload order shifts without justification.
 - `summary`: one-sentence overall finding, naming each breaking change and its severity (minor for a settings key). For approved verdicts this is optional.
 - `items`: required when blocked, absent when approved. Each item is `{path, line, body}`. Anchor every finding to the specific line in the diff that triggers the concern: the `@export` that renames, the `key` that changes, the `if data.has("old_field")` branch, the autoload order edit. `body` explains the concern and the fix in one or two sentences.
 
