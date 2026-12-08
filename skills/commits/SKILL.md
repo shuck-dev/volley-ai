@@ -26,7 +26,7 @@ EOF
 
 Imperative mood, present tense, lowercase. Conventional Commit type required, one of the types Josh's local hook (`.ci/local/check_commit_msg.sh`, gitignored, run by `lefthook-local.yml`) allows: `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, plus `asset`, `writing`, `audio` and `tune` for the asset, narrative, sfx and tune labels. The release drafter turns the title type into the PR's label. No file paths, no symptom descriptions, no issue numbers in the subject. Example: `feat: fast timeout tests via custom_step`.
 
-For breaking changes (save wipes, API renames, workflow-input shifts), use `feat!:` or `fix!:` on the subject. Autolabel maps the bang to the `breaking` label and release-drafter groups it under Breaking Changes.
+For breaking changes, I put the bang on the type: `feat!:`, `fix!:`, `refactor!:` and so on. Breaking means anything that changes a player's persisted data or a contract others build on: a save wipe, a renamed or removed `key` on an item, upgrade, partner or catalogue resource (saves reference it), a change to `config/name` in `project.godot` or the `user://` save path (saves move), an API rename, a workflow-input shift. A renamed or removed settings key is breaking at minor severity: it resets one preference, and it still takes the bang. PRs are squash-merged, so the PR title is the subject that lands, and it carries the bang too. When a breaking commit went out without it, I amend that commit to add the bang. Josh, 2026-12-08: "yes we can make settings minor breaking, and any breaking should amend their commits as such". The `save-format-warden` reviewer blocks a breaking change whose PR title or commit lacks the bang. Autolabel maps the bang to the `breaking` label and release-drafter groups it under Breaking Changes.
 
 ## Issue references
 
@@ -42,7 +42,7 @@ Why the branch is the number's only home: a closing verb in a body (`closes`/`fi
 
 - **Stage by path.** `git add <paths>`, naming the files I changed. In the main tree Josh's editor leaves uncommitted resaves, and `git add -A` would sweep them into my commit.
 - **Never rebase; merge `main` in.** Use `git merge main`, never `git rebase`. If a rebase is genuinely needed, stop and ask Josh. Josh merges challenges, not minions. When to check a PR for conflicts lives in the `pr` skill (Keeping the PR mergeable).
-- **No amending, no force-push.** Add a new commit on top instead of `--amend`. Don't `push --force` or `--force-with-lease`. Intermediate noise is fine; squash-merge collapses it. Only amend or force-push when Josh explicitly asks.
+- **No amending, no force-push.** Add a new commit on top instead of `--amend`. Don't `push --force` or `--force-with-lease`. Intermediate noise is fine; squash-merge collapses it. Only amend or force-push when Josh explicitly asks. A breaking commit missing its bang is one standing ask (What goes in the subject).
 - **Fresh branch after a challenge merges.** Never pile commits onto a branch whose challenge already merged. If `git push` reports `remote: Create a pull request for '<branch>'` on a branch the minion thought was live, origin deleted it; stop and cut a fresh branch off `origin/main`.
 - **Strip debug logs before committing.** Every `print_debug` line is instrumentation that stays on the debug branch. Strip them before the commit that ships the fix. The revert is part of the work, not a cleanup pass later.
 

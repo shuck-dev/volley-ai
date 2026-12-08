@@ -43,7 +43,7 @@ Every reviewer owns a slice of the tree. Flag findings inside your slice; defer 
 | `.github/**` | ci-and-workflows |
 | `**/*.md` (prose) | docs-and-writing |
 | `designs/**` design or spec doc (argues a design) | docs-and-writing, repetition-reviewer, AND devils-advocate on the design's claims |
-| `scripts/progression/**`, save-persistent resources | save-format-warden |
+| Persisted player data: `scripts/progression/**`, save-persistent resources, `key` in `resources/items/**`, `resources/upgrades/**`, `resources/partners/**` and `resources/catalogue/**`, `config/name` in `project.godot`, the `user://` save path, `scripts/core/settings.gd` | save-format-warden |
 | `connect(`, `emit(`, `tree_exit`, new autoloads | signals-lifecycle |
 
 **A spike is a point-in-time record.** A spike under `docs/spikes/` holds what was known when it landed and keeps that text, so a diff that moves past a spike is the expected course and the spike carries no stale-docs finding. The change lives in the code, the PR and, when the design moves, a design doc; a stale-docs finding points at those living docs. Its links are the one exception: a spike link to an issue or another spike that now has a wiki page is a fix, retargeted to that page. See [[feedback_design_docs_concise]].

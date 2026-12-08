@@ -27,7 +27,7 @@ Two new reviewers join the eight reactive ones that already ride PRs today.
 
 | Role | Purpose | Trigger |
 |---|---|---|
-| [`save-format-warden`](../../.claude/agents/reviewers/save-format-warden.md) | Block save-breaking diffs under the no-compat-shim rule | `scripts/progression/**` |
+| [`save-format-warden`](../../.claude/agents/reviewers/save-format-warden.md) | Block silent breaks to persisted player data under the no-compat-shim rule, and enforce the breaking-change bang | `scripts/progression/**`, resource keys saves reference, `config/name`, `user://` paths, `scripts/core/settings.gd` |
 | [`devils-advocate`](../../.claude/agents/analysts/devils-advocate.md) | Steel-man the opposing side; stress-test before commit | Proposals, designs, architectural calls |
 
 Existing reviewers, unchanged: `code-quality`, `gdscript-conventions`, `signals-lifecycle`, `test-coverage`, `godot-scene`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`.
@@ -205,7 +205,7 @@ flowchart LR
     Workflows[".github/**"] --> CIWorkflows[ci-and-workflows]
     Docs["**/*.md"] --> DocsWriting[docs-and-writing]
     Copy["player-facing strings in .tres, .tscn, UI scripts"] --> CopyReviewer[copy-reviewer]
-    Save["scripts/progression/**"] --> SaveWarden[save-format-warden]
+    Save["persisted player data: scripts/progression/**, resource keys, config/name, user:// paths, settings.gd"] --> SaveWarden[save-format-warden]
     Signals["connect(, emit(, tree_exit, autoloads"] --> SignalsLifecycle[signals-lifecycle]
 ```
 
