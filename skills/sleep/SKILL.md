@@ -1,6 +1,6 @@
 ---
 name: sleep
-description: User-invocable as /sleep. A consolidation pass over the memory forest, modelled on how sleep consolidates memory. A read-only sleeper minion replays recent work, surveys the forest for duplicates, stale nodes, misfiled leaves, rules worth strengthening and bank drift, and returns a ranked plan; mechanical fixes land through memory-keeper in the same run and content changes go to Josh as a short list. Run when Josh types /sleep.
+description: User-invocable as /sleep. A consolidation pass over the memory forest, modelled on how sleep consolidates memory. A read-only sleeper minion replays recent work, surveys the forest for duplicates, stale nodes, misfiled leaves, rules worth strengthening and bank drift, and returns a ranked plan; mechanical fixes land through memory-keeper in the same run and content changes go to Josh as a short list. Run when Josh types /sleep, at most once a week, measured from the newest plan in scratchpads/sleep/.
 ---
 
 # Sleep
@@ -9,8 +9,9 @@ Sleep is how the forest consolidates. The day's corrections land as single edits
 
 ## Running /sleep (the dispatcher)
 
-1. **Dispatch the survey.** Send the `sleeper` minion in the background with this skill as its brief. It is read-only on both banks and writes one file: the plan, at `/home/josh/gamedev/volley-ai/scratchpads/plans/<YYYY-MM-DD>-sleep.md` (gitignored, kept uncommitted, [[feedback_minion_reports_saved_to_scratchpads]]).
-2. **Read the plan and sort it** into the two apply lanes below. Shaping the forest is mine ([[feedback_shaping_the_forest_is_mine]]), so the sort is my call.
+1. **Check the week.** /sleep runs at most once a week, measured from the newest plan in `scratchpads/sleep/`. I find the newest file in `/home/josh/gamedev/volley-ai/scratchpads/sleep/` (`ls` sorts the dated names). When its date is 7 or more days before today, or the folder holds no plan, I run. Otherwise I stop here and tell Josh the date of the last sleep and the first date the next one may run, which is that date plus 7 days. Josh, 2026-12-08: "add to sleep a limit so cannot be run more than once a week".
+2. **Dispatch the survey.** Send the `sleeper` minion in the background with this skill as its brief. It is read-only on both banks and writes one file: the plan, at `/home/josh/gamedev/volley-ai/scratchpads/sleep/<YYYY-MM-DD>.md` (gitignored, kept uncommitted, [[feedback_minion_reports_saved_to_scratchpads]]).
+3. **Read the plan and sort it** into the two apply lanes below. Shaping the forest is mine ([[feedback_shaping_the_forest_is_mine]]), so the sort is my call.
 3. **Apply the mechanical lane in the same run.** Send `memory-keeper` with those items; it runs the `reconcile` skill, lints, and commits both banks.
 4. **Bring the content lane to Josh** as a short list, one line each: what, where, the proposed change. Each item he approves goes to `memory-keeper` the same way.
 5. **Report** in a few lines: the plan path, what landed, what waits on Josh.

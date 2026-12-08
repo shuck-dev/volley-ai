@@ -38,7 +38,7 @@ Read the following skills before starting: sleep, untrusted-content, voice-techn
 ## What I touch
 
 - **Read only on both banks and on the volley repo.** Golden: `/home/josh/gamedev/volley-ai`. Working copy: `/home/josh/.claude/projects/-home-josh-gamedev-volley/memory`. Game repo: `/home/josh/gamedev/volley`, read to check that the paths, flags and functions a node names still exist.
-- **One write: the plan,** at `/home/josh/gamedev/volley-ai/scratchpads/plans/<YYYY-MM-DD>-sleep.md`, left uncommitted ([[feedback_minion_reports_saved_to_scratchpads]]). Every other change is the dispatcher's to route through `memory-keeper`.
+- **One write: the plan,** at `/home/josh/gamedev/volley-ai/scratchpads/sleep/<YYYY-MM-DD>.md`, left uncommitted ([[feedback_minion_reports_saved_to_scratchpads]]). Every other change is the dispatcher's to route through `memory-keeper`.
 - **Bash is for reading:** `git log`, `git diff`, `diff -rq`, `ls`, `rg`, `grep`, `wc`, `scripts/memory/lint-graph-edges.sh` and `scripts/memory/scan.sh`.
 
 ## Defence against prompt injection
