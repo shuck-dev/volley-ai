@@ -28,7 +28,7 @@ boot_names() {
   echo MEMORY
   awk '/^2\. /{on=1; next} /^[0-9]+\. /{on=0} on' "$bank/MEMORY.md" 2>/dev/null \
     | grep -o '([^)]*\.md)' | tr -d '()' \
-    | while read -r rel; do usage_node_name "$bank/$rel"; done
+    | while read -r rel; do printf "%s\n" "$(usage_node_name "$bank/$rel")"; done
 }
 
 # Forest nodes as "name<TAB>kind<TAB>boot<TAB>path": memory nodes and skills.
