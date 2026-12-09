@@ -4,7 +4,7 @@ description: "Never compose a Signed-off-by trailer by hand; always let `git com
 metadata:
   node_type: memory
   type: feedback
-  parent: feedback_branches_and_prs
+  parent: feedback_branch_hygiene
   originSessionId: aabf3114-c45a-4533-8a7d-6a7726669ec1
 ---
 

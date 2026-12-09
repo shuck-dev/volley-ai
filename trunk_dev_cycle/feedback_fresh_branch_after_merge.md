@@ -2,7 +2,7 @@
 name: After a challenge merges, branch fresh for follow-up work
 description: never keep piling commits onto a branch whose challenge already merged; always cut a new branch off current main
 metadata:
-  parent: feedback_branches_and_prs
+  parent: feedback_branch_hygiene
   node_type: memory
   type: feedback
 originSessionId: 63a922cb-9834-46c0-b48d-fd28a7512bb9

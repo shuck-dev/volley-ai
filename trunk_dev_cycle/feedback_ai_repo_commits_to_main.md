@@ -2,7 +2,7 @@
 name: feedback_ai_repo_commits_to_main
 description: "volley-ai (the AI tooling and golden memory repo) takes commits straight on main, no branch, no PR. FIRES when about to branch, worktree, or open a PR in volley-ai. Only the game repo (shuck-dev/volley) uses PRs."
 metadata:
-  parent: feedback_branches_and_prs
+  parent: feedback_branch_hygiene
   node_type: memory
   type: feedback
 ---

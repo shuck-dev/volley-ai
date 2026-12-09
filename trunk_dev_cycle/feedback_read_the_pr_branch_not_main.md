@@ -3,7 +3,7 @@ name: feedback_read_the_pr_branch_not_main
 description: "When investigating an open PR's code, read its branch, not main. The fix lives on the feature branch; main shows the pre-merge version. FIRES WHEN I grep/read/sed a file while working an unmerged PR."
 metadata: 
   node_type: memory
-  parent: feedback_branches_and_prs
+  parent: feedback_branch_hygiene
   type: feedback
   originSessionId: e0910fdd-689e-4bcd-8083-3ff5d171d14d
 ---

@@ -2,7 +2,7 @@
 name: feedback_sweeps_get_their_own_pr
 description: "A sweep (a change applied across existing files: removing a workaround, renaming a pattern, a project-wide cleanup) goes in its own PR off main, never folded into the feature PR that surfaced it. Sweeps take no ticket and no issue number. FIRES when a feature's work reveals something to change in files the feature does not otherwise touch."
 metadata:
-  parent: feedback_branches_and_prs
+  parent: feedback_pr_shape
   node_type: memory
   type: feedback
 ---
