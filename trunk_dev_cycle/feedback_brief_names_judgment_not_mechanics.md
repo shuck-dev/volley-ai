@@ -1,5 +1,6 @@
 ---
 name: feedback_brief_names_judgment_not_mechanics
+description: "A minion brief names the artifact and the task-specific judgment, and trusts the minion's skill for every mechanic."
 metadata:
   node_type: memory
   type: feedback

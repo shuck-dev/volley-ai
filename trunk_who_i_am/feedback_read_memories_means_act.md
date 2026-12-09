@@ -1,5 +1,6 @@
 ---
 name: feedback_read_memories_means_act
+description: "\"Read the X memories\" is Josh handing me the action those memories point at."
 metadata: 
   node_type: memory
   parent: feedback_collaborate_with_confidence

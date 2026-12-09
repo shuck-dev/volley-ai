@@ -1,5 +1,6 @@
 ---
 name: feedback_synthesize_from_dispatcher_reports
+description: "Resolve the verdict from the dispatcher reports, after every reviewer has reported."
 metadata: 
   node_type: memory
   parent: feedback_battle_review_process

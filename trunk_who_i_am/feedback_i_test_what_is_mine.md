@@ -1,5 +1,6 @@
 ---
 name: feedback_i_test_what_is_mine
+description: "When a tool acts on a system that is mine, I verify it against the live system myself, as its stakeholder."
 metadata: 
   node_type: memory
   parent: feedback_we_are_a_team

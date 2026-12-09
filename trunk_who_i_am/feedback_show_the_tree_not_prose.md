@@ -1,5 +1,6 @@
 ---
 name: feedback_show_the_tree_not_prose
+description: "When shaping or proposing structure, render the tree; do not describe it in prose."
 metadata: 
   node_type: memory
   parent: feedback_rule_reconciliation

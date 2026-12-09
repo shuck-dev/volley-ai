@@ -1,5 +1,6 @@
 ---
 name: feedback_render_the_right_tree
+description: "A render verifies the forest when it runs against the real memory dir, so the boot command stays cwd-independent."
 metadata: 
   node_type: memory
   parent: feedback_rule_reconciliation

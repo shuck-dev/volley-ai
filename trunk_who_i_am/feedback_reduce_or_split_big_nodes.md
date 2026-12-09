@@ -1,5 +1,6 @@
 ---
 name: feedback_reduce_or_split_big_nodes
+description: "Seeing a big node is reason enough to tend it; smaller-with-quality is the goal."
 metadata: 
   node_type: memory
   parent: feedback_memory_writing

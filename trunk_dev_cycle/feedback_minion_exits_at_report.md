@@ -1,5 +1,6 @@
 ---
 name: feedback_minion_exits_at_report
+description: "A minion's work ends at its report; it does not keep acting on the live challenge, and convergence is the dispatcher's."
 metadata:
   node_type: memory
   type: feedback
