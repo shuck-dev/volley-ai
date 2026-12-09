@@ -20,6 +20,6 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
 - [[reference_godot_uid_alphabet]]: a hand-written UID uses `a`-`y` and `0`-`8` and fits a signed 64-bit int; I encode a random 62-bit int.
-- [[feedback_editor_resaves_over_switched_branch]]: I sort each editor write. A stale save from another branch I restore. A normalisation of the current file I commit in its own editor re-save PR.
+- [[feedback_editor_resaves_over_switched_branch]]: I sort each editor write. A stale save from another branch I restore. A normalisation of the current file I commit in its own editor re-save PR. A silent save over my edit I trace to two editor settings and answer with Reload from disk.
 
 The leaves above sit flat at top level today; re-parent each to this branch as it is next touched (as-we-go forest fill). This branch node is the authority for engine-pattern placement.

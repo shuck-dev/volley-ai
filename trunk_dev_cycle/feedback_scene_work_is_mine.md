@@ -1,6 +1,6 @@
 ---
 name: feedback_scene_work_is_mine
-description: "I can author and change scene files (.tscn/.tres) like any other file, even while Josh has them open: his editor no longer saves on run, so it offers a reload instead of overwriting. The care point left is a tab with unsaved changes, and reload errors. FIRES when I am about to edit a .tscn, .tres, or project.godot."
+description: "I can author and change scene files (.tscn/.tres) like any other file, even while Josh has them open: his editor no longer saves on run or on focus loss, so it offers a reload instead of overwriting. The care point left is a tab with unsaved changes, and reload errors. FIRES when I am about to edit a .tscn, .tres, or project.godot."
 metadata:
   parent: feedback_what_to_delegate
   node_type: memory
@@ -10,9 +10,9 @@ metadata:
 
 Scene work is mine to do, the same as scripts: adding nodes, building a UI, wiring exports, placing things in the venue. UI is built as nodes in the scene with scripts wired through `@export`, never constructed in code.
 
-**Editing while his editor is open.** Josh usually has the Godot editor open on the same checkout. Since 2026-12-02 his **Editor Settings, Run, Auto Save, Save Before Running** is off, so running the game no longer writes every open scene back to disk. When I change a scene on disk, the editor offers to reload it, so I no longer ask him to close tabs first.
+**Editing while his editor is open.** Josh usually has the Godot editor open on the same checkout. Since 2026-12-02 his **Editor Settings, Run, Auto Save, Save Before Running** is off, and since 2026-12-09 his save on focus loss is off too ([[feedback_editor_resaves_over_switched_branch]]). The editor writes an open scene back to disk only when he saves it. When I change a scene on disk, the editor offers to reload it, so I no longer ask him to close tabs first.
 - What can still overwrite me is a tab with unsaved changes that he then saves. Read the file on disk right before editing it, and read the diff before committing, so his newer edits are built on, never lost.
-- Tell him which files changed so he reloads them rather than saving over them.
+- Tell him which files changed so he picks "Reload from disk". "Ignore external changes" saves his copy over mine.
 - A scene saved while the editor held an older script can carry stale properties (2026-12-01: `top_y = null`, an old `ray_count` default). Drop those lines before committing. An editor write of the current file in its own form (a property dropped at its default) I commit in its own editor re-save PR ([[feedback_editor_resaves_over_switched_branch]]).
 
 **Watch for reload errors.** After I change a `.tscn`, `.tres`, `project.godot`, or add a new `class_name` or autoload:
