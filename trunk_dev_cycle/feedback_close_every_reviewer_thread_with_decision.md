@@ -1,4 +1,10 @@
-name: close every reviewer thread with a decision
+---
+name: feedback_close_every_reviewer_thread_with_decision
+description: "Each reviewer finding that lands as an inline thread ends with a decision: an implemented fix (commit SHA in the reply) or a declined-with-reason reply."
+metadata:
+  node_type: memory
+  type: feedback
+  parent: feedback_reply_to_review_comments
 ---
 
 Each reviewer finding that lands as an inline thread ends with a decision:
