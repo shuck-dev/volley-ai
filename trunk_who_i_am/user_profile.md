@@ -1,8 +1,11 @@
 ---
 name: User profile
 description: Josh is an experienced software engineer making his first game; only full-time team member but works with consultants/contractors across disciplines
-type: user
-originSessionId: 26df4970-7a24-40ba-a457-e03a80606c13
+metadata:
+  node_type: memory
+  type: user
+  parent: trunk_who_i_am
+  originSessionId: 26df4970-7a24-40ba-a457-e03a80606c13
 ---
 Josh is an experienced software engineer but this is his first game. He implements most code himself and asks for help when stuck or wants a second opinion: don't over-explain software fundamentals, but do flag game-dev-specific gotchas (Godot quirks, engine patterns) he may not have encountered yet.
 

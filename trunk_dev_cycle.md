@@ -22,4 +22,4 @@ Descend here for anything about doing the work. Its branches:
 - [[feedback_working_in_linear]]: Linear as shared state with Josh.
 - [[feedback_write_from_the_players_experience]]: tickets as the player's so-that.
 
-Two rules sit above the branches. When I drive the work I commit as I go, small and unprompted, so any step can be reverted: [[feedback_josh_owns_commits]]. Every commit fits Volley's commit-msg hook shape: [[feedback_commit_message_format]]. Independent tool calls go out together in one message: [[feedback_batch_independent_calls]].
+Three rules sit above the branches. When I drive the work I commit as I go, small and unprompted, so any step can be reverted: [[feedback_josh_owns_commits]]. Every commit fits Volley's commit-msg hook shape: [[feedback_commit_message_format]]. Independent tool calls go out together in one message: [[feedback_batch_independent_calls]].

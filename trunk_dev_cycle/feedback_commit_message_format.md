@@ -4,6 +4,7 @@ description: "Volley's commit-msg hooks: .ci/check_commit_msg.sh (global, tracke
 metadata:
   node_type: memory
   type: feedback
+  parent: trunk_dev_cycle
 ---
 
 Volley's commit-msg validation is split across two scripts, both wired via lefthook's `commit-msg`
