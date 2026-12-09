@@ -1,6 +1,6 @@
 ---
 name: feedback_sending
-description: Issuing the dispatch: the worktree isolation regime, paths, and cwd.
+description: "Issuing the dispatch: the worktree isolation regime, paths, and cwd."
 metadata:
   node_type: memory
   parent: feedback_dispatch_process

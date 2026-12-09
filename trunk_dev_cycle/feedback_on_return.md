@@ -1,6 +1,6 @@
 ---
 name: feedback_on_return
-description: When the minion returns: check the worktree, catch a terse or aborted report, save a reusable report to a scratchpad.
+description: "When the minion returns: check the worktree, catch a terse or aborted report, save a reusable report to a scratchpad."
 metadata:
   node_type: memory
   parent: feedback_dispatch_process

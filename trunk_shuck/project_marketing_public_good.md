@@ -1,6 +1,6 @@
 ---
 name: All Volley marketing puts money or time in real places; charity events, local game days, small-craft merch collabs
-description: Every marketing action puts the studio alongside actual people: charity events, in-person community work, collaborations with small craftspeople. Use cheap and guerrilla methods over expensive and conventional ones.
+description: "Every marketing action puts the studio alongside actual people: charity events, in-person community work, collaborations with small craftspeople. Use cheap and guerrilla methods over expensive and conventional ones."
 type: project
 parent: trunk_shuck
 originSessionId: 9540bb2a-b9f6-48df-8a1d-63419bcf3e9d

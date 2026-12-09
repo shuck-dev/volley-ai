@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Keep brackets out of challenge titles
 parent: feedback_codenames
-description: PR/commit titles carry the `SH-N type: subject` format without brackets. Codenames live in agent dispatch descriptions, not on the commit.
+description: "PR/commit titles carry the `SH-N type: subject` format without brackets. Codenames live in agent dispatch descriptions, not on the commit."
 type: feedback
 originSessionId: 94cc4c04-cdf0-42ec-8706-e2ea78278a1f
 ---

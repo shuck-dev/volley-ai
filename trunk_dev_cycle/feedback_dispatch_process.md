@@ -1,6 +1,6 @@
 ---
 name: feedback_dispatch_process
-description: How I dispatch minions, by phase: before, sending, inflight, on return.
+description: "How I dispatch minions, by phase: before, sending, inflight, on return."
 metadata: 
   node_type: memory
   parent: trunk_dev_cycle
