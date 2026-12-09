@@ -1,6 +1,6 @@
 ---
 name: feedback_verifying_work
-description: "Branch: who checks that work is right and how. Reading ground truth after my own commands, the verifier's sync points, and runtime checks and Rides being Josh's. Descend here before claiming something works or reaching to run the game."
+description: "Branch: who checks that work is right and how. Reading ground truth after my own commands, the verifier's sync points, behaviour playtests and Rides being Josh's, and UI captures being mine to run. Descend here before claiming something works or reaching to run the game."
 metadata:
   parent: trunk_dev_cycle
   node_type: memory
@@ -11,6 +11,7 @@ Who checks the work, and how I check my own claims. Its leaves:
 
 - [[feedback_verify_state_by_reading_ground_truth]]: after a state-changing command, read the result before reporting it.
 - [[feedback_verifier_fires_at_sync_points]]: the verifier runs after every push and before every approve.
-- [[feedback_playtesting_is_joshs]]: I do not run the game to test it, headless included, since a boot writes Josh's real save; runtime checks go through the suite. A run on his go goes on an Xvfb virtual display.
+- [[feedback_playtesting_is_joshs]]: a behaviour playtest, headless included, waits for Josh's go each run, since a boot writes his real save. A UI capture is standing-permission, off his screen on Xvfb with a scratch save.
+- [[reference_layout_capture_tool]]: `capture.sh` screenshots and measures the UI; I capture and `--query` a layout before I show it to Josh.
 - [[feedback_ride_definition_and_lifecycle]]: a Ride is Josh playtesting; I support, never drive.
 - [[feedback_runtime_minions_must_abort_on_disconnect]]: the runtime verifier is retired; runtime is Josh's seat.
