@@ -1,5 +1,5 @@
 # volley-ai and the working-copy repo share this file; run `lefthook install` once in each.
-# hook-tests only fires where a hooks/ folder exists (volley-ai).
+# hook-tests and plugin-tests fire only when a staged file sits under hooks/ or plugins/.
 no_auto_install: true
 
 output:
@@ -18,3 +18,6 @@ pre-commit:
     hook-tests:
       glob: "hooks/**"
       run: for test in hooks/tests/*.test.sh; do "$test" || exit 1; done
+    plugin-tests:
+      glob: "plugins/**"
+      run: node --test plugins/tests/

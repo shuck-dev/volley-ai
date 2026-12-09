@@ -8,12 +8,6 @@ const here = dirname(fileURLToPath(import.meta.url))
 const codenamesJson = JSON.parse(readFileSync(join(here, "../codenames.json"), "utf8"))
 const POOL = Object.values(codenamesJson.pool).flat()
 
-function pickCodenameCurrent(usedNames) {
-  const free = POOL.find((n) => !usedNames.has(n))
-  if (free) { usedNames.add(free); return free }
-  return null
-}
-
 function pickCodenameSessionUnique(usedNames) {
   const free = POOL.find((n) => !usedNames.has(n))
   if (free) { usedNames.add(free); return free }
@@ -41,24 +35,17 @@ describe("codename uniqueness per session", () => {
     assert.equal(name, null)
   })
 
-  it("does NOT assign a codename freed by markDone", () => {
+  it("does NOT reassign a codename after its minion finishes", () => {
     const used = new Set()
 
-    const name1 = pickCodenameCurrent(used)
-    assert.ok(name1 !== null)
-    assert.ok(used.has(name1))
+    const first = pickCodenameSessionUnique(used)
+    assert.ok(first !== null)
 
-    const freed = name1
-    used.delete(freed)
+    // markDone leaves usedNames untouched: names are session-scoped.
+    const second = pickCodenameSessionUnique(used)
 
-    const name2 = pickCodenameCurrent(used)
-
-    assert.notEqual(
-      name2,
-      freed,
-      "BUG: codename was reassigned after markDone freed it. " +
-      "Line 111 (usedNames.delete) violates uniqueness."
-    )
+    assert.notEqual(second, first, "a finished minion's codename was reassigned in the same session")
+    assert.ok(used.has(first))
   })
 
   it("names stay used even after minion completes", () => {

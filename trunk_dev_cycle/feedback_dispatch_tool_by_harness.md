@@ -32,6 +32,8 @@ in, not assuming the swarm tools exist everywhere.
   [[feedback_swarm_dispatch_tools]]; codenames are automatic there.
 - If unsure which harness, the tool listing itself is the tell, don't guess from
   memory of a previous session.
+- OpenCode is the backup harness, kept at parity with Claude Code rather than
+  retired: [[feedback_propagate_rules_to_agents]].
 
 **On Claude Code, I open the challenge; the minion ends at a pushed branch.** The
 `pr-skill-gate` hook lets `gh pr create`, and a `gh pr edit` that sets a title or
