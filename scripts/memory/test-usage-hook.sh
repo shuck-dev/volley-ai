@@ -15,8 +15,9 @@ printf -- '---\nname: feedback_named\nmetadata:\n  node_type: memory\n---\nbody 
 cp "$tmp/gold/trunk_a/feedback_named.md" "$tmp/work/trunk_a/feedback_named.md"
 printf -- '---\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/project_unnamed.md"
 printf -- '---\nname: unread_one\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/feedback_unread.md"
+printf -- '---\nname: second_boot\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/feedback_second_boot.md"
 printf -- '---\nname: demo\n---\nskill body\n' >"$tmp/gold/skills/demo/SKILL.md"
-printf '# Memory\n\n1. **Render**\n\n2. **Read the reflexes**\n   [x](trunk_a/feedback_unread.md) is it.\n\n3. **Next**\n' >"$tmp/gold/MEMORY.md"
+printf '# Memory\n\n1. **Render**\n\n2. **Read the reflexes**\n   [x](trunk_a/feedback_unread.md) is it.\n   [y](trunk_a/feedback_second_boot.md) too.\n\n3. **Next**\n' >"$tmp/gold/MEMORY.md"
 
 pass=0
 fail=0
@@ -79,6 +80,7 @@ check "report counts skill loads" "$(grep '^demo ' <<<"$report" | awk '{print $3
 never="$(sed -n '/^Never/,$p' <<<"$report")"
 check "report lists a node absent from the log" "$(grep -c 'feedback_absent' <<<"$never")" "1"
 check "report omits the boot-injected node from the never list" "$(grep -c 'unread_one' <<<"$never")" "0"
+check "report omits every boot-injected node, not just the first" "$(grep -c 'second_boot' <<<"$never")" "0"
 check "report omits the skill that was loaded" "$(grep -c 'demo' <<<"$never")" "0"
 
 echo
