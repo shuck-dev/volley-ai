@@ -1,5 +1,5 @@
 ---
-description: Review GDScript diffs for semantic quality issues gdlint cannot see: naming, duplication, dead code, scope creep, comment policy. Fires on any `**/*.gd` change.
+description: "Review GDScript diffs for semantic quality issues gdlint cannot see: naming, duplication, dead code, scope creep, comment policy. Fires on any `**/*.gd` change."
 mode: subagent
 model: deepseek/deepseek-flash:low
 variant: low
