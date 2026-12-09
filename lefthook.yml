@@ -13,6 +13,8 @@ pre-commit:
   commands:
     lint-graph-edges:
       run: /home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh .
+    lint-graph-edges-test:
+      run: scripts/memory/test-lint-graph-edges.sh
     hook-tests:
       glob: "hooks/**"
       run: for test in hooks/tests/*.test.sh; do "$test" || exit 1; done
