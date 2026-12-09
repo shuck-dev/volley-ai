@@ -12,3 +12,15 @@ metadata:
 The game itself: vocab and canon (paddle, soul, court, ball), mechanics, item and effect design,
 the Godot/godotiq engine, scenes, runtime, save format, and the fiction content. Descend here when
 the question is about Volley the game, its world or its code.
+
+Its branches and leaves:
+
+- [[project_godot_engine_patterns]]: how I write code within Godot's constraints, quirks and idioms.
+- [[project_ui_or_world_per_element]]: each piece of player-facing state goes on the interface layer or in the world by what reads best, with an in-fiction look in either place.
+- [[project_volley_paddle_racquet]]: vocab for the actor on each side (Sam on the player's side) and the paddle.
+- [[project_volley_construct_reality]]: "the construct" and "reality" are the two places; Construction and Reconstruction are the named acts.
+- [[project_people_channel_soul]]: people act and channel soul; soul is the medium they gather and spend.
+- [[project_items_are_gameplay_changers]]: every item, starters included, changes how the game plays.
+- [[project_only_powerful_items_get_names]]: ordinary items take a descriptor heading; only powerful items get names.
+- [[project_temporary_art]]: the game uses only PNGs; temporary art is `<name>.tmp.png` in its final location, drawn from a `.tmp.svg` beside it.
+- [[project_overlay_reserved_for_dev_ui]]: "overlay" names dev UI only.

@@ -13,6 +13,19 @@ The full loop for battling and approving a PR. Sub-rules on reviewer output live
 the trigger that fires a battle is [[feedback_missing_synthesis_means_battle_needed]].
 This file is the spine that ties them into a process.
 
+Its branches and leaves:
+
+- [[feedback_battle_nature]]: what a battle is, a confidence pass over a shipped challenge run end to end on every PR.
+- [[feedback_missing_synthesis_means_battle_needed]]: a PR without a synthesis verdict has not been battled, so I battle it.
+- [[feedback_review_needs_one_independent_reviewer]]: every PR gets at least one independent reviewer before I call it reviewed.
+- [[feedback_reviewer_output]]: what a reviewer sends the dispatcher, and the bar a finding clears.
+- [[feedback_synthesize_from_inline_threads]]: I resolve the verdict from the dispatcher reports once every reviewer has reported.
+- [[feedback_verdict]]: how the verdict is reached, and that an approve means verified.
+- [[feedback_re_battle]]: a substantive new diff gets a re-battle scoped to what changed.
+- [[feedback_reply_to_review_comments]]: the fix is the reply; the re-battle verdict closes the loop.
+- [[feedback_agents_commit_like_team]]: each code-writing agent commits its own work, and review happens in the challenge.
+- [[feedback_approved_human_is_a_review]]: Josh's merge is a review; I keep it apart from specialist fan-out when counting coverage.
+
 ## The loop
 
 1. **Ground-read before dispatch.** Read state, mergeable, HEAD, checks, and reviewDecision.
