@@ -1,7 +1,7 @@
 ---
 name: Every rule change also lands in the agent-facing docs
 parent: feedback_rule_reconciliation
-description: memory alone is not enough; sub-agents and the headless bot read repo docs, so feedback Josh gives must propagate to CLAUDE.md, ai/PARALLEL.md, .claude/agents/, and designs/process/ as appropriate
+description: memory alone is not enough; sub-agents and the headless bot read repo docs, so feedback Josh gives must propagate to the skill that runs the action, the three agent copies (agents/claude, agents/sub, minions), volley's docs/process/ and CONTRIBUTING.md as appropriate
 type: feedback
 originSessionId: 63a922cb-9834-46c0-b48d-fd28a7512bb9
 ---
@@ -12,11 +12,11 @@ Memory files only apply in sessions where I am the primary agent. Sub-agents (sp
 **How to apply:**
 - When saving a memory, ask: does this shape how an agent should act?
 - If yes, also update the relevant repo doc in the same session:
-  - Issue-writing rules → `designs/process/ticket-writing.md`, `CLAUDE.md` cheat sheet
-  - Project/cycle rules → `designs/process/project-management.md`, `designs/process/labels.md`
-  - Review rules → `ai/PARALLEL.md`, individual `.claude/agents/*.md`
-  - Branch and commit rules → `CONTRIBUTING.md`, `ai/PARALLEL.md`
-  - Godot/scene/tooling rules → `CLAUDE.md`
+  - Issue-writing rules → volley's `docs/process/ticket-writing.md` and the `tickets` skill
+  - Project/cycle rules → volley's `docs/process/project-management.md` and `docs/process/labels.md`
+  - Review rules → the skill that runs the review (`skills/battle/SKILL.md`, `skills/reviewers/SKILL.md`) and the reviewer's three agent copies (`agents/claude`, `agents/sub`, `minions`)
+  - Branch and commit rules → the `commits` skill, and volley's `CONTRIBUTING.md` for contributors
+  - Godot/scene/tooling rules → the skill that runs the action (`skills/<name>/SKILL.md`) and the three agent copies of each agent that acts on it
 - Open a docs challenge in the same session; do not batch doc sync for later.
 - Memory entries pointing to repo docs stay so I know the source location when re-checking.
 
