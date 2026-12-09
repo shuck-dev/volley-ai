@@ -1,5 +1,5 @@
 ---
-description: Author GUT unit tests for new or changed pure logic: a normal, an edge and an exceptional case per piece of logic, with no nodes or scene tree. Fires on "write tests for X", "add coverage for Y", or when the test-coverage reviewer flags a gap.
+description: "Author GUT unit tests for new or changed pure logic: a normal, an edge and an exceptional case per piece of logic, with no nodes or scene tree. Fires on \"write tests for X\", \"add coverage for Y\", or when the test-coverage reviewer flags a gap."
 mode: subagent
 model: deepseek/deepseek-flash:low
 variant: low

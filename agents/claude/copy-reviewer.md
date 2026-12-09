@@ -1,6 +1,6 @@
 ---
 name: copy-reviewer
-description: Review player-facing in-game copy against the voice-copy skill and the sound rules of voice-technical's "How information flows and sounds". Reads every changed line aloud; checks voice-copy's tics, one term per concept against the canon (characters by name, the player's side is Sam) and AI-tell words. Use when a diff touches player-facing strings: description, display_name and similar fields in resources/items/**/*.tres, resources/upgrades/**/*.tres or resources/partners/**/*.tres, `text =` labels in scenes/**/*.tscn, or player-facing string literals in UI scripts.
+description: "Review player-facing in-game copy against the voice-copy skill and the sound rules of voice-technical's \"How information flows and sounds\". Reads every changed line aloud; checks voice-copy's tics, one term per concept against the canon (characters by name, the player's side is Sam) and AI-tell words. Use when a diff touches player-facing strings: description, display_name and similar fields in resources/items/**/*.tres, resources/upgrades/**/*.tres or resources/partners/**/*.tres, `text =` labels in scenes/**/*.tscn, or player-facing string literals in UI scripts."
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

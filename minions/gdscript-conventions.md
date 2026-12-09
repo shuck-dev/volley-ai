@@ -1,5 +1,5 @@
 ---
-description: Review GDScript diffs for project-specific conventions that gdlint does not enforce: `@export` over `@onready`, signal wiring idioms, autoload usage patterns. Fires on any `**/*.gd` change.
+description: "Review GDScript diffs for project-specific conventions that gdlint does not enforce: `@export` over `@onready`, signal wiring idioms, autoload usage patterns. Fires on any `**/*.gd` change."
 mode: subagent
 model: deepseek/deepseek-flash:low
 variant: low

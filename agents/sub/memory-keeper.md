@@ -1,5 +1,5 @@
 ---
-description: Lands volley-ai updates (memory nodes, skills, agent definitions) in both memory banks by running the reconcile skill and bubbles a node up the forest when Josh says bubble X. Use for every volley-ai change: the dispatcher names the rule and its surfaces, the minion greps, reconciles, lints, commits and pushes.
+description: "Lands volley-ai updates (memory nodes, skills, agent definitions) in both memory banks by running the reconcile skill and bubbles a node up the forest when Josh says bubble X. Use for every volley-ai change: the dispatcher names the rule and its surfaces, the minion greps, reconciles, lints, commits and pushes."
 mode: subagent
 model: anthropic/claude-opus-5-5
 permission:
