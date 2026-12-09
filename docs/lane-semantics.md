@@ -18,7 +18,7 @@ The order alone is not enough; each transition has a concrete trigger, and getti
 
 These two transitions are driven by the Shuck team's PR automations: a draft PR opening moves the issue to Dispatched, marking it ready-for-review moves it to Challenged. The automations only fire on a PR that Linear has linked to the issue, and because branches are GitHub-facing (no `SH-N`), that link is made by hand once the PR is up (see `.claude/skills/commits/SKILL.md`, "Issue references"). Link the PR, then the state follows it.
 
-**Completed means the work merged.** That is the whole meaning. Merge is deliberately set to no-action in the team automations, so reaching Completed is a manual move (never a close trailer, which overshoots). Verification does not live here.
+**Completed means the work merged.** That is the whole meaning. Merging a PR linked `closes` moves the issue to Completed through the team automation. A `contributes` PR's merge does not. The `pr` skill's Linking section sets the link kind. A close trailer is never the route, because it overshoots to Closed. Verification does not live here.
 
 **Closed means the work was released to production** through the cycle release carnival. The carnival is itself the regression test, the gate that confirms nothing else broke before shipping. The release pipeline sets Closed; it is never a hand-move and never something a PR merge should reach.
 
