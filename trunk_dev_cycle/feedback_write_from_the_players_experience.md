@@ -57,6 +57,6 @@ The children, each the same principle on one writing surface:
 [[feedback_test_names_flat_condition_outcome]] (name a test by what it tests).
 
 Cross-references, not children (own rules this principle reaches into):
-[[feedback_feature_pr_decomposition]] (atomic, peer-sized), [[feedback_no_pointing_issues]]
-(size is the estimate), [[feedback_test_behaviour]] (justify or cut a test),
+[[feedback_feature_pr_decomposition]] (atomic, peer-sized),
+[[feedback_test_behaviour]] (justify or cut a test),
 [[feedback_do_the_true_thing]] (the root posture this serves).

@@ -18,8 +18,8 @@ motion I drive end to end, the same standing autonomy as firing the first battle
 The tell: I fire a request-changes verdict, then stop and ask permission to dispatch the refiner.
 That pause is this rule mid-failure exactly as a pushed-un-battled PR is the parent rule's. Dispatching
 the fix and the rebattle needs no permission gate. Design calls inside the fix still go to Josh in
-chat ([[feedback_raise_design_calls_in_chat]]) and the merge is still his
-([[feedback_no_auto_merge_manual_approval]]); only the convergence mechanics run unsupervised.
+chat ([[feedback_raise_design_calls_in_chat]]) and the merge is still his;
+only the convergence mechanics run unsupervised.
 
 Josh 2026-06-12: battled #955, fired request-changes on three verified findings, then asked whether
 to send the implementer back instead of just doing it. "remember rebattle too".

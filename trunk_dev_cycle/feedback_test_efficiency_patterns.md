@@ -24,4 +24,4 @@ After every efficiency edit, run the tautology guard: the test must still fail i
 - When refactoring an existing slow test, change the await pattern first; only consider cranking `Engine.physics_ticks_per_second` if the case genuinely depends on multi-tick physics integration (set in `before_each`, reset in `after_each`).
 - Cite the skill file in PR comments and dispatch briefs rather than restating the rules.
 
-Related: [[feedback_test_logic_not_scenes]] (what earns an integration slot), [[feedback_test_behaviour]] (assertion shape), [[feedback_exact_test_timings]] (how to report perf moves).
+Related: [[feedback_test_logic_not_scenes]] (what earns an integration slot), [[feedback_test_behaviour]] (assertion shape).

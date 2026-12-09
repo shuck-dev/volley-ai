@@ -21,7 +21,7 @@ SH-405 incident 2026-05-16: I dispatched Dipper (gdscript-implementer) in an iso
 
 ## Adjacent rules
 
-- [[godotiq-tied-to-one-worktree]]: godotiq follows the main worktree's editor, not the isolated agent's worktree. Symptom-adjacent but distinct.
-- [[never-switch-the-main-worktree-branch-while-an-implementer-is-running-in-it]]: don't change the main worktree's branch mid-dispatch. This rule covers a different failure mode of the same nested-worktree topology.
+- `godotiq-tied-to-one-worktree`: godotiq follows the main worktree's editor, not the isolated agent's worktree. Symptom-adjacent but distinct.
+- `never-switch-the-main-worktree-branch-while-an-implementer-is-running-in-it`: don't change the main worktree's branch mid-dispatch. This rule covers a different failure mode of the same nested-worktree topology.
 
 Reinforced 2026-05-16: ed44822 → f32246a recovery on SH-405.

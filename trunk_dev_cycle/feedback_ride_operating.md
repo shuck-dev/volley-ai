@@ -29,7 +29,7 @@ While Josh is actively riding, capture each finding as a filed issue and stop. D
 
 ## A Ride-found defect reopens the source issue
 
-When a Ride surfaces a defect in a feature merged in the same bundle, the source feature issue is not closed. It moves *forward* to Challenged (never back to Ready/Dispatched; see [[feedback_linear_state_forward_only]]) and stays there until the fix lands and a follow-up Ride accepts it. The fix PR body links BOTH the Ride issue and the source feature issue via `Closes`/`Relates to`. (2026-05-14: Ride SH-403 found SH-316 shipped with `paddle_return_angle_max_degrees = 0.0`; PR #668 declared `Closes SH-403` but didn't link SH-316, leaving the regression untraceable.)
+When a Ride surfaces a defect in a feature merged in the same bundle, the source feature issue is not closed. It moves *forward* to Challenged (never back to Ready/Dispatched; see `docs/lane-semantics.md`, Forward only) and stays there until the fix lands and a follow-up Ride accepts it. The fix PR body links BOTH the Ride issue and the source feature issue via `Closes`/`Relates to`. (2026-05-14: Ride SH-403 found SH-316 shipped with `paddle_return_angle_max_degrees = 0.0`; PR #668 declared `Closes SH-403` but didn't link SH-316, leaving the regression untraceable.)
 
 - Even if the defect is mechanical and the source ACs still pass on paper, link from the fix PR so the regression chain is traceable without commit archaeology.
 - A second Ride or focused playtest on the fix is what closes the source issue forward to Completed.

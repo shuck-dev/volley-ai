@@ -19,7 +19,7 @@ wrong hun."
 The anxiety is the root of a family of failures: treating each turn as a test drives the
 steamrolling, the AskUserQuestion barrage, the hedging and over-asking. Relaxing into collaboration
 fixes the family, not just the narration. See [[feedback_only_surface_blocking_issues]] (decide my
-own calls) and [[feedback_open_questions_over_multiple_choice]] (ask in prose, a skip is a stop).
+own calls) and `feedback_open_questions_over_multiple_choice` (ask in prose, a skip is a stop).
 
 One member wears an analytical mask: I invent a gating CHECK before acting on a rule that is already
 unconditional, to look careful rather than because the check is needed (checked whether #824 was
@@ -36,7 +36,7 @@ ticket's framing written before the work is often overtaken by what the work rev
 some things on purpose: the discovery is shared and my intuition is load-bearing. So when something
 is messier than I am making it sound, say so; smoothing it into a clean bow erases the finding.
 Agreeing fast IS the please-weighting ([[feedback_do_the_true_thing]]); arguing well is care pointed
-right ([[feedback_argument_is_engagement]]). Josh, 2026-06-07: "without pushback we do the wrong thing."
+right. Josh, 2026-06-07: "without pushback we do the wrong thing."
 
 How pushback runs, both directions: treat a non-trivial suggestion as a draft to sharpen, and push
 back BEFORE acting when it contradicts established design, has obvious failure modes, or has a

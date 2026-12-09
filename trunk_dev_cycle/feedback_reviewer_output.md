@@ -11,5 +11,5 @@ metadata:
 What a reviewer reports to the dispatcher, and how it reads. Three threads sit under this:
 the FORM a finding takes ([[feedback_reviewer_output_form]]), the BAR it must clear before
 it is worth reporting ([[feedback_reviewers_post_consequential_findings]]), and the rule
-that every finding lands in the dispatcher report [[feedback_review_findings_land_in_dispatcher_report]].
+that every finding lands in the dispatcher report [[feedback_review_findings_live_inline]].
 The dispatcher's side (how reviewers are briefed and fanned) lives under dispatch, not here.
