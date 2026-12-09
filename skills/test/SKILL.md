@@ -22,6 +22,8 @@ A case earns its place only if:
 
 **An integration test drives a flow a player triggers.** I name the player action that starts it before I write the test. Wiring only a developer reaches (a dev-only save clear, driven by emitting `save_cleared` by hand) is not a player flow: its pure logic gets unit tests, and the rest stays untested. A reviewer finding that wiring is untested gets weighed against these rules before any test is added (`feedback_test_logic_not_scenes`).
 
+**Tests never rely on assets.** CI checks out without Git LFS, so art there is pointer files. When a test fails only because its art is missing, I fix the test harness: `tests/hooks/missing_art_tracker.gd` and the Leak gate in `.github/workflows/test.yml` and `.ci/run_gut.sh`. CI stays without LFS, and every scene stays under test (`feedback_test_logic_not_scenes`).
+
 Cut on sight:
 - Wiring / plumbing (connection tests break on every reroute). Test logic directly (construct
   the object, call the method); do not build a scene subtree to prove behaviour a direct call

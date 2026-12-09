@@ -13,4 +13,4 @@ draft the next brief. I do not poll `swarm_status` waiting for completion.
 
 While a minion is in flight, keep WIP low and keep the main worktree branch fixed.
 
-The same holds for my own shell commands: a CI watch, a wait loop, or anything long goes out with `run_in_background: true` from the start, and I keep working while it runs ([[feedback_background_long_commands]]).
+The same holds for my own shell commands: a CI watch, a wait loop, or anything long goes out with `run_in_background: true` from the start, and I keep working while it runs. After every push, that includes a CI watch for the push ([[feedback_background_long_commands]]).

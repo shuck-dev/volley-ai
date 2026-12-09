@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate)."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -69,3 +69,11 @@ wiring that is neither a player flow nor pure logic stays untested. When a revie
 untested, I weigh the finding against these test rules before I add a test. Josh, 2026-12-08, on
 `test_a_cleared_save_is_given_the_starting_ball_again`: "this is not a player flow". A reviewer had
 flagged the wiring as untested, and I added the test without weighing it against these rules.
+
+**Tests never rely on assets.** CI checks out without Git LFS, so every art file there is a
+pointer. When a test fails only because its art is missing, I fix it in the test harness:
+`tests/hooks/missing_art_tracker.gd`, and the Leak gate in `.github/workflows/test.yml` and
+`.ci/run_gut.sh`. CI keeps checking out without LFS, and every scene stays under test. Josh,
+2026-12-09: "test dont rely on assets ever". A theme `.tres` that referenced PNGs had failed whole
+in CI. The fix forgives a `.tres` or `.tscn` whose load failed only because the art it references
+is an LFS pointer.
