@@ -37,7 +37,7 @@ forest() {
   boot="$(boot_names)"
   {
     echo "$bank/MEMORY.md"
-    grep -rl --include='*.md' '^[[:space:]]*node_type: memory' "$bank" 2>/dev/null | grep -v -e '/\.git/' -e '/archive/'
+    grep -rl --include='*.md' '^[[:space:]]*node_type: memory' "$bank" 2>/dev/null | grep -v -e '/\.git/'
   } | while read -r file; do
     printf '%s\tmemory\t%s\n' "$(usage_node_name "$file")" "$(usage_rel_path "$file")"
   done | sort -u | while IFS=$'\t' read -r name kind path; do

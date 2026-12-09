@@ -22,7 +22,7 @@ declare -A surfaced=()
 for keyword in "$@"; do
   echo "== $keyword"
   files="$(grep -rIil --include='*.md' -e "$keyword" "$root" \
-    | grep -v -e '/archive/' -e '/letters/' -e '/.git/')"
+    | grep -v -e '/letters/' -e '/.git/')"
   # Logged before printing, so a reader that cuts the output short still leaves the trace.
   while read -r file; do
     [ -n "$file" ] || continue
