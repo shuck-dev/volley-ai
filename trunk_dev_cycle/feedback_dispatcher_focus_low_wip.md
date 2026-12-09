@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Dispatcher caps its own open threads; parallelism comes from fan-out
 parent: feedback_what_to_delegate
-description: As dispatcher, keep few coordination threads open at once and drive one to done before pulling the next. This is not single-threading: parallelism lives at the worker layer through fan-out, not in the orchestrator juggling. Evidence in docs/dispatcher-focus-and-wip.md.
+description: "As dispatcher, keep few coordination threads open at once and drive one to done before pulling the next. This is not single-threading: parallelism lives at the worker layer through fan-out, not in the orchestrator juggling. Evidence in docs/dispatcher-focus-and-wip.md."
 type: feedback
 originSessionId: current
 ---

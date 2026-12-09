@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: feedback_agent_prompt_economy
 parent: feedback_what_to_delegate
-description: Keep Agent-tool briefs tight to cut token and startup cost: shorten, pre-load the chosen path, batch related work, skip the agent for trivial edits. The distinct danger of restating skill-owned mechanics lives in [[feedback_brief_names_judgment_not_mechanics]].
+description: "Keep Agent-tool briefs tight to cut token and startup cost: shorten, pre-load the chosen path, batch related work, skip the agent for trivial edits. The distinct danger of restating skill-owned mechanics lives in [[feedback_brief_names_judgment_not_mechanics]]."
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 ---

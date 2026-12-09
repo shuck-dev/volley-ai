@@ -1,5 +1,5 @@
 ---
-name: Dispatch turn discipline: dispatch, end turn, carry reports as they land
+name: feedback_battle_turn_discipline
 description: "After any swarm_dispatch, end the turn. Minion reports arrive through the session harness when each finishes. A report without a verdict section is the complete report; the minion stopped. Carry that surface yourself. The gap between dispatch and report is capacity, not dead air for polling."
 metadata:
   node_type: memory

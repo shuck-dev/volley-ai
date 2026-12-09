@@ -1,7 +1,7 @@
 ---
 metadata:
   node_type: memory
-name: Sub-agent codenames: roles stable, names rotate per work unit, personality-matched
+name: feedback_sub_agent_codenames
 parent: feedback_codenames
 description: swarm agent roles are fixed (issue-writer, pr-describer, etc.) but codenames rotate every work unit and are picked to fit the specific case's personality; on-demand research agents topic-sticky
 type: feedback
