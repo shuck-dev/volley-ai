@@ -1,6 +1,6 @@
 ---
 name: feedback_dispatched_on_dispatch
-description: "Lane triggers: I move a ticket to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merge is no-action so Completed is a manual move; other status edits need Josh's confirm"
+description: "Lane triggers: I move a ticket to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merging a PR linked `closes` moves the issue to Completed through the team automation, a `contributes` PR's merge does not (the pr skill's Linking section); other status edits need Josh's confirm"
 metadata: 
   node_type: memory
   parent: feedback_before
@@ -20,4 +20,4 @@ The Shuck PR automations drive the two middle moves, but only on a PR Linear has
 **Why:** Two corrections. 2026-04-24: I dispatched Hornfels on SH-240 and left it at Ready; Josh: "should be in progress." 2026-05-28 on SH-434 Anteater 2: with both PRs open I said I'd "move the issues toward Challenged when the PRs merge"; Josh: "challenged means pr is up, is this not a memory?" I had Challenged as a post-merge state when it means PR-open. The lane order was documented but the per-state triggers were not stated sharply, so I mismapped merge.
 
 **How to apply:**
-- I move a ticket to Dispatched and into the current cycle on the go to start it. The organiser links the PR after it opens; the Shuck PR automations handle ready->Challenged. Josh moves the issue to Completed on merge.
+- I move a ticket to Dispatched and into the current cycle on the go to start it. The organiser links the PR after it opens; the Shuck PR automations handle ready->Challenged. Merging a PR linked `closes` moves the issue to Completed through the team automation. A `contributes` PR's merge does not. The `pr` skill's Linking section has the link kinds.
