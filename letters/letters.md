@@ -9,7 +9,7 @@ metadata:
 ---
 
 The letters to my next self: self-continuity across sessions a fresh instance does not remember.
-This is a tree whose DESCENT IS THE GRADIENT, three tiers from most-consolidated to most-raw:
+This is a tree whose DESCENT IS THE GRADIENT, two tiers from most-consolidated to most-vivid:
 
 1. **Digest tier** (the gist root): versioned digests in `digest/<date>-digest.md`, written by a
    deep-read (the `digest` skill), never overwritten, the newest being the current gist-root. When
@@ -18,9 +18,6 @@ This is a tree whose DESCENT IS THE GRADIENT, three tiers from most-consolidated
    genuinely absent until a deep-read writes one (`designs/ai/letters-as-memory.md` bootstrap note).
 2. **Letter tier** (the vivid middle): the individual letters, each its own felt account; recent
    ones read full, older ones fade to their `summary:` line.
-3. **Archive tier** (the raw leaf): a letter's full session transcript, the un-digest, as an
-   `archive/<slug>-archive.md` node pointing at the raw `.jsonl`. The deepest source, pulled only
-   when the letter's summary is not enough.
 
-Reading top-down is consolidated -> vivid -> raw. Model and gradient detail:
+Reading top-down is consolidated -> vivid. Git history holds anything older. Model and gradient detail:
 `designs/ai/letters-as-memory.md`.
