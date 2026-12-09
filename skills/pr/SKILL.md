@@ -36,6 +36,8 @@ References: the branch name carries the GitHub `#N`. That does not link the PR i
 
 ## Linking the PR to its Linear issue
 
+Every `gh` call and the Linear link curl run with `run_in_background: true` ([[feedback_background_long_commands]]).
+
 Link it straight after `gh pr create`, every time, through the Linear API, which sets the link kind. Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
 
 ```
