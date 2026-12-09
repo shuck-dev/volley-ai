@@ -11,9 +11,9 @@ metadata:
 Working correctly within the Godot engine and GDScript: the patterns and idioms Volley uses to work with Godot's constraints. Descend here when writing or structuring engine-level code. Its leaves:
 
 - [[project_godot_interface_via_effect_pattern]]: Volley's interface-contract idiom uses the effect system's `assert(false, "must override")` base-method pattern.
-- `feedback_no_node2d_scale`: resize the actual bounds for layout; Node2D scale is for rendering transforms, not layout normalization.
-- `feedback_godot_fold_needs_reimport`: a folded Godot change needs a reimport.
-- `feedback_resource_over_loose_exports`: a Resource subclass over loose `@export` when a thematic cluster exists.
+- [[feedback_no_node2d_scale]]: I resize the real bounds for layout and collision; Node2D scale is for rendering transforms.
+- [[feedback_godot_fold_needs_reimport]]: work merged in from another worktree needs `godot --headless --import` before GUT means anything.
+- Clustered `@export` tunables follow volley's `BEST_PRACTICES.md`: `@export_group` for values one node owns, a `Resource` with a `.tres` when they are shared, swapped as a set or saved.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
 - [[reference_godot_uid_alphabet]]: a hand-written UID uses `a`-`y` and `0`-`8` and fits a signed 64-bit int; I encode a random 62-bit int.
