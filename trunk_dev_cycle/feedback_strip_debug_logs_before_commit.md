@@ -1,7 +1,7 @@
 ---
 name: feedback_strip_debug_logs_before_commit
 description: "Debug logs (print_debug) are stripped before committing. Instrumentation lives on the debug branch and does not merge. FIRES WHEN committing after any interactive debug session."
-parent: feedback_branches_and_prs
+parent: feedback_branch_hygiene
 type: feedback
 originSessionId: bed3f3f3-f3c4-4328-a4ef-01f91f897589
 ---

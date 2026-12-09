@@ -2,7 +2,7 @@
 metadata:
   node_type: memory
 name: Keep challenge descriptions as short as possible
-parent: feedback_branches_and_prs
+parent: feedback_pr_shape
 description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional underlined Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words."
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd

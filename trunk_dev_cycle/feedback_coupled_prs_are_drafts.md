@@ -4,7 +4,7 @@ description: "Every PR opens draft and stays draft; only Josh flips it ready (wh
 metadata:
   node_type: memory
   type: feedback
-  parent: feedback_branches_and_prs
+  parent: feedback_pr_shape
   originSessionId: b1489a97-03c8-47b5-a015-d6527748dc96
 ---
 

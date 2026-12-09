@@ -1,0 +1,17 @@
+---
+name: feedback_branch_hygiene
+description: "Branch: keeping branches and commits clean from cut to merge. A fresh branch after a merge, reading the PR's own branch, volley-ai's commits to main, Josh's merge words, the sign-off, and stripping debug logs. Descend here before cutting a branch, committing, or acting on a merge."
+metadata:
+  node_type: memory
+  type: feedback
+  parent: feedback_branches_and_prs
+---
+
+How a branch is cut, committed to and left behind once it merges. Its leaves:
+
+- [[feedback_fresh_branch_after_merge]]: never pile commits onto a merged branch; cut a new one off main.
+- [[feedback_read_the_pr_branch_not_main]]: investigate an open PR on its branch, not main.
+- [[feedback_ai_repo_commits_to_main]]: volley-ai takes commits straight on main, no PRs.
+- [[feedback_merge_word_is_enough]]: "merging" or "continue" is the merge; move on.
+- [[feedback_never_hand_type_signoff]]: let `git commit -s` write the sign-off.
+- [[feedback_strip_debug_logs_before_commit]]: debug prints come out before the commit that ships the fix.

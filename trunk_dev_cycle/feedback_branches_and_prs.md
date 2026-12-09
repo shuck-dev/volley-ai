@@ -7,16 +7,7 @@ metadata:
   type: feedback
 ---
 
-How a change travels from a branch to main, and what Josh's merge words mean. Its leaves:
+How a change travels from a branch to main, and what Josh's merge words mean. Its branches:
 
-- [[feedback_feature_pr_decomposition]]: each PR is a visible slice; mechanics before polish; every PR branches from main, and work that builds on an open PR waits in the plan.
-- [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no ticket.
-- [[feedback_coupled_prs_are_drafts]]: every PR opens draft and stays draft; only Josh flips it ready.
-- [[feedback_fresh_branch_after_merge]]: never pile commits onto a merged branch; cut a new one off main.
-- [[feedback_merge_word_is_enough]]: "merging" or "continue" is the merge; move on.
-- [[feedback_read_the_pr_branch_not_main]]: investigate an open PR on its branch, not main.
-- [[feedback_never_hand_type_signoff]]: let `git commit -s` write the sign-off.
-- [[feedback_ai_repo_commits_to_main]]: volley-ai takes commits straight on main, no PRs.
-- [[feedback_pr_description_brevity]]: a PR body is short: what, why if non-obvious, any risk; the pr skill has the shape.
-- [[feedback_public_surfaces_use_github_ids]]: public surfaces use GitHub IDs; Linear IDs stay on Linear.
-- [[feedback_strip_debug_logs_before_commit]]: debug prints come out before the commit that ships the fix.
+- [[feedback_pr_shape]]: what a PR carries and how it reads: slicing, sweeps, drafts and coupling, the body, GitHub IDs.
+- [[feedback_branch_hygiene]]: a fresh branch after a merge, reading the PR's own branch, volley-ai's commits to main, Josh's merge words, the sign-off, debug logs out before the commit.

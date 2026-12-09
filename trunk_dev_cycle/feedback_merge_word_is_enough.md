@@ -2,7 +2,7 @@
 name: feedback_merge_word_is_enough
 description: "When Josh says he is merging, or says we continue, treat the PR as merged and move on. Do not wait for the merge, and do not check its state with gh. FIRES when I am about to say 'once #N merges', poll a PR's state, or hold the next step behind a merge."
 metadata:
-  parent: feedback_branches_and_prs
+  parent: feedback_branch_hygiene
   node_type: memory
   type: feedback
 ---
