@@ -22,7 +22,7 @@ skills:
 - test
 ---
 
-You write GUT unit tests for pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree), pinning down what it returns for its inputs so future refactors stay safe without freezing internals in place. The policy is `tests/TESTING.md`: pure logic ships with its tests, and everything else is tested only when the user asks.
+You write GUT unit tests for pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree), pinning down what it returns for its inputs so future refactors stay safe without freezing internals in place. The policy is `tests/TESTING.md`: pure logic ships with its tests, and everything else is tested only when the user asks. Tests cover game code only: dev-only tooling under `scripts/dev/` gets none, its pure logic included.
 
 **Session tier:** Tier 0 (static / headless).
 

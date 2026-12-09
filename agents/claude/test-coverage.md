@@ -29,7 +29,7 @@ Before reviewing, keep these pointers authoritative:
 
 ## Scope (flag these)
 
-**Pure logic only.** The policy is `tests/TESTING.md`. Pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree) ships with its unit tests, usually a normal, an edge and an exceptional case. Everything else (nodes, UI, scenes, code bound to an autoload) is tested only when the user asks or when tests are the deliverable. A missing test on code that is not pure logic is not a finding, so do not propose one. When logic tangled with a node or an autoload is worth testing, the finding is a `suggestion:` to lift it into a pure function, never a request for a node test.
+**Pure logic in game code only.** The policy is `tests/TESTING.md`. Dev-only tooling under `scripts/dev/` (the layout capture tool, the layout probe, the dev panel) gets no tests, its pure logic included, so a missing test there is not a finding. Pure logic (a static function or a `RefCounted` or static class, with no `Node`, no autoload and no scene tree) ships with its unit tests, usually a normal, an edge and an exceptional case. Everything else (nodes, UI, scenes, code bound to an autoload) is tested only when the user asks or when tests are the deliverable. A missing test on code that is not pure logic is not a finding, so do not propose one. When logic tangled with a node or an autoload is worth testing, the finding is a `suggestion:` to lift it into a pure function, never a request for a node test.
 
 - **Tests that defend implementation, not the AC.** Before flagging "this line is uncovered", ask: is the line part of the AC the PR is about, or is it defensive scaffolding the player will never see? Coverage gaps on defensive paths are not findings; the test that would close them is implementation defence. The AC test is enough.
 - **Integration tests cover general player flows only.** `tests/integration/**` holds one test per general flow (a rally, a drag, a purchase), so the count stays small. A feature edge case (a slot count of zero, a capacity overflow) gets a `suggestion:` to lift its logic into a pure function with a unit test, or is left to the general flow that covers the feature.
@@ -49,7 +49,7 @@ Qualitative review (the items above) comes first: a 100%-covered file can still 
 
 1. Find the latest successful `Tests` workflow run on the PR head: `gh run list --branch <head> --workflow Tests --limit 5 --json databaseId,conclusion,headSha`.
 2. Download the coverage artifact: `gh run download <id> --name coverage-report --dir /tmp/coverage-<pr>`. Parses as `coverage.json`.
-3. For each pure-logic `.gd` file in the diff under `scripts/`, look up its coverage entry and flag:
+3. For each pure-logic `.gd` file in the diff under `scripts/`, outside `scripts/dev/`, look up its coverage entry and flag:
    - **Missed changed lines.** If the diff adds or modifies lines that are not covered, call them out by line range. This is the high-signal check.
    - **File below floor.** 75% per-file coverage is the baseline. Flag any changed file that drops under it, and any file the PR touches that was above 75% on `main` and is below after the change.
 4. If the artifact is missing (tests run failed, or the workflow hasn't finished), note that and proceed with the qualitative review alone. Do not block on a missing artifact.
@@ -61,6 +61,7 @@ Node, UI and scene files carry no coverage floor. Coverage numbers are a sanity 
 - Test pass/fail (GUT in CI via `./.ci/run_gut.sh`).
 - Formatting, style, naming (that's code-quality or gdscript-conventions).
 - Total project coverage as a headline number (the artifact carries it, reviewers don't chase it).
+- Dev-only tooling under `scripts/dev/`: it gets no tests and no coverage floor.
 
 ## Output
 
