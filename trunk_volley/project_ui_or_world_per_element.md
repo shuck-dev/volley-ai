@@ -15,4 +15,4 @@ I choose where each piece of player-facing state lives, one element at a time: t
 
 **Why:** 2026-12-06, I asked Josh whether the all-diegetic rule had a reason. Josh: "we dont do that anymore, some are better just expressed as ui". Then: "we can still aim for diagetics in ui too".
 
-**How to apply:** for each element, I ask which layer reads best and put it there, then give it an in-fiction look in that place. "Overlay" stays the word for dev UI only ([[project_overlay_reserved_for_dev_ui]]); a player-facing element on the interface layer is UI.
+**How to apply:** for each element, I ask which layer reads best and put it there, then give it an in-fiction look in that place. "Overlay" stays the word for dev UI only ([[project_overlay_reserved_for_dev_ui]]); a player-facing element on the interface layer is UI. An element I put in the world passes the indicator checks in [[project_diegetic_indicators_read_unexplained]]: it reads without explanation, at its drawn size, at world scale, and not by sound alone.

@@ -14,3 +14,4 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_edit_config_as_text]]: change a checked-in config by editing its text, never by re-serialising it.
 - [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations.
 - [[feedback_fix_overzealous_hooks]]: a hook that blocks something legitimate gets fixed, with a test, not worked around.
+- [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
