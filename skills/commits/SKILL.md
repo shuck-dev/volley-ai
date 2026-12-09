@@ -1,6 +1,6 @@
 ---
 name: commits
-description: Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch). Read before any git operation: commit, push, rebase, merge, PR create.
+description: "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch). Read before any git operation: commit, push, rebase, merge, PR create."
 ---
 
 # Agent commit shape
