@@ -2,7 +2,7 @@
 name: feedback_type_the_parent_edge_as_i_go
 description: "When I write or touch a memory file, I set its `parent:` frontmatter to the slug of the principle it is an instance of. This is how the memory forest gets built, incrementally, as-we-go, the design's core cadence. FIRES WHEN creating or editing any memory file. A memory repo commit runs a lefthook lint that fails if a `parent` does not resolve to an existing file."
 metadata:
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   node_type: memory
   type: feedback
   originSessionId: 07ac2119-f17c-4c89-bc04-1784125242cb

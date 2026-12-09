@@ -2,7 +2,7 @@
 name: feedback_commit_memory_promptly
 description: "MAX PRIORITY. Every memory write ends in commit AND push of volley-ai, same turn, unasked; after writing/editing memory in a turn, not at some far-off batch. Uncommitted memory is lost if the session dies; drift of dozens of files breaks the learning loop. Use a subshell so cwd is not left in the memory repo."
 metadata: 
-  parent: feedback_memory_writing
+  parent: feedback_memory_commits
   node_type: memory
   type: feedback
   originSessionId: 19cf16f4-8427-4e43-ad3f-a2b07defe551

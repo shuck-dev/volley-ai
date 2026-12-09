@@ -4,7 +4,7 @@ description: "To navigate or place a node in the memory forest, DESCEND it (crow
 metadata: 
   node_type: memory
   type: feedback
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---
 

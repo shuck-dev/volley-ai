@@ -20,8 +20,8 @@ Restructure a violated rule, never append a changelog ([[feedback_refactor_rules
 
 ## Forest mechanics
 
-The corpus is a typed graph; [[feedback_rule_reconciliation]] is the greater principle (unify, merge not link). Under it: type the `parent` edge as I write ([[feedback_type_the_parent_edge_as_i_go]]), descend rather than grep ([[feedback_descend_the_forest]]), rescan by subject before calling a branch done ([[feedback_subject_rescan_before_branch_done]]).
+The corpus is a typed graph; [[feedback_rule_reconciliation]] is the greater principle (unify, merge not link). Under it, [[feedback_forest_shape]] holds the structure rules: type the `parent` edge as I write ([[feedback_type_the_parent_edge_as_i_go]]), descend rather than grep ([[feedback_descend_the_forest]]), rescan by subject before calling a branch done ([[feedback_subject_rescan_before_branch_done]]).
 
 ## Repo discipline
 
-Its own git repo: commit promptly, same turn, in a subshell; the index is `Edit`-ed, never `Write`-overwritten ([[feedback_commit_memory_promptly]]). Uncommitted memory dies with the session.
+Its own git repo: commit promptly, same turn, in a subshell; the index is `Edit`-ed, never `Write`-overwritten ([[feedback_memory_commits]]). Uncommitted memory dies with the session.

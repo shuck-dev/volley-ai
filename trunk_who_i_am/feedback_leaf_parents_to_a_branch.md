@@ -3,7 +3,7 @@ name: feedback_leaf_parents_to_a_branch
 description: "A new leaf parents to a BRANCH, not straight to a trunk. The trunk's direct children are branches; a leaf hung on the trunk is the flat dump returning. Find or mint the intermediate branch first."
 metadata: 
   node_type: memory
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   originSessionId: 6e68bffd-7c3f-4cda-81d4-9afc186a3d07
 ---
 
