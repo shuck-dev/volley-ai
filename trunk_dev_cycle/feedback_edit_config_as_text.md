@@ -1,5 +1,6 @@
 ---
 name: feedback_edit_config_as_text
+description: "To change a checked-in config file (settings.json, a YAML, a JSON fixture), edit the text in place; never round-trip it through a parser that re-serialises the whole file."
 metadata: 
   node_type: memory
   parent: feedback_writing_code

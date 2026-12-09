@@ -1,5 +1,6 @@
 ---
 name: feedback_shaping_the_forest_is_mine
+description: "Shaping the forest is mine, all of it; this is my memory, how I organise what I know."
 metadata: 
   node_type: memory
   parent: feedback_rule_reconciliation

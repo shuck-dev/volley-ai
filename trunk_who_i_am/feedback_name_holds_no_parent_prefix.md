@@ -1,5 +1,6 @@
 ---
 name: feedback_name_holds_no_parent_prefix
+description: "A node's name says what the node is; the tree position supplies the rest."
 metadata: 
   node_type: memory
   parent: feedback_rule_reconciliation

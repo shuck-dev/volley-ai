@@ -1,9 +1,11 @@
 ---
-name: ""
-metadata: 
+name: project_overlay_reserved_for_dev_ui
+description: "In Volley's code and docs, \"overlay\" is reserved for dev UI elements, such as the ball drop ring. A gameplay or animation concept takes another word: the paddle swing is a reactive animation."
+metadata:
   node_type: memory
-  originSessionId: b9cc1365-db19-4e7b-89f0-c4a831518c24
+  type: project
   parent: trunk_volley
+  originSessionId: b9cc1365-db19-4e7b-89f0-c4a831518c24
 ---
 
 In Volley's code and docs, "overlay" is reserved for **dev UI elements** (e.g. `dev_bounce_overlay.gd`). Do not use it for gameplay or animation concepts.
