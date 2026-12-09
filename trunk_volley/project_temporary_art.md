@@ -11,8 +11,6 @@ When a feature needs art that does not exist yet, I make temporary art: a simple
 
 **The game uses only PNGs; the SVG is source art.** Every `<name>.tmp.svg` uses Godot's skip importer: its `.import` file holds only `[remap]` and `importer="skip"`. Godot then never imports it as a texture, and it never ships in the build. A nine-slice `StyleBoxTexture` piece exports at 1x, because slice margins draw at texture pixel size. All other temporary art exports at @2x. The interface bar's SVGs in `assets/ui/interface_bar/` use the skip importer, and `resources/themes/daylight_theme.tres` references their PNGs.
 
-The catalogue's `catalogue_book.tmp.svg` and `placeholder_crate.tmp.svg` still import as textures. They are due to switch to the skip importer.
-
 **The `.tmp.png` suffix marks it, wherever it goes.** Temporary art is named `<name>.tmp.png` and sits in the final asset's location, with no `temp/` folder; its source sits beside it as `<name>.tmp.svg`. The marker is part of the filename, so a moved file still says it wants replacing. Main can carry temporary art; a release check fails the build while any `.tmp.` asset, PNG or SVG, is still referenced.
 
 **The swap is a rename that keeps the uid.** Drawn art replaces the temporary file with `git mv <name>.tmp.png <name>.png`, keeping the `.import` file's uid, so every uid reference survives the swap. That works because resources reference art by uid, never by a string path; the upgrade icons became a `Texture2D` export for this reason.
