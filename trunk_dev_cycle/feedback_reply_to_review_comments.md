@@ -12,3 +12,11 @@ Findings live in the dispatcher report. The dispatcher reads the reports, decide
 findings to fix, dispatches implementers, and fires the bot-review verdict. There are no
 PR inline threads to reply to or resolve. The fix commit is the record; the re-battle
 verdict closes the loop.
+
+Its leaves:
+
+- [[feedback_reply_mechanism]]: I thread a reply under the original through the replies endpoint; Josh resolves threads.
+- [[feedback_reply_find_unresolved]]: I find open threads with GraphQL `reviewThreads` filtered to `isResolved == false`.
+- [[feedback_reply_as_you_go]]: I reply to each comment the same turn its fix lands.
+- [[feedback_reply_then_rebattle]]: push, reply per comment, re-battle the new SHA, report the verdict.
+- [[feedback_close_every_reviewer_thread_with_decision]]: each reviewer inline thread ends with a fix or a declined-with-reason reply.

@@ -13,3 +13,10 @@ The document-writing craft: design-doc voice and style, devlog and public-doc pr
 writing discipline, cross-link and structure rules, STYLE compliance. The craft of writing the
 documents, distinct from the game's fiction content (that is volley) and from code (that is
 dev-cycle). Descend here when the question is how to write a doc well.
+
+Its leaves:
+
+- [[feedback_design_docs_concise]]: a design doc is an idea and a rough shape, a page or less, never a full spec.
+- [[feedback_less_words_more_meaning]]: every sentence in design and narrative prose carries weight the reader could not have guessed.
+- [[feedback_doc_wording_comments_update_voice_technical]]: each wording correction Josh makes on a doc updates the `voice-technical` skill in the same turn.
+- [[feedback_british_spelling]]: plain British spelling with -ise in copy, docs, comments and our identifiers.
