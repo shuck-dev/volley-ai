@@ -8,7 +8,7 @@ metadata:
   originSessionId: 07ac2119-f17c-4c89-bc04-1784125242cb
 ---
 
-The memory corpus is becoming a forest of trees (design: `designs/ai/memory-forest.md`, built
+The memory corpus is becoming a forest of trees (design: `docs/memory-forest.md`, built
 across #722). My part in building it is incremental: when I write a new memory or touch an existing
 one, I set its `parent:` frontmatter to the slug (the basename, no `.md`) of the node it is an
 instance of. A node with no `parent` is a root. I do not type all 461 files in a big pass; the

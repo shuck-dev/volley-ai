@@ -17,8 +17,8 @@ handing off, that leaves the verdict unposted.
 The synthesis review is posted by firing `bot-review.yml` via
 `gh workflow run bot-review.yml -f pr=<n> -f event=APPROVE|REQUEST_CHANGES|COMMENT
 -f body="<summary>"`. It posts under the `volley-reviewer` bot identity (so a
-self-authored PR can carry an APPROVE). Findings go inline via
-`scripts/swarm/post-review.sh`; the verdict goes via the workflow. Both are mine.
+self-authored PR can carry an APPROVE). Findings go inline;
+the verdict goes via the workflow. Both are mine.
 
 Josh 2026-06-06: posted battle findings on #868, then called the synthesis "a
 separate step that hasn't run"; Josh "and who do you think you are?" The step was

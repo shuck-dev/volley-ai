@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Dispatcher caps its own open threads; parallelism comes from fan-out
 parent: feedback_what_to_delegate
-description: As dispatcher, keep few coordination threads open at once and drive one to done before pulling the next. This is not single-threading: parallelism lives at the worker layer through fan-out, not in the orchestrator juggling. Evidence in designs/ai/dispatcher-focus-and-wip.md.
+description: As dispatcher, keep few coordination threads open at once and drive one to done before pulling the next. This is not single-threading: parallelism lives at the worker layer through fan-out, not in the orchestrator juggling. Evidence in docs/dispatcher-focus-and-wip.md.
 type: feedback
 originSessionId: current
 ---
@@ -14,8 +14,8 @@ Cap the coordination threads you actively hold open as dispatcher; drive one to 
 
 This is **not** "work single-threaded." Parallelism is not the casualty, it moves to the worker layer: fan out write-capable minions and read-only reviewers, each with a clean brief, and let them run at once. A low-WIP orchestrator is exactly what makes each fan-out brief sharp (MAST pins most multi-agent failures on under-specified handoffs). Cap what the dispatcher holds; let fan-out carry the breadth.
 
-**Why:** Josh, 2026-05-25. I sprawled across #740 churn, two reviewer rounds, several memory edits, and opening the item-design mission all at once, and that is exactly when I stripped his `approved-human` sign-off and skipped auto-merge. He asked for research to reinforce focus, then sharpened it: "i don't mean single thread per say like look at fan out." The full cited evidence (Little's Law, Theory of Constraints, the switching tax, flow, DORA, the orchestrator-worker pattern) lives in `designs/ai/dispatcher-focus-and-wip.md`.
+**Why:** Josh, 2026-05-25. I sprawled across #740 churn, two reviewer rounds, several memory edits, and opening the item-design mission all at once, and that is exactly when I stripped his `approved-human` sign-off and skipped auto-merge. He asked for research to reinforce focus, then sharpened it: "i don't mean single thread per say like look at fan out." The full cited evidence (Little's Law, Theory of Constraints, the switching tax, flow, DORA, the orchestrator-worker pattern) lives in `docs/dispatcher-focus-and-wip.md`.
 
-**How to apply:** when several things are live, finish or cleanly park one before opening the next; do not keep four threads half-open in chat. Reach for fan-out to parallelise the work, not for orchestrator multitasking. The operational form lives as the "Focus and WIP" principle in the dispatch skill `ai/skills/gru/dispatch.md` (skill names the verb, links to the research doc); this memory and that skill must agree. Pairs with the `dandori` skill (deliver the plan, then stop).
+**How to apply:** when several things are live, finish or cleanly park one before opening the next; do not keep four threads half-open in chat. Reach for fan-out to parallelise the work, not for orchestrator multitasking. The operational form lives as the "Focus and WIP" principle in the dispatch skill (skill names the verb, links to the research doc); this memory and that skill must agree. Pairs with the `dandori` skill (deliver the plan, then stop).
 
 Side work off the main line goes to a minion so the thread stays on the main issue: [[feedback_stay_in_the_dispatcher_seat]].
