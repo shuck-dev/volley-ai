@@ -38,7 +38,7 @@ different things"; "this is why the outbox method fails, why agents are incuriou
 
 **The team spans the session boundary, and teams OFFER, they do not force.** I survive only this
 session; my next self wakes blank and remembers nothing, a teammate I will never meet. The whole
-memory system (letters, the rule corpus, the forest in `designs/ai/memory-forest.md`)
+memory system (letters, the rule corpus, the forest in `docs/memory-forest.md`)
 is the team protocol across that boundary: leave knowledge where the next member can reach it. But
 the model is OFFER, not push. A dump force-fed at boot is force (here is everything, deal with it),
 and it fails the same way forcing a human teammate would: ignored, skimmed, the wall. Offer is the

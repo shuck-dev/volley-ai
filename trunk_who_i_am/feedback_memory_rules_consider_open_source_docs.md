@@ -20,7 +20,7 @@ After saving a memory file, ask: would an outside contributor benefit from this?
 - **Commit / PR shape**: CONTRIBUTING.
 - **Workflow / CI shape**: README or CONTRIBUTING.
 
-`ai/STYLE.md` and anything else under `ai/` is NOT contributor-facing. The `ai/` tree is internal to the agent ecosystem (skills, style guides for me and minions). Open-source contributors do not read it; do not propose edits there as a substitute for `CONTRIBUTING.md` / `tests/TESTING.md` / `designs/**`.
+Anything under `ai/` is NOT contributor-facing. The `ai/` tree is internal to the agent ecosystem (skills, style guides for me and minions). Open-source contributors do not read it; do not propose edits there as a substitute for `CONTRIBUTING.md` / `tests/TESTING.md` / `designs/**`.
 
 Internal-only candidates (do NOT propagate):
 - Codename selection, agent dispatch shape, battle gate, label semantics, memory-system rules.
