@@ -30,7 +30,7 @@ export default Plugin.define({
         const d = args.description
         if (typeof d === "string" && d.length > ISSUE_CAP) {
           throw new Error(
-            `Issue body is ${d.length} chars; the cap is ${ISSUE_CAP}. Trim the body to the ask + AC and move the depth (options, rationale, design detail) into a designs/ doc linked via the issue links field.`
+            `Issue body is ${d.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket.`
           )
         }
         return
@@ -41,7 +41,7 @@ export default Plugin.define({
         const b = args.body
         if (typeof b === "string" && b.length > COMMENT_CAP) {
           throw new Error(
-            `Comment body is ${b.length} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, a linked designs/ doc, or the git log.`
+            `Comment body is ${b.length} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log.`
           )
         }
         return

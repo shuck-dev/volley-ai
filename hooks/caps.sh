@@ -30,7 +30,7 @@ case "$tool_name" in
     d="$(jq -r '.tool_input.description // empty' <<<"$input")"
     len=${#d}
     if [ -n "$d" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
-      deny "Issue body is ${len} chars; the cap is ${ISSUE_CAP}. Trim the body to the ask + AC and move the depth (options, rationale, design detail) into a designs/ doc linked via the issue links field."
+      deny "Issue body is ${len} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
     fi
     allow
     ;;
@@ -38,7 +38,7 @@ case "$tool_name" in
     b="$(jq -r '.tool_input.body // empty' <<<"$input")"
     len=${#b}
     if [ -n "$b" ] && [ "$len" -gt "$COMMENT_CAP" ]; then
-      deny "Comment body is ${len} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, a linked designs/ doc, or the git log."
+      deny "Comment body is ${len} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log."
     fi
     allow
     ;;
