@@ -228,7 +228,7 @@ export default Plugin.define({
               return {
                 label: m.label,
                 error:
-                  "codename pool exhausted; let some minions finish (they free their names on report) before dispatching more.",
+                  "codename pool exhausted; names are session-scoped, so this fan-out is wider than the whole pool.",
               }
             }
             const title = `${m.label} (${codename})`
@@ -256,7 +256,6 @@ export default Plugin.define({
             try { readFileSync(agentGlobal); agentFound = true } catch {}
             try { readFileSync(agentMinions); foundInMinions = true; agentFound = true } catch {}
             if (!agentFound) {
-              swarm.usedNames.delete(codename)
               return { codename, label: m.label, error: `agent "${m.agent}" not found, check the agent name` }
             }
             // Auto-symlink: if the agent lives only in volley-ai/minions/, mirror it
