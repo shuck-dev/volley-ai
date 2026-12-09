@@ -22,7 +22,8 @@ bucketed but not yet ordered. Memory is the first instance worked through, not t
 
 The **design docs** (`designs/`) are another forest of the same shape: the discipline folders are
 the trunks, the doc-structure README is the crown index, a doc bubbling from `01-prototype/` to its
-flat entity home is a node finding its tree (`feedback_docs_structure_prototype_to_entity`). The **issues** in Linear are a third (an issue is a node with its so-that; the
+flat entity home is a node finding its tree (`feedback_docs_structure_prototype_to_entity`,
+`bubble` skill). The **issues** in Linear are a third (an issue is a node with its so-that; the
 backlog is the forest). The trunk/tree/crown/index/bridge vocabulary applies wherever structured
 knowledge has to be reached by someone who wakes not knowing it. Captured here so the model is named
 once; the per-instance detail (memory below, docs in the structure README) lives in each forest.
