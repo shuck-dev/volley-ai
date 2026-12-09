@@ -23,7 +23,7 @@ Every main PR (a feature slice from the plan) without a `volley-reviewer` synthe
 
 5. **Fire bot review on the head the battle covered.** Before I fire, I compare the PR's head to the commit the last battle reviewed and read the commits and diff between them. When that range changes scope (new behaviour, rebuilt scenes, design reversals), I re-battle the range first, scoped to the lanes it touches ([[feedback_re_fan_only_on_scope_change]]), and the verdict covers it. Mechanical follow-ups ride the prior verdict. On 2026-12-06 I battled #1432, then about a dozen commits rebuilt the shop from slots back to a table and added the slide, tab handle, theme, sale poster and layout, and I fired APPROVE on the old battle. Corrects: an APPROVE fired on a verdict that predates scope-changing commits. Then: `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. Body is an impersonal summary of what the review found and how it resolved, under 400 chars, markdown styling. Never name reviewers, agents, or the swarm.
 
-6. **Push and move on.** Josh merges if he agrees; the bot APPROVE is not the merge click.
+6. **Push, watch the merge and move on.** Josh merges if he agrees; the bot APPROVE is not the merge click. Right after firing the APPROVE, I run `/home/josh/gamedev/volley-ai/scripts/pr/watch-merge.sh <n>` in the background, never a sleep loop ([[feedback_background_long_commands]]). On a merge it fast-forwards a clean main tree and removes the PR's clean worktree. On its notification I do what it does not: read the linked Linear issue's state and confirm it moved (`pr` skill, Linking the PR to its Linear issue). On a dequeue or a close, I read why before I act.
 
 ## Design/doc PRs
 

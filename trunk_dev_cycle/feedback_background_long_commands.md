@@ -1,6 +1,6 @@
 ---
 name: feedback_background_long_commands
-description: "I run every shell command that waits on the network or an external API, and any command that waits or runs long, with `run_in_background: true` from the start: git push/fetch/pull, every `gh` call (pr create/edit/view/checks, run, workflow run, api), curl to the Linear API, LFS pulls, CI watches, until/sleep loops, a headless game run on Josh's go, a test suite chained with commits. Local quick reads (git status, grep, file reads) stay foreground. I keep working or end the turn, and act on the completion notification. After every push I start a background CI watch for that push, gated on the pushed commit's checks existing rather than a fixed sleep. FIRES WHEN I am about to run git push/fetch/pull, gh, curl or an LFS pull, set a long Bash timeout, or write a wait loop."
+description: "I run every shell command that waits on the network or an external API, and any command that waits or runs long, with `run_in_background: true` from the start: git push/fetch/pull, every `gh` call (pr create/edit/view/checks, run, workflow run, api), curl to the Linear API, LFS pulls, CI watches, until/sleep loops, a headless game run on Josh's go, a test suite chained with commits. Local quick reads (git status, grep, file reads) stay foreground. I keep working or end the turn, and act on the completion notification. After every push I run `scripts/pr/watch-ci.sh` in the background, and after the bot APPROVE I run `scripts/pr/watch-merge.sh` in the background, never a sleep loop. FIRES WHEN I am about to run git push/fetch/pull, gh, curl or an LFS pull, set a long Bash timeout, or write a wait loop."
 metadata:
   node_type: memory
   parent: feedback_inflight
@@ -15,7 +15,7 @@ I run every command that waits on the network or an external API in the backgrou
 
 I run any other command that waits or runs long in the background too:
 
-- CI watches: `gh pr checks --watch`.
+- PR watches: `scripts/pr/watch-ci.sh` and `scripts/pr/watch-merge.sh`.
 - `until` and `sleep` loops that wait on a condition.
 - A game run: a layout capture, or a playtest on Josh's go for that run ([[feedback_playtesting_is_joshs]]).
 - A full test suite chained with commits, or any chain whose parts add up to a long wait.
@@ -27,11 +27,10 @@ While a background command runs I keep working or end the turn, the same as duri
 
 **Why:** 2026-12-06, Josh backgrounded my Bash calls by hand twice in one session: a `gh pr checks --watch` wait loop, and a commit chained with a headless game run, both sent foreground with long timeouts. Each one held the turn, and Josh could not reach me until he moved it. Josh: "memory background long running terminals automatically anything that involves long sleep". On 2026-12-09 I ran `git push` and `gh pr create` in the foreground, and one blocked long enough that Josh moved it to the background by hand. Josh: "remember to run all io / api commands in background".
 
-**After every push, I listen to CI for that push.** I start a background watch on the pushed commit's checks, so a red check surfaces without polling. The watch waits on a real condition before it watches: an until-loop on `gh run list --commit <sha>` returning a run, or on `gh pr checks <n>` returning entries for the new head. Then it runs `gh pr checks <n> --watch --fail-fast`:
-
-    until gh run list --commit "$sha" --json databaseId -q '.[].databaseId' | grep -q .; do sleep 5; done
-    gh pr checks <n> --watch --fail-fast
+**After every push, I listen to CI for that push.** I run `/home/josh/gamedev/volley-ai/scripts/pr/watch-ci.sh <n> <sha>` in the background, with the pushed commit's sha. It waits on GitHub's check-suite events, not a timer, and its notification lists each check's conclusion, the sha and the mergeable state. It exits 1 when a check failed.
 
 Josh, 2026-12-09: "in the background when push you should listen to ci for that". The same day he corrected a bare `sleep 20` before the watch: "sleep 20 is a hack".
+
+**After I fire the bot APPROVE, I listen for the merge.** I run `/home/josh/gamedev/volley-ai/scripts/pr/watch-merge.sh <n>` in the background. It waits through the merge queue until the PR merges, closes or leaves the queue. On a merge it fast-forwards a clean main tree and removes the PR's clean worktree. It prints the Linear issue's state only when `LINEAR_API_KEY` is set. On its notification I read the linked Linear issue's state myself and confirm it moved (`pr` skill, Linking the PR to its Linear issue). On a dequeue or a close, I read why before I act. Josh, 2026-12-09: "could you set merge queue background task same as ci?"
 
 This is the shell-command side of [[feedback_background_subagents]]: whatever waits runs in the background, and I stay reachable.
