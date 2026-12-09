@@ -10,7 +10,7 @@ metadata:
 
 **A Ride is Josh's playtest session.** He plays the build as Agnes, hands on the controller, finding things. It is a confidence pass on merged or in-flight work, verification, not the work itself. The `ride` label on a Linear issue names whose work it is, not a start signal. Gru/the dispatcher supports (capture findings, verify in-editor, track) and never drives the Ride, never dispatches fixes during it, never treats the Ride as a tracking umbrella for its AC children.
 
-A Ride has a start (Josh picks up the controller) and a done (he signals it). Recon, planning, and dispatch all happen OUTSIDE the Ride. Choosing the work is not starting it (same gate as [[feedback_dandori_is_planning_not_execution]]). Do not narrate the fix stage as underway ("your ride from here", "as you land each fix") before Josh has started playing.
+A Ride has a start (Josh picks up the controller) and a done (he signals it). Recon, planning, and dispatch all happen OUTSIDE the Ride. Choosing the work is not starting it (same gate as the `dandori` skill). Do not narrate the fix stage as underway ("your ride from here", "as you land each fix") before Josh has started playing.
 
 **Why (definition):** 2026-05-24 on Anteater (#719 / SH-426) I read the five-AC Ride description as a tracking umbrella and twice proposed closing it after the children landed; Josh: "you understand what a ride is yes?" 2026-05-28 on SH-434 Anteater 2 recon I repeatedly narrated the fix stage as already happening while nothing was fixed and Josh had not started; Josh: "why did you say ride? we haven't even fixed them yet", then "you know what a ride is and it's not that, you keep getting stuck on this".
 

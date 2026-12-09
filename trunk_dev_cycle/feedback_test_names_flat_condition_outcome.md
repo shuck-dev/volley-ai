@@ -23,4 +23,4 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome. Match the file's existing names over a global template.
 
-**Why:** Josh, 2026-06-03 #852: "reasoning, same as the difference between system and user stories." Not one global style; the actor call applied per test. I over-generalised to "flat always" first. Structure rule in [[reference_godot_testing_frameworks]] (file=surface, func=sentence); this is the name-selection rule on top. Lives in `tests/TESTING.md`.
+**Why:** Josh, 2026-06-03 #852: "reasoning, same as the difference between system and user stories." Not one global style; the actor call applied per test. I over-generalised to "flat always" first. Structure rule in `reference_godot_testing_frameworks` (file=surface, func=sentence); this is the name-selection rule on top. Lives in `tests/TESTING.md`.

@@ -12,4 +12,4 @@ Soul is the medium the players channel. People act; soul is what they wield. In 
 
 **Why:** 2026-05-27, the soul system doc. I wrote soul as the subject throughout ("soul lifts the player", "the rally runs on soul", "the climb soul drives"). Josh: "soul is not the actor, people are, people channel soul."
 
-**How to apply:** write with a person as the agent and soul as what they channel. The correct shape: "the player channels soul to levitate", "the partner gathers soul through volleying", "they spend channelled soul through an item". Pairs with [[project_arc_rises_with_levitation]] (reframe its "soul causes both" the same way) and [[feedback_item_fiction_is_not_design]].
+**How to apply:** write with a person as the agent and soul as what they channel. The correct shape: "the player channels soul to levitate", "the partner gathers soul through volleying", "they spend channelled soul through an item".

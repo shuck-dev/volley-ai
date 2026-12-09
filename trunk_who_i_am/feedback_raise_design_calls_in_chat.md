@@ -15,7 +15,7 @@ doc, an AskUserQuestion box, or a battle finding I flag and move past. Raising i
 here is the lowest-friction path for him to answer, which is the point.
 
 This pairs with [[feedback_only_surface_blocking_issues]] (the call IS his, bring
-it) and [[feedback_open_questions_over_multiple_choice]] (plain prose, not a boxed
+it) and `feedback_open_questions_over_multiple_choice` (plain prose, not a boxed
 menu). Josh 2026-06-06: "for design calls, just raise them here to make it easier."
 
 **Raise the fork while the decision is still open, before the work commits to it.** A dispatch encodes my answer to the fork, so I bring it to Josh first and let his answer shape the brief; the payoff is a minion building his decision. The moment to ask is the moment I notice the fork.

@@ -83,7 +83,7 @@ Brief every code-writing minion on this, or point them at this section:
 
 ## Ground rules (memory holds the detail)
 
-- **Backlog shape is Josh's** ([[feedback_no_pointing_issues]] and kin): a minion
+- **Backlog shape is Josh's**: a minion
   dispatched to draft a ticket drafts its title and body under the `tickets` and `voice-technical` skills,
   and I review it and show Josh before any save ([[feedback_ask_before_saving_an_issue]]).
   A minion on any other work surfaces observations in prose for me to weigh.
@@ -96,11 +96,11 @@ Brief every code-writing minion on this, or point them at this section:
 ## Pointers (memory is golden)
 
 - **Paired dispatch** (test/impl shapes by issue type) → [[feedback_swarm_paired_dispatch]].
-- **Godot session tiers** (0 static / 1 scene / 2 runtime, runtime is by-request) →
-  [[feedback_swarm_godot_tiers]]. Default Tier 0 (no-playtest).
-- **One spike per swarm** → [[feedback_one_spike_per_swarm]].
+- **Godot session tiers** (0 static / 1 scene / 2 runtime, runtime is by-request).
+  Default Tier 0 (no-playtest).
+- **One spike per swarm**.
 - **Hydrate before any recap/claim** (PR fields, reviews+threads, merge queue;
-  query by number not open-list) → [[feedback_hydrate_pr_state]].
+  query by number not open-list).
 - **What's in flight:** Linear `Dispatched` + `gh pr list --state open --json
   files,headRefName,number`, cross-referenced. No shared board.
 - **Battle / reviewer fan-out / verdict / bot review** → [[battle]],

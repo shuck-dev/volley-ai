@@ -13,7 +13,7 @@ addressed and naming the commit SHA. That reply is my part as the author, and it
 reviewer opened. Resolution is the maintainer's: the thread resolves as part of the review pass that
 ends in the manual merge. Two clean halves, the author replies, the maintainer resolves.
 
-Pairs with [[feedback_no_auto_merge_manual_approval]] (the approval is the maintainer's manual merge, mine to request changes but never to grant)
+Pairs with `feedback_no_auto_merge_manual_approval` (the approval is the maintainer's manual merge, mine to request changes but never to grant)
 and sits under the review tree [[feedback_battle_review_process]].
 
 The two ditches, tucked: pushing the fix silently with no reply leaves the reviewer's thread

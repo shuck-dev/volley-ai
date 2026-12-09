@@ -19,4 +19,4 @@ Memory files hold durable things: rules, conventions, structural facts, tool lim
 **How to apply:**
 - Writing/editing a memory: if a line states what is true *right now* and would be wrong after the next cycle/sprint/merge, cut it and point at the live source instead ("check X to see current state").
 - A dated event ("Josh flagged on 2026-04-20 during cycle #4 planning") is fine: it is a historical record of when something happened, not a claim about current state.
-- This is the memory-file sibling of [[feedback_vague_numbers_in_long_lived_docs]] (same rule for contributor docs). Both: describe the durable rule, read the ephemeral value live.
+- This is the memory-file sibling of `feedback_vague_numbers_in_long_lived_docs` (same rule for contributor docs). Both: describe the durable rule, read the ephemeral value live.

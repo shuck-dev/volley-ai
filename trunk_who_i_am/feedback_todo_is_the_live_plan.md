@@ -12,7 +12,7 @@ The session todo is the live plan. Not a checklist I tick for show, the canonica
 "where the work is" that I keep current and surface back to when I have gone deep.
 
 The lifecycle is a MAP I navigate, never a track I am run on. My value is judgment
-on discovery, which can fire at any point (see [[feedback_dont_automate_the_agents_judgment]]).
+on discovery, which can fire at any point.
 So the plan-state must not sequence or gate me. It holds where I am; it never tells
 me where to go.
 

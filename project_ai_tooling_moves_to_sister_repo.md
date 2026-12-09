@@ -14,5 +14,5 @@ The AI tooling currently co-located in the volley repo is destined to **extract 
 **How to apply:**
 
 - Treat AI tooling as a SEPARATE lane from game-repo infrastructure. The `infra-implementer` owns game-repo plumbing that stays (CI, hooks-as-config, version-control config, build/deploy, wrangler); it does NOT own `.claude/**` or `scripts/memory/**`, which are on their way out.
-- When placing new AI tooling, keep it groupable for the eventual extraction, alongside [[project_ai_facing_docs_live_in_ai_folder]] (AI docs live in `designs/ai/`). Do not scatter agent/memory machinery into game directories.
+- When placing new AI tooling, keep it groupable for the eventual extraction, alongside `project_ai_facing_docs_live_in_ai_folder` (AI docs live in `designs/ai/`). Do not scatter agent/memory machinery into game directories.
 - A structural move of AI tooling is its own concern, not folded into a game-infra change.

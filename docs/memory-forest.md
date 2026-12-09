@@ -186,7 +186,7 @@ it, not designed-for in advance:
   matching branch only on a high-confidence prompt signal and abstains otherwise would give a
   targeted push without the wrong-branch cost of a naive matcher. Rejected, not deferred-neutral:
   it still automates the which-tree discrimination that is the agent's judgment
-  ([[feedback_dont_automate_the_agents_judgment]]), and "high confidence" is the same match
+  (`feedback_dont_automate_the_agents_judgment`), and "high confidence" is the same match
   problem one threshold smaller. Recorded so the option is on the page, not hidden; revisit only
   if the agent-must-descend risk proves fatal in practice and a bounded push is the lesser evil.
 
@@ -204,7 +204,7 @@ accuracy, go read, [[feedback_self_judgment_is_coherence_not_accuracy]]), now wi
 makes the reading targeted instead of blind. The roots tell it what is there; reading is its
 choice. The step that is genuinely the agent's judgment, which tree this question needs, stays
 the agent's; the structure gives it a map, not a guess, the principle being to never automate the
-agent's own discrimination ([[feedback_dont_automate_the_agents_judgment]]).
+agent's own discrimination (`feedback_dont_automate_the_agents_judgment`).
 
 ## Single parent is a tracked trade-off
 
@@ -245,7 +245,7 @@ The model is OFFER, not force: a dump at boot is force and gets skimmed (the wal
 is the roots, small and relevant, delivered by a SessionStart hook as a reading list, never a
 licence to inject everything. Descent past the roots is the agent's own pull (it Reads the tree it
 judges it needs), not a hook's push, because the which-tree choice is the agent's judgment
-([[feedback_dont_automate_the_agents_judgment]]). The honest tension this leaves is the
+(`feedback_dont_automate_the_agents_judgment`). The honest tension this leaves is the
 agent-must-descend risk named below: choosing pull-with-a-map over force is a bet, not a
 guarantee. This is the team protocol across the session boundary (the memory root
 `feedback_we_are_a_team`).
@@ -274,7 +274,7 @@ gist felt like enough). The honest position: the design trades a concrete wrong-
 diffuse fails-to-pull one, betting that a targeted map plus the instrument reflex
 ([[feedback_self_judgment_is_coherence_not_accuracy]]) beats a guesser that is wrong often enough
 to mislead. That bet is unproven. The structure can only support the descent, not force it; forcing
-it is the hook we rejected ([[feedback_dont_automate_the_agents_judgment]]).
+it is the hook we rejected (`feedback_dont_automate_the_agents_judgment`).
 
 **The hypothesis is untestable on a stub tree.** "Does a typed forest reduce skimming" can only be
 measured when the agent reaches a rule by descent that it would have missed by skimming. With

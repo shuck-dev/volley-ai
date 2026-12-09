@@ -22,4 +22,4 @@ Test coverage is not a target to chase. Every test passes two antagonistic check
 - Edge-case paths (drag started before rally, completed during rally; held item lost via a third party; non-default config) only get tests if Josh has named them as cases the player will hit.
 - When in doubt, kill the test. The AC test is enough.
 
-Cross-link: [[feedback_test_assert_state]] (tests assert behaviour, not internals), [[feedback_long_loop_test_tautology_smell]] (N-iteration tests are tautology candidates), [[feedback_test_logic_not_scenes]] (integration tests cover general player flows only).
+Cross-link: [[feedback_test_assert_state]] (tests assert behaviour, not internals), [[feedback_test_logic_not_scenes]] (integration tests cover general player flows only).

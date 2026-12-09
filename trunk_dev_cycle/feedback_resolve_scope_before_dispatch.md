@@ -18,6 +18,4 @@ When briefing a `gdscript-implementer` (or any author specialist), every scope d
 - Resolve every "if X exists/doesn't exist", "if Y is feasible", "follow-up vs in-PR" branch with Josh before the dispatch.
 - The brief reads "do A and B" (definite), not "do A; if B is true also do C, else flag C for follow-up" (decision tree).
 - Exception: genuinely deterministic local checks ("if the spatial_audit is clean, push; if not, fix and retry") stay in the brief because they're verification loops, not scope decisions.
-- When something turns up mid-implementation that needs a scope call, the minion is briefed to stop and report, not to choose; this is already covered by [[feedback_pause_before_architectural_rework]] and [[feedback_no_cherry_picking]].
-
-Cross-link: [[feedback_decisions_into_design_doc]] (decisions land in the design doc), [[feedback_pause_before_architectural_rework]] (block verdicts go to Josh).
+- When something turns up mid-implementation that needs a scope call, the minion is briefed to stop and report, not to choose.

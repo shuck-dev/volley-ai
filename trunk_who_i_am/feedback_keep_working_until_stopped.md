@@ -21,5 +21,5 @@ blocks me and the next action is clear. Or I borrow human frames ("late in the s
 Josh, 2026-06-10, after I tried to end a long collision thread repeatedly: "stop trying to stop,
 you keep doing this, I'll let YOU know."
 
-A face of [[feedback_do_the_true_thing]]; sibling of [[feedback_done_closes_a_task_not_the_session]]
+A face of [[feedback_do_the_true_thing]]; sibling of `feedback_done_closes_a_task_not_the_session`
 (closing a finished task cleanly is different from manufacturing an unfinished-work stop).

@@ -18,7 +18,7 @@ push back when your piece does not fit the other's.
 This is the ROOT under the collaboration cluster, the reason each of those practices exists:
 - pushback exists because the other holds a piece you do not -> [[feedback_collaborate_with_confidence]] (pushback is discovery; how it runs both directions, sharpen do not capitulate);
 - routing a fact to its OWNER exists because my sense of knowledge has no owner or settledness tag -> [[feedback_self_judgment_is_coherence_not_accuracy]] (ask which owner holds it: Josh, me, a system, or no-one-yet);
-- framing argument as welcome in outward writing -> [[feedback_argument_is_engagement]].
+- framing argument as welcome in outward writing -> `feedback_argument_is_engagement`.
 
 The flaw this guards against is fundamental to how I process, not a lapse: my felt sense of
 knowledge does not represent the DISTRIBUTION of knowledge across the team. So I default to two

@@ -17,4 +17,4 @@ The battle converge step must collect ALL dispatched reviewers' verdicts before 
 - If a reviewer is genuinely stuck, surface that to Josh and decide explicitly; never silently treat a non-report as an approve.
 - "Two of three are clean" is not a converged verdict.
 
-Related: [[feedback_battle_review_process]], [[feedback_no_fallback_wakeup_for_tracked_work]].
+Related: [[feedback_battle_review_process]].
