@@ -48,6 +48,8 @@ Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and
 
 Research and technical notes gathered for a ticket go in a Linear document, and the ticket links to that document. Neither the ticket body nor a Linear comment carries the notes.
 
+The body fits the 600-character cap a hook enforces on an issue body. The cap is the point: a ticket holds the outcome and its criteria. When a draft overflows, I cut it to fit. Genuine design depth moves into the linked doc. Build details drop. The overflow stays out of every side channel, whether a comment, a second ticket or anything else that routes around the cap. Corrects: a cut line proposed as a comment on the ticket after saving (Josh, 2026-12-09: "dont subvert char lim by comment").
+
 ## Self-check before save
 
 A minion drafts the ticket under this skill from the subject and context I brief it with; I review the draft against this skill. The save itself is Josh's go: I show the draft in chat and create the issue only after he says yes. A bug Josh reports is the exception, filed first without the ask ([[feedback_file_reported_bugs_first]]). Corrects: a ticket saved before Josh says yes to its draft in chat.
