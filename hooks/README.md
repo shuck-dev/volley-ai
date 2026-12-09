@@ -67,9 +67,6 @@ the guard does not recognise, always allows.
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
   rather than the loose `/linear/i` regex the OpenCode plugin needed.
-- **godotiq-guards.sh** (`PreToolUse` / `mcp__godotiq__*`) — blocks any
-  GodotIQ tool call whose `path`/`file`/`scene`/`expected_scene` argument
-  touches a hidden (dot-prefixed) directory segment.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
