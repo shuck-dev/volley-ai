@@ -82,6 +82,12 @@ the guard does not recognise, always allows.
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
   `-f body=` but no `-f comments=` (the REST-equivalent trap).
+- **scripts/memory/usage-hook.sh** (`PostToolUse` / `Read|Skill`): appends a line to
+  `usage/usage.jsonl` when a memory-bank `.md` file is read or a skill is loaded, so `/sleep` can see
+  what is used. Lives under `scripts/memory/` with `scan.sh` (which logs `surfaced`),
+  `usage-report.sh` (the reader) and `usage-lib.sh`. Registered in `~/.claude/settings.json`, not
+  the volley repo, so it covers sessions in any cwd. Never blocks, prints nothing, runs no git.
+  Tests: `scripts/memory/test-usage-hook.sh`.
 
 ## Verified
 

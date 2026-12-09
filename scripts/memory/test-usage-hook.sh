@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# Tests for usage-hook.sh, scan.sh logging and usage-report.sh against a fixture bank.
+set -uo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+
+export VOLLEY_USAGE_LOG="$tmp/usage/usage.jsonl"
+export VOLLEY_USAGE_GOLDEN="$tmp/gold"
+export VOLLEY_USAGE_WORKING="$tmp/work"
+mkdir -p "$tmp/gold/trunk_a" "$tmp/work/trunk_a" "$tmp/gold/skills/demo"
+
+printf -- '---\nname: feedback_named\nmetadata:\n  node_type: memory\n---\nbody keyword\n' >"$tmp/gold/trunk_a/feedback_named.md"
+cp "$tmp/gold/trunk_a/feedback_named.md" "$tmp/work/trunk_a/feedback_named.md"
+printf -- '---\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/project_unnamed.md"
+printf -- '---\nname: unread_one\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/feedback_unread.md"
+printf -- '---\nname: demo\n---\nskill body\n' >"$tmp/gold/skills/demo/SKILL.md"
+printf '# Memory\n\n1. **Render**\n\n2. **Read the reflexes**\n   [x](trunk_a/feedback_unread.md) is it.\n\n3. **Next**\n' >"$tmp/gold/MEMORY.md"
+
+pass=0
+fail=0
+check() {
+  if [ "$2" = "$3" ]; then
+    echo "PASS: $1"; pass=$((pass + 1))
+  else
+    echo "FAIL: $1 (expected '$3', got '$2')"; fail=$((fail + 1))
+  fi
+}
+lines() { [ -f "$VOLLEY_USAGE_LOG" ] && wc -l <"$VOLLEY_USAGE_LOG" || echo 0; }
+last() { tail -1 "$VOLLEY_USAGE_LOG" | jq -r "$1"; }
+hook() { printf '%s' "$1" | "$DIR/usage-hook.sh"; }
+
+out="$(hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/gold/trunk_a/feedback_named.md"}}')"
+check "hook prints nothing" "$out" ""
+check "read in golden bank logs one line" "$(lines)" "1"
+check "read logs frontmatter name" "$(last .node)" "feedback_named"
+check "read logs kind" "$(last .kind)" "read"
+check "main-session read is not a subagent" "$(last .subagent)" "false"
+
+hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/work/trunk_a/feedback_named.md"}}'
+check "same node from the working bank" "$(last .node)" "feedback_named"
+
+hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/gold/trunk_a/project_unnamed.md"}}'
+check "no frontmatter name falls back to relative path" "$(last .node)" "trunk_a/project_unnamed"
+
+hook '{"session_id":"s2","agent_id":"ag1","agent_type":"memory-keeper","tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/gold/trunk_a/feedback_named.md"}}'
+check "subagent flagged" "$(last .subagent)" "true"
+check "subagent type logged" "$(last .agent_type)" "memory-keeper"
+check "subagent id logged" "$(last .agent_id)" "ag1"
+
+hook '{"session_id":"s1","tool_name":"Skill","tool_input":{"skill":"demo"}}'
+check "skill load logs kind" "$(last .kind)" "skill"
+check "skill load logs name" "$(last .node)" "demo"
+
+before="$(lines)"
+hook '{"tool_name":"Read","tool_input":{"file_path":"/etc/hostname"}}'
+hook '{"tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/gold/skills/demo/x.sh"}}'
+hook '{"tool_name":"Read","tool_input":{"file_path":"'"$tmp"'/gold/usage/note.md"}}'
+hook '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
+hook 'not json'
+hook ''
+check "outside the banks, non-md, usage, other tools and junk log nothing" "$(lines)" "$before"
+hook 'not json'
+check "junk input exits 0" "$?" "0"
+
+mkdir -p "$tmp/gold/scripts/memory"
+cp "$DIR/scan.sh" "$DIR/usage-lib.sh" "$tmp/gold/scripts/memory/"
+printf -- '---\nname: feedback_absent\nmetadata:\n  node_type: memory\n---\nbody\n' >"$tmp/gold/trunk_a/feedback_absent.md"
+
+scan_out="$("$tmp/gold/scripts/memory/scan.sh" keyword 2>/dev/null)"
+check "scan.sh output is untouched" "$scan_out" "$(printf '== keyword\ntrunk_a/feedback_named.md: body keyword')"
+check "scan logs one surfaced line per node" "$(grep -c '"kind":"surfaced"' "$VOLLEY_USAGE_LOG")" "1"
+
+report="$("$DIR/usage-report.sh" --days 28)"
+check "report counts reads of a node" "$(grep '^feedback_named ' <<<"$report" | awk '{print $2}')" "3"
+check "report counts surfaced" "$(grep '^feedback_named ' <<<"$report" | awk '{print $4}')" "1"
+check "report counts skill loads" "$(grep '^demo ' <<<"$report" | awk '{print $3}')" "1"
+never="$(sed -n '/^Never/,$p' <<<"$report")"
+check "report lists a node absent from the log" "$(grep -c 'feedback_absent' <<<"$never")" "1"
+check "report omits the boot-injected node from the never list" "$(grep -c 'unread_one' <<<"$never")" "0"
+check "report omits the skill that was loaded" "$(grep -c 'demo' <<<"$never")" "0"
+
+echo
+echo "$pass passed, $fail failed"
+[ "$fail" -eq 0 ]

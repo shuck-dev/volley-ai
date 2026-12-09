@@ -16,13 +16,25 @@ stamp="${XDG_RUNTIME_DIR:-/tmp}/volley-memory-scan.stamp"
 # The stamp would not land, and the gate would block a real scan.
 touch "$stamp"
 
+. "$(dirname "$0")/usage-lib.sh" 2>/dev/null
+declare -A surfaced=()
+
 for keyword in "$@"; do
   echo "== $keyword"
-  grep -rIil --include='*.md' -e "$keyword" "$root" \
-    | grep -v -e '/archive/' -e '/letters/' -e '/.git/' \
-    | while read -r file; do
-        name="${file#"$root"/}"
-        line="$(grep -Iim1 -e "$keyword" "$file" | cut -c1-140)"
-        echo "$name: $line"
-      done
+  files="$(grep -rIil --include='*.md' -e "$keyword" "$root" \
+    | grep -v -e '/archive/' -e '/letters/' -e '/.git/')"
+  # Logged before printing, so a reader that cuts the output short still leaves the trace.
+  while read -r file; do
+    [ -n "$file" ] || continue
+    node="$(usage_node_name "$file" 2>/dev/null)" || continue
+    [ -z "${surfaced[$node]:-}" ] || continue
+    surfaced[$node]=1
+    usage_append surfaced "$node" "" "" "" "" "$(usage_rel_path "$file")" 2>/dev/null
+  done <<<"$files"
+  while read -r file; do
+    [ -n "$file" ] || continue
+    name="${file#"$root"/}"
+    line="$(grep -Iim1 -e "$keyword" "$file" | cut -c1-140)"
+    echo "$name: $line"
+  done <<<"$files"
 done
