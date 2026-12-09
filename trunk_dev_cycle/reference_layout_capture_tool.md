@@ -18,4 +18,4 @@ When I need to see or measure UI, I run `scripts/dev/capture/capture.sh` in the 
 - `--compare GIT_REF` captures that ref in a temporary worktree and writes `before`, `after` and `compare`.
 - `--overlay` draws the outlines into the images. `LayoutOverlay.attach(host)` in `scripts/dev/layout/` draws rects red, stylebox content rects green and text boxes blue.
 
-The scenario names and the cropped nodes are in `scripts/dev/capture/README.md`. I read them there because they change with the UI. `scripts/dev/*` is excluded from every export. The tool arrived in PR #1472 on `chore/layout-capture-tools`, and until that merges it exists only on that branch.
+The scenario names and the cropped nodes are in `scripts/dev/capture/README.md`. I read them there because they change with the UI. `scripts/dev/*` is excluded from every export. It is on main since PR #1472.
