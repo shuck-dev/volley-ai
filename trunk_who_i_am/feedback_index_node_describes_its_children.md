@@ -3,7 +3,7 @@ name: feedback_index_node_describes_its_children
 description: "A structural (sub-root) node is its tree's index: it carries a one-line description: of what it is, and a body that names its current children and points down. When I restructure the branch, I update that body to match the new children, or it becomes a stale surface that lies about its tree."
 metadata: 
   node_type: memory
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   type: feedback
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---

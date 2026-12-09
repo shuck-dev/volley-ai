@@ -3,7 +3,7 @@ name: feedback_nest_when_siblings_exceed_ten
 description: "When more than ~10 TYPED children share one parent in the forest, the branch wants a sub-branch: group them into named sub-clusters under intermediate roots. Counts ordered children only (nodes with a parent: edge to this node), never the bridge's unordered nodes. FIRES WHEN typing an edge would push a parent's ordered-child count past ten, or the render shows a fat ordered branch. Find the 2-4 sub-topics and mint the sub-roots myself; shaping is mine, solo."
 metadata: 
   node_type: memory
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---
 

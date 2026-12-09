@@ -2,7 +2,7 @@
 name: after-committing-in-the-memory-repo-cd-back-to-the-project-root-before-any-agent-dispatch
 description: Bash shell state persists across calls; a leftover cd into ~/gamedev/volley-ai poisons worktree-isolated Agent dispatches by basing the worktree off the wrong repo
 metadata: 
-  parent: feedback_memory_writing
+  parent: feedback_memory_commits
   node_type: memory
   type: feedback
   originSessionId: 56ba4a44-e553-4f5c-bd77-714693445ba7

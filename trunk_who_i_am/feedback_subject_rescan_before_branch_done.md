@@ -3,7 +3,7 @@ name: feedback_subject_rescan_before_branch_done
 description: "Before calling a tree branch done, rescan the corpus by SUBJECT to surface every flat node that belongs in it. Building from a first gathered cluster always misses nodes; the rescan finds the shaped-but-unbuilt sub-branches and the stragglers never shaped at all. FIRES WHEN a tree branch looks finished."
 metadata:
   node_type: memory
-  parent: feedback_rule_reconciliation
+  parent: feedback_forest_shape
   type: feedback
   originSessionId: 07ac2119-f17c-4c89-bc04-1784125242cb
 ---

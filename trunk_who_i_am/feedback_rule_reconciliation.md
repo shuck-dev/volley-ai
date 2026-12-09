@@ -1,6 +1,6 @@
 ---
 name: rule-reconciliation
-description: "Keep one rule consistent across every SURFACE it lives on (memory, skills, CLAUDE.md, designs, hooks) and keep the memory GRAPH maintained. The forest-mechanics sub-branch root under [[feedback_memory_writing]]; leaves are type-the-edge, descend-dont-grep, subject-rescan, propagate-to-agents, consider-public-docs. FIRES WHEN: a rule gets violated, I am about to write a new memory, I am changing/sharpening a rule, or two surfaces disagree. Then I send the memory-keeper minion (it runs the reconcile skill) with the rule and the surfaces, and it checks every surface for the topic FIRST (grep ACROSS surfaces is right here; navigating the one forest graph is descent not grep, see [[feedback_descend_the_forest]]), reconcile all to one authority, write for AI recall, frame prohibitions as the positive action. Surfaces span TWO repos plus hooks; a reconciliation is often commits in both. Includes memory-internal: index in sync, merge not duplicate, fix [[links]]/parent edges on rename. Most rule failures are drift or non-firing, not absence."
+description: "Keep one rule consistent across every SURFACE it lives on (memory, skills, CLAUDE.md, designs, hooks) and keep the memory GRAPH maintained. The forest-mechanics sub-branch root under [[feedback_memory_writing]]; children are the forest-shape branch ([[feedback_forest_shape]]: type-the-edge, descend-dont-grep, subject-rescan and the rest), propagate-to-agents, consider-public-docs. FIRES WHEN: a rule gets violated, I am about to write a new memory, I am changing/sharpening a rule, or two surfaces disagree. Then I send the memory-keeper minion (it runs the reconcile skill) with the rule and the surfaces, and it checks every surface for the topic FIRST (grep ACROSS surfaces is right here; navigating the one forest graph is descent not grep, see [[feedback_descend_the_forest]]), reconcile all to one authority, write for AI recall, frame prohibitions as the positive action. Surfaces span TWO repos plus hooks; a reconciliation is often commits in both. Includes memory-internal: index in sync, merge not duplicate, fix [[links]]/parent edges on rename. Most rule failures are drift or non-firing, not absence."
 metadata: 
   parent: feedback_memory_writing
   node_type: memory
@@ -69,5 +69,7 @@ So before writing a NEW rule: grep every surface for the topic first. If it exis
 - Writing or fixing any rule text: state the wanted action; do not headline the forbidden one.
 
 Established 2026-05-30 (SH-437 session), generalising the `closes #N` contradiction, the runtime-verify non-firing, the implementer-QA stale-surface fix, and the positive-framing correction into one principle.
+
+Its children: [[feedback_forest_shape]] (how I shape and navigate the forest's structure), [[feedback_propagate_rules_to_agents]] (a rule change reaches the agent definitions), [[feedback_memory_rules_consider_open_source_docs]] (a rule a contributor needs lives in the public docs too).
 
 Related: [[feedback_refactor_rules_for_readability]], [[feedback_corrections_always_update_memory]], [[feedback_feature_pr_decomposition]].
