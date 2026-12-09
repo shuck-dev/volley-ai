@@ -20,7 +20,7 @@ A case earns its place only if:
 
 **Integration tests cover general player flows only** (a rally, a drag, a purchase), driven through real input, so their count stays small. A feature's edge cases go in pure-logic unit tests when the logic lifts out, or ride on the general flow (`feedback_test_logic_not_scenes`).
 
-**An integration test drives a flow a player triggers.** I name the player action that starts it before I write the test. Wiring only a developer reaches (a dev-only save clear, driven by emitting `save_cleared` by hand) is not a player flow: its pure logic gets unit tests, and the rest stays untested. A reviewer finding that wiring is untested gets weighed against these rules before any test is added (`feedback_test_logic_not_scenes`).
+**An integration test drives a flow a player triggers.** I name the player action that starts it before I write the test. Wiring only a developer reaches (a dev-only save clear, driven by emitting `save_cleared` by hand) is not a player flow: pure logic it calls in game code gets unit tests, and the rest stays untested. A reviewer finding that wiring is untested gets weighed against these rules before any test is added (`feedback_test_logic_not_scenes`).
 
 **Tests never rely on assets.** CI checks out without Git LFS, so art there is pointer files. When a test fails only because its art is missing, I fix the test harness: `tests/hooks/missing_art_tracker.gd` and the Leak gate in `.github/workflows/test.yml` and `.ci/run_gut.sh`. CI stays without LFS, and every scene stays under test (`feedback_test_logic_not_scenes`).
 
@@ -44,7 +44,9 @@ gdlint's `max-public-methods: 20` is the guard on test file size. Each test func
 
 `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example: folding three timing helpers and tabling their cases took it from 20 test functions to 5. The contributor-facing form is `tests/TESTING.md`; the why is `feedback_test_file_size_by_table_fold_split`.
 
-**Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with a separate save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`).
+**Tests cover game code only.** Dev-only tooling, anything under `scripts/dev/` (the layout capture tool, the layout probe, the dev panel), gets no unit or integration tests, its pure logic included. Josh, 2026-12-09: "no dev tests" (`feedback_only_write_tests_when_asked`).
+
+**Runtime checks run through the suite.** `./.ci/run_gut.sh` runs with a separate save storage. Booting the project (`godot --headless --path .`, a scene, `run(play)`) writes Josh's real save, so a runtime check is a test or `godot --headless --path . --import` (`feedback_playtesting_is_joshs`). A UI layout capture through `scripts/dev/capture/capture.sh` runs on Xvfb with a throwaway save directory, and it needs no go from Josh (`reference_layout_capture_tool`).
 
 ## Keep tests fast (sub-5ms)
 

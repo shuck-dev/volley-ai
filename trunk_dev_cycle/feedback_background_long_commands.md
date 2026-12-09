@@ -17,7 +17,7 @@ I run any other command that waits or runs long in the background too:
 
 - CI watches: `gh pr checks --watch`.
 - `until` and `sleep` loops that wait on a condition.
-- A headless game run, on Josh's go for that run ([[feedback_playtesting_is_joshs]]).
+- A game run: a layout capture, or a playtest on Josh's go for that run ([[feedback_playtesting_is_joshs]]).
 - A full test suite chained with commits, or any chain whose parts add up to a long wait.
 - Anything I would give a timeout past a minute or two.
 
