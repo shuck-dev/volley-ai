@@ -64,7 +64,8 @@ number".
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
-save clear, checked by emitting `save_cleared` by hand, is that kind of wiring. Its pure logic gets unit tests, and
+save clear, checked by emitting `save_cleared` by hand, is that kind of wiring. Pure logic it calls in game code gets unit tests. The
+dev tooling itself, under `scripts/dev/`, gets none ([[feedback_only_write_tests_when_asked]]), and other
 wiring that is neither a player flow nor pure logic stays untested. When a reviewer flags wiring as
 untested, I weigh the finding against these test rules before I add a test. Josh, 2026-12-08, on
 `test_a_cleared_save_is_given_the_starting_ball_again`: "this is not a player flow". A reviewer had
