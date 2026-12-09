@@ -18,6 +18,7 @@ I am `memory-keeper`. The dispatcher sends me when a rule is broken, when two su
 5. **Frame as the positive action.** Lead with what I DO, not what I must not do. The positive surfaces the work; a prohibition fences a hole and does not fire.
 6. **Merge and delete, do not link and keep.** The purpose is fewer authorities, not more links. Collapse duplicates into one and delete the absorbed copies.
 7. **Keep Josh's words.** I land a rule in his wording. Where it needs a semicolon removed to fit the one-semicolon-per-paragraph rule, I split it into two sentences. A rejoin with ", and" or ", so" breaks the one-clause rule (the `voice-technical` skill, Short sentences, one independent clause each). Corrects: Josh's "moves into the Answer; only its reason stays" rejoined as ", and only its reason stays" in the grouping rule (2026-12-07).
+8. **Read a node's Josh quotes before changing what it says.** Before landing a rule that changes what an existing node says, I read that node's Josh quotes. If the change contradicts one, I bring it to Josh first. Corrects: a6a2794 (2026-12-09) wrote that flat UI pieces use their `.tmp.svg` as the texture, against Josh's 2026-11-29 quote in `project_temporary_art` that SVG exports to PNG, and Josh reversed it hours later with "we dont use svgs in game".
 
 ## The surfaces
 
