@@ -71,7 +71,7 @@ For multi-file refactors, run the full test suite before the first edit to get a
 
 ## Tests
 
-Run `./.ci/run_gut.sh` until green before push. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
+Run `./.ci/run_gut.sh` until green before push. Run it with `run_in_background: true`, along with any command chained with it (a headless capture, an import), and read its completion notification. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
 
 If the ticket is paired with a `test-author` or `integration-scenario-author` dispatch, the failing tests should already be in the worktree's inbox file. Make them pass without weakening them.
 
