@@ -50,19 +50,19 @@ Its branches and leaves:
    meets its issue's AC. A bug found later that means the PR cannot meet its AC is
    unfinished work that folds into the same PR.
 
-5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body highlights findings with reviewer attribution. Keep it under 400 chars.
+5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, under 400 chars, and it never names reviewers, agents or the swarm.
 
 6. **Push and move on.** CI runs itself. Act only on failure. The decision is Josh's: he
    merges if he agrees. No auto-merge.
 
 ## Bot-review body shape
 
-Short, attributed, under 400 chars. The verdict on its own line. No aggregated synthesis
-paragraph. Shape:
+Short, impersonal, under 400 chars, with the verdict on its own line. I write what the review
+found and how each finding resolved, and the reviewer attribution stays in my report to Josh.
+Shape:
 
 ```
-**code-quality:** clean.
-**signals-lifecycle:** clean.
+Reviewed the arc cap and its tests: one off-by-one in the tier bound, fixed. Clean otherwise.
 
 Verdict: **approve**.
 ```
