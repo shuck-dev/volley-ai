@@ -36,7 +36,7 @@ the guard does not recognise, always allows.
 - **code-style-skill-gate.sh** (`PostToolUse` / `Skill`, `Read`,
   `PreToolUse` / `Edit|Write`): loading the `code-style` skill, or a Read of
   its `SKILL.md`, stamps the time, and an Edit or Write of a `.gd` or `.tscn`
-  file is denied unless that stamp is under 15 minutes old. The Read stamps
+  file is denied unless that stamp is under an hour old. The Read stamps
   because a subagent has no Skill tool and reads skills by path. Each stamp is
   keyed on `session_id` and `agent_id`, so every subagent loads the skill
   itself. Hooks fire on subagent tool calls: the usage log records them with

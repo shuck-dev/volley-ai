@@ -43,7 +43,7 @@ case "$path" in
   *) allow ;;
 esac
 
-if [ -n "$(find "$stamp" -mmin -15 2>/dev/null)" ]; then
+if [ -n "$(find "$stamp" -mmin -60 2>/dev/null)" ]; then
   allow
 fi
 
@@ -51,6 +51,6 @@ jq -n '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: "Writing a .gd or .tscn file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last 15 minutes."
+    permissionDecisionReason: "Writing a .gd or .tscn file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last hour."
   }
 }'
