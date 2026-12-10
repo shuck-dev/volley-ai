@@ -32,6 +32,7 @@ The runtime copies are **not** the source of truth. Edits go here first, then sy
 - `plugins/` -- opencode plugins (tool hooks, event hooks, guards).
 - `commands/` -- OpenCode slash commands; Claude Code reaches the same skills as `/<skill>` directly.
 - `scripts/` -- operational scripts (memory linting, etc.).
+- `references/` -- generated reference data, such as the 2D shader catalogue that `scripts/shaders/godot_shaders.py refresh` writes.
 - `scratchpads/` -- minion reports by type (`audits/`, `plans/`, `research/`, `sleep/`), gitignored and uncommitted.
 
 ## Plugins

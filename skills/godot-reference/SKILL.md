@@ -16,6 +16,7 @@ Volley runs Godot **4.7.2-stable** (build `ed1daf0bf`). Two read-only checkouts 
 - **What the engine actually does** when the docs are silent or a behaviour surprises: the C++ under `godot/scene/` (`scene/2d`, `scene/gui`, `scene/main/viewport.cpp`, `scene/main/canvas_item.cpp`, `scene/main/canvas_layer.cpp`), `godot/servers/` (physics and rendering servers), and `godot/modules/gdscript/` for the language.
 - **How something is meant to be used** (tutorials, coordinate systems, physics, UI, input): `godot-docs/tutorials/` (for example `tutorials/2d/`, `tutorials/physics/`, `tutorials/ui/`, `tutorials/inputs/`) and `godot-docs/engine_details/architecture/`.
 - **Context7** (`/websites/godotengine_en_stable`) is the fallback for anything beyond the two checkouts. It tracks the stable docs rather than 4.7 exactly.
+- **2D shaders to learn from:** `volley-ai/references/godot-shaders-2d.jsonl`, a catalogue of godotshaders.com's `canvas_item` shaders, searched and rebuilt with `python3 -I volley-ai/scripts/shaders/godot_shaders.py query <words>` or `refresh`. Each is a reference for a shader we write ourselves, and its `reuse` field says whether lines may carry over. The `reference_godot_shaders_2d` memory node has the licence rule.
 
 ## How to use it
 
