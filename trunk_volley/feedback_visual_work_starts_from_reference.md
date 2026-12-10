@@ -1,6 +1,6 @@
 ---
 name: feedback_visual_work_starts_from_reference
-description: "Visual work (art, VFX, animation, UI look) starts from a reference: real footage, a game that does it well, or a VFX breakdown, gathered and agreed with Josh before I build. I build to the reference, not to my description-level idea of the thing, and I judge motion from a frame strip across the effect, not a single still. FIRES when a unit needs anything the player sees, before the first shape, particle or keyframe."
+description: "Visual work (art, VFX, animation, UI look) starts from a reference: real footage, a game that does it well, or a VFX breakdown, gathered and agreed with Josh before I build. I build to the reference, not to my description-level idea of the thing, and I judge motion from a frame strip across the effect, not a single still. Frame captures and contact sheets are for checking my own work. Josh judges visual and motion work by playing the game himself. When a variant is ready, I tell him what to switch on and what to try in the game. I make no GIFs for him. FIRES when a unit needs anything the player sees, before the first shape, particle or keyframe, and when a visual variant is ready to hand over."
 metadata:
   parent: trunk_volley
   node_type: memory
@@ -12,6 +12,10 @@ Visual work starts from a reference. Before I build art, VFX, animation or a UI 
 I build to the reference, not to my description-level idea of the thing. I compare my result against the reference side by side, feature by feature: shape, count, spread, colour over life, timing.
 
 I judge motion from a frame strip. A still catches one instant of an effect that lives across many frames. So I capture a strip of frames across the effect's whole life and read it against the reference's motion.
+
+Frame captures and contact sheets are for me. I use them to check my own work before I hand it over. Josh judges visual and motion work by playing the game himself. I don't make GIFs for him. When a variant is ready, I tell him what to switch on (a dev menu toggle, say) and what to try in the game ([[feedback_playtesting_is_joshs]]).
+
+2026-12-10, while I tuned the knob's spark and lighting on #1493, I kept building GIFs and side-by-side comparison GIFs for Josh from the capture tool's frames. Josh: "you dont need to make gifs for me i can play the game".
 
 **Why:** my sense of visual phenomena is descriptive, not seen. Unreferenced, I default to symbols: the icon of a spark rather than what sparks do. My confidence in a picture I composed from words is coherence, not accuracy ([[feedback_self_judgment_is_coherence_not_accuracy]]). The reference is the external source I check against.
 
