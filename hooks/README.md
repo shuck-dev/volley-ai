@@ -66,7 +66,11 @@ the guard does not recognise, always allows.
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
-  rather than the loose `/linear/i` regex the OpenCode plugin needed.
+  rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
+  runs on `PostToolUse` / `mcp__linear__save_issue`: after a body edit
+  (`description` or `patch`), it measures the saved description in the response
+  and blocks with a cut-it-back instruction when it exceeds 600, since a patch
+  carries no full body to pre-check. Tests: `hooks/tests/caps.test.sh`.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as

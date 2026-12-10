@@ -10,6 +10,11 @@
 //
 // MCP tool names are matched loosely (/linear/ + save_issue/save_comment) since
 // the exact namespaced name depends on the configured server id.
+//
+// After a save_issue that edits the body (description or patch), the saved
+// description is measured too: a patch carries no full body for the pre-check.
+// The edit has already landed, so the warning is prepended to the result and
+// tells the agent to cut the body back now.
 
 import { Plugin } from "@opencode/plugin"
 
@@ -17,6 +22,36 @@ const ISSUE_CAP = 600
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
+
+// The saved issue's description from a save_issue result: the first `description`
+// string in document order, on the result object or inside JSON text content.
+export function savedIssueBody(result) {
+  const find = (value) => {
+    if (typeof value === "string") {
+      try {
+        return find(JSON.parse(value))
+      } catch {
+        return null
+      }
+    }
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = find(item)
+        if (found !== null) return found
+      }
+      return null
+    }
+    if (value && typeof value === "object") {
+      if (typeof value.description === "string") return value.description
+      for (const item of Object.values(value)) {
+        const found = find(item)
+        if (found !== null) return found
+      }
+    }
+    return null
+  }
+  return find(result)
+}
 
 export default Plugin.define({
   id: "caps",
@@ -81,6 +116,24 @@ export default Plugin.define({
           }
         }
       }
+    })
+
+    await ctx.tool.hook("execute.after", (event) => {
+      try {
+        if (!/linear/i.test(event.tool) || !/save_issue/i.test(event.tool)) return
+        if (event.status !== "completed") return
+        const args = event.input ?? {}
+        if (args.description == null && args.patch == null) return
+        const result = event.result
+        const body = savedIssueBody(result)
+        if (typeof body !== "string" || body.length <= ISSUE_CAP) return
+        const warning =
+          `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
+          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. ` +
+          `Never route the overflow into a comment or a second ticket.]\n`
+        const content = typeof result?.content === "string" ? result.content : ""
+        event.result = { ...result, content: warning + content }
+      } catch {}
     })
   },
 })

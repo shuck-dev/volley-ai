@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 # Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
 # State-only saves (field absent) pass.
+#
+# PostToolUse on save_issue re-checks the saved description, since an edit sent as
+# `patch` carries no full body for the pre-check to measure. The edit has already
+# landed by then, so the hook blocks with an instruction to cut the body back.
 
 set -uo pipefail
 
@@ -11,6 +15,33 @@ INLINE_CAP=300
 
 input="$(cat)"
 tool_name="$(jq -r '.tool_name // empty' <<<"$input")"
+event_name="$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")"
+
+if [ "$event_name" = "PostToolUse" ]; then
+  [ "$tool_name" = "mcp__linear__save_issue" ] || { echo '{}'; exit 0; }
+  # Only a body edit (description or patch) is measured; a state-only save passes.
+  jq -e '.tool_input | (.description // .patch) != null' <<<"$input" >/dev/null 2>&1 || { echo '{}'; exit 0; }
+  # The saved issue's description: on an object in the response, or inside a JSON
+  # text block. The first match in document order is the issue's own.
+  saved="$(jq -r '
+    .tool_response as $r
+    | first(
+        ($r | .. | objects | .description? | strings),
+        ($r | .. | strings | (try fromjson catch empty) | .. | objects | .description? | strings)
+      ) // empty
+  ' <<<"$input" 2>/dev/null || true)"
+  len=${#saved}
+  if [ -n "$saved" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
+    jq -n --arg reason "The saved issue body is now ${len} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second ticket." '{
+      decision: "block",
+      reason: $reason,
+      hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: $reason }
+    }'
+    exit 0
+  fi
+  echo '{}'
+  exit 0
+fi
 
 allow() { echo '{}'; exit 0; }
 deny() {

@@ -18,6 +18,9 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.
 - **caps.js** — the four output-length caps: Linear issue body (600), Linear
   comment (300), synthesis verdict body (300), reviewer inline comment (300).
+  After a save_issue body edit (`description` or `patch`), it measures the saved
+  description and prepends a cut-it-back warning when it exceeds 600. Tests:
+  `plugins/tests/caps.test.js`.
 
 - **battle-check.js**: re-prompts once at `session.idle` when a PR opened this
   session (any title type) has no reviewer dispatched; a piped create falls back to
