@@ -1,6 +1,6 @@
 ---
 name: reference_layout_capture_tool
-description: "The layout capture tool, `scripts/dev/capture/capture.sh` in the volley repo (dev-only, from PR #1472), screenshots UI scenarios on Xvfb with a throwaway XDG_DATA_HOME and writes layout.json measurements in 1920x1080 canvas units. I run it without a per-run go from Josh, and before showing him any UI layout I capture it and measure alignment with `--query`. Scenario and crop names live in the tool's README."
+description: "The layout capture tool, `scripts/dev/capture/capture.sh` in the volley repo (dev-only, from PR #1472), screenshots UI scenarios on Xvfb with a throwaway XDG_DATA_HOME and writes layout.json measurements in 1920x1080 canvas units. I run it without a per-run go from Josh, and before showing him any UI layout I capture it and measure alignment with `--query`. A PR's captures go to `--out build/layout-capture/<branch>` in the volley tree, where `watch-merge.sh` deletes them on merge. Scenario and crop names live in the tool's README."
 metadata:
   parent: feedback_verifying_work
   node_type: memory
@@ -12,6 +12,7 @@ When I need to see or measure UI, I run `scripts/dev/capture/capture.sh` in the 
     scripts/dev/capture/capture.sh [--out DIR] [--scenarios a,b] [--size WxH]... [--overlay] [--query SELECTOR]... [--compare GIT_REF]
 
 - One process runs per scenario and size. Output lands under `build/layout-capture` unless `--out` names a directory.
+- A PR's captures go to `--out build/layout-capture/<branch>`, which I run from the root of the volley tree I work in. `--out` resolves against the working directory. The branch name keeps its slash, so `feature/1419-feeder-dial` captures land in `build/layout-capture/feature/1419-feeder-dial`. When the PR merges, `scripts/pr/watch-merge.sh` in volley-ai deletes that folder in the main tree and the PR's worktree. Captures therefore stay in the volley tree, where the post-merge cleanup finds them, rather than the session scratchpad. `build/` is gitignored in volley. Josh, 2026-12-10, on my screenshots: "do you auto clean your images?" then "should go into post merge clean hook".
 - Each run writes `full.png`, crops of named nodes, and `layout.json`.
 - `layout.json` carries each node's rect and content rect. Per direct child, it adds the gaps to the content rect and a Label's glyph top and baseline. Every measurement is in 1920x1080 canvas units at any window size.
 - `--query SELECTOR` matches a node name, a path relative to the venue, or a glob over either. I measure alignment with it rather than eyeballing a screenshot.
