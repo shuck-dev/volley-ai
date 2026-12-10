@@ -1,6 +1,6 @@
 ---
 name: project_godot_engine_patterns
-description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, Resource clustering, reading autoloads directly, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
+description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, the stale editor filesystem cache, Resource clustering, reading autoloads directly, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
 metadata:
   node_type: memory
   type: project
@@ -12,10 +12,10 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 
 - [[project_godot_interface_via_effect_pattern]]: Volley's interface-contract idiom uses the effect system's `assert(false, "must override")` base-method pattern.
 - [[feedback_no_node2d_scale]]: I resize the real bounds for layout and collision; Node2D scale is for rendering transforms.
-- [[feedback_godot_fold_needs_reimport]]: work merged in from another worktree needs `godot --headless --import` before GUT means anything.
+- [[feedback_godot_fold_needs_reimport]]: work merged in from another worktree needs `godot --headless --import` before GUT means anything. A save that drops `uid=` means a stale editor filesystem cache, which I rebuild with the editor closed. A hand-written import file waits on an import.
 - Clustered `@export` tunables follow volley's `BEST_PRACTICES.md`: `@export_group` for values one node owns, a `Resource` with a `.tres` when they are shared, swapped as a set or saved.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
 - [[reference_godot_uid_alphabet]]: a hand-written UID uses `a`-`y` and `0`-`8` and fits a signed 64-bit int; I encode a random 62-bit int.
-- [[feedback_editor_resaves_over_switched_branch]]: I sort each editor write. A stale save from another branch I restore. A normalisation of the current file I commit in its own editor re-save PR. A silent save over my edit I trace to two editor settings and answer with Reload from disk.
+- [[feedback_editor_resaves_over_switched_branch]]: I sort each editor write. A stale save from another branch I restore. A normalisation of the current file I commit in its own editor re-save PR. A silent save over my edit I trace to two editor settings and answer with Reload from disk. Focus rescans and imports, and saves nothing.
 - [[project_pixel_art_ui_draws_whole_screen_pixels]]: small pixel-art UI rounds each art pixel up to whole device pixels from the viewport's final transform, and redraws on resize.
