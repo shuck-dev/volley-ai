@@ -1,6 +1,6 @@
 ---
 name: project_godot_engine_patterns
-description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, the stale editor filesystem cache, Resource clustering, asserts on setup() arguments with exports left to the scene wiring test, reading autoloads directly, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
+description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, the stale editor filesystem cache, Resource clustering, asserts on setup() arguments with exports left to the scene wiring test, reading autoloads directly, the 2D shader catalogue and its reuse rule, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
 metadata:
   node_type: memory
   type: project
@@ -17,6 +17,7 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 - Every `@export` is a scene wire, and `tests/integration/test_scene_wiring.gd` checks each one, per volley's `BEST_PRACTICES.md` (No singleton groups). I put `assert` on `setup()` arguments, which nothing else checks, and leave exports to the test. Source: the 2026-12-10 docs change, after an export assert in #1485's tests.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
+- [[reference_godot_shaders_2d]]: I find 2D shaders on godotshaders.com through `scripts/shaders/godot_shaders.py` and its catalogue, and write our own to Volley's conventions. `reuse=code` (CC0, MIT) lets lines carry over; `reuse=idea` takes the technique only.
 - [[reference_godot_uid_alphabet]]: a hand-written UID uses `a`-`y` and `0`-`8` and fits a signed 64-bit int; I encode a random 62-bit int.
 - [[feedback_editor_resaves_over_switched_branch]]: I sort each editor write. A stale save from another branch I restore. A normalisation of the current file I commit in its own editor re-save PR. A silent save over my edit I trace to two editor settings and answer with Reload from disk. Focus rescans and imports, and saves nothing.
 - [[project_pixel_art_ui_draws_whole_screen_pixels]]: small pixel-art UI rounds each art pixel up to whole device pixels from the viewport's final transform, and redraws on resize.
