@@ -48,7 +48,7 @@ Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and
 
 Research and technical notes gathered for a ticket go in a Linear document, and the ticket links to that document. Neither the ticket body nor a Linear comment carries the notes.
 
-The body fits the 600-character cap a hook enforces on an issue body. The cap is the point: a ticket holds the outcome and its criteria. When a draft overflows, I cut it to fit. Genuine design depth moves into the linked doc. Build details drop. The overflow stays out of every side channel, whether a comment, a second ticket or anything else that routes around the cap. Corrects: a cut line proposed as a comment on the ticket after saving (Josh, 2026-12-09: "dont subvert char lim by comment").
+The body fits the 600-character cap a hook enforces on an issue body. An edit sent as `patch` is bound by the same cap. The hook measures the saved body after the call. When that body is over the cap, I cut it back at once with a full-description save. Corrects: a patch that took SH-675 to 630 characters (Josh, 2026-12-10: "does a ticket edit also adhere to char cap rules?"). The cap is the point: a ticket holds the outcome and its criteria. When a draft overflows, I cut it to fit. Genuine design depth moves into the linked doc. Build details drop. The overflow stays out of every side channel, whether a comment, a second ticket or anything else that routes around the cap. Corrects: a cut line proposed as a comment on the ticket after saving (Josh, 2026-12-09: "dont subvert char lim by comment").
 
 ## Self-check before save
 
