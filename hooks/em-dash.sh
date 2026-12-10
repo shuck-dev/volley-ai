@@ -65,14 +65,50 @@ strip_shell_dashes() {
     -e 's/(^|[[:space:]])-[[:space:]]*(<|\||$)/\1\2/g'
 }
 
+# A heredoc fed to an interpreter (python3 - <<EOF) or redirected into a code file
+# (cat > tool.gd <<EOF) carries code, so its body leaves the prose checks.
+# A shell heredoc (bash <<EOF) can hold a commit, so its body stays.
+# A line opening two heredocs keeps both bodies.
+CODE_INTERPRETER='^(python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[[:alnum:]._-]*)$'
+CODE_TARGET='>>?[[:space:]]*[^[:space:]]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)([[:space:]);]|$)'
+HEREDOC_OPEN="(^|[^<])<<-?[[:space:]]*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?"
+strip_code_heredocs() {
+  local line delimiter="" segment first
+  while IFS= read -r line || [ -n "$line" ]; do
+    if [ -n "$delimiter" ]; then
+      if [[ "$line" =~ ^[[:space:]]*"$delimiter"[[:space:]]*$ ]]; then
+        delimiter=""
+        printf '%s\n' "$line"
+      fi
+      continue
+    fi
+    printf '%s\n' "$line"
+    [[ "$line" =~ $HEREDOC_OPEN ]] || continue
+    local name="${BASH_REMATCH[2]}"
+    [ "$(grep -oE '(^|[^<])<<[^<]' <<<"$line" | wc -l)" -eq 1 ] || continue
+    segment="${line%%<<*}"
+    segment="${segment##*[;&|(\{]}"
+    read -r first _ <<<"$segment"
+    while [[ "$first" == *=* ]]; do
+      segment="${segment#*"$first"}"
+      read -r first _ <<<"$segment"
+    done
+    if [[ "${first##*/}" =~ $CODE_INTERPRETER ]] || [[ "$line" =~ $CODE_TARGET ]]; then
+      delimiter="$name"
+    fi
+  done
+}
+
 case "$tool_name" in
   Bash)
     cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
     [ -n "$cmd" ] || allow
     # Other redirects and heredocs only get the em-dash check.
     # Their hyphens are flags, stdin markers (python3 -), or arithmetic.
-    if echo "$cmd" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
-      check_scan "$(printf '%s' "$cmd" | strip_shell_dashes)"
+    prose="$(printf '%s' "$cmd" | strip_code_heredocs)"
+    if echo "$prose" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
+      check_scan "$cmd" 1
+      check_scan "$(printf '%s' "$prose" | strip_shell_dashes)"
     elif echo "$cmd" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then
       check_scan "$cmd" 1
     fi

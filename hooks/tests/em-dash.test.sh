@@ -54,6 +54,40 @@ expect deny "spaced hyphen inside a blockquoted bullet" "$(write_call notes.md '
 expect deny "spaced hyphen after a quote mark mid-line" "$(write_call notes.md 'the wall > - it floats')"
 expect deny "spaced hyphen in an escaped blockquoted bullet" "$(bash_call "git commit -m '> - the wall - it floats'")"
 
+dial_edit="python3 - <<'EOF'
+from pathlib import Path
+p = Path('scripts/feeder/feeder_dial.gd')
+p.write_text(p.read_text().replace('old', 'return float(value - 1) / float(maxi(highest - 1, 1))'))
+EOF"
+expect allow "arithmetic in a python heredoc editing gdscript" "$(bash_call "$dial_edit")"
+expect allow "arithmetic in a python heredoc before a commit" "$(bash_call "$dial_edit
+git add scripts/feeder/feeder_dial.gd && git commit -s -m 'feat: scale the dial'")"
+expect allow "arithmetic in a heredoc written to a code file before a commit" "$(bash_call "cat > tool.gd <<'EOF'
+var span = maxi(items.size() - 1, 0)
+EOF
+git commit -m 'add the tool'")"
+expect allow "arithmetic in a node heredoc before a PR" "$(bash_call "node <<'EOF'
+const n = Math.max(a.length - 1, 0)
+EOF
+gh pr create --title 'feat: count' --body 'adds the count'")"
+expect deny "em dash in a python heredoc before a commit" "$(bash_call "python3 - <<'EOF'
+x = 'a ${em} b'
+EOF
+git commit -m 'tidy'")"
+expect deny "spaced hyphen in a commit after a python heredoc" "$(bash_call "$dial_edit
+git commit -m 'fix the bar - it was wrong'")"
+expect deny "spaced hyphen in a commit message heredoc" "$(bash_call "git commit -s -m \"\$(cat <<'EOF'
+fix: the bar - it was wrong
+EOF
+)\"")"
+expect deny "spaced hyphen in a heredoc written to markdown" "$(bash_call "cat > notes.md <<'EOF'
+the wall - it floats
+EOF")"
+expect deny "spaced hyphen in a commit inside a shell heredoc" "$(bash_call "bash <<'EOF'
+git commit -m 'fix the bar - it was wrong'
+EOF")"
+expect deny "spaced hyphen in a double-quoted commit message" "$(bash_call 'git commit -m "fix the bar - it was wrong"')"
+expect deny "spaced hyphen in a PR body" "$(bash_call 'gh pr create --title "feat: bar" --body "a - b"')"
 expect deny "spaced hyphen in a commit message" "$(bash_call "git commit -m 'fix the wall - it floats'")"
 expect deny "spaced hyphen in a PR title" "$(bash_call "gh pr create --title 'Garden - painted' --body x")"
 expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b' > notes.md")"

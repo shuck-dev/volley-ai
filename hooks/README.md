@@ -65,7 +65,11 @@ the guard does not recognise, always allows.
   redirect/heredoc into a text file), since a bash command otherwise
   legitimately contains a dash as a search pattern. Even then, a lone dash that
   is shell syntax (a stdin argument after a flag, or one feeding a heredoc,
-  redirect or pipe) is ignored. A bullet inside a blockquote is a list marker and
+  redirect or pipe) is ignored. A heredoc body fed to an interpreter
+  (`python3 - <<EOF`, `node`, `awk`) or redirected into a code file is code:
+  only the em-dash check reads it, and a commit or PR later in the same
+  command is still scanned. A shell heredoc (`bash <<EOF`) stays prose, since
+  it can hold a commit. A bullet inside a blockquote is a list marker and
   passes; prose hyphens in the same line still count. In Edit and Write, inline code spans and fenced
   blocks are code, so only the em-dash check reads them. Edit scans only
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
