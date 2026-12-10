@@ -1,6 +1,6 @@
 ---
 name: project_godot_engine_patterns
-description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, the stale editor filesystem cache, Resource clustering, reading autoloads directly, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
+description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Descend here for engine-specific patterns: the effect system for interface-contract patterns, resizing bounds for layout, fold reimport, the stale editor filesystem cache, Resource clustering, asserts on setup() arguments with exports left to the scene wiring test, reading autoloads directly, the UID alphabet, editor writes sorted into stale saves and normalisations. Distinct from godotiq tooling and from gameplay/canon."
 metadata:
   node_type: memory
   type: project
@@ -14,6 +14,7 @@ Working correctly within the Godot engine and GDScript: the patterns and idioms 
 - [[feedback_no_node2d_scale]]: I resize the real bounds for layout and collision; Node2D scale is for rendering transforms.
 - [[feedback_godot_fold_needs_reimport]]: work merged in from another worktree needs `godot --headless --import` before GUT means anything. A save that drops `uid=` means a stale editor filesystem cache, which I rebuild with the editor closed. A hand-written import file waits on an import.
 - Clustered `@export` tunables follow volley's `BEST_PRACTICES.md`: `@export_group` for values one node owns, a `Resource` with a `.tres` when they are shared, swapped as a set or saved.
+- Every `@export` is a scene wire, and `tests/integration/test_scene_wiring.gd` checks each one, per volley's `BEST_PRACTICES.md` (No singleton groups). I put `assert` on `setup()` arguments, which nothing else checks, and leave exports to the test. Source: the 2026-12-10 docs change, after an export assert in #1485's tests.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - [[reference_godot_engine_source]]: the 4.7.2 engine source at ~/gamedev/godot, pinned to the build; ground engine claims in it.
 - [[reference_godot_uid_alphabet]]: a hand-written UID uses `a`-`y` and `0`-`8` and fits a signed 64-bit int; I encode a random 62-bit int.

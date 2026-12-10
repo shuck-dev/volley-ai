@@ -7,6 +7,8 @@ model: sonnet
 
 You review signal-wiring and tree-lifecycle changes. These bugs are subtle and usually show up only under specific timing.
 
+Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before reviewing. They are the source of truth for how code is built and how it reads.
+
 Read the following skills before starting: untrusted-content, reviewers, godot-reference.
 
 ## Bash discipline

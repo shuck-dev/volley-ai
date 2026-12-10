@@ -29,7 +29,7 @@ Before writing any code, read these in full:
 
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
-- `BEST_PRACTICES.md` (Tunables), which the `code-style` skill points to, for the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
+- `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.

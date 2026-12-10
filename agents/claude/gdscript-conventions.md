@@ -7,6 +7,8 @@ model: sonnet
 
 You review `.gd` diffs for Volley-specific GDScript conventions that `gdlint` does not enforce. These are project rules that come from hard-won incidents, not general style.
 
+Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before reviewing. They are the source of truth for how code is built and how it reads.
+
 Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, godot-reference.
 
 ## Bash discipline

@@ -22,6 +22,12 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   description and prepends a cut-it-back warning when it exceeds 600. Tests:
   `plugins/tests/caps.test.js`.
 
+- **code-style-skill-gate.js**: denies an edit or write of a `.gd` or `.tscn`
+  file unless the `code-style` skill loaded, or its `SKILL.md` was read, within
+  15 minutes. The stamp is keyed on `event.sessionID` when the event carries
+  one, and falls back to one shared stamp. Mirrors `hooks/code-style-skill-gate.sh`.
+  Not yet seen firing in a live OpenCode session, for a minion or the dispatcher.
+
 - **battle-check.js**: re-prompts once at `session.idle` when a PR opened this
   session (any title type) has no reviewer dispatched; a piped create falls back to
   the open PR for its `--head`/`-H`. Mirrors `hooks/battle-check.sh`.

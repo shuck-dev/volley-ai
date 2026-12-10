@@ -33,6 +33,17 @@ the guard does not recognise, always allows.
   title or body, is denied unless that stamp is under 15 minutes old. Label,
   reviewer and ready-state edits pass. Registered in the volley repo's
   `.claude/settings.json`. Tests: `hooks/tests/pr-skill-gate.test.sh`.
+- **code-style-skill-gate.sh** (`PostToolUse` / `Skill`, `Read`,
+  `PreToolUse` / `Edit|Write`): loading the `code-style` skill, or a Read of
+  its `SKILL.md`, stamps the time, and an Edit or Write of a `.gd` or `.tscn`
+  file is denied unless that stamp is under 15 minutes old. The Read stamps
+  because a subagent has no Skill tool and reads skills by path. Each stamp is
+  keyed on `session_id` and `agent_id`, so every subagent loads the skill
+  itself. Hooks fire on subagent tool calls: the usage log records them with
+  `agent_id`, and the `pr-skill-gate` stopped two subagents on 2026-12-06. A
+  `.gd` written through Bash passes ungated. Registered in the volley repo's
+  `.claude/settings.json`. OpenCode mirror: `plugins/code-style-skill-gate.js`.
+  Tests: `hooks/tests/code-style-skill-gate.test.sh`.
 - **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A create piped through `| tail` leaves no URL, so the number falls
