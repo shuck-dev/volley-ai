@@ -13,6 +13,6 @@ metadata:
 
 **The pixel-grid example is `scripts/hud/segment_display.gd`** in the volley repo, the volley count's seven-segment digits. `pixels_per_glyph_pixel()` takes the ceil of the screen scale, so the glyphs never shrink. A small tolerance keeps float noise on an exact scale from adding an extra pixel. The display reads its scale from `get_viewport().get_final_transform()`, rounds its corner with `.round()`, and redraws on `size_changed`.
 
-**The antialiased example is the feeder's dial inset**, `scripts/components/dial_inset.gd`. It draws its face with `draw_circle` and its rim with `draw_arc`, both antialiased, at whatever sub-pixel position the layout gives it.
+**The antialiased example is the feeder's dial inset**, `scripts/components/dial_inset.gd`. It draws its face with `draw_circle` and its rim with `draw_arc`, both antialiased.
 
 **Why:** Josh decided the whole-pixel drawing on 2026-12-09, when the scoreboard's seven-segment digits (PR #1471) set the pattern. On 2026-12-10 he scoped it to pixel-grid sources and left everything else to antialias.
