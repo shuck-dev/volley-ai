@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # Wait until a PR is merged or closed, or leaves the merge queue unmerged.
-# On merge: fetch, fast-forward a clean main tree, remove the PR's worktree, and
-# print the linked Linear issue's state. Read-only on GitHub; never forces,
-# never deletes a branch, never runs git in a dirty tree.
+# On merge: fetch, fast-forward a clean main tree, delete the merged branch's
+# layout captures (build/layout-capture/<branch>) in the main tree and the PR's
+# worktree, remove the PR's worktree, and print the linked Linear issue's state.
+# Read-only on GitHub; never forces, never deletes a branch, never runs git in a
+# dirty tree, never deletes anything outside build/layout-capture/<branch>.
 # Exits 0 on merged, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
 
 set -euo pipefail
@@ -48,6 +50,39 @@ linear_state() {
     <<<"$response"
 }
 
+# Delete <tree>/build/layout-capture/<branch>, the folder capture.sh writes a
+# PR's captures to. The folder's resolved path must be exactly the capture root
+# plus the branch name, so `..`, `.`, empty segments and symlinks never reach
+# outside it. Empty parent folders (feature/ of feature/1419-x) go too.
+remove_captures() {
+  local tree="$1" head_branch="$2"
+  local capture_root="$tree/build/layout-capture"
+  case "$head_branch" in
+    "" | /* | */ | *//* | . | .. | ./* | ../* | */. | */.. | */./* | */../*)
+      echo "captures: refused branch name '$head_branch' in $tree"
+      return 0
+      ;;
+  esac
+  if [ ! -d "$capture_root/$head_branch" ]; then
+    echo "captures: none for '$head_branch' in $tree"
+    return 0
+  fi
+  local expected_root real_root real_folder
+  expected_root="$(realpath -e "$tree")/build/layout-capture"
+  real_root="$(realpath -e "$capture_root")"
+  real_folder="$(realpath -e "$capture_root/$head_branch")"
+  if [ "$real_root" != "$expected_root" ] || [ "$real_folder" != "$real_root/$head_branch" ]; then
+    echo "captures: refused $capture_root/$head_branch, it resolves to $real_folder"
+    return 0
+  fi
+  rm -rf -- "$real_folder"
+  echo "captures: removed $real_folder"
+  local parent="${real_folder%/*}"
+  while [ "$parent" != "$real_root" ] && rmdir -- "$parent" 2>/dev/null; do
+    parent="${parent%/*}"
+  done
+}
+
 on_merged() {
   local head_branch="$1"
   echo "merged: PR #$pr_number"
@@ -62,6 +97,7 @@ on_merged() {
     git -C "$main_tree" merge --ff-only origin/main
     echo "main tree: fast-forwarded to $(git -C "$main_tree" rev-parse --short HEAD)"
   fi
+  remove_captures "$main_tree" "$head_branch"
 
   local worktree_path="" line
   while IFS= read -r line; do
@@ -72,6 +108,9 @@ on_merged() {
         ;;
     esac
   done < <(git -C "$main_tree" worktree list --porcelain)
+  if [ -n "$worktree_path" ]; then
+    remove_captures "$worktree_path" "$head_branch"
+  fi
   if [ -z "$worktree_path" ]; then
     echo "worktree: none for '$head_branch'"
   elif [ -n "$(git -C "$worktree_path" status --porcelain)" ]; then
