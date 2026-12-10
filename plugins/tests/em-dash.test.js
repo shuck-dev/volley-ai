@@ -15,6 +15,14 @@ function write(path, content) {
   return { tool: "write", input: { path, content } }
 }
 
+const DIAL_EDIT = [
+  `python3${DASH}<<'EOF'`,
+  "from pathlib import Path",
+  "p = Path('scripts/feeder/feeder_dial.gd')",
+  `p.write_text(p.read_text().replace('old', 'return float(value${DASH}1) / float(maxi(highest${DASH}1, 1))'))`,
+  "EOF",
+].join("\n")
+
 const CASES = [
   ["allow", "stdin dash after a flag feeding a heredoc", bash(`python3 -I${DASH}notes.md <<'EOF'\nx = 1\nEOF\ngit commit -m 'tidy the hook'`)],
   ["allow", "stdin dash after a flag before a commit", bash(`git diff | git apply -p1${DASH}&& git commit -m 'apply patch'`)],
@@ -33,6 +41,17 @@ const CASES = [
   ["deny", "spaced hyphen inside a blockquoted bullet", write("notes.md", `>${DASH}the wall${DASH}it floats`)],
   ["deny", "spaced hyphen after a quote mark mid-line", write("notes.md", `the wall >${DASH}it floats`)],
   ["deny", "spaced hyphen in an escaped blockquoted bullet", bash(`git commit -m '>${DASH}the wall${DASH}it floats'`)],
+  ["allow", "arithmetic in a python heredoc editing gdscript", bash(DIAL_EDIT)],
+  ["allow", "arithmetic in a python heredoc before a commit", bash(`${DIAL_EDIT}\ngit add scripts/feeder/feeder_dial.gd && git commit -s -m 'feat: scale the dial'`)],
+  ["allow", "arithmetic in a heredoc written to a code file before a commit", bash(`cat > tool.gd <<'EOF'\nvar span = maxi(items.size()${DASH}1, 0)\nEOF\ngit commit -m 'add the tool'`)],
+  ["allow", "arithmetic in a node heredoc before a PR", bash(`node <<'EOF'\nconst n = Math.max(a.length${DASH}1, 0)\nEOF\ngh pr create --title 'feat: count' --body 'adds the count'`)],
+  ["deny", "em dash in a python heredoc before a commit", bash(`python3${DASH}<<'EOF'\nx = 'a ${EM} b'\nEOF\ngit commit -m 'tidy'`)],
+  ["deny", "spaced hyphen in a commit after a python heredoc", bash(`${DIAL_EDIT}\ngit commit -m 'fix the bar${DASH}it was wrong'`)],
+  ["deny", "spaced hyphen in a commit message heredoc", bash(`git commit -s -m "$(cat <<'EOF'\nfix: the bar${DASH}it was wrong\nEOF\n)"`)],
+  ["deny", "spaced hyphen in a heredoc written to markdown", bash(`cat > notes.md <<'EOF'\nthe wall${DASH}it floats\nEOF`)],
+  ["deny", "spaced hyphen in a commit inside a shell heredoc", bash(`bash <<'EOF'\ngit commit -m 'fix the bar${DASH}it was wrong'\nEOF`)],
+  ["deny", "spaced hyphen in a double-quoted commit message", bash(`git commit -m "fix the bar${DASH}it was wrong"`)],
+  ["deny", "spaced hyphen in a PR body", bash(`gh pr create --title "feat: bar" --body "a${DASH}b"`)],
   ["deny", "spaced hyphen in a commit message", bash(`git commit -m 'fix the wall${DASH}it floats'`)],
   ["deny", "spaced hyphen in a PR title", bash(`gh pr create --title 'Garden${DASH}painted' --body x`)],
   ["deny", "spaced hyphen redirected into markdown", bash(`printf 'a${DASH}b' > notes.md`)],
