@@ -25,9 +25,12 @@ The substance, not a checklist to march:
   implies. Two units that share a file are caught here, cheaply, not after they
   collide.
 
-- **Name the art.** When a unit needs art that does not exist, I read
-  [[project_temporary_art]] before any `.tmp.svg` or `.tmp.png` is made, and
-  carry its @2x export and skip-import order into the unit or its brief.
+- **Name the art.** When a unit needs art, VFX, animation or a UI look, I
+  gather references and agree one with Josh before anything is built, and carry
+  it into the unit or its brief ([[feedback_visual_work_starts_from_reference]]).
+  When the art does not exist yet, I read [[project_temporary_art]] before any
+  `.tmp.svg` or `.tmp.png` is made, and carry its @2x export and skip-import
+  order into the brief too.
 
 - **Cap the scope.** For anything that could sprawl (an audit, a gate, a doc
   rewrite, a contract change), name where it ends. Broader work is a follow-up,
