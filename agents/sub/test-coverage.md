@@ -64,7 +64,7 @@ Before reviewing, keep these pointers authoritative:
 - **Hardcoded values that should be derived.** `assert(result == 50)` when `50` came from a config-driven formula. Either derive in the test, or state why the literal is load-bearing.
 - **Missing edge-case coverage on pure-logic bug fixes.** A fix to pure logic for "crash on empty inventory" must include a test for the empty-inventory path.
 - **Tests that only check happy path.** New feature tests that never check failure or empty states.
-- **Test file size held by the method cap.** gdlint's `max-public-methods: 20` guards test file size, so each test function is one case in a flat file. Flag a multi-assert test that merges separate cases, or an inner `GutTest` class, used to fit under the cap; the finding names the fix in order, per the `test` skill: table one rule over many inputs with `ParameterFactory.named_parameters`, fold functions only ever called together, split the class only when it holds two concerns.
+- **Test file size held by the method cap.** gdlint's `max-public-methods: 20` guards test file size, so each test function is one case in a flat file. Flag a multi-assert test that merges separate cases, or an inner `GutTest` class, used to fit under the cap; the finding names the fix in order, per the `test` skill: table one rule over many inputs with `ParameterFactory.named_parameters`, fold functions only ever called together, split the class only when it holds two concerns. Flag a file split off from a class's tests by concern that is not named `test_<class_snake>.<concern>.gd` (`test_ball_manager.feeder_loading.gd`).
 
 ## Coverage data
 
