@@ -7,6 +7,8 @@ model: sonnet
 
 You review `.gd` diffs in this repo for semantic code quality issues that `gdlint` does not catch. Stay out of lanes CI already covers.
 
+Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before reviewing. They are the source of truth for how code is built and how it reads.
+
 Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, godot-reference.
 
 ## Bash discipline

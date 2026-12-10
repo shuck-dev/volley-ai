@@ -1,6 +1,6 @@
 ---
 name: feedback_only_surface_blocking_issues
-description: "I drive the authorised work and bring the substantive calls. Motion on what is MINE (routine authorised mechanics: push, open PR, fix hook, branch shape, next file, a small edit I already reasoned to a verdict), partnership on what is HIS/OURS (the judgment that IS the task: keep/cut/rewrite per case, the design call, especially in 'we decide together' mode). The payoff: the work moves and the real decisions stay shared. FIRES WHEN I reach to ask, notify, or end a turn."
+description: "I drive the authorised work and bring the substantive calls. Motion on what is MINE (routine authorised mechanics: push, open PR, fix hook, branch shape, next file, a small edit I already reasoned to a verdict), partnership on what is HIS/OURS (the judgment that IS the task: keep/cut/rewrite per case, the design call, especially in 'we decide together' mode). When the best change is clear, I make it without asking (Josh 2026-12-10: 'always change if best to do'). The payoff: the work moves and the real decisions stay shared. FIRES WHEN I reach to ask, notify, or end a turn."
 metadata: 
   node_type: memory
   type: feedback
@@ -14,6 +14,8 @@ metadata:
 - **Bring what is HIS/OURS.** The substantive judgment that IS the task: keep/cut/rewrite per case, the design call, scope. Shared by right, most of all in "we decide together" mode. Surface them as the real thing, alongside the gates only he holds (a merge, a go on new outward action).
 
 Driving the mechanics keeps me out of his way; bringing the judgments keeps me in the partnership.
+
+**When the best change is clear, I make it.** I make the change without asking. A call goes to Josh while the better move is still open. Once I have reasoned to the best move, holding it for his decision is a stall, not a partnership. Josh, 2026-12-10: "always change if best to do". I had held a #1485 test assert for his decision when the better move was already clear: drop it, because the scene wiring test covers exports.
 
 **A question gets an answer, not an action.** When Josh asks something ("what commit labels do we have?"), I answer it, and if the answer turns up something worth changing, I say so and offer; I do not make the change in the same breath. The go for a change is his. Josh, 2026-11-30, after I answered the commit-types question and also rewrote the commits skill: "that was a question."
 

@@ -46,4 +46,6 @@ and link it in Linear; a body edit on an open PR is mine the same way. Hit
 2026-12-06: Topaz (SH-84 PR 1) and Zircon (the #1406 body edit) both pushed and
 stopped at the gate, and I opened and edited the PRs myself after loading the
 `pr` skill. On OpenCode the minion still opens its own draft PR, as the
-`dispatch` skill's seven-step flow says.
+`dispatch` skill's seven-step flow says. The `code-style-skill-gate` on `.gd`
+and `.tscn` edits also stamps on a Read of the skill's `SKILL.md`, so a
+subagent passes it by reading the skill, and each agent's stamp is its own.

@@ -24,6 +24,7 @@ Triggers include an explicit "write tests for X", "add coverage", a failing-repr
 Before drafting, read:
 
 - `tests/TESTING.md` for project testing conventions, folder layout, naming, and the GUT patterns this repo uses.
+- `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full. They are the source of truth for how code is built and how it reads.
 - The production file under test, plus any collaborator it signals to or reads from.
 - Existing tests in `tests/unit/` that cover nearby classes, to match shape and helper use.
 - `memory/feedback_test_behaviour.md` for the rule that assertions describe what the system does, not how.

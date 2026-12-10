@@ -18,6 +18,19 @@ ever disagree, the file wins and this skill needs fixing.
 
 This skill covers what those files do not, and reinforces the one rule agents break most.
 
+The `code-style-skill-gate` hook holds every Edit or Write of a `.gd` or `.tscn` file
+until this skill has loaded in the last 15 minutes. The dispatcher loads it with the
+Skill tool. A subagent stamps the gate by reading this file with Read. Each agent
+loads it for itself, so a dispatcher's load does not open the gate for a minion.
+
+## Assert setup arguments, not exports
+
+`tests/integration/test_scene_wiring.gd` checks every exported node or resource
+reference in each root scene and fails on a null one outside the `Optional` group.
+So an `@export` takes no `assert(node != null)`. Asserts belong on `setup()`
+arguments, which nothing else checks. `BEST_PRACTICES.md` (No singleton groups,
+Every export is a scene wire) is the source.
+
 ## Full words, no abbreviations
 
 Spell every word out, in identifiers and in prose. `paddle_velocity`, not `pdl_vel`;

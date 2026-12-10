@@ -24,6 +24,7 @@ Triggers include an explicit request to cover a flow end-to-end, a ticket that n
 Before drafting, read:
 
 - `tests/TESTING.md` for the repo's testing conventions and any integration-specific guidance.
+- `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full. They are the source of truth for how code is built and how it reads.
 - Every file already in `tests/integration/` to match shape, lifecycle discipline, fixture choice, and assertion style. Patterns established there are the house style for new scenarios.
 - The production entry points the scenario will drive and the subsystems it will cross, so the test mirrors a real call chain rather than a synthetic path.
 - `memory/feedback_test_behaviour.md` for the rule that assertions describe observable outcomes, not internal call sequences.

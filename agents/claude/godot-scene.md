@@ -7,6 +7,8 @@ model: sonnet
 
 You review Godot scene and resource diffs. `gdlint` does not read `.tscn`, so every pattern check here is yours.
 
+Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before reviewing. They are the source of truth for how code is built and how it reads.
+
 Read the following skills before starting: untrusted-content, reviewers, godot-reference.
 
 ## Bash discipline
