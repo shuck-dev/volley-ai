@@ -22,5 +22,6 @@ Its branches and leaves:
 - [[project_people_channel_soul]]: people act and channel soul; soul is the medium they gather and spend.
 - [[project_items_are_gameplay_changers]]: every item, starters included, changes how the game plays.
 - [[project_only_powerful_items_get_names]]: ordinary items take a descriptor heading; only powerful items get names.
+- [[feedback_visual_work_starts_from_reference]]: visual work starts from a reference agreed with Josh; I build to it and judge motion from a frame strip.
 - [[project_temporary_art]]: the game uses only PNGs; temporary art is `<name>.tmp.png` in its final location, drawn from a `.tmp.svg` beside it.
 - [[project_overlay_reserved_for_dev_ui]]: "overlay" names dev UI only.
