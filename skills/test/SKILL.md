@@ -40,7 +40,7 @@ gdlint's `max-public-methods: 20` is the guard on test file size. Each test func
 
 1. **Table one rule over many inputs.** One test with `use_parameters` over a `ParameterFactory.named_parameters` table, so rows read by column name (`p.time_to_contact`), each row carrying a one-line comment on what it proves.
 2. **Fold functions only ever called together** into one, and fold their tests with them.
-3. **Split the class only when it holds two concerns**, one test file per class.
+3. **Split the class only when it holds two concerns**, one test file per class. When I split a class's tests by concern, each split file is named `test_<class_snake>.<concern>.gd` (`test_ball_manager.feeder_loading.gd`). Everything before the dot is the class under test.
 
 `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example: folding three timing helpers and tabling their cases took it from 20 test functions to 5. The contributor-facing form is `tests/TESTING.md`; the why is `feedback_test_file_size_by_table_fold_split`.
 
