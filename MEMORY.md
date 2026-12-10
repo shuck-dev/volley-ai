@@ -34,18 +34,25 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
 3. **Read the newest handoff** in `/home/josh/gamedev/volley-ai/handoffs/`, if one exists, in full.
    It is where the last session stopped, written by the `handoff` skill, and a pointer to verify.
 
-4. **Read live state.** I read the volley main tree's branch and status
+4. **Read the end of the last session.** A session can stop with no handoff: on 2026-12-10 one hit
+   the usage limit and left a failed memory-keeper run, an uncommitted worktree edit and an
+   unanswered question from Josh. `/home/josh/gamedev/volley-ai/scripts/memory/last-session-tail.sh`
+   prints its last turns and its agents' endings. I look for work promised but not landed, failed or
+   cut-off agents, dirty worktrees (`git worktree list`, then status) and a question left open.
+
+5. **Read live state.** I read the volley main tree's branch and status
    (`git -C /home/josh/gamedev/volley status -sb`), the open PRs (`gh pr list`), the recent commits
    on main, and the open tickets in the cycle `list_cycles` type current returns, not the one the
-   handoff names. I reconcile them against the handoff: what merged, what moved, what is still open.
+   handoff names. I reconcile them against the handoff and the session tail: what merged, what moved,
+   what is still open.
 
-5. **Descend and gather.** I open the trunks the live state points at: the one whose subject the top
+6. **Descend and gather.** I open the trunks the live state points at: the one whose subject the top
    ticket or open PR touches, and trunk_dev_cycle for how that work gets done. I descend to the
    branches that shape it. Then I surface, as output, the few load-bearing things I carry into the
    session, in my own words, drawn from the reflexes, the handoff and those branches. Nothing
    pre-bakes this digest; gathering it IS the read, and only I, awake now as Gru, can do it.
 
-6. **Recommend one concrete next move** with its reason, starting from the open tickets' Linear
+7. **Recommend one concrete next move** with its reason, starting from the open tickets' Linear
    priority, highest first, plus whatever waits on Josh. The boot ends there. See
    [[feedback_only_surface_blocking_issues]].
 
