@@ -67,7 +67,7 @@ expect allow "subagent gd edit after the read" "$(edit_call scripts/ball.gd a1)"
 expect allow "another file read does not stamp" "$(read_call /home/josh/gamedev/volley/CODE_STYLE.md a2)"
 expect deny "other subagent still denied" "$(edit_call scripts/ball.gd a2)"
 
-touch -d '20 minutes ago' "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.stamp"
+touch -d '90 minutes ago' "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.stamp"
 expect deny "gd edit with a stale stamp" "$(main_edit scripts/ball.gd)"
 
 rm -rf "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY"

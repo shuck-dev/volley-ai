@@ -6,7 +6,7 @@ import { mkdirSync, statSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 
 const STAMP_DIRECTORY = join(process.env.XDG_RUNTIME_DIR || "/tmp", "volley-code-style-skill")
-const FRESH_MS = 15 * 60 * 1000
+const FRESH_MS = 60 * 60 * 1000
 
 function stampPath(event) {
   return join(STAMP_DIRECTORY, `${event.sessionID ?? "shared"}.stamp`)
@@ -50,7 +50,7 @@ export default Plugin.define({
       if (isFresh(stampPath(event))) return
 
       throw new Error(
-        'Writing a .gd or .tscn file: load the code-style skill first (skill "code-style", or read skills/code-style/SKILL.md), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier does not count; the skill must load within the last 15 minutes.'
+        'Writing a .gd or .tscn file: load the code-style skill first (skill "code-style", or read skills/code-style/SKILL.md), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier does not count; the skill must load within the last hour.'
       )
     })
   },
