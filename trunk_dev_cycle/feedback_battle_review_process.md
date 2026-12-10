@@ -33,10 +33,13 @@ Its branches and leaves:
    diff's lanes. Each reviewer reports findings to me (the dispatcher report), not to the PR.
    A direct "battle X" from Josh is the trigger.
 
-2. **Surface findings, then fix them myself.** Every reviewer reports their findings
-   through the dispatcher-report channel. I read each report and surface every finding --
-   `issue:`, `suggestion:`, `nitpick:`, and `question:` -- to the user with reviewer
-   attribution. The user decides which to address. I write the chosen fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
+2. **Resolve every finding myself, then report the record.** Every reviewer reports their
+   findings through the dispatcher-report channel. I read each report and resolve every
+   finding -- `issue:`, `suggestion:`, `nitpick:`, and `question:` -- without pausing the loop
+   ([[feedback_battle_every_pr_autonomously]]). I fix the real ones and decline the wrong ones
+   with a reason. A design call is the one finding I bring to Josh in chat
+   ([[feedback_raise_design_calls_in_chat]]). My report to Josh lists every finding with its
+   reviewer attribution, as a record of how each resolved. I write the fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
    ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
    can be reverted ([[feedback_josh_owns_commits]]).
 
