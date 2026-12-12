@@ -3,7 +3,8 @@
 # Event-driven: a check suite completing wakes the loop, which re-reads the checks.
 # Read-only on GitHub. Exits 1 if any check failed, 8 if WATCH_TIMEOUT ran out.
 # Stops on its own, exit 0 with one line and no check summary, once the PR is merged or
-# closed or its head is no longer SHA: "superseded:", "merged:" or "closed:".
+# closed, its head is no longer SHA, or it conflicts with its base: "merged:", "closed:",
+# "superseded:" or "conflicting:". A mergeable state of UNKNOWN is GitHub still computing, so the wait goes on.
 
 set -euo pipefail
 
@@ -31,16 +32,16 @@ short_sha() {
   echo "${1:0:7}"
 }
 
-# Prints "STATE HEAD_SHA" for the PR, e.g. "OPEN 0123abc...".
+# Prints "STATE HEAD_SHA MERGEABLE" for the PR, e.g. "OPEN 0123abc... MERGEABLE".
 read_pr_state_and_head() {
-  gh pr view "$pr_number" -R "$repository" --json state,headRefOid \
-    --jq '"\(.state) \(.headRefOid)"'
+  gh pr view "$pr_number" -R "$repository" --json state,headRefOid,mergeable \
+    --jq '"\(.state) \(.headRefOid) \(.mergeable)"'
 }
 
 # A watcher for a stale sha has nothing left to report, so it ends here instead of lingering.
 stop_if_stale() {
-  local state head
-  read -r state head <<<"$(read_pr_state_and_head)"
+  local state head mergeable
+  read -r state head mergeable <<<"$(read_pr_state_and_head)"
   case "$state" in
     MERGED)
       echo "merged: PR #$pr_number is merged, stopped watching $(short_sha "$sha")"
@@ -53,6 +54,10 @@ stop_if_stale() {
   esac
   if [ "$head" != "$sha" ]; then
     echo "superseded: PR #$pr_number head is now $(short_sha "$head"), stopped watching $(short_sha "$sha")"
+    exit 0
+  fi
+  if [ "$mergeable" = "CONFLICTING" ]; then
+    echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
     exit 0
   fi
 }

@@ -5,7 +5,9 @@
 # worktree, remove the PR's worktree, and print the linked Linear issue's state.
 # Read-only on GitHub; never forces, never deletes a branch, never runs git in a
 # dirty tree, never deletes anything outside build/layout-capture/<branch>.
-# Exits 0 on merged, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
+# Also stops, exit 0, when the PR turns CONFLICTING with its base ("conflicting:"); a push to
+# main raises no event on the PR, so the periodic re-read below is what notices it.
+# Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
 
 set -euo pipefail
 
@@ -19,8 +21,8 @@ repository="${WATCH_REPO:-shuck-dev/volley}"
 main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
 worktree_root="${WATCH_WORKTREE_ROOT:-/home/josh/gamedev/volley-worktrees}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
-# No event covers a PR leaving the merge queue, so the wait wakes now and then to
-# re-read the queue flag. Merge and close still arrive as events.
+# No event covers a PR leaving the merge queue or turning conflicting, so the wait
+# wakes now and then to re-read both. Merge and close still arrive as events.
 wake_seconds="${WATCH_WAKE_SECONDS:-600}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 owner="${repository%%/*}"
@@ -31,9 +33,9 @@ read_state() {
   gh api graphql -f owner="$owner" -f name="$name" -F number="$pr_number" -f query='
     query($owner: String!, $name: String!, $number: Int!) {
       repository(owner: $owner, name: $name) {
-        pullRequest(number: $number) { state isInMergeQueue headRefName }
+        pullRequest(number: $number) { state isInMergeQueue headRefName mergeable }
       }
-    }' --jq '.data.repository.pullRequest | [.state, .isInMergeQueue, .headRefName] | @tsv'
+    }' --jq '.data.repository.pullRequest | [.state, .isInMergeQueue, .headRefName, .mergeable] | @tsv'
 }
 
 linear_state() {
@@ -127,7 +129,7 @@ deadline=$((SECONDS + total_timeout))
 was_queued=0
 
 while :; do
-  IFS=$'\t' read -r state queued head_branch < <(read_state)
+  IFS=$'\t' read -r state queued head_branch mergeable < <(read_state)
   case "$state" in
     MERGED)
       on_merged "$head_branch"
@@ -138,6 +140,10 @@ while :; do
       exit 1
       ;;
   esac
+  if [ "$mergeable" = "CONFLICTING" ]; then
+    echo "conflicting: PR #$pr_number conflicts with its base, stopped watching"
+    exit 0
+  fi
   if [ "$queued" = "true" ]; then
     was_queued=1
   elif [ "$was_queued" -eq 1 ]; then
