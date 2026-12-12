@@ -15,7 +15,7 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[reference_linear_cycle_archive]]: an archived cycle comes back only through the team archive in the UI (`G` then `X`); the API has no `cycleUnarchive`.
 - [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.
-- [[feedback_ask_before_saving_an_issue]]: I draft a new ticket in chat and ask; the creating `save_issue` waits for Josh's go.
+- [[feedback_ask_before_saving_an_issue]]: I show a new ticket's draft in chat, then call `save_issue`; its permission prompt is Josh's go, with no separate ask in chat.
 - [[feedback_prefactors_ride_in_the_enabled_ticket]]: a prefactor takes no ticket; it is an acceptance criterion on the ticket it enables.
 - [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless full; breaking bugs into the current one. Open Source Release tickets go in with no cycle.
 - [[feedback_fall_back_to_linear_api]]: every issue change goes through the Linear tools, never a script or curl; a declined tool call goes to Josh. The PR link curl is the one carve-out; templates and custom views use the API.

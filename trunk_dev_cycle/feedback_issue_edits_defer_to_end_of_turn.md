@@ -15,7 +15,7 @@ metadata:
 **How to apply:**
 - Do the real work first: dispatch the agents (they are slow, background), run the recon, write the code. The issue edits never block any of that.
 - Collect all issue mutations and present them together at the turn's end for confirm, rather than firing them one at a time mid-flow.
-- **Creating a new issue** (filing a bug, a spec, a related child) starts with asking Josh: I draft it in chat and the save waits for his go ([[feedback_ask_before_saving_an_issue]], 2026-12-05, which supersedes the 2026-06-03 "don't stage a say-go gate" reading). Once he says yes, it lands in this end-of-turn batch with its title, labels, relation and cycle, and I file it rather than leave it unmade (2026-06-03: "but you didn't make the issue?").
+- **Creating a new issue** (filing a bug, a spec, a related child) starts with the draft in chat. The `save_issue` call is the ask, and Josh gives his go at its permission prompt ([[feedback_ask_before_saving_an_issue]], 2026-12-05 and 2026-12-12, which supersede the 2026-06-03 "don't stage a say-go gate" reading). It goes out in this end-of-turn batch with its title, labels, relation and cycle, and I file it rather than leave it unmade (2026-06-03: "but you didn't make the issue?").
 - If a brief depends on a pending issue edit, tell the agent the edit is coming ("a correction comment will land on SH-433, read it before starting that bug") so the dependency doesn't race the confirm.
 - Pass state by ID, not name; the state triggers are in [[feedback_dispatched_on_dispatch]].
 - Same gate family as the `dandori` skill: the issue change is Josh's call.
