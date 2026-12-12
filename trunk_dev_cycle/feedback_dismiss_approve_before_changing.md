@@ -18,7 +18,7 @@ I dismiss through the bot-review workflow's DISMISS verdict, in the background
 
     gh workflow run bot-review.yml -f pr=<n> -f event=DISMISS
 
-The body is optional and defaults to "Changes in progress". The workflow dismisses only
+The body is optional and defaults to "Changes requested". The workflow dismisses only
 `volley-reviewer[bot]`'s APPROVED reviews and hides each one as outdated. PR #1522 adds the verdict.
 Until it merges, I dispatch from its branch with `--ref ci/bot-review-dismiss`. I go through the
 workflow because a PreToolUse hook blocks the comments and reviews endpoints for my account, so a
