@@ -43,6 +43,14 @@ yourself shortening a word to save space, that is the signal to write it out. Th
 variable, function, and file names, to comments, and to the prose in design docs and PR bodies.
 A reviewer who sees a coined abbreviation flags it.
 
+Single letters are abbreviations. I give every variable in our own code a full-word name, in any
+language. That covers loop indexes (`for index in range(count)`), lambda and arrow parameters
+(`balls.filter(func(ball): return ball.visible)`) and GUT parameter rows. A parameter row is
+`row`, read by column name (`row.time_to_contact`). The shortlist holds no single letter.
+Josh, 2026-12-12: "no single letter vars". Corrects: a new unit test that named its GUT parameter
+row `p`, as the `test` skill's example taught, and hook code the same day that used `t`, `i`, `c`,
+`m`, `p` and `n`.
+
 ## British spelling, with -ise
 
 Our own names and comments use plain British spelling with -ise: `colour`, `centre`,

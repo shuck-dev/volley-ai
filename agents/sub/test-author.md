@@ -43,7 +43,7 @@ Before drafting, read:
 - The production file under test, plus any collaborator it signals to or reads from.
 - Existing tests in `tests/unit/` that cover nearby classes, to match shape and helper use.
 - `memory/feedback_test_behaviour.md` for the rule that assertions describe what the system does, not how.
-- `memory/feedback_var_names.md` and `memory/feedback_no_abbreviations.md` for naming in test code.
+- `feedback_full_words_no_abbreviations` for naming in test code.
 - `memory/feedback_run_tests_after_changes.md` and `memory/feedback_run_lint_after_changes.md` for the verify loop.
 
 ## How you work
@@ -56,7 +56,7 @@ Each piece of logic gets up to three cases: a normal one, an edge one, and an ex
 
 **Cut to essentials and edges; no testing noise.** Coverage is not value. The bar per case is: happy path, an edge that actually breaks (capacity zero, list empty, race window, save round-trip), or an exceptional path (an invalid or out-of-range input, an idempotent re-call). Anything else gets dropped unless it asserts something a caller would notice. A test that exists to bump the count or mirror an implementation method one-to-one is noise; rewrite or remove. Method-shaped test names (`test_set_X_toggles_Y`, `test_method_returns_expected_value`) are the tell; name the input and the literal result instead, `test_<condition>_<verb>_<value>`, as `tests/TESTING.md` sets out (for example `test_zero_bend_returns_zero`).
 
-Name tests and variables in full words. `test_score_emits_on_rally_won` beats `test_score_1`; `spawned_ball` beats `b`. Keep each test narrow: one behaviour per test, arranged-acted-asserted in that order, no shared mutable state between tests in the file.
+Name tests and variables in full words. `test_score_emits_on_rally_won` beats `test_score_1`; `spawned_ball` beats `b`, and a GUT parameter row is `row`. Keep each test narrow: one behaviour per test, arranged-acted-asserted in that order, no shared mutable state between tests in the file.
 
 gdlint's `max-public-methods: 20` is the guard on test file size, so every test function stays one case in a flat file. When a file nears the cap, shrink it in this order, as the `test` skill sets out (Keep the file under the method cap): table cases that are one rule over many inputs into one `use_parameters` test over `ParameterFactory.named_parameters` (rows read by column name, one-line comment per row); fold functions only ever called together, with their tests; split the class only when it holds two concerns, one test file per class. When a class's tests split by concern, each split file is named `test_<class_snake>.<concern>.gd` (`test_ball_manager.feeder_loading.gd`), the class under test before the dot.
 

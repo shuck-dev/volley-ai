@@ -12,6 +12,6 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_err_on_more_space]]: when spacing code, err on more blank lines.
 - [[feedback_comment_check_fires_at_write_time]]: check the comment rule as each comment is written.
 - [[feedback_edit_config_as_text]]: change a checked-in config by editing its text, never by re-serialising it.
-- [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations.
+- [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations, single letters included.
 - [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat.
 - [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
