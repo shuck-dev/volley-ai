@@ -39,29 +39,35 @@ resolved="[]"
 
 while IFS= read -r create; do
   number="$(jq -r '.number // empty' <<<"$create")"
+  cwd="$(jq -r '.cwd // empty' <<<"$create")"
+  command="$(jq -r '.command' <<<"$create")"
+  head=""
+  repo=""
 
-  if [ -z "$number" ]; then
-    cwd="$(jq -r '.cwd // empty' <<<"$create")"
-    command="$(jq -r '.command' <<<"$create")"
-    head=""
-    repo=""
+  if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+    head="${BASH_REMATCH[2]#*:}"
+  fi
 
-    if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
-      head="${BASH_REMATCH[2]#*:}"
-    fi
+  if [[ "$command" =~ (--repo|-R)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
+    repo="${BASH_REMATCH[2]}"
+  fi
 
-    if [[ "$command" =~ (--repo|-R)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
-      repo="${BASH_REMATCH[2]}"
-    fi
-
-    if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-      number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
-    fi
+  if [ -z "$number" ] && [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
+    number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 
   [[ "$number" =~ ^[0-9]+$ ]] || continue
 
-  resolved="$(jq -c --argjson create "$create" --arg number "$number" '. + [{at: $create.at, number: $number}]' <<<"$resolved")"
+  # The branch a reviewer brief can name before the PR number exists.
+  branch="$head"
+
+  if [ -z "$branch" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
+    branch="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+  fi
+
+  [ -n "$branch" ] || branch="$(jq -r '.branch // empty' <<<"$create")"
+
+  resolved="$(jq -c --argjson create "$create" --arg number "$number" --arg branch "$branch" '. + [{at: $create.at, number: $number, branch: $branch}]' <<<"$resolved")"
 done <<<"$creates"
 
 unreviewed="$(jq -Rnr --argjson creates "$resolved" '
@@ -74,13 +80,14 @@ unreviewed="$(jq -Rnr --argjson creates "$resolved" '
       | .value.message.content | arrays | .[] | select(.type == "tool_use")
       | {at: $at, name, input}] as $uses
   | $creates[] | . as $create
+  | ($create.branch | gsub("(?<c>[^A-Za-z0-9_])"; "\\\(.c)")) as $escaped
   | select(
       any($uses[];
         .name == "Agent"
-        and .at >= $create.at
         and (.input.subagent_type as $type | reviewers | index($type) != null)
-        and (((.input.description // "") + " " + (.input.prompt // ""))
-          | test("(^|[^0-9])" + $create.number + "([^0-9]|$)")))
+        and (((.input.description // "") + " " + (.input.prompt // "")) as $brief
+          | (.at >= $create.at and ($brief | test("(^|[^0-9])" + $create.number + "([^0-9]|$)")))
+            or ($escaped != "" and ($brief | test("(^|[^A-Za-z0-9._/-])" + $escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))")))))
       | not)
   | $create.number
 ' "$transcript_path" 2>/dev/null | sort -u)"
