@@ -24,10 +24,10 @@ if [ "$event_name" = "PostToolUse" ]; then
   # The saved issue's description: on an object in the response, or inside a JSON
   # text block. The first match in document order is the issue's own.
   saved="$(jq -r '
-    .tool_response as $r
+    .tool_response as $response
     | first(
-        ($r | .. | objects | .description? | strings),
-        ($r | .. | strings | (try fromjson catch empty) | .. | objects | .description? | strings)
+        ($response | .. | objects | .description? | strings),
+        ($response | .. | strings | (try fromjson catch empty) | .. | objects | .description? | strings)
       ) // empty
   ' <<<"$input" 2>/dev/null || true)"
   len=${#saved}
@@ -58,17 +58,17 @@ deny() {
 
 case "$tool_name" in
   mcp__linear__save_issue)
-    d="$(jq -r '.tool_input.description // empty' <<<"$input")"
-    len=${#d}
-    if [ -n "$d" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
+    description="$(jq -r '.tool_input.description // empty' <<<"$input")"
+    len=${#description}
+    if [ -n "$description" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
       deny "Issue body is ${len} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
     fi
     allow
     ;;
   mcp__linear__save_comment)
-    b="$(jq -r '.tool_input.body // empty' <<<"$input")"
-    len=${#b}
-    if [ -n "$b" ] && [ "$len" -gt "$COMMENT_CAP" ]; then
+    body="$(jq -r '.tool_input.body // empty' <<<"$input")"
+    len=${#body}
+    if [ -n "$body" ] && [ "$len" -gt "$COMMENT_CAP" ]; then
       deny "Comment body is ${len} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log."
     fi
     allow

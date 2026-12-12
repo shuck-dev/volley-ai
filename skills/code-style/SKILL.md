@@ -25,7 +25,7 @@ loads it for itself, so a dispatcher's load does not open the gate for a minion.
 
 ## Assert setup arguments, not exports
 
-`tests/integration/test_scene_wiring.gd` checks every exported node or resource
+`tests/smoke/test_scene_wiring.gd` checks every exported node or resource
 reference in each root scene and fails on a null one outside the `Optional` group.
 So an `@export` takes no `assert(node != null)`. Asserts belong on `setup()`
 arguments, which nothing else checks. `BEST_PRACTICES.md` (No singleton groups,

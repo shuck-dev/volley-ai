@@ -24,8 +24,8 @@ function executable(cmd) {
 
   for (const line of cmd.split("\n")) {
     if (inBody) {
-      const t = pending[0].strip ? line.replace(/^\t+/, "") : line
-      if (t === pending[0].word) {
+      const trimmed = pending[0].strip ? line.replace(/^\t+/, "") : line
+      if (trimmed === pending[0].word) {
         pending.shift()
         if (!pending.length) inBody = false
       }
@@ -34,32 +34,32 @@ function executable(cmd) {
     }
 
     let out = ""
-    for (let i = 0; i < line.length; ) {
-      const c = line[i]
+    for (let index = 0; index < line.length; ) {
+      const char = line[index]
       if (quote === "'") {
-        if (c === "'") quote = ""
-        i++
+        if (char === "'") quote = ""
+        index++
       } else if (quote === '"') {
-        if (c === "\\") i += 2
+        if (char === "\\") index += 2
         else {
-          if (c === '"') quote = ""
-          i++
+          if (char === '"') quote = ""
+          index++
         }
-      } else if (c === "\\") {
-        out += line.slice(i, i + 2)
-        i += 2
-      } else if (c === "'" || c === '"') {
-        quote = c
+      } else if (char === "\\") {
+        out += line.slice(index, index + 2)
+        index += 2
+      } else if (char === "'" || char === '"') {
+        quote = char
         out += "Q"
-        i++
-      } else if (line.startsWith("<<", i) && !line.startsWith("<<<", i)) {
-        const m = line.slice(i + 2).match(/^(-?)[ \t]*["'\\]*([A-Za-z_][A-Za-z0-9_]*)/)
-        if (m) pending.push({ strip: m[1] === "-", word: m[2] })
+        index++
+      } else if (line.startsWith("<<", index) && !line.startsWith("<<<", index)) {
+        const heredoc = line.slice(index + 2).match(/^(-?)[ \t]*["'\\]*([A-Za-z_][A-Za-z0-9_]*)/)
+        if (heredoc) pending.push({ strip: heredoc[1] === "-", word: heredoc[2] })
         out += "<<"
-        i += 2
+        index += 2
       } else {
-        out += c
-        i++
+        out += char
+        index++
       }
     }
     lines.push(out)

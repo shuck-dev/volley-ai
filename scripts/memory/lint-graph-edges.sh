@@ -112,10 +112,10 @@ fi
 # A parent may sit in any subdir, so match known nodes rather than a fixed path.
 # A second pass, so a parent seen later in the walk still counts.
 for child in "${!PARENT_OF[@]}"; do
-    p="${PARENT_OF[$child]}"
-    [[ -z "$p" ]] && continue
-    if [[ -z "${IS_NODE[$p]:-}" ]]; then
-        echo "dangling parent: $child -> $p (no node: $p)"
+    parent="${PARENT_OF[$child]}"
+    [[ -z "$parent" ]] && continue
+    if [[ -z "${IS_NODE[$parent]:-}" ]]; then
+        echo "dangling parent: $child -> $parent (no node: $parent)"
         dangling=$((dangling + 1))
     fi
 done
@@ -135,7 +135,7 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
     }
     # Show the WHOLE navigable surface: a fresh instance must be able to reach all of it.
     has_children() { printf '%s\n' "${PARENT_OF[@]}" | grep -qx "$1"; }
-    is_root() { local p="${PARENT_OF[$1]:-}"; [[ -z "$p" || -z "${IS_NODE[$p]:-}" ]]; }
+    is_root() { local parent="${PARENT_OF[$1]:-}"; [[ -z "$parent" || -z "${IS_NODE[$parent]:-}" ]]; }
     typed_roots=0
     unordered=0
     for node in $(printf '%s\n' "${!IS_NODE[@]}" | sort); do

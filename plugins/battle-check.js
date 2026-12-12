@@ -90,7 +90,7 @@ function reviewerDispatch(tool, input) {
 
   if (tool === "swarm_dispatch") {
     const minions = Array.isArray(input?.minions) ? input.minions : []
-    return minions.some((m) => REVIEWERS.has(m?.agent))
+    return minions.some((minion) => REVIEWERS.has(minion?.agent))
   }
 
   return false

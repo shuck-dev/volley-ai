@@ -76,7 +76,7 @@ function stripCodeHeredocs(text) {
     if (!open) continue
     if ((line.match(/(^|[^<])<<[^<]/g) ?? []).length !== 1) continue
     const segment = line.slice(0, line.indexOf("<<")).split(/[;&|({]/).pop()
-    const words = segment.trim().split(/\s+/).filter((w) => !w.includes("="))
+    const words = segment.trim().split(/\s+/).filter((word) => !word.includes("="))
     const first = (words[0] ?? "").split("/").pop()
     if (CODE_INTERPRETER.test(first) || CODE_TARGET.test(line)) delimiter = open[2]
   }
@@ -119,7 +119,7 @@ export function checkEvent(event) {
 
   if (/linear/i.test(event.tool) || /pr|issue|comment/i.test(event.tool)) {
     const scan = [args.body, args.description, args.title, args.content]
-      .filter((v) => typeof v === "string")
+      .filter((value) => typeof value === "string")
       .join("\n")
     return checkScan(scan, false)
   }

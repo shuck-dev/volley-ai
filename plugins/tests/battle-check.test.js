@@ -31,7 +31,7 @@ async function blocked(steps) {
   const ctx = {
     directory: join(work, "repo"),
     tool: { hook: async (name, fn) => { handlers[name] = fn } },
-    session: { prompt: async (p) => { prompts.push(p) } },
+    session: { prompt: async (prompt) => { prompts.push(prompt) } },
     event: {
       subscribe: () => ({
         async *[Symbol.asyncIterator]() {
@@ -64,7 +64,7 @@ async function blocked(steps) {
 }
 
 const piped = [" --head other/branch | tail -1", "draft\n"]
-const url = (n) => ["", `https://github.com/shuck-dev/volley/pull/${n}\n`]
+const url = (number) => ["", `https://github.com/shuck-dev/volley/pull/${number}\n`]
 
 describe("battle-check namesBranch", () => {
   it("matches the whole token", () => assert.ok(namesBranch("Review (other/branch).", "other/branch")))

@@ -34,11 +34,11 @@ expect() {
 }
 
 patch='{"id": "SH-1", "patch": "replace a line"}'
-as_text() { jq -n --arg d "$1" '[{type: "text", text: ({id: "SH-1", description: $d, project: {description: "p"}} | tojson)}]'; }
-as_object() { jq -n --arg d "$1" '{id: "SH-1", description: $d}'; }
+as_text() { jq -n --arg description "$1" '[{type: "text", text: ({id: "SH-1", description: $description, project: {description: "p"}} | tojson)}]'; }
+as_object() { jq -n --arg description "$1" '{id: "SH-1", description: $description}'; }
 
-expect "pre: long description denied" "the cap is 600" "$(pre "$(jq -n --arg d "$long" '{description: $d}')" | run)"
-expect "pre: short description passes" "" "$(pre "$(jq -n --arg d "$short" '{description: $d}')" | run)"
+expect "pre: long description denied" "the cap is 600" "$(pre "$(jq -n --arg description "$long" '{description: $description}')" | run)"
+expect "pre: short description passes" "" "$(pre "$(jq -n --arg description "$short" '{description: $description}')" | run)"
 expect "post: patch over the cap, text response" "now 630 chars" "$(post "$patch" "$(as_text "$long")" | run)"
 expect "post: patch over the cap, object response" "now 630 chars" "$(post "$patch" "$(as_object "$long")" | run)"
 expect "post: block says to cut back with a full save" "full description" "$(post "$patch" "$(as_text "$long")" | run)"

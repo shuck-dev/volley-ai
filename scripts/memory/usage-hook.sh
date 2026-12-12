@@ -21,19 +21,19 @@ subagent=false
 # Segments split on ; && || | and newlines; a leading `cd X` moves the base for later
 # relative paths. Globs, expansions and quoted spaces are skipped, not guessed at.
 usage_bash_reads() {
-  local cmd="$1" base="$2" seg tok p skip word
+  local cmd="$1" base="$2" seg tok target skip word
   local -a toks
   while IFS= read -r seg; do
     read -ra toks <<<"$seg"
     [ "${#toks[@]}" -gt 0 ] || continue
     word="${toks[0]}"
     if [ "$word" = cd ]; then
-      p="${toks[1]:-}"
-      p="${p#[\"\']}"; p="${p%[\"\']}"
-      case "$p" in
+      target="${toks[1]:-}"
+      target="${target#[\"\']}"; target="${target%[\"\']}"
+      case "$target" in
         ""|-|*[\$\`*?\[\{~\"\'\\]*) base="" ;;
-        /*) base="$p" ;;
-        *) [ -n "$base" ] && base="$base/$p" || base="" ;;
+        /*) base="$target" ;;
+        *) [ -n "$base" ] && base="$base/$target" || base="" ;;
       esac
       continue
     fi
@@ -51,16 +51,16 @@ usage_bash_reads() {
       esac
       case "$tok" in
         *[\$\`*?\[\{~\"\'\\]*) continue ;;
-        /*) p="$tok" ;;
-        *) [ -n "$base" ] || continue; p="$base/$tok" ;;
+        /*) target="$tok" ;;
+        *) [ -n "$base" ] || continue; target="$base/$tok" ;;
       esac
-      p="$(realpath -ms -- "$p" 2>/dev/null)" || continue
-      [ -f "$p" ] || continue
-      case "$p" in
+      target="$(realpath -ms -- "$target" 2>/dev/null)" || continue
+      [ -f "$target" ] || continue
+      case "$target" in
         */usage/*|*/.git/*|*/scratchpads/*) continue ;;
       esac
-      node="$(usage_node_name "$p")" || continue
-      usage_append read "$node" "$session" "$subagent" "$agent_type" "$agent_id" "$(usage_rel_path "$p")"
+      node="$(usage_node_name "$target")" || continue
+      usage_append read "$node" "$session" "$subagent" "$agent_type" "$agent_id" "$(usage_rel_path "$target")"
     done
   done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$cmd")
 }
