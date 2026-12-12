@@ -15,3 +15,4 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations, single letters included.
 - [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat.
 - [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
+- [[feedback_scripts_read_once]]: I write every script so someone new to it can read it once and say what it does, and every script review asks that question.

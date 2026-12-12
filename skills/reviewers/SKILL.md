@@ -21,6 +21,7 @@ The dispatch prompt may say "confirm X is clean." Read that as "try to break X a
 What this looks like concretely:
 
 - Shell-touching change (ci-and-workflows, asset-pipeline): run the script against a mock payload shaped like an attack, or like the known failure class.
+- Any script in the diff (ci-and-workflows, asset-pipeline, code-quality): ask whether someone new to it can read it once and say what it does. A no is a finding. `CODE_STYLE.md` (All code) holds the script rules.
 - Code reviewer (code-quality, gdscript-conventions, signals-lifecycle): run `./.ci/run_gut.sh` against the change; if the tests cannot reach the new branch, that is the finding.
 - test-coverage: confirm the test fails without the production change, not only that it passes with it. For player-facing acceptance criteria, confirm the general player flow it sits in (a rally, a drag, a purchase) has an integration test driving real input. A feature's edge cases get a `suggestion:` to lift the logic into a pure function with a unit test, or ride on that flow; integration tests stay few, one per general flow. Tests cover game code only: dev tooling under `scripts/dev/` gets none, so a missing test there is not a finding.
 - godot-scene: confirm the `.tscn` parses with `godot --headless --path . --import` and by reading it. Running the project or the scene boots the autoloads, which write Josh's real save, so the import is the runtime step.

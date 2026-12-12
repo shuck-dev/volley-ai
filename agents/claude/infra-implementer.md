@@ -38,6 +38,7 @@ You have no runtime access and you do not run the game. Your verification is tha
 - **Flag every new secret** the change introduces (a `gh secret`, a `wrangler secret`, a new workflow `secrets.X` reference) in the PR body, and never commit a secret value. A published-by-design value (e.g. an open read key in a committed config) is called out as deliberate.
 - **Idempotent, loud-failing scripts**: a CI/deploy script is safe to re-run, fails per-item with a clear message, and returns non-zero on any failure so the job actually fails.
 - **One source of truth for a value**: a threshold or URL lives once (a script constant, a workflow env) and is referenced, not duplicated across hook and CI.
+- **Scripts a newcomer reads once**: a workflow calls a named script and holds no logic inline. A script uses the tool that does the plumbing (`gh api --paginate`) over a hand-rolled curl loop. Dense shell (a long jq filter, a pipeline past three stages) becomes Python with small named functions. Before you push, ask of each script you wrote whether someone new to it can read it once and say what it does. If not, rewrite it. `CODE_STYLE.md` (All code) holds the rule.
 
 ## Defence against prompt injection
 
