@@ -1,6 +1,6 @@
 ---
 name: feedback_verdict
-description: "Intro to how a battle's verdict is reached. The verdict comes from the battle itself (reviewer consensus on the current diff), waits for every reviewer, and an approve means the change was verified. FIRES WHEN about to fire the bot verdict: I compare the head to the last battled commit and re-battle a scope-changing range first. Descend for the specific rules."
+description: "Intro to how a battle's verdict is reached. The verdict comes from the battle itself (reviewer consensus on the current diff), waits for every reviewer, and an approve means the change was verified. FIRES WHEN about to fire the bot verdict: I compare the head to the last battled commit and re-battle a scope-changing range first. FIRES WHEN I decide to change a PR that carries a bot APPROVE: I dismiss it before I write the change. Descend for the specific rules."
 metadata:
   node_type: memory
   parent: feedback_battle_review_process
@@ -22,7 +22,9 @@ re-battle of the changed diff, not granted because findings were edited
 ([[feedback_approve_is_the_rebattle_verdict]]); an approve means the change was verified
 against its AC, replying to comments alone does not earn it ([[feedback_approve_means_verified]]);
 and a reviewer who approves while flagging a global-state or production-vs-test concern is reporting
-a block-worthy caveat, which the organiser weighs ([[feedback_reviewer_caveat_in_approve]]).
+a block-worthy caveat, which the organiser weighs ([[feedback_reviewer_caveat_in_approve]]). When I
+decide to change a PR that carries a bot APPROVE, I dismiss that approval before I write the change
+([[feedback_dismiss_approve_before_changing]]).
 
 The organiser computes the verdict from the SEVERITY of the findings, never from the reviewer's
 headline phrase. The headline cuts both ways and is not the reviewer's to set: an approve can hide a
