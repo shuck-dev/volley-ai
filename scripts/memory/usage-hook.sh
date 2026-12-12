@@ -1,21 +1,76 @@
 #!/usr/bin/env bash
-# PostToolUse hook (matcher Read|Skill): appends one line to usage/usage.jsonl
-# when a memory node is read or a skill is loaded. Never blocks, never prints, never runs git.
+# PostToolUse hook (matcher Read|Skill|Bash): appends one line to usage/usage.jsonl
+# when a memory node is read (Read, or cat/head/tail in Bash) or a skill is loaded.
+# Never blocks, never prints, never runs git.
 
 exec 2>/dev/null
 
 . "$(dirname "${BASH_SOURCE[0]}")/usage-lib.sh" || exit 0
 
+input="$(cat)"
 fields="$(jq -r '[.tool_name // "", .tool_input.file_path // "",
   (.tool_input.skill // .tool_input.name // ""), .session_id // "",
-  .agent_id // "", .agent_type // ""] | join("\u001f")' 2>/dev/null)" || exit 0
+  .agent_id // "", .agent_type // "", .cwd // ""] | join("\u001f")' <<<"$input" 2>/dev/null)" || exit 0
 
-IFS=$'\x1f' read -r tool path skill session agent_id agent_type <<<"$fields"
+IFS=$'\x1f' read -r tool path skill session agent_id agent_type cwd <<<"$fields"
 
 subagent=false
 [ -n "$agent_id" ] && subagent=true
 
+# Logs a read for each memory .md file that a cat/head/tail in a Bash command names.
+# Segments split on ; && || | and newlines; a leading `cd X` moves the base for later
+# relative paths. Globs, expansions and quoted spaces are skipped, not guessed at.
+usage_bash_reads() {
+  local cmd="$1" base="$2" seg tok p skip word
+  local -a toks
+  while IFS= read -r seg; do
+    read -ra toks <<<"$seg"
+    [ "${#toks[@]}" -gt 0 ] || continue
+    word="${toks[0]}"
+    if [ "$word" = cd ]; then
+      p="${toks[1]:-}"
+      p="${p#[\"\']}"; p="${p%[\"\']}"
+      case "$p" in
+        ""|-|*[\$\`*?\[\{~\"\'\\]*) base="" ;;
+        /*) base="$p" ;;
+        *) [ -n "$base" ] && base="$base/$p" || base="" ;;
+      esac
+      continue
+    fi
+    case "$word" in cat|head|tail) ;; *) continue ;; esac
+    skip=0
+    for tok in "${toks[@]:1}"; do
+      if [ "$skip" = 1 ]; then skip=0; continue; fi
+      case "$tok" in
+        [0-9]*[\<\>]|[\<\>]*) case "$tok" in *[\<\>]) skip=1 ;; esac; continue ;;
+      esac
+      tok="${tok#[\"\']}"; tok="${tok%[\"\']}"
+      case "$tok" in
+        *.md) ;;
+        *) continue ;;
+      esac
+      case "$tok" in
+        *[\$\`*?\[\{~\"\'\\]*) continue ;;
+        /*) p="$tok" ;;
+        *) [ -n "$base" ] || continue; p="$base/$tok" ;;
+      esac
+      p="$(realpath -ms -- "$p" 2>/dev/null)" || continue
+      [ -f "$p" ] || continue
+      case "$p" in
+        */usage/*|*/.git/*|*/scratchpads/*) continue ;;
+      esac
+      node="$(usage_node_name "$p")" || continue
+      usage_append read "$node" "$session" "$subagent" "$agent_type" "$agent_id" "$(usage_rel_path "$p")"
+    done
+  done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$cmd")
+}
+
 case "$tool" in
+  Bash)
+    cmd="$(jq -r '.tool_input.command // ""' <<<"$input" 2>/dev/null)" || exit 0
+    [ -n "$cmd" ] || exit 0
+    usage_bash_reads "$cmd" "$cwd"
+    ;;
   Read)
     case "$path" in
       *.md) ;;

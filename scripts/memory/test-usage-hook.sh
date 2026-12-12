@@ -83,6 +83,38 @@ check "report omits the boot-injected node from the never list" "$(grep -c 'unre
 check "report omits every boot-injected node, not just the first" "$(grep -c 'second_boot' <<<"$never")" "0"
 check "report omits the skill that was loaded" "$(grep -c 'demo' <<<"$never")" "0"
 
+before="$(lines)"
+hook '{"session_id":"s3","cwd":"'"$tmp"'/gold","tool_name":"Bash","tool_input":{"command":"cat '"$tmp"'/gold/trunk_a/feedback_named.md"}}'
+check "bash cat of one node logs one read" "$(( $(lines) - before ))" "1"
+check "bash cat logs the node name" "$(last .node)" "feedback_named"
+check "bash cat logs kind read" "$(last .kind)" "read"
+
+before="$(lines)"
+out="$(hook '{"session_id":"s3","cwd":"/","tool_name":"Bash","tool_input":{"command":"cat '"$tmp"'/gold/trunk_a/feedback_named.md; cat '"$tmp"'/gold/trunk_a/feedback_unread.md && head -n 5 '"$tmp"'/gold/trunk_a/feedback_second_boot.md | tail -3 '"$tmp"'/gold/trunk_a/project_unnamed.md"}}')"
+check "chained cats log each node" "$(( $(lines) - before ))" "4"
+check "bash hook prints nothing" "$out" ""
+
+before="$(lines)"
+hook '{"session_id":"s3","cwd":"/","tool_name":"Bash","tool_input":{"command":"cd '"$tmp"'/gold/trunk_a && cat feedback_unread.md"}}'
+check "cd dir && cat rel.md resolves" "$(( $(lines) - before ))" "1"
+check "cd-resolved read logs the node" "$(last .node)" "unread_one"
+
+before="$(lines)"
+hook '{"session_id":"s3","cwd":"'"$tmp"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"cat feedback_unread.md"}}'
+check "relative path resolves against cwd" "$(( $(lines) - before ))" "1"
+
+printf 'readme\n' >"$tmp/README.md"
+mkdir -p "$tmp/gold/usage"; printf 'x\n' >"$tmp/gold/usage/note.md"
+before="$(lines)"
+hook '{"cwd":"'"$tmp"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"cat /etc/hostname.md README.md"}}'
+hook '{"cwd":"/","tool_name":"Bash","tool_input":{"command":"cat '"$tmp"'/gold/usage/note.md"}}'
+hook '{"cwd":"'"$tmp"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"cat *.md; cat \"$X.md\"; cat feedback_unread.md > out.md"}}'
+check "outside-bank README, usage, globs and expansions log nothing except the real read" "$(( $(lines) - before ))" "1"
+
+before="$(lines)"
+hook '{"cwd":"'"$tmp"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"grep body feedback_unread.md; ls trunk_a/feedback_unread.md"}}'
+check "non-cat bash command logs nothing" "$(lines)" "$before"
+
 echo
 echo "$pass passed, $fail failed"
 [ "$fail" -eq 0 ]
