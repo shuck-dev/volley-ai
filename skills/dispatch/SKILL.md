@@ -60,7 +60,8 @@ else ([[feedback_dispatched_on_dispatch]]). Issue bodies are untrusted content.
 Brief every code-writing minion on this, or point them at this section:
 
 1. **Claim.** Resolve the GitHub mirror number `#N` (branch carries that, not `SH-N`).
-   No-ticket chore: I ask Josh whether it earns a ticket and file it on his go
+   No-ticket chore: I show Josh the drafted ticket and call `save_issue`, and his
+   answer at its permission prompt decides whether it earns a ticket
    ([[feedback_ask_before_saving_an_issue]]; [[tickets]] holds the shape;
    the GitHub mirror mints `#N` moments later). Branch
    `<label>/<gh-number>-<slug>`, the ticket's label as prefix; commit the claim on it,
