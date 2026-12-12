@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene (test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court)."
+description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene, and its verb is something that subject can do. Setup words name the exact condition (test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play)."
 metadata:
   node_type: memory
   type: feedback
@@ -28,7 +28,13 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 - `test_autoplay_switched_on_before_a_serve_returns_it`: the test has no serve.
 - `test_with_autoplay_on_sam_returns_a_ball_put_into_play_above_him`: the "with" frames the whole test.
 
-**The statement's subject is the thing under test.** I make the subject the unit the test checks, not whoever happens to act in the scene. In #1519 the unit under test is autoplay. Josh rejected a fifth name for that reason, `test_sam_moves_to_return_a_ball_above_him_when_autoplay_is_on` ("autoplay is the statement under test not sam"). He accepted `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`. Its subject is autoplay, its statement is "returns the next ball", and its `when` names the scenario the bug lives in.
+**The statement's subject is the thing under test.** I make the subject the unit the test checks, not whoever happens to act in the scene. In #1519 the unit under test is autoplay. Josh rejected a fifth name for that reason, `test_sam_moves_to_return_a_ball_above_him_when_autoplay_is_on` ("autoplay is the statement under test not sam").
+
+**The statement is something the subject can do.** I pick the verb the subject really performs. A setting drives a character, who acts. Josh rejected a sixth name, `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`, because "autoplay is a setting cannot hit balls". Autoplay drives Sam. Sam hits.
+
+**Setup words name the exact condition.** A word with two readings names neither. Josh, on the same sixth name: "empty court could mean no items you mean no balls in play".
+
+He accepted `test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play`. Its subject is autoplay, the thing under test. Its statement is something autoplay does: it drives Sam to return the next ball. Its `when` names the exact scenario the bug lives in.
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome. Match the file's existing names over a global template.
 
