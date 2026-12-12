@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene, and its verb is something that subject can do. Setup words name the exact condition, and the name claims no more than the test sets up (test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play)."
+description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene, and its verb is something that subject can do. Setup words name the exact condition as it stands at the moment the `when` names, and the name claims no more than the test sets up (test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play)."
 metadata:
   node_type: memory
   type: feedback
@@ -21,10 +21,10 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 - `test_a_bought_item_stands_in_a_freshly_loaded_court` ("freshly loaded court?") became `test_a_bought_item_is_in_the_court_when_it_loads`.
 - `test_the_starting_ball_waits_on_the_court_when_a_new_game_opens` ("balls dont wait") became `test_a_new_game_starts_with_the_old_ball_on_the_court`.
 
-**The name leads with its statement.** I open the name on the claim the test checks (`test_ball_goes_down`). A scenario the test sets up follows as a `when` modifier, naming the environment the test runs under (`test_ball_goes_down_when_sam_hits_down`). A leading `with ...` clause reads as the whole test's context and leaves no statement. A name that sets up one condition and then checks another contradicts itself. Every setup word in the name names something the test arranges. Josh, 2026-12-12, on PR #1519's integration test, rejected four names in order:
+**The name leads with its statement.** I open the name on the claim the test checks (`test_ball_goes_down`). A scenario the test sets up follows as a `when` modifier, naming the environment the test runs under (`test_ball_goes_down_when_sam_hits_down`). A leading `with ...` clause reads as the whole test's context and leaves no statement. Every setup word in the name names something the test arranges. Josh, 2026-12-12, on PR #1519's integration test, rejected four names in order:
 
 - `test_a_ball_served_after_autoplay_is_on_is_played_back` ("unclear name").
-- `test_autoplay_switched_on_with_no_ball_returns_the_next_serve`: it sets up "no ball", then adds one.
+- `test_autoplay_switched_on_with_no_ball_returns_the_next_serve`: the test serves one ball, so it has no "next" serve.
 - `test_autoplay_switched_on_before_a_serve_returns_it`: the test has no serve.
 - `test_with_autoplay_on_sam_returns_a_ball_put_into_play_above_him`: the "with" frames the whole test.
 
@@ -33,6 +33,8 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 **The statement is something the subject can do.** I pick the verb the subject really performs. A setting drives a character, who acts. Josh rejected a sixth name, `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`, because "autoplay is a setting cannot hit balls". Autoplay drives Sam. Sam hits.
 
 **Setup words name the exact condition.** A word with two readings names neither. Josh, on the same sixth name: "empty court could mean no items you mean no balls in play".
+
+**Setup words describe the state at the moment the `when` names.** The test may change that state afterwards. In the accepted name, "no ball in play" is the court when autoplay is switched on, and the test serves its one ball afterwards.
 
 **The name claims no more than the test sets up.** Each word in the statement matches something the test arranges or checks. A test with one ball has no "next" ball. Josh rejected a seventh name, `test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play`: "too specific now we dont test next ball as only one ball in test".
 
