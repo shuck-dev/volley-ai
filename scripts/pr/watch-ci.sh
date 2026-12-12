@@ -2,6 +2,8 @@
 # Wait for every check on a pushed sha of a PR to finish, then report.
 # Event-driven: a check suite completing wakes the loop, which re-reads the checks.
 # Read-only on GitHub. Exits 1 if any check failed, 8 if WATCH_TIMEOUT ran out.
+# Stops on its own, exit 0 with one line and no check summary, once the PR is merged or
+# closed or its head is no longer SHA: "superseded:", "merged:" or "closed:".
 
 set -euo pipefail
 
@@ -25,9 +27,40 @@ read_checks() {
     --jq '.check_runs[] | [.name, .status, (.conclusion // "")] | @tsv'
 }
 
+short_sha() {
+  echo "${1:0:7}"
+}
+
+# Prints "STATE HEAD_SHA" for the PR, e.g. "OPEN 0123abc...".
+read_pr_state_and_head() {
+  gh pr view "$pr_number" -R "$repository" --json state,headRefOid \
+    --jq '"\(.state) \(.headRefOid)"'
+}
+
+# A watcher for a stale sha has nothing left to report, so it ends here instead of lingering.
+stop_if_stale() {
+  local state head
+  read -r state head <<<"$(read_pr_state_and_head)"
+  case "$state" in
+    MERGED)
+      echo "merged: PR #$pr_number is merged, stopped watching $(short_sha "$sha")"
+      exit 0
+      ;;
+    CLOSED)
+      echo "closed: PR #$pr_number is closed, stopped watching $(short_sha "$sha")"
+      exit 0
+      ;;
+  esac
+  if [ "$head" != "$sha" ]; then
+    echo "superseded: PR #$pr_number head is now $(short_sha "$head"), stopped watching $(short_sha "$sha")"
+    exit 0
+  fi
+}
+
 deadline=$((SECONDS + total_timeout))
 
 while :; do
+  stop_if_stale
   checks="$(read_checks)"
   pending="$(awk -F'\t' '$2 != "completed"' <<<"$checks" | wc -l)"
   total="$(grep -c . <<<"$checks" || true)"
