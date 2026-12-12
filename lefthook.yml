@@ -1,5 +1,5 @@
 # volley-ai and the working-copy repo share this file; run `lefthook install` once in each.
-# hook-tests and plugin-tests fire only when a staged file sits under hooks/ or plugins/.
+# hook-tests, plugin-tests and single-letter-names fire only when a staged file sits under hooks/ or plugins/.
 no_auto_install: true
 
 output:
@@ -21,3 +21,6 @@ pre-commit:
     plugin-tests:
       glob: "plugins/**"
       run: node --test plugins/tests/
+    single-letter-names:
+      glob: "plugins/**/*.js"
+      run: node scripts/lint/single-letter-names.js {staged_files}
