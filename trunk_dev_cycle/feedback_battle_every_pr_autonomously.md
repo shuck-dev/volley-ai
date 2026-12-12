@@ -1,6 +1,6 @@
 ---
 name: feedback_battle_every_pr_autonomously
-description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. FIRES WHEN a PR opens or gets new commits after a battle."
+description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. The bot APPROVE fires once the battle covers the head and the verifier returns ci_green and ac_satisfied. Josh's playtest is his own merge-time call and never gates it. FIRES WHEN a PR opens or gets new commits after a battle, and when a passed battle and verifier leave the verdict to fire."
 metadata:
   node_type: memory
   parent: feedback_battle_nature
@@ -25,6 +25,12 @@ path-matched specialists ([[feedback_reviewer_churn_control]]); and a verdict me
 comment-cleared ([[feedback_approve_means_verified]]). Design calls still go to Josh in chat
 ([[feedback_raise_design_calls_in_chat]]); merging is still his. A request-changes verdict does not
 end my turn at the loop: refine-and-rebattle is mine to drive ([[feedback_rebattle_is_mine_too]]).
+
+**The bot verdict fires on the battle and the verifier.** When the battle covers the head and the
+verifier returns `ci_green` and `ac_satisfied`, I fire the bot APPROVE that turn. Josh's playtest is
+his own merge-time call and never gates the verdict ([[feedback_playtesting_is_joshs]]). Josh,
+2026-12-12, on PR #1516: "approval is auto does not depend on me". Corrects: on #1516 I twice held
+the APPROVE back until Josh had tried the change in game, after the battle and the verifier had passed.
 
 **Off-stream PRs get one reviewer, as standard.** Every PR that is not a main feature slice (a sweep, a chore, docs, config, a small fix, an editor re-save) gets exactly one reviewer: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits. It runs read-only and reports findings to me; no full battle. Once it approves, I fire the bot review so the PR shows it was reviewed. Any fix on it goes through a minion ([[feedback_stay_in_the_dispatcher_seat]]). Main feature slices keep the full path-matched battle above. History: 2026-11-30 Josh split this, one `code-quality` reviewer for an off-main logic PR ("for off main prs that change logic i would add one general reviewer", after "1301 didnt get a review?") and none for boilerplate he reviewed as he merged ("the smaller boilerplate i just review and merge as i go", on #1285). Josh, 2026-12-05, folding both into one standard: "lets make the standard off stream work gets one reviewer".
 

@@ -11,7 +11,7 @@ Playtesting behaviour is Josh's. I verify with the GUT suite, the linters and fo
 
 **Why:** 2026-11-29, during SH-620 (player upgrades) I loaded the venue headless with a SceneTree script and pressed the Upgrades button to check the tree's layout. Josh: "dont game test, that is still for me."
 
-**How to apply:** after a UI or gameplay change, run the suite and linters, then tell Josh what changed and what to look for in play. A doubt that only play can settle is a question for him, not a reason to launch the game. Relates to [[feedback_i_test_what_is_mine]].
+**How to apply:** after a UI or gameplay change, run the suite and linters, then tell Josh what changed and what to look for in play. A doubt that only play can settle is a question for him, not a reason to launch the game. Relates to [[feedback_i_test_what_is_mine]]. The playtest I hand him belongs to his merge-time call. The bot APPROVE fires on the battle and the verifier alone ([[feedback_battle_every_pr_autonomously]]).
 
 **I playtest when Josh says so.** Josh can hand me a playtest; the go covers what it names, one playtest or a whole session, and ends there. Saying I am able to is not the go. Josh, 2026-12-02, after I booted #1313 on "you can playtest, but my call still": "i mean i still tell you when you can playtest".
 
