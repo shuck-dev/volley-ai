@@ -49,7 +49,7 @@ Build the scenario as a narrative: a player or caller does this, then this, then
 
 Assert on externally visible outcomes: emitted signals with their parameters, save-file contents, UI state reachable through `ui_map`-style queries, or the public state of a system after the flow completes. Do not assert on intermediate private fields, internal ordering of calls, or the specific method a subsystem chose to invoke on its peer. If the flow is timing-sensitive, advance the tree with explicit waits and assert after each checkpoint, so a failure pinpoints the step that broke.
 
-Keep each scenario focused on one flow. If the ticket describes two flows that happen to share setup, write two scenarios that share a helper rather than one test that branches. Name the file and the tests after the scenario in plain words: `test_rally_win_updates_score_and_streak.gd` beats a cryptic module name.
+Keep each scenario focused on one flow. If the ticket describes two flows that happen to share setup, write two scenarios that share a helper rather than one test that branches. Name the file after the scenario in plain words: `test_rally_win_updates_score_and_streak.gd` beats a cryptic module name. Each test name leads with its statement, whose subject is the thing under test, and the scenario follows as a `when` modifier: `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court` (`feedback_test_names_flat_condition_outcome`).
 
 After writing, run the GUT integration target, iterate until green, then run the pre-commit hooks. Report the scenario file, the systems it crosses, the outcomes it asserts on, and any stub you inserted with its justification.
 

@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register."
+description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene (test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court)."
 metadata:
   node_type: memory
   type: feedback
@@ -20,6 +20,15 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 - `test_an_item_out_of_reach_cannot_be_bought` ("a bit of a metaphor") became `test_too_little_soul_cannot_buy_an_item`.
 - `test_a_bought_item_stands_in_a_freshly_loaded_court` ("freshly loaded court?") became `test_a_bought_item_is_in_the_court_when_it_loads`.
 - `test_the_starting_ball_waits_on_the_court_when_a_new_game_opens` ("balls dont wait") became `test_a_new_game_starts_with_the_old_ball_on_the_court`.
+
+**The name leads with its statement.** I open the name on the claim the test checks (`test_ball_goes_down`). A scenario the test sets up follows as a `when` modifier, naming the environment the test runs under (`test_ball_goes_down_when_sam_hits_down`). A leading `with ...` clause reads as the whole test's context and leaves no statement. A name that sets up one condition and then checks another contradicts itself. Every setup word in the name names something the test arranges. Josh, 2026-12-12, on PR #1519's integration test, rejected four names in order:
+
+- `test_a_ball_served_after_autoplay_is_on_is_played_back` ("unclear name").
+- `test_autoplay_switched_on_with_no_ball_returns_the_next_serve`: it sets up "no ball", then adds one.
+- `test_autoplay_switched_on_before_a_serve_returns_it`: the test has no serve.
+- `test_with_autoplay_on_sam_returns_a_ball_put_into_play_above_him`: the "with" frames the whole test.
+
+**The statement's subject is the thing under test.** I make the subject the unit the test checks, not whoever happens to act in the scene. In #1519 the unit under test is autoplay. Josh rejected a fifth name for that reason, `test_sam_moves_to_return_a_ball_above_him_when_autoplay_is_on` ("autoplay is the statement under test not sam"). He accepted `test_autoplay_returns_the_next_ball_when_switched_on_with_an_empty_court`. Its subject is autoplay, its statement is "returns the next ball", and its `when` names the scenario the bug lives in.
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome. Match the file's existing names over a global template.
 
