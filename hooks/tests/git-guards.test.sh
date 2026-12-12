@@ -19,6 +19,31 @@ expect() {
   fi
 }
 
+expect_in() {
+  local want="$1" label="$2" cwd="$3" command="$4"
+  local got=allow
+  if jq -n --arg command "$command" --arg cwd "$cwd" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
+    got=deny
+  fi
+  if [ "$got" = "$want" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted $want, got $got"
+  fi
+}
+
+ai=/home/josh/gamedev/volley-ai
+game=/home/josh/gamedev/volley
+worktree=/home/josh/gamedev/volley-worktrees/saving-tests
+
+expect_in allow "push main from cwd volley-ai" "$ai" "git push origin main"
+expect_in deny "push main from cwd volley" "$game" "git push origin main"
+expect_in allow "git -C volley-ai push main from cwd volley" "$game" "git -C $ai push origin main"
+expect_in deny "push main from a volley-worktrees worktree" "$worktree" "git push origin main"
+expect_in allow "cd volley-ai && push main from cwd volley" "$game" "cd $ai && git push origin main"
+expect_in deny "git -C volley push main from cwd volley-ai" "$ai" "git -C $game push origin main"
+
 expect allow "commit then grep -n in a later command" "git commit -q -s -m 'art: nudge the sky'; grep -n DevMenu scene.tscn"
 expect allow "commit piped into grep -n" "git commit -s -m 'tidy' 2>&1 | grep -n error"
 expect allow "commit then && grep -n" "git commit -s -m 'tidy' && grep -n x file"

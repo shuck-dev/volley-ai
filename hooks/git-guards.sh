@@ -22,11 +22,32 @@ deny() {
 [ "$tool_name" = "Bash" ] || allow
 
 cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
+hook_cwd="$(jq -r '.cwd // empty' <<<"$input")"
 [ -n "$cmd" ] || allow
 
+# The repo git will run in: the -C target, else a leading cd target, else the hook cwd.
+# volley-ai when that toplevel is volley-ai; with no resolvable directory, the command text decides.
+is_volley_ai() {
+  local dir top
+  dir="$(printf '%s' "$cmd" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:]]+).*/\1/p' | head -n1)"
+  if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
+  if [ -z "$dir" ]; then
+    dir="$(printf '%s' "$cmd" | sed -nE 's/^[[:space:]]*cd[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:];&|]+)[[:space:]]*&&.*/\1/p' | head -n1)"
+    if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
+  fi
+  [ -n "$dir" ] || dir="$hook_cwd"
+  dir="${dir/#\~/$HOME}"
+  if [ -n "$dir" ] && [[ "$dir" != /* ]] && [ -n "$hook_cwd" ]; then dir="$hook_cwd/$dir"; fi
+  if [ -n "$dir" ] && top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$top" ]; then
+    [ "$top" = "/home/josh/gamedev/volley-ai" ] || [ "$(basename "$top")" = "volley-ai" ]
+    return
+  fi
+  echo "$cmd" | grep -qE 'volley-ai'
+}
+
 # block-direct-push-to-main on the game repo only, not volley-ai.
-if echo "$cmd" | grep -qE 'git[[:space:]]+push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$)'; then
-  if ! echo "$cmd" | grep -qE 'volley-ai' && ! echo "$cmd" | grep -qE -- '--force|--delete'; then
+if echo "$cmd" | grep -qE 'git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$)'; then
+  if ! is_volley_ai && ! echo "$cmd" | grep -qE -- '--force|--delete'; then
     deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
   fi
 fi
@@ -41,7 +62,7 @@ fi
 
 # branch-name guard: a Linear id (sh-N) leaks a private id onto a public surface.
 # volley-ai pushes to main and has no branch convention, so exempt it.
-if ! echo "$cmd" | grep -qE 'volley-ai'; then
+if ! is_volley_ai; then
   newbranch="$(echo "$cmd" | grep -oE 'git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+' | grep -oE '[^[:space:]]+$' || true)"
   if [ -n "$newbranch" ]; then
     if echo "$newbranch" | grep -qiE 'sh-[0-9]'; then
