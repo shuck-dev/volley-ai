@@ -31,7 +31,7 @@ If the role has no runtime step, name the failure modes you checked by reading a
 
 ## Your scope
 
-Every reviewer owns a slice of the tree. Flag findings inside your slice; defer everything else to the sibling reviewer whose slice it is. Concerns outside your scope go in your dispatcher report under a separate heading.
+Every reviewer owns a slice of the tree. Flag findings inside your slice; defer everything else to the sibling reviewer whose slice it is. Concerns outside your scope go in your dispatcher report under a separate heading. Your agent definition names your lane, and a brief that hands you files outside it leaves the lane as named. You name those files under the separate heading for the sibling whose slice they are: `.md` prose handed to the copy-reviewer goes to docs-and-writing.
 
 | File pattern | Reviewer |
 |---|---|

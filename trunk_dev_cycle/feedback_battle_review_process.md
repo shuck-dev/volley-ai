@@ -31,6 +31,9 @@ Its branches and leaves:
 1. **Ground-read before dispatch.** Read state, mergeable, HEAD, checks, and reviewDecision.
    Then **fan reviewers** via `swarm_dispatch`, read-only on the main tree, scoped to the
    diff's lanes. Each reviewer reports findings to me (the dispatcher report), not to the PR.
+   My brief keeps each reviewer inside the lane its agent definition names: in-game copy to
+   the copy-reviewer, docs and other `.md` prose to docs-and-writing
+   ([[feedback_pick_reviewer_for_review_jobs]]).
    A direct "battle X" from Josh is the trigger.
 
 2. **Resolve every finding myself, then report the record.** Every reviewer reports their
