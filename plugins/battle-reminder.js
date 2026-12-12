@@ -14,6 +14,60 @@ const run = promisify(execFile)
 const CREATE = /(^|[;&|(]|\n)\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*gh\s+pr\s+create(\s|$)/
 const PR_URL = /github\.com\/[^/\s"]+\/[^/\s"]+\/pull\/(\d+)/g
 
+// Quoted strings and heredoc bodies are data, not commands: blank them so a test file or note that
+// merely contains the words cannot look like a create. Keep hooks/battle-reminder.sh in step.
+function executable(cmd) {
+  const pending = []
+  const lines = []
+  let quote = ""
+  let inBody = false
+
+  for (const line of cmd.split("\n")) {
+    if (inBody) {
+      const t = pending[0].strip ? line.replace(/^\t+/, "") : line
+      if (t === pending[0].word) {
+        pending.shift()
+        if (!pending.length) inBody = false
+      }
+      lines.push("")
+      continue
+    }
+
+    let out = ""
+    for (let i = 0; i < line.length; ) {
+      const c = line[i]
+      if (quote === "'") {
+        if (c === "'") quote = ""
+        i++
+      } else if (quote === '"') {
+        if (c === "\\") i += 2
+        else {
+          if (c === '"') quote = ""
+          i++
+        }
+      } else if (c === "\\") {
+        out += line.slice(i, i + 2)
+        i += 2
+      } else if (c === "'" || c === '"') {
+        quote = c
+        out += "Q"
+        i++
+      } else if (line.startsWith("<<", i) && !line.startsWith("<<<", i)) {
+        const m = line.slice(i + 2).match(/^(-?)[ \t]*["'\\]*([A-Za-z_][A-Za-z0-9_]*)/)
+        if (m) pending.push({ strip: m[1] === "-", word: m[2] })
+        out += "<<"
+        i += 2
+      } else {
+        out += c
+        i++
+      }
+    }
+    lines.push(out)
+    if (pending.length && !quote) inBody = true
+  }
+  return lines.join("\n")
+}
+
 const HEAD_FLAG = /(?:--head|-H)[\s=]+["']?([^\s"']+)/
 const REPO_FLAG = /(?:--repo|-R)[\s=]+["']?([^\s"']+)/
 
@@ -42,7 +96,7 @@ export default Plugin.define({
       try {
         if (event.tool !== "bash" || event.status !== "completed") return
         const cmd = event.input?.command
-        if (typeof cmd !== "string" || !CREATE.test(cmd)) return
+        if (typeof cmd !== "string" || !CREATE.test(executable(cmd))) return
 
         const result = event.result
         const content = typeof result?.content === "string" ? result.content : ""

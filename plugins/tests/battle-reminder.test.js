@@ -56,10 +56,10 @@ esac
 
   const { default: plugin } = await import("../battle-reminder.js")
 
-  async function remind(directory, command) {
+  async function remind(directory, command, content = "draft\n", status = "completed") {
     let handler
     await plugin.setup({ directory, tool: { hook: async (_name, fn) => { handler = fn } } })
-    const event = { tool: "bash", status: "completed", input: { command }, result: { content: "draft\n" } }
+    const event = { tool: "bash", status, input: { command }, result: { content } }
     await handler(event)
     return event.result.content
   }
@@ -86,6 +86,33 @@ esac
 
   it("strips an owner prefix from -H", async () => {
     assert.match(await remind(join(work, "merged"), "gh pr create -H me:other/branch"), /PR #1360/)
+  })
+
+  const url = "https://github.com/shuck-dev/volley/pull/1348\n"
+
+  it("stays quiet for a heredoc body holding the words", async () => {
+    const cmd = "cat > /tmp/t.sh <<'EOF'\ngh pr create --draft\nEOF\nbash /tmp/t.sh"
+    assert.doesNotMatch(await remind(join(work, "open"), cmd, url), /battle-reminder/)
+  })
+
+  it("stays quiet for an indented heredoc body", async () => {
+    assert.doesNotMatch(await remind(join(work, "open"), "cat <<-EOF\n\tgh pr create\n\tEOF", url), /battle-reminder/)
+  })
+
+  it("stays quiet for a multi-line quoted string", async () => {
+    assert.doesNotMatch(await remind(join(work, "open"), 'printf "%s" "note\ngh pr create --draft"', url), /battle-reminder/)
+  })
+
+  it("reminds for a create after a heredoc ends", async () => {
+    assert.match(await remind(join(work, "open"), "cat <<EOF\nhi\nEOF\ngh pr create --draft", url), /PR #1348/)
+  })
+
+  it("reminds for a real create with a pull URL", async () => {
+    assert.match(await remind(join(work, "open"), 'gh pr create --draft --body "see gh pr create"', url), /PR #1348/)
+  })
+
+  it("stays quiet for a failed create", async () => {
+    assert.doesNotMatch(await remind(join(work, "open"), "gh pr create --draft", "GraphQL: error", "error"), /battle-reminder/)
   })
 
   it("gives an off-stream PR one reviewer", async () => {

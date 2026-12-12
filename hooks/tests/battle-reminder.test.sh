@@ -77,6 +77,16 @@ expect "failed create (exit code)" "" "$(payload 'gh pr create --draft' '{"exit_
 expect "other gh command" "" "$(payload 'gh pr view 5' "$url" | run)"
 expect "echoing the words" "" "$(payload 'echo "gh pr create"' "$url" | run)"
 expect "grep for the words" "" "$(payload 'grep -rn "gh pr create" docs' "$url" | run)"
+heredoc=$'cat > /tmp/t.sh <<\'EOF\'\ngh pr create --draft\nEOF\nbash /tmp/t.sh'
+expect "heredoc body holding the words" "" "$(payload "$heredoc" "$url" | run)"
+expect "indented heredoc body holding the words" "" "$(payload $'cat <<-EOF\n\tgh pr create\n\tEOF' "$url" | run)"
+expect "multi-line quoted string holding the words" "" "$(payload $'printf "%s" "note\ngh pr create --draft"' "$url" | run)"
+expect "single-quoted string holding the words" "" "$(payload $'echo \'x\ngh pr create\'' "$url" | run)"
+expect "create after a heredoc ends" "PR #1348" "$(payload $'cat <<EOF\nhi\nEOF\ngh pr create --draft' "$url" | run)"
+expect "create in a subshell" "PR #1348" "$(payload '(cd x && gh pr create --draft)' "$url" | run)"
+expect "create in a command substitution" "PR #1348" "$(payload 'out=$(gh pr create --draft)' "$url" | run)"
+expect "real create with a pull URL" "PR #1348" "$(payload 'gh pr create --draft --body "see gh pr create docs"' "$url" | run)"
+expect "failed create, no URL, exit code" "" "$(payload 'git push && gh pr create --draft' '{"exit_code": 1, "stdout": "", "stderr": "GraphQL: error"}' | run)"
 expect "not a bash call" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh pr create"}}' | run)"
 expect "unparseable input" "" "$(printf 'not json' | run)"
 
