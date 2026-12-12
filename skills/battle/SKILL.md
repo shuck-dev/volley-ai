@@ -11,6 +11,8 @@ A *challenge* is the PR; a *battle* is the review run against it. The full memor
 
 Every main PR (a feature slice from the plan) without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a main PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed. Every off-stream PR (a sweep, a chore, docs, config, a small fix, a re-save: anything not a main feature slice) gets exactly one reviewer as standard: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits, then the bot review once it approves. No full battle there ([[feedback_battle_every_pr_autonomously]]).
 
+When the battle-check hook names a PR that already has its reviewer out, the hook has misfired. I state that in one line and send `infra-implementer` to fix the hook and its tests in the same turn ([[feedback_fix_overzealous_hooks]]).
+
 ## The loop
 
 1. **Ground-read before dispatch.** Query review state, mergeable, HEAD, checks, and reviewDecision. Know the review state before re-treading it. A `CONFLICTING` PR gets the `pr` skill's merge-main pass (Keeping the PR mergeable) before reviewers fan.
