@@ -143,8 +143,8 @@ fi
 DIR3=$(mktemp -d)
 trap 'rm -rf "$DIR1" "$DIR2" "$DIR3"' EXIT
 
-for i in $(seq 1 5); do
-    make_trunk "$DIR3" "trunk_$(printf '%02d' "$i")" "gist number $i is here and takes space in the output buffer"
+for index in $(seq 1 5); do
+    make_trunk "$DIR3" "trunk_$(printf '%02d' "$index")" "gist number $index is here and takes space in the output buffer"
 done
 
 assert_exit "cap guard: exits 2 when budget exceeded" 2 "$GEN" "$DIR3" --budget 50

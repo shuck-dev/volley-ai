@@ -210,8 +210,8 @@ else
     make_node "$DIR7" "child-two" "big-topic" "Child two."
 
     long_content=""
-    for i in $(seq 1 50); do
-        long_content+="This is a line of content to push past 2000 chars. Line $i of the content.\n"
+    for index in $(seq 1 50); do
+        long_content+="This is a line of content to push past 2000 chars. Line $index of the content.\n"
     done
     BIG_CONTENT=$(printf '%b' "$long_content")
 

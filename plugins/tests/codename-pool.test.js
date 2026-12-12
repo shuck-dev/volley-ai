@@ -9,7 +9,7 @@ const codenamesJson = JSON.parse(readFileSync(join(here, "../codenames.json"), "
 const POOL = Object.values(codenamesJson.pool).flat()
 
 function pickCodenameSessionUnique(usedNames) {
-  const free = POOL.find((n) => !usedNames.has(n))
+  const free = POOL.find((name) => !usedNames.has(name))
   if (free) { usedNames.add(free); return free }
   return null
 }
@@ -19,10 +19,10 @@ describe("codename uniqueness per session", () => {
   it("assigns a unique codename each time until the pool is exhausted", () => {
     const used = new Set()
     const assigned = new Set()
-    for (let i = 0; i < POOL.length; i++) {
+    for (let index = 0; index < POOL.length; index++) {
       const name = pickCodenameSessionUnique(used)
-      assert.ok(name !== null, `pool should have an unused name at iteration ${i}`)
-      assert.ok(!assigned.has(name), `codename "${name}" was assigned twice at iteration ${i}`)
+      assert.ok(name !== null, `pool should have an unused name at iteration ${index}`)
+      assert.ok(!assigned.has(name), `codename "${name}" was assigned twice at iteration ${index}`)
       assigned.add(name)
     }
     const overflow = pickCodenameSessionUnique(used)

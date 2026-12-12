@@ -15,31 +15,31 @@ command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
 # Quoted strings and heredoc bodies are data, not commands: blank them so a test file or note that
 # merely contains the words cannot look like a create. Keep plugins/battle-reminder.js in step.
 read -r -d '' blank_data <<'AWK'
-function scan(line,   i, c, n, rest, strip, out) {
-  out = ""; n = length(line); i = 1
-  while (i <= n) {
-    c = substr(line, i, 1)
-    if (q == "\047") { if (c == "\047") q = ""; i++; continue }
-    if (q == "\"") { if (c == "\\") i += 2; else { if (c == "\"") q = ""; i++ }; continue }
-    if (c == "\\") { out = out c substr(line, i + 1, 1); i += 2; continue }
-    if (c == "\047" || c == "\"") { q = c; out = out "Q"; i++; continue }
-    if (substr(line, i, 2) == "<<" && substr(line, i, 3) != "<<<") {
-      rest = substr(line, i + 2); strip = 0
+function scan(line,   position, char, line_length, rest, strip, out) {
+  out = ""; line_length = length(line); position = 1
+  while (position <= line_length) {
+    char = substr(line, position, 1)
+    if (quote == "\047") { if (char == "\047") quote = ""; position++; continue }
+    if (quote == "\"") { if (char == "\\") position += 2; else { if (char == "\"") quote = ""; position++ }; continue }
+    if (char == "\\") { out = out char substr(line, position + 1, 1); position += 2; continue }
+    if (char == "\047" || char == "\"") { quote = char; out = out "Q"; position++; continue }
+    if (substr(line, position, 2) == "<<" && substr(line, position, 3) != "<<<") {
+      rest = substr(line, position + 2); strip = 0
       if (substr(rest, 1, 1) == "-") { strip = 1; rest = substr(rest, 2) }
       sub(/^[ \t]+/, "", rest); sub(/^["\047\\]+/, "", rest)
       if (match(rest, /^[A-Za-z_][A-Za-z0-9_]*/)) { n_hd++; hd[n_hd] = substr(rest, 1, RLENGTH); hs[n_hd] = strip }
-      out = out "<<"; i += 2; continue
+      out = out "<<"; position += 2; continue
     }
-    out = out c; i++
+    out = out char; position++
   }
   return out
 }
 {
   if (in_body) {
-    t = $0
-    if (hs[1]) sub(/^\t+/, "", t)
-    if (t == hd[1]) {
-      for (k = 1; k < n_hd; k++) { hd[k] = hd[k + 1]; hs[k] = hs[k + 1] }
+    trimmed = $0
+    if (hs[1]) sub(/^\t+/, "", trimmed)
+    if (trimmed == hd[1]) {
+      for (slot = 1; slot < n_hd; slot++) { hd[slot] = hd[slot + 1]; hs[slot] = hs[slot + 1] }
       n_hd--
       if (n_hd == 0) in_body = 0
     }
@@ -47,7 +47,7 @@ function scan(line,   i, c, n, rest, strip, out) {
     next
   }
   print scan($0)
-  if (n_hd > 0 && q == "") in_body = 1
+  if (n_hd > 0 && quote == "") in_body = 1
 }
 AWK
 

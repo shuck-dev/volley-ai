@@ -27,9 +27,9 @@ export default Plugin.define({
         const hasComment = /--comment(\s|$)/.test(cmd)
         const hasBody = /--body(\s|=)/.test(cmd)
         if (hasComment && hasBody) {
-          const m = cmd.match(/--body(?:=(\S+)|\s+(\S+))/)
-          if (m) {
-            const val = m[1] ?? m[2] ?? ""
+          const bodyMatch = cmd.match(/--body(?:=(\S+)|\s+(\S+))/)
+          if (bodyMatch) {
+            const val = bodyMatch[1] ?? bodyMatch[2] ?? ""
             const empty =
               val === '""' || val === "''" || val.length === 0
             if (!empty) {

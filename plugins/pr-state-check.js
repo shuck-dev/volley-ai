@@ -49,12 +49,12 @@ export default Plugin.define({
         let text = ""
         try {
           const msgs = await ctx.session.context({ sessionID })
-          for (let i = msgs.length - 1; i >= 0; i--) {
-            const m = msgs[i]
-            if (m.type !== "assistant") continue
-            text = (m.content ?? [])
-              .filter((p) => p.type === "text")
-              .map((p) => p.text || "")
+          for (let index = msgs.length - 1; index >= 0; index--) {
+            const message = msgs[index]
+            if (message.type !== "assistant") continue
+            text = (message.content ?? [])
+              .filter((part) => part.type === "text")
+              .map((part) => part.text || "")
               .join("\n")
             break
           }

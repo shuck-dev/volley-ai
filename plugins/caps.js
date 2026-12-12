@@ -62,10 +62,10 @@ export default Plugin.define({
 
       // Linear issue body cap (only when description is being set).
       if (/linear/i.test(tool) && /save_issue/i.test(tool)) {
-        const d = args.description
-        if (typeof d === "string" && d.length > ISSUE_CAP) {
+        const description = args.description
+        if (typeof description === "string" && description.length > ISSUE_CAP) {
           throw new Error(
-            `Issue body is ${d.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket.`
+            `Issue body is ${description.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket.`
           )
         }
         return
@@ -73,10 +73,10 @@ export default Plugin.define({
 
       // Linear comment body cap.
       if (/linear/i.test(tool) && /save_comment/i.test(tool)) {
-        const b = args.body
-        if (typeof b === "string" && b.length > COMMENT_CAP) {
+        const body = args.body
+        if (typeof body === "string" && body.length > COMMENT_CAP) {
           throw new Error(
-            `Comment body is ${b.length} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log.`
+            `Comment body is ${body.length} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log.`
           )
         }
         return
@@ -89,10 +89,10 @@ export default Plugin.define({
 
         // synthesis-body-cap: gated to bot-review.yml, the -f body=... value.
         if (cmd.includes("bot-review.yml")) {
-          const m = cmd.match(/-f body=(['"])([\s\S]*?)\1/)
-          if (m && m[2].length > SYNTH_CAP) {
+          const synthesis = cmd.match(/-f body=(['"])([\s\S]*?)\1/)
+          if (synthesis && synthesis[2].length > SYNTH_CAP) {
             throw new Error(
-              `Synthesis verdict body is ${m[2].length} chars; the cap is ${SYNTH_CAP}. Collapse to the resolved-findings clause and the verdict; the inline threads carry the detail.`
+              `Synthesis verdict body is ${synthesis[2].length} chars; the cap is ${SYNTH_CAP}. Collapse to the resolved-findings clause and the verdict; the inline threads carry the detail.`
             )
           }
         }
@@ -102,12 +102,12 @@ export default Plugin.define({
         if (/pulls\/[^ ]*\/(reviews|comments)/.test(cmd) && /(-X )?POST/.test(cmd)) {
           const bodies = [...cmd.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
           let worst = 0
-          for (const b of bodies) {
-            let v = b[1]
+          for (const bodyMatch of bodies) {
+            let bodyText = bodyMatch[1]
             try {
-              v = JSON.parse('"' + b[1] + '"')
+              bodyText = JSON.parse('"' + bodyMatch[1] + '"')
             } catch {}
-            worst = Math.max(worst, v.length)
+            worst = Math.max(worst, bodyText.length)
           }
           if (worst > INLINE_CAP) {
             throw new Error(
