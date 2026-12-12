@@ -32,10 +32,13 @@ const PR_URL = /github\.com\/shuck-dev\/volley\/pull\/(\d+)/
 const HEAD_FLAG = /(?:--head|-H)[\s=]+["']?([^\s"']+)/
 const REPO_FLAG = /(?:--repo|-R)[\s=]+["']?([^\s"']+)/
 
-// Only the create's own --head names a branch; the session's cwd is not where the command ran.
-async function branchPr(cwd, cmd) {
+function headOf(cmd) {
+  return cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "") ?? ""
+}
+
+// Only the create's own --head names a PR to look up; the session's cwd is not where the command ran.
+async function branchPr(cwd, cmd, head) {
   try {
-    const head = cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "")
     if (!head) return null
 
     const repo = cmd.match(REPO_FLAG)?.[1]
@@ -52,6 +55,32 @@ async function branchPr(cwd, cmd) {
 
 function mentions(brief, number) {
   return new RegExp("(^|[^0-9])" + number + "([^0-9]|$)").test(brief)
+}
+
+// A whole-token match: `chore/foo` is not in `chore/foobar`, and `other/bran` is not in `other/branch`.
+// A trailing dot ends the token only at the end of a sentence.
+export function namesBranch(brief, branch) {
+  if (!branch) return false
+
+  const escaped = branch.replace(/[^A-Za-z0-9_]/g, "\\$&")
+  return new RegExp("(^|[^A-Za-z0-9._/-])" + escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))").test(brief)
+}
+
+// The text a reviewer was briefed with, so JSON escapes like \n do not abut a branch name.
+function briefText(value) {
+  if (typeof value === "string") return value
+  if (Array.isArray(value)) return value.map(briefText).join(" ")
+  if (value && typeof value === "object") return Object.values(value).map(briefText).join(" ")
+  return ""
+}
+
+async function currentBranch(cwd) {
+  try {
+    const { stdout } = await run("git", ["-C", cwd, "branch", "--show-current"], { timeout: 5000 })
+    return stdout.trim()
+  } catch {
+    return ""
+  }
 }
 
 function reviewerDispatch(tool, input) {
@@ -71,6 +100,7 @@ export default Plugin.define({
   id: "battle-check",
   async setup(ctx) {
     const pending = new Map()
+    const briefs = new Map()
 
     function record(sessionID) {
       let entries = pending.get(sessionID)
@@ -83,12 +113,13 @@ export default Plugin.define({
 
     await ctx.tool.hook("execute.before", (event) => {
       if (!reviewerDispatch(event.tool, event.input)) return
-      const entries = pending.get(event.sessionID)
-      if (!entries) return
+      const brief = briefText(event.input)
+      const seen = briefs.get(event.sessionID) ?? []
+      seen.push(brief)
+      briefs.set(event.sessionID, seen)
 
-      const brief = JSON.stringify(event.input ?? "")
-      for (const [number, entry] of entries) {
-        if (mentions(brief, number)) entry.reviewed = true
+      for (const [number, entry] of pending.get(event.sessionID) ?? []) {
+        if (mentions(brief, number) || namesBranch(brief, entry.branch)) entry.reviewed = true
       }
     })
 
@@ -100,10 +131,14 @@ export default Plugin.define({
       const content = event.result?.content
       const output = typeof content === "string" ? content : ""
       const match = output.match(PR_URL)
-      const number = match ? Number(match[1]) : await branchPr(ctx.directory ?? process.cwd(), cmd)
+      const cwd = ctx.directory ?? process.cwd()
+      const head = headOf(cmd)
+      const number = match ? Number(match[1]) : await branchPr(cwd, cmd, head)
       if (!number) return
 
-      record(event.sessionID).set(number, { reviewed: false, reminded: false })
+      const branch = head || (await currentBranch(cwd))
+      const named = (briefs.get(event.sessionID) ?? []).some((brief) => namesBranch(brief, branch))
+      record(event.sessionID).set(number, { reviewed: named, reminded: false, branch })
     })
 
     const controller = new AbortController()
