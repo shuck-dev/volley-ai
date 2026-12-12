@@ -143,6 +143,27 @@ expect allow "--head PR reviewed"
 fresh; create "feat: piped" 1370 false " --head gone/branch | tail -1" "draft"
 expect allow "no open PR on the head, so no number"
 
+fresh; agent code-quality "Review branch other/branch"; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"
+expect allow "reviewer before the create naming the --head branch"
+
+fresh; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"; agent code-quality "Review (other/branch)."
+expect allow "reviewer after the create naming the --head branch"
+
+fresh; agent code-quality "Review branch another/branch"; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"
+expect block "reviewer naming a different branch"
+
+fresh; agent code-quality "Review branch other/bran"; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"
+expect block "reviewer naming only a branch-name prefix"
+
+fresh; agent code-quality "Review branch other/branch-two"; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"
+expect block "reviewer naming a longer branch"
+
+fresh; agent code-quality "Review feature/1-x"; create "chore: tidy" 21
+expect allow "no --head: reviewer naming the session branch"
+
+fresh; agent code-quality "Review feature/1-xy"; create "chore: tidy" 21
+expect block "no --head: reviewer naming a longer session branch"
+
 printf 'not json\n' > "$transcript"
 expect allow "unparseable transcript"
 
