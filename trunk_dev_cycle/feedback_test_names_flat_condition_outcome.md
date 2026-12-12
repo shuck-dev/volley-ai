@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene, and its verb is something that subject can do. Setup words name the exact condition (test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play)."
+description: "FIRES WHEN naming a GUT test. Name it by what it tests, the same call as system-vs-user story: tests an internal value/mechanism (no player) = name input and result (test_apex_below_ceiling_returns_arc_bend); tests a player-observable behaviour = name the behaviour. Literal plain words, the condition and the outcome, no figure of speech (test_too_little_soul_cannot_buy_an_item), no jargon like register. The name leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. The statement's subject is the thing under test, not whoever acts in the scene, and its verb is something that subject can do. Setup words name the exact condition, and the name claims no more than the test sets up (test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play)."
 metadata:
   node_type: memory
   type: feedback
@@ -34,7 +34,9 @@ Name a test by what it tests, decided the same way a ticket is system-story vs u
 
 **Setup words name the exact condition.** A word with two readings names neither. Josh, on the same sixth name: "empty court could mean no items you mean no balls in play".
 
-He accepted `test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play`. Its subject is autoplay, the thing under test. Its statement is something autoplay does: it drives Sam to return the next ball. Its `when` names the exact scenario the bug lives in.
+**The name claims no more than the test sets up.** Each word in the statement matches something the test arranges or checks. A test with one ball has no "next" ball. Josh rejected a seventh name, `test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play`: "too specific now we dont test next ball as only one ball in test".
+
+He accepted `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`. Its subject is autoplay, the thing under test. Its statement is something autoplay does: it drives Sam to return a ball. Its `when` names the exact scenario the bug lives in.
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome. Match the file's existing names over a global template.
 
