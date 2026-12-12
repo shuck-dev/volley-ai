@@ -9,7 +9,7 @@ metadata:
 
 gdlint's `max-public-methods: 20` is the guard on test file size. When a test file nears it, I treat that as the signal the file or the code under it wants reshaping, and I keep every case a single behaviour in a flat file. I shrink it in this order:
 
-1. **Table the cases that are one rule over a table of inputs.** They become one parameterized test built with GUT's `ParameterFactory.named_parameters`, so each row reads by column name (`p.time_to_contact`), with a one-line comment per row naming what the row proves.
+1. **Table the cases that are one rule over a table of inputs.** They become one parameterized test built with GUT's `ParameterFactory.named_parameters`, so each row, named `row`, reads by column name (`row.time_to_contact`), with a one-line comment per row naming what the row proves.
 2. **Fold functions that are only ever called together into one**, and fold their tests with them.
 3. **Split the class only when it genuinely holds two concerns**, one test file per class. When I split a class's tests by concern, each split file is named `test_<class_snake>.<concern>.gd` (`test_ball_manager.feeder_loading.gd`). Everything before the dot is the class under test.
 

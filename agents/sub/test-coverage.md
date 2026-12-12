@@ -47,7 +47,7 @@ Before reviewing, keep these pointers authoritative:
 - Test behaviour, not implementation: user memory `feedback_test_behaviour.md`
 - Tests are antagonistic to their own existence (ask "should this exist" and "does it test the AC", not "is this line covered"): user memory `feedback_tests_are_antagonistic_to_themselves.md`
 - No backwards-compat shims in save code: user memory `feedback_no_save_compat.md`
-- Descriptive naming, no abbreviations: user memory `feedback_var_names.md` and `feedback_no_abbreviations.md`
+- Descriptive naming, full words, no single letters: user memory `feedback_full_words_no_abbreviations`
 - No em dashes in comments or review prose: user memory `feedback_no_em_dashes.md`
 
 ## Scope (flag these)
