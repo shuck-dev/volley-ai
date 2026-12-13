@@ -1,6 +1,6 @@
 ---
 name: code-style
-description: Pre-push checklist for implementer and reviewer agents. CODE_STYLE.md and BEST_PRACTICES.md (in the volley repo) are the source of truth for the core conventions; this skill adds the rules that live outside them. Skim before declaring done.
+description: Pre-push checklist for implementer and reviewer agents. CODE_STYLE.md and BEST_PRACTICES.md (in the volley repo) are the source of truth for the core conventions in volley and volley-ai alike; this skill adds the rules that live outside them. Skim before declaring done.
 ---
 
 # Code style
@@ -15,6 +15,11 @@ built: `@export` over `@onready` for child nodes, tunables-live-in-data
 duplicate those rules here, with one deliberate exception: full words, restated
 below because it is the one agents break most. If this skill and either file
 ever disagree, the file wins and this skill needs fixing.
+
+The same two files govern the code in volley-ai: its scripts, hooks and plugins.
+volley-ai's lefthook runs volley's checkers on them through
+`scripts/lint/volley-check.sh`, so each rule keeps one implementation. Josh,
+2026-12-13: "volley ai should have same code style rules".
 
 This skill covers what those files do not, and reinforces the one rule agents break most.
 

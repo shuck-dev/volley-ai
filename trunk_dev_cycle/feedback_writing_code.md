@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-Habits that fire while I write, not after. The rules themselves live in the code-style and code-comments skills; these leaves are about applying them in the moment. Its leaves:
+Habits that fire while I write, not after. The rules themselves live in the code-style and code-comments skills, and they hold in volley-ai's scripts, hooks and plugins as in volley. These leaves are about applying them in the moment. Its leaves:
 
 - [[feedback_err_on_more_space]]: when spacing code, err on more blank lines.
 - [[feedback_comment_check_fires_at_write_time]]: check the comment rule as each comment is written.
