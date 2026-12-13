@@ -58,8 +58,9 @@ stub_issue_counts() {
 }
 
 stub_existing_issue() {
-  jq -n --argjson cycle "$1" --arg project "$2" \
-    '{data: {issue: {team: {key: "SH"}, cycle: (if $cycle == null then null else {number: $cycle} end), project: {name: $project}}}}' > "$STUB_ISSUE"
+  jq -n --argjson cycle "$1" --arg project "$2" --argjson labels "${3:-[]}" \
+    '{data: {issue: {team: {key: "SH"}, cycle: (if $cycle == null then null else {number: $cycle} end), project: {name: $project},
+      labels: {nodes: ($labels | map({name: .}))}}}}' > "$STUB_ISSUE"
 }
 
 # Prints the deny reason, or nothing when the hook allows the save.
@@ -103,6 +104,28 @@ expect "duplicate and canceled issues do not count" "" "$(run "$(new_ticket 20)"
 
 stub_issue_counts 19:40 20:5
 expect "current cycle allowed when over capacity" "" "$(run "$(new_ticket 19)")"
+
+# A later target while an earlier upcoming cycle has room.
+stub_issue_counts 20:18 21:5 22:3
+reason="$(run "$(new_ticket 22)")"
+expect "earlier cycle with room denies a later target" "Cycle 20 has room (18 issues against a capacity of 18.7); file it there." "$reason"
+
+stub_issue_counts 20:30 21:5 22:3
+expect "earliest cycle with room is named" "Cycle 21 has room (5 issues" "$(run "$(new_ticket 22)")"
+
+stub_issue_counts 20:30 21:25 22:3
+expect "all earlier cycles full allows the later target" "" "$(run "$(new_ticket 22)")"
+
+stub_issue_counts 20:18 21:5 22:3
+expect "current cycle target allowed with room ahead" "" "$(run "$(new_ticket 19)")"
+expect "spike label skips the earlier-cycle check" "" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "labels": ["Spike"]}')"
+expect "spike addLabels skips the earlier-cycle check" "" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "addLabels": ["spike"]}')"
+expect "other label keeps the earlier-cycle check" "Cycle 20 has room" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "labels": ["Bug"]}')"
+
+stub_existing_issue null "Pipeline" '["spike"]'
+expect "spike label on the existing issue skips the check" "" "$(run '{"id": "SH-9", "cycle": "22"}')"
+stub_existing_issue null "Pipeline"
+expect "existing issue without the label keeps the check" "Cycle 20 has room" "$(run '{"id": "SH-9", "cycle": "22"}')"
 
 stub_issue_counts 20:30 21:5
 stub_existing_issue 20 "Pipeline"

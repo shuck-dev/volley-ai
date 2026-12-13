@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Denies a save_issue that files a ticket into a future cycle already at or over capacity.
+# It also denies a later future cycle while an earlier upcoming cycle still has room.
 # The rule: trunk_dev_cycle/feedback_new_tickets_skip_the_current_cycle.md.
 #
 # Capacity is the mean completed count of the last three cycles that completed any work.
 # Linear exposes no capacity field, so it is computed from the GraphQL API.
 # A cycle's issue count leaves out Duplicate, Canceled and Retired issues.
+# A cycle has room when its count is below capacity, so 18 issues against 18.7 leaves room for one.
 #
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
 # The current cycle takes a started ticket and a breaking bug.
+# A spike, labelled spike on the issue or in labels or addLabels, skips the earlier-cycle check.
+# It looks one cycle further than the default, and that placement is left to judgement.
 # A ticket in the Open Source Release project takes no cycle at all, so that is denied.
 # Fails open, with a note on stderr, when the API cannot be read, so a Linear outage blocks no work.
 
@@ -21,7 +25,7 @@ MINIMUM_COMPLETED_COUNT=3
 NO_CYCLE_PROJECT="Open Source Release"
 EXCLUDED_STATE_NAMES='["Duplicate","Canceled","Retired"]'
 
-ISSUE_QUERY='query($id: String!) { issue(id: $id) { team { key } cycle { number } project { name } } }'
+ISSUE_QUERY='query($id: String!) { issue(id: $id) { team { key } cycle { number } project { name } labels { nodes { name } } } }'
 CYCLES_QUERY='
   query($team: String!) {
     teams(filter: {or: [{key: {eqIgnoreCase: $team}}, {name: {eqIgnoreCase: $team}}]}) {
@@ -82,6 +86,7 @@ issue_id="$(jq -r '.tool_input.id // empty' <<<"$input")"
 team="$(jq -r '.tool_input.team // empty' <<<"$input")"
 project="$(jq -r '.tool_input.project // empty' <<<"$input")"
 current_cycle_number=""
+is_spike="$(jq -r '[.tool_input.labels[]?, .tool_input.addLabels[]?] | any(ascii_downcase == "spike")' <<<"$input")"
 
 if [ -n "$issue_id" ]; then
   [ -n "${LINEAR_API_KEY:-}" ] || fail_open "LINEAR_API_KEY is not set"
@@ -90,6 +95,7 @@ if [ -n "$issue_id" ]; then
   team="${team:-$(jq -r '.issue.team.key // empty' <<<"$issue_data")}"
   project="${project:-$(jq -r '.issue.project.name // empty' <<<"$issue_data")}"
   current_cycle_number="$(jq -r '.issue.cycle.number // empty' <<<"$issue_data")"
+  [ "$(jq -r '[.issue.labels.nodes[]?.name] | any(ascii_downcase == "spike")' <<<"$issue_data")" = "true" ] && is_spike=true
 fi
 
 if [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
@@ -124,9 +130,7 @@ capacity="$(jq -r --argjson window "$CAPACITY_WINDOW" --argjson minimum "$MINIMU
 ' <<<"$cycles")"
 [ -n "$capacity" ] || fail_open "no past cycle completed any work to measure capacity from"
 
-candidate_numbers="$(jq -c --argjson target "$target_number" '
-  [ .[] | select(.isFuture and .number >= $target) | .number ] | sort
-' <<<"$cycles")"
+candidate_numbers="$(jq -c '[ .[] | select(.isFuture) | .number ] | sort' <<<"$cycles")"
 
 # Issue count per candidate cycle, paged, with Duplicate, Canceled and Retired issues left out.
 issue_counts='{}'
@@ -145,6 +149,16 @@ done
 
 count_of() { jq -r --arg number "$1" '.[$number] // 0' <<<"$issue_counts"; }
 has_room() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '$count < $capacity' | grep -q true; }
+
+if [ "$is_spike" != "true" ]; then
+  earlier_with_room="$(jq -r --argjson target "$target_number" '.[] | select(. < $target)' <<<"$candidate_numbers" | while read -r number; do
+    has_room "$number" && { echo "$number"; break; }
+  done)"
+
+  if [ -n "$earlier_with_room" ]; then
+    deny "Cycle $earlier_with_room has room ($(count_of "$earlier_with_room") issues against a capacity of $(printf '%.1f' "$capacity")); file it there."
+  fi
+fi
 
 has_room "$target_number" && allow
 

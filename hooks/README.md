@@ -103,12 +103,16 @@ the guard does not recognise, always allows.
   carries no full body to pre-check. Tests: `hooks/tests/caps.test.sh`.
 - **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__save_issue`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
-  none has. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
+  none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
+  (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
+  capacity means the count is below capacity, so 18 issues against 18.7 leaves room for one. A spike,
+  labelled `spike` on the issue or in `labels` or `addLabels`, skips the earlier-cycle check: its
+  one-cycle lookahead stays judgement, not enforced. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
   cycle, a past cycle, and the cycle the issue already sits in pass. A ticket in the Open Source Release
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
-  The spike lookahead and the project-spread preference of the rule stay judgment, not enforced. Tests, with
+  The project-spread preference of the rule stays judgment, not enforced. Tests, with
   `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
   `PreToolUse` matcher beside `caps.sh`.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
