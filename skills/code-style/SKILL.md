@@ -17,9 +17,12 @@ below because it is the one agents break most. If this skill and either file
 ever disagree, the file wins and this skill needs fixing.
 
 The same two files govern the code in volley-ai: its scripts, hooks and plugins.
-volley-ai's lefthook runs volley's checkers on them through
-`scripts/lint/volley-check.sh`, so each rule keeps one implementation. Josh,
-2026-12-13: "volley ai should have same code style rules".
+volley-ai keeps its own copies of volley's checkers in `scripts/lint/`:
+`check_full_words.py`, `check_comments.py` and `check_gd_spacing.py`, with
+`dictionary_en_gb.txt`, `codespellrc` and `ruff.toml`. Its lefthook calls them
+directly. The copies read JavaScript as well, and I edit them in volley-ai.
+Josh, 2026-12-13: "volley ai should have same code style rules", and "they are
+different repos so its fine to copy the ci".
 
 This skill covers what those files do not, and reinforces the one rule agents break most.
 
@@ -86,6 +89,9 @@ spelling).
 For a `class_name X` added in the current session: use
 `load("res://path/to/x.gd").new()` rather than `X.new()`. The class-name cache
 updates async; the load form bypasses it. See CLAUDE.md's "Known quirks."
+A cache that stays stale clears with
+`/home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh <tree>` and a
+reimport, as the `test` skill sets out.
 
 ## Tests
 

@@ -41,6 +41,10 @@ The shop ball descriptions of 2026-12-06 carried five tics. On the revision pass
 - **Stock phrases.** "A song only it can hear", "a thousand times". I replace them with the specific detail.
 - **Every line in the same shape and rhythm.** I vary the shape across a set, so each line reads as its own.
 
+## Upgrade cards state their buff
+
+An upgrade that changes a stat states its per-level buff on its card, as "+N% <stat>": "+10% autoplay speed", "+25% dog speed", "+15% movement speed". I write the description with `UpgradeDefinition`'s `{per_level}` template and set `stat_base_value`, so the figure comes from the levels. The template reads the step between the first two levels. I tune the levels so N is a round number ending in 0 or 5, in even steps, so the per-level figure is true at every level. A count upgrade states its count in words ("Adds a slot to the Ball Kit"). An unlock carries no stat figure. Josh, 2026-12-13: "ideally an upgrade text should include the stat buff" and "ideally the stat would be a X0 or X5 number". PRs #1547 and #1551 are the shape.
+
 ## Naming
 
 Only powerful items get names. Ordinary items take a descriptor heading ([[project_only_powerful_items_get_names]]).

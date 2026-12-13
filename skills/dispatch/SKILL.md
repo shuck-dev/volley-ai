@@ -39,6 +39,11 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   makes the worktree); every minion that writes works in its own worktree under
   `/home/josh/gamedev/volley-worktrees/`. All files (.gd, .tres, .tscn) are plain text; minions edit
   them directly, they do not need GodotIQ. Read-only minions run on the main tree.
+- **A minion clears a stale cache with a script.** A fresh worktree needs
+  `git lfs pull` and `godot --headless --path <tree> --import`. A stale Godot or
+  Python cache clears with `/home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh <tree>`
+  or `clear-pycache.sh <tree>` beside it, called by full path, which the rm -rf hook
+  passes. The `test` skill has what each removes.
 - **Pair `test-author` after every `gdscript-implementer` dispatch.** On the rarer
   occasions implementation IS dispatched (bulk/parallel work), the implementer
   writes the feature and opens a PR; once they report, dispatch `test-author`

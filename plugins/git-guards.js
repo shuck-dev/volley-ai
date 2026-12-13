@@ -82,7 +82,7 @@ export default Plugin.define({
 
         if (recursive && force) {
           throw new Error(
-            "Recursive force-delete (rm -rf) is not run unattended. Remove a directory's contents in a reviewed step, or ask Josh."
+            "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
           )
         }
         // Standalone plain rm: allowed.

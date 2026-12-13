@@ -191,7 +191,7 @@ if echo "$unquoted_command" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; 
   echo "$command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' && recursive=true
   echo "$command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)' && force=true
   if $recursive && $force; then
-    deny "Recursive force-delete (rm -rf) is not run unattended. Remove a directory's contents in a reviewed step, or ask Josh."
+    deny "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
   fi
   # Standalone plain rm: allowed (still surfaces in the "ask" permission list).
 fi
