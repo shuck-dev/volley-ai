@@ -24,6 +24,7 @@ Volley runs Godot **4.7.2-stable** (build `ed1daf0bf`). Two read-only checkouts 
 - **Search narrowly.** The source is large: grep inside the one directory that owns the subject (`rg -n "follow_viewport" godot/scene/main`), not the whole tree.
 - **Read only.** Never edit, build or commit in either checkout.
 - **On an engine upgrade,** move the source to the new tag and the docs to the matching branch, and update the version line above.
+  - **Addon support comes first.** Volley moves to a new Godot version only once every addon committed in `addons/` supports it: GUT and gdfxr today. I check each addon's support for the new version before anything else moves. Josh, 2026-12-13: "also for godot to update the addons must support it".
   - **The system package stays pinned.** `/etc/pacman.conf` holds `IgnorePkg = godot`, so a system upgrade leaves the editor version where it is. The pin is deliberate and stays in place.
   - **Before the upgrade PR merges,** test the new version side by side: unpack its binary under `~/.local/opt/godot-<version>/` and put a `bin/godot` shim for it first on `PATH`. The system editor stays untouched.
   - **Once the upgrade PR merges,** Josh moves the system editor with a one-off `sudo pacman -S godot`. That install overrides `IgnorePkg` for this one install and leaves the pin in place. It needs sudo, so I hand Josh the command.
