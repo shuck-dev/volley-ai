@@ -64,6 +64,15 @@ the guard does not recognise, always allows.
   the open PR for the create's `--head`/`-H` (never the cwd's branch), else the text says "the PR just opened".
   Never blocks; fails open. OpenCode mirror: `plugins/battle-reminder.js`.
   Tests: `hooks/tests/battle-reminder.test.sh`.
+- **approve-cleanup.sh** (`PostToolUse` / `Bash`): after a successful
+  `gh workflow run bot-review.yml` with `event=APPROVE` and `pr=<n>`, runs
+  `scripts/pr/remove-pr-worktree.sh <n>`: restores `.import` churn, removes the
+  PR head branch's clean worktree (double `--force`, the harness locks them) and
+  deletes the `worktree-agent-*` branches at its commit. A dirty worktree, the
+  main tree and a branch with no worktree are left alone. The `-f body=` value is
+  blanked before matching. Reports one line per action as `additionalContext`;
+  never blocks. OpenCode mirror: `plugins/approve-cleanup.js`. Tests:
+  `hooks/tests/approve-cleanup.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the

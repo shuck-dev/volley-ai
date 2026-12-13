@@ -37,6 +37,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   now" reminder to the bash result. Mirrors `hooks/battle-reminder.sh`. Tests:
   `plugins/tests/battle-reminder.test.js`.
 
+- **approve-cleanup.js**: after a completed bot-review APPROVE, runs
+  `scripts/pr/remove-pr-worktree.sh` and prepends its report to the bash result.
+  Mirrors `hooks/approve-cleanup.sh`. Tests: `plugins/tests/approve-cleanup.test.js`.
+
 Verified firing in OpenCode (em dash, rm -rf, gh pr merge all blocked with the
 ported messages).
 

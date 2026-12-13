@@ -20,6 +20,8 @@ pr_number="$1"
 repository="${WATCH_REPO:-shuck-dev/volley}"
 main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
+# shellcheck source=worktree-helpers.sh
+source "$(dirname "${BASH_SOURCE[0]}")/worktree-helpers.sh"
 # No event covers a PR leaving the merge queue or turning conflicting, so the wait wakes now and then to re-read both.
 # Merge and close still arrive as events.
 wake_seconds="${WATCH_WAKE_SECONDS:-600}"
@@ -89,44 +91,6 @@ remove_captures() {
   while [ "$parent" != "$real_root" ] && rmdir -- "$parent" 2>/dev/null; do
     parent="${parent%/*}"
   done
-}
-
-# Prints the path of the worktree that has <branch> checked out, wherever it lives.
-# That covers the old worktree root and the main tree's .claude/worktrees, and the main tree never matches as the first entry.
-find_worktree() {
-  local head_branch="$1" line candidate="" first=1 found=""
-
-  while IFS= read -r line; do
-    case "$line" in
-      "worktree "*)
-        candidate="${line#worktree }"
-
-        if [ "$first" -eq 1 ]; then candidate=""; first=0; fi
-        ;;
-      "branch refs/heads/$head_branch")
-        if [ -n "$candidate" ]; then found="$candidate"; fi
-        ;;
-    esac
-  done < <(git -C "$main_tree" worktree list --porcelain)
-  printf '%s' "$found"
-}
-
-# A headless Godot import rewrites tracked .import files and nothing else.
-# Restore those, then succeed only if the worktree has no other change.
-restore_import_files() {
-  local tree="$1" status_line
-  local -a import_files=()
-
-  while IFS= read -r status_line; do
-    case "$status_line" in
-      "M  "*.import | " M "*.import | "MM "*.import) import_files+=("${status_line:3}") ;;
-    esac
-  done < <(git -C "$tree" status --porcelain)
-
-  if [ "${#import_files[@]}" -gt 0 ]; then
-    git -C "$tree" checkout HEAD -- "${import_files[@]}"
-  fi
-  [ -z "$(git -C "$tree" status --porcelain)" ]
 }
 
 # Another fetch in the same repository, such as a second watcher or an editor, holds the ref lock for a moment.
