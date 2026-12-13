@@ -69,6 +69,12 @@ run() {
     | "$hook" 2>"$workdir/stderr" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty'
 }
 
+# Prints the PostToolUse additionalContext, or nothing when the hook stays silent.
+run_post() {
+  jq -n --argjson input "$1" '{hook_event_name: "PostToolUse", tool_name: "mcp__linear__save_issue", tool_input: $input}' \
+    | "$hook" 2>"$workdir/stderr" | jq -r '.hookSpecificOutput.additionalContext // empty'
+}
+
 expect() {
   local label="$1" pattern="$2" got="$3"
 
@@ -140,6 +146,25 @@ expect "open source release on create denied a cycle" "Open Source Release" "$(r
 
 expect "no cycle argument allowed" "" "$(run '{"id": "SH-9", "state": "Done"}')"
 expect "cycle cleared allowed" "" "$(run '{"id": "SH-9", "cycle": null}')"
+
+stub_issue_counts 19:23 20:30 21:17 22:19
+reason="$(run "$(new_ticket 20)")"
+expect "deny reason carries the running total of the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$reason"
+expect "deny reason carries the running total of an upcoming cycle" "Cycle 21: 17 of 18.7, room for 2" "$reason"
+expect "deny reason carries the running total of the last cycle" "Cycle 22: 19 of 18.7, room for 0" "$reason"
+
+stub_issue_counts 19:23 20:17 21:5 22:19
+post="$(run_post "$(new_ticket 20)")"
+expect "post hook reports the totals after an allowed save" "Cycle 20: 17 of 18.7, room for 2" "$post"
+expect "post hook reports every upcoming cycle" "Cycle 21: 5 of 18.7, room for 14" "$post"
+expect "post hook reports a save into the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$(run_post "$(new_ticket 19)")"
+expect "post hook stays silent with no cycle set" "" "$(run_post '{"id": "SH-9", "state": "Done"}')"
+expect "post hook reports a save into a full cycle" "Cycle 22: 19 of 18.7" "$(run_post "$(new_ticket 22)")"
+expect "post hook ignores another tool" "" "$(jq -n '{hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: {command: "ls"}}' | "$hook" | jq -r '.hookSpecificOutput.additionalContext // empty')"
+export STUB_FAIL=1
+post="$(run_post "$(new_ticket 20)")"
+unset STUB_FAIL
+expect "post hook fails open on an API failure" "" "$post"
 
 expect "cycle named by id resolved" "Cycle 20 is full" "$(stub_issue_counts 20:30 21:5; run '{"team": "Shuck", "title": "t", "cycle": "id-20"}')"
 

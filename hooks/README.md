@@ -107,14 +107,19 @@ the guard does not recognise, always allows.
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
   capacity means the count is below capacity, so 18 issues against 18.7 leaves room for one. A spike,
   labelled `spike` on the issue or in `labels` or `addLabels`, skips the earlier-cycle check: its
-  one-cycle lookahead stays judgement, not enforced. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
+  one-cycle lookahead stays judgement, not enforced.
+  Every deny ends with a running total of each upcoming cycle, current through last, one line each
+  ("Cycle 20: 17 of 18.7, room for 2"; room for N counts the issues that still fit under capacity). The same
+  script also runs on `PostToolUse` / `mcp__linear__save_issue` and reports those totals as
+  `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
+  reach the model on an allowed save too. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
   cycle, a past cycle, and the cycle the issue already sits in pass. A ticket in the Open Source Release
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-spread preference of the rule stays judgment, not enforced. Tests, with
   `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
-  `PreToolUse` matcher beside `caps.sh`.
+  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__save_issue` `PostToolUse` matcher.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as

@@ -13,6 +13,9 @@
 # A spike, labelled spike on the issue or in labels or addLabels, skips the earlier-cycle check.
 # It looks one cycle further than the default, and that placement is left to judgement.
 # A ticket in the Open Source Release project takes no cycle at all, so that is denied.
+# Every deny ends with a running total of each upcoming cycle, current through last, as "Cycle 20: 17 of 18.7, room for 2".
+# Room for N counts the issues that still fit while the count stays under capacity.
+# The same script runs on PostToolUse and then reports those totals as additionalContext, counting the issue just saved.
 # Fails open, with a note on stderr, when the API cannot be read, so a Linear outage blocks no work.
 
 # shellcheck disable=SC2016 # GraphQL and jq variables are not shell expansions.
@@ -46,10 +49,11 @@ ISSUES_QUERY='
     }'
 
 input="$(cat)"
+running_totals=""
 
 allow() { echo '{}'; exit 0; }
 deny() {
-  jq -n --arg reason "$1" '{
+  jq -n --arg reason "$1${running_totals:+$'\n'Running totals:$'\n'$running_totals}" '{
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
@@ -77,7 +81,8 @@ graphql() {
 }
 
 [ "$(jq -r '.tool_name // empty' <<<"$input")" = "mcp__linear__save_issue" ] || allow
-[ "$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")" = "PreToolUse" ] || allow
+event="$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")"
+[ "$event" = "PreToolUse" ] || [ "$event" = "PostToolUse" ] || allow
 
 requested_cycle="$(jq -r '.tool_input.cycle // empty | tostring' <<<"$input")"
 [ -n "$requested_cycle" ] || allow
@@ -98,7 +103,7 @@ if [ -n "$issue_id" ]; then
   [ "$(jq -r '[.issue.labels.nodes[]?.name] | any(ascii_downcase == "spike")' <<<"$issue_data")" = "true" ] && is_spike=true
 fi
 
-if [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
+if [ "$event" = "PreToolUse" ] && [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
   deny "A ticket in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
 fi
 
@@ -118,8 +123,11 @@ target="$(jq -c --arg requested "$requested_cycle" '
 [ -n "$target" ] || fail_open "no cycle matches $requested_cycle"
 
 target_number="$(jq -r '.number' <<<"$target")"
-[ "$target_number" != "$current_cycle_number" ] || allow
-[ "$(jq -r '.isFuture' <<<"$target")" = "true" ] || allow
+
+if [ "$event" = "PreToolUse" ]; then
+  [ "$target_number" != "$current_cycle_number" ] || allow
+  [ "$(jq -r '.isFuture' <<<"$target")" = "true" ] || allow
+fi
 
 capacity="$(jq -r --argjson window "$CAPACITY_WINDOW" --argjson minimum "$MINIMUM_COMPLETED_COUNT" '
   [ .[] | select(.isFuture == false and .isActive == false)
@@ -131,13 +139,14 @@ capacity="$(jq -r --argjson window "$CAPACITY_WINDOW" --argjson minimum "$MINIMU
 [ -n "$capacity" ] || fail_open "no past cycle completed any work to measure capacity from"
 
 candidate_numbers="$(jq -c '[ .[] | select(.isFuture) | .number ] | sort' <<<"$cycles")"
+upcoming_numbers="$(jq -c '[ .[] | select(.isFuture or .isActive) | .number ] | sort' <<<"$cycles")"
 
 # Issue count per candidate cycle, paged, with Duplicate, Canceled and Retired issues left out.
 issue_counts='{}'
 cursor='null'
 
 while :; do
-  page="$(graphql "$ISSUES_QUERY" "$(jq -n --arg team "$team_key" --argjson numbers "$candidate_numbers" --argjson after "$cursor" \
+  page="$(graphql "$ISSUES_QUERY" "$(jq -n --arg team "$team_key" --argjson numbers "$upcoming_numbers" --argjson after "$cursor" \
       '{team: $team, numbers: $numbers, after: $after}')")" || fail_open "could not read the issues of the upcoming cycles"
   issue_counts="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" '
     reduce ($page.issues.nodes[] | select((.state.type != "canceled") and ((.state.name | IN($excluded[])) | not))) as $issue
@@ -149,6 +158,24 @@ done
 
 count_of() { jq -r --arg number "$1" '.[$number] // 0' <<<"$issue_counts"; }
 has_room() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '$count < $capacity' | grep -q true; }
+
+# One line per upcoming cycle: its count against capacity and how many more issues fit under it.
+running_totals="$(jq -r '.[]' <<<"$upcoming_numbers" | while read -r number; do
+  jq -nr --argjson number "$number" --argjson count "$(count_of "$number")" --argjson capacity "$capacity" '
+    ([($capacity | ceil) - $count, 0] | max) as $room
+    | "Cycle \($number): \($count) of \($capacity * 10 | round / 10), room for \($room)"'
+done)"
+
+if [ "$event" = "PostToolUse" ]; then
+  jq -n --arg totals "$running_totals" '{
+    hookSpecificOutput: {
+      hookEventName: "PostToolUse",
+      additionalContext: ("cycle-capacity: running totals of the upcoming cycles after this save, counting the issue just saved:\n" + $totals)
+    }
+  }'
+
+  exit 0
+fi
 
 if [ "$is_spike" != "true" ]; then
   earlier_with_room="$(jq -r --argjson target "$target_number" '.[] | select(. < $target)' <<<"$candidate_numbers" | while read -r number; do
