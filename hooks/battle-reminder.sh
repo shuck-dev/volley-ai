@@ -4,6 +4,8 @@
 
 set -uo pipefail
 
+GH_LOOKUP_TIMEOUT_SECONDS=5
+
 input="$(cat)"
 
 quiet() { exit 0; }
@@ -77,7 +79,7 @@ if [ -z "$number" ]; then
   fi
 
   if [ -n "$head" ] && [ -n "$working_directory" ] && [ -d "$working_directory" ]; then
-    number="$(cd "$working_directory" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
+    number="$(cd "$working_directory" && timeout "$GH_LOOKUP_TIMEOUT_SECONDS" gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 fi
 

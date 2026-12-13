@@ -5,6 +5,7 @@
 USAGE_LOG="${VOLLEY_USAGE_LOG:-/home/josh/gamedev/volley-ai/usage/usage.jsonl}"
 USAGE_GOLDEN_BANK="${VOLLEY_USAGE_GOLDEN:-/home/josh/gamedev/volley-ai}"
 USAGE_WORKING_BANK="${VOLLEY_USAGE_WORKING:-/home/josh/.claude/projects/-home-josh-gamedev-volley/memory}"
+NODE_NAME_WIDTH=200
 
 # Prints the node name for a file inside either bank, which is the frontmatter name or else the bank-relative path.
 # Returns 1 outside both banks.
@@ -26,7 +27,7 @@ usage_node_name() {
     }
   ' "$file" 2>/dev/null)"
   [ -n "$name" ] || name="${rel%.*}"
-  printf '%s' "${name:0:200}"
+  printf '%s' "${name:0:NODE_NAME_WIDTH}"
 }
 
 # Prints a file's path relative to its bank, without extension.

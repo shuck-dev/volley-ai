@@ -10,6 +10,7 @@ const run = promisify(execFile)
 
 // gh must sit where a command starts, so `echo "gh pr create"` or a grep for it stays quiet.
 const CREATE = /(^|[;&|(]|\n)\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*gh\s+pr\s+create(\s|$)/
+const LOOKUP_TIMEOUT_MS = 5000
 const PR_URL = /github\.com\/[^/\s"]+\/[^/\s"]+\/pull\/(\d+)/g
 
 // Quoted strings and heredoc bodies are data, so blanking them stops a note that quotes the words looking like a create.
@@ -87,7 +88,7 @@ async function branchPr(workingDirectory, command) {
     const { stdout } = await run(
       "gh",
       ["pr", "list", ...(repo ? ["-R", repo] : []), "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
-      { cwd: workingDirectory, timeout: 5000 },
+      { cwd: workingDirectory, timeout: LOOKUP_TIMEOUT_MS },
     )
 
     return /^\d+$/.test(stdout.trim()) ? String(stdout.trim()) : null

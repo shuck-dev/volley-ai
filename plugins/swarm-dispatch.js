@@ -34,6 +34,11 @@ function shuffle(array) {
 const CONCURRENCY_DEFAULT = 5
 const MINION_TIMEOUT_MS = 10 * 60 * 1000
 const MAX_DEPTH = 3
+const DELIVERY_ATTEMPTS = 6
+const DELIVERY_BACKOFF_MS = 2000
+const HEALTH_CHECK_MS = 30000
+const TAIL_MESSAGE_COUNT = 5
+const TAIL_TEXT_LIMIT = 500
 // A report longer than this is truncated in the pushed message and spilled in full to a file.
 // The dispatcher loses nothing and is not flooded inline.
 const REPORT_INLINE_LIMIT = 1500
@@ -128,13 +133,13 @@ export default Plugin.define({
       // Delete the session only once the report lands.
       let delivered = false
 
-      for (let attempt = 0; attempt < 6; attempt++) {
+      for (let attempt = 0; attempt < DELIVERY_ATTEMPTS; attempt++) {
         try {
           await context.session.prompt({ sessionID: swarm.dispatcherID, text })
           delivered = true
           break
         } catch {
-          await new Promise((resolve) => setTimeout(resolve, 2000 * (attempt + 1)))
+          await new Promise((resolve) => setTimeout(resolve, DELIVERY_BACKOFF_MS * (attempt + 1)))
         }
       }
 
@@ -333,11 +338,11 @@ export default Plugin.define({
 
                 if (!hasOutput) {
                   await context.session.interrupt({ sessionID: childID, resume: false }).catch(() => {})
-                  rec.error = `agent produced no output after 30 s; opencode may not have found the agent file. Check .opencode/agents/${minion.agent}.md`
+                  rec.error = `agent produced no output after ${HEALTH_CHECK_MS / 1000} s; opencode may not have found the agent file. Check .opencode/agents/${minion.agent}.md`
                   markDone(swarm, rec)
                 }
               } catch {}
-            }, 30000)
+            }, HEALTH_CHECK_MS)
 
             return rec
           }
@@ -456,7 +461,7 @@ export default Plugin.define({
             const errorMessage = rec.error ?? ""
             let detail = ""
 
-            if (!rec.done && ms < 30) detail = " (waiting for first output)"
+            if (!rec.done && ms < HEALTH_CHECK_MS / 1000) detail = " (waiting for first output)"
             else if (!rec.done && rec.hasOutput === false) detail = " (no output, may be stalled)"
             else if (!rec.done && rec.hasOutput) detail = " (working)"
             rows.push(`  ${rec.codename}  ${rec.agent}  ${rec.label}  ${state}  ${elapsed}${errorMessage ? "  " + errorMessage : ""}${detail}`)
@@ -490,7 +495,7 @@ export default Plugin.define({
           if (!found) return { content: "no minion with that codename" }
           try {
             const messages = await context.session.context({ sessionID: found.childID })
-            const tail = messages.slice(-5)
+            const tail = messages.slice(-TAIL_MESSAGE_COUNT)
 
             return {
               content: tail
@@ -500,7 +505,7 @@ export default Plugin.define({
                     .filter((part) => part.type === "text")
                     .map((part) => part.text || "")
 
-                  return `${role}: ${texts.join("\n").slice(0, 500)}`
+                  return `${role}: ${texts.join("\n").slice(0, TAIL_TEXT_LIMIT)}`
                 })
                 .join("\n---\n"),
             }

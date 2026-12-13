@@ -23,6 +23,7 @@ const REVIEWERS = new Set([
   "repetition-reviewer",
 ])
 const CREATE = /gh\s+pr\s+create/
+const LOOKUP_TIMEOUT_MS = 5000
 const PR_URL = /github\.com\/shuck-dev\/volley\/pull\/(\d+)/
 
 // A piped create leaves no URL in the output, so the branch's PR is the fallback.
@@ -42,7 +43,7 @@ async function branchPr(workingDirectory, command, head) {
     const { stdout } = await run(
       "gh",
       ["pr", "list", ...(repo ? ["-R", repo] : []), "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
-      { cwd: workingDirectory, timeout: 5000 },
+      { cwd: workingDirectory, timeout: LOOKUP_TIMEOUT_MS },
     )
 
     return /^\d+$/.test(stdout.trim()) ? Number(stdout.trim()) : null
@@ -75,7 +76,7 @@ function briefText(value) {
 
 async function currentBranch(workingDirectory) {
   try {
-    const { stdout } = await run("git", ["-C", workingDirectory, "branch", "--show-current"], { timeout: 5000 })
+    const { stdout } = await run("git", ["-C", workingDirectory, "branch", "--show-current"], { timeout: LOOKUP_TIMEOUT_MS })
 
     return stdout.trim()
   } catch {

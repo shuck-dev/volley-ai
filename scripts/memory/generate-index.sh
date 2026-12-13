@@ -4,6 +4,8 @@
 
 set -euo pipefail
 
+GIST_WIDTH=120
+
 MEMORY_DIR=""
 SLUG=""
 
@@ -96,7 +98,7 @@ derive_gist() {
         gist="$(read_prose_gist "$filepath")"
     fi
 
-    gist="${gist:0:120}"
+    gist="${gist:0:GIST_WIDTH}"
     gist="${gist%"${gist##*[! ]}"}"
     printf '%s' "$gist"
 }

@@ -4,6 +4,8 @@
 
 set -uo pipefail
 
+LINE_WIDTH=140
+
 if [ "$#" -eq 0 ]; then
   echo "usage: scan.sh KEYWORD [KEYWORD...]" >&2
 
@@ -38,7 +40,7 @@ for keyword in "$@"; do
   while read -r file; do
     [ -n "$file" ] || continue
     name="${file#"$root"/}"
-    line="$(grep -Iim1 -e "$keyword" "$file" | cut -c1-140)"
+    line="$(grep -Iim1 -e "$keyword" "$file" | cut -c1-"$LINE_WIDTH")"
     echo "$name: $line"
   done <<<"$files"
 done

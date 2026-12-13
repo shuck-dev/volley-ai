@@ -6,6 +6,7 @@ set -euo pipefail
 
 MEMORY_DIR=""
 BUDGET=10000
+GIST_WIDTH=120
 
 while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -85,7 +86,7 @@ derive_gist() {
         gist="$(read_prose_gist "$filepath")"
     fi
 
-    gist="${gist:0:120}"
+    gist="${gist:0:GIST_WIDTH}"
     gist="${gist%"${gist##*[! ]}"}"
     printf '%s' "$gist"
 }
