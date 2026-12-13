@@ -13,7 +13,8 @@ A PR that Josh merged has been reviewed: he reads it and clicks Merge, and that 
 **Why:** Reinforced 2026-05-11 after Josh corrected a debrief claim that "seven stacked PRs landed with zero reviews": the human merge is a review. A CI pattern-mining pass used `gh pr view --json reviews` as the review-coverage check and called `reviews=0` unreviewed. That collapses two distinct review surfaces into one.
 
 **The two review surfaces in Volley:**
-1. **Merge gate**: Josh's manual merge (Merge when ready). This is the mandatory human approval; without it the PR cannot land. There is no approval label and no auto-merge; the merge click is the gate. (The old `approved-human` label that used to carry this was retired; do not look for it.)
+1. **Merge gate**: Josh's manual merge (Merge when ready). This is the mandatory human approval; without it the PR cannot land. The merge click is the gate, with no auto-merge. No label gates the merge, and no one sets a verdict label by hand. The old `approved-human`, `zaphod-approved` and `zaphod-blocked` labels stay retired (the zaphod pair in volley #773).
+   The `bot-approved` label is informational only. A sync derives it from `volley-reviewer[bot]`'s latest verdict on the current head, and re-syncs it on every push and every hand edit. No check requires it. Josh approved it in PR #1545, 2026-12-13: "as long as a sync is deterministic it should not add extra work" and "i dont want the volley bot to be required it is informational only".
 2. **Specialist fan-out**: agent reviewers posting inline findings, the organiser firing one bot synthesis review per round under `volley-reviewer[bot]`. The optional but high-value pre-merge pass that catches what the merge gate has no time for. The floor is one independent reviewer ([[feedback_review_needs_one_independent_reviewer]]).
 
 **How to apply:**

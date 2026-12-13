@@ -71,7 +71,10 @@ Brief every code-writing minion on this, or point them at this section:
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
    origin/main`, resolve, re-run `./.ci/run_gut.sh`, push.
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft; Josh
-   flips ready as the merge gate. No auto-merge, no approval labels. Review is a
+   flips ready as the merge gate. No auto-merge, and no label gates the merge or is
+   set by hand. The informational `bot-approved` label is derived by its sync from
+   the bot's latest verdict on the current head
+   ([[feedback_approved_human_is_a_review]]). Review is a
    dispatcher spot-check by default; a reviewer battle fires only when Josh asks
    ([[battle]]). On Claude Code a subagent has no Skill tool to pass the `pr`
    skill gate, so the minion pushes the branch and reports the drafted title and
