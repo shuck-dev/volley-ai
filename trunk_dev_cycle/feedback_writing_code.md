@@ -1,6 +1,6 @@
 ---
 name: feedback_writing_code
-description: "Branch: habits at the moment of writing code or config: spacing, comments checked as I write them, config edited as text. Descend here before editing a source or config file; the full rules live in the code-style and code-comments skills."
+description: "Branch: habits at the moment of writing code or config: spacing, comments checked as I write them, config edited as text, temporary files named with zz. Descend here before editing a source or config file; the full rules live in the code-style and code-comments skills."
 metadata:
   parent: trunk_dev_cycle
   node_type: memory
@@ -16,3 +16,4 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat.
 - [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
 - [[feedback_scripts_read_once]]: I write every script so someone new to it can read it once and say what it does, and every script review asks that question.
+- [[feedback_temporary_files_carry_zz]]: every temporary file I or a minion create, not meant to be committed, carries `zz` in its filename, so an `rm` of only zz files runs without a prompt.
