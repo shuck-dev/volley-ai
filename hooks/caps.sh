@@ -30,10 +30,10 @@ if [ "$event_name" = "PostToolUse" ]; then
         ($response | .. | strings | (try fromjson catch empty) | .. | objects | .description? | strings)
       ) // empty
   ' <<<"$input" 2>/dev/null || true)"
-  len=${#saved}
+  saved_length=${#saved}
 
-  if [ -n "$saved" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
-    jq -n --arg reason "The saved issue body is now ${len} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second ticket." '{
+  if [ -n "$saved" ] && [ "$saved_length" -gt "$ISSUE_CAP" ]; then
+    jq -n --arg reason "The saved issue body is now ${saved_length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second ticket." '{
       decision: "block",
       reason: $reason,
       hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: $reason }
@@ -63,42 +63,42 @@ deny() {
 case "$tool_name" in
   mcp__linear__save_issue)
     description="$(jq -r '.tool_input.description // empty' <<<"$input")"
-    len=${#description}
+    description_length=${#description}
 
-    if [ -n "$description" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
-      deny "Issue body is ${len} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
+    if [ -n "$description" ] && [ "$description_length" -gt "$ISSUE_CAP" ]; then
+      deny "Issue body is ${description_length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
     fi
     allow
     ;;
   mcp__linear__save_comment)
     body="$(jq -r '.tool_input.body // empty' <<<"$input")"
-    len=${#body}
+    body_length=${#body}
 
-    if [ -n "$body" ] && [ "$len" -gt "$COMMENT_CAP" ]; then
-      deny "Comment body is ${len} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log."
+    if [ -n "$body" ] && [ "$body_length" -gt "$COMMENT_CAP" ]; then
+      deny "Comment body is ${body_length} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log."
     fi
     allow
     ;;
   Bash)
-    cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
-    [ -n "$cmd" ] || allow
+    command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+    [ -n "$command" ] || allow
 
     # synthesis-body-cap: gated to bot-review.yml, the -f body=... value.
-    if echo "$cmd" | grep -qF 'bot-review.yml'; then
-      body_val="$(echo "$cmd" | grep -oP "(?<=-f body=[\"'])[^\"']*(?=[\"'])" | head -1 || true)"
-      if [ -n "$body_val" ] && [ "${#body_val}" -gt "$SYNTH_CAP" ]; then
-        deny "Synthesis verdict body is ${#body_val} chars; the cap is ${SYNTH_CAP}. Collapse to the resolved-findings clause and the verdict; the inline threads carry the detail."
+    if echo "$command" | grep -qF 'bot-review.yml'; then
+      body_value="$(echo "$command" | grep -oP "(?<=-f body=[\"'])[^\"']*(?=[\"'])" | head -1 || true)"
+      if [ -n "$body_value" ] && [ "${#body_value}" -gt "$SYNTH_CAP" ]; then
+        deny "Synthesis verdict body is ${#body_value} chars; the cap is ${SYNTH_CAP}. Collapse to the resolved-findings clause and the verdict; the inline threads carry the detail."
       fi
     fi
 
     # reviewer-inline-comment-cap: the worst "body":"..." value is what counts.
     # It applies to a POST to pulls/.../{reviews,comments}.
-    if echo "$cmd" | grep -qP 'pulls/[^ ]*/(reviews|comments)' && echo "$cmd" | grep -qE -- '(-X )?POST'; then
+    if echo "$command" | grep -qP 'pulls/[^ ]*/(reviews|comments)' && echo "$command" | grep -qE -- '(-X )?POST'; then
       worst=0
       while IFS= read -r bodyval; do
-        len=${#bodyval}
-        [ "$len" -gt "$worst" ] && worst=$len
-      done < <(echo "$cmd" | grep -oP '"body"\s*:\s*"(?:[^"\\]|\\.)*"' | sed -E 's/^"body"\s*:\s*"(.*)"$/\1/')
+        inline_body_length=${#bodyval}
+        [ "$inline_body_length" -gt "$worst" ] && worst=$inline_body_length
+      done < <(echo "$command" | grep -oP '"body"\s*:\s*"(?:[^"\\]|\\.)*"' | sed -E 's/^"body"\s*:\s*"(.*)"$/\1/')
       if [ "$worst" -gt "$INLINE_CAP" ]; then
         deny "An inline review comment is ${worst} chars; the cap is ${INLINE_CAP}. A finding is one clause: name the concern and the fix, anchored to the line. Push the reasoning into the dispatcher report, not the PR thread."
       fi

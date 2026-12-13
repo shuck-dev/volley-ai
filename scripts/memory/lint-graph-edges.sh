@@ -5,7 +5,6 @@
 set -euo pipefail
 
 BOLD=$'\033[1m'
-DIM=$'\033[2m'
 CYAN=$'\033[36m'
 BRIGHT_RED=$'\033[91m'
 RED=$'\033[31m'
@@ -14,7 +13,6 @@ BRIGHT_YELLOW=$'\033[93m'
 YELLOW=$'\033[33m'
 GREEN=$'\033[32m'
 BRIGHT_GREEN=$'\033[92m'
-WHITE=$'\033[37m'
 NC=$'\033[0m'
 
 DEPTH_COLOURS=(
@@ -28,9 +26,9 @@ DEPTH_COLOURS=(
 )
 
 colour_at_depth() {
-    local idx=$(($1-1))
+    local colour_index=$(($1-1))
     local last=$((${#DEPTH_COLOURS[@]}-1))
-    printf '%s' "${DEPTH_COLOURS[$(( idx < last ? idx : last ))]}"
+    printf '%s' "${DEPTH_COLOURS[$(( colour_index < last ? colour_index : last ))]}"
 }
 
 
@@ -57,8 +55,11 @@ fi
 
 # Prints a file's parent: slug, or nothing for a root.
 is_memory_node() {
-    local name="$(basename "$1" .md)"
-    local dir="$(dirname "$1")"
+    local name dir
+
+    name="$(basename "$1" .md)"
+    dir="$(dirname "$1")"
+
     # Spine files and letters are always memory nodes.
     [[ "$name" == "MEMORY" ]]         && return 0
     [[ "$name" == "letters" ]]        && return 0
@@ -134,7 +135,7 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
         for child in $(printf '%s\n' "${!PARENT_OF[@]}" | sort); do
             if [[ "${PARENT_OF[$child]}" == "$parent" ]]; then
                 colour="$(colour_at_depth "$depth")"
-                printf '%s- %b%s\n' "$indent" "${colour}${child}${NC}"
+                printf '%s- %b\n' "$indent" "${colour}${child}${NC}"
                 print_children "$child" "  $indent" $((depth + 1))
             fi
         done
@@ -143,7 +144,6 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
     has_children() { printf '%s\n' "${PARENT_OF[@]}" | grep -qx "$1"; }
     is_root() { local parent="${PARENT_OF[$1]:-}"; [[ -z "$parent" || -z "${IS_NODE[$parent]:-}" ]]; }
     typed_roots=0
-    unordered=0
 
     for node in $(printf '%s\n' "${!IS_NODE[@]}" | sort); do
         if is_root "$node" && has_children "$node"; then

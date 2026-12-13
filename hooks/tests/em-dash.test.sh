@@ -41,9 +41,13 @@ expect allow "clean commit message" "$(bash_call "git commit -s -m 'art: crop th
 expect allow "hyphenated words in a commit" "$(bash_call "git commit -m 'single-screen garden'")"
 expect allow "arrow in markdown" "$(write_call notes.md "load -> save")"
 expect allow "spaced hyphen in code" "$(write_call tool.gd "var x = a - b")"
+# The single-quoted text is the literal input under test, so it must not expand.
+# shellcheck disable=SC2016
 expect allow "spaced hyphen inside an inline code span" "$(write_call notes.md 'bans the pattern `word - word` in prose')"
 expect allow "spaced hyphen inside a fenced block" "$(write_call notes.md $'Run it:\n```\nseq 1 10 | sort -n - \n```\nDone.')"
 expect deny "em dash inside an inline code span" "$(write_call notes.md "see \`a ${em} b\`")"
+# The single-quoted text is the literal input under test, so it must not expand.
+# shellcheck disable=SC2016
 expect deny "spaced hyphen outside a code span" "$(write_call notes.md 'run `ls` - then stop')"
 
 expect allow "bullet inside a blockquote" "$(write_call notes.md $'> - moved the wall\n> - painted the lawn')"

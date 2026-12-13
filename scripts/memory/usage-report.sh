@@ -11,7 +11,7 @@ days=28
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --days) days="${2:?--days needs a number}"; shift 2 ;;
-    --log) VOLLEY_USAGE_LOG="${2:?--log needs a path}"; shift 2 ;;
+    --log) export VOLLEY_USAGE_LOG="${2:?--log needs a path}"; shift 2 ;;
     *) echo "usage: usage-report.sh [--days N] [--log FILE]" >&2; exit 2 ;;
   esac
 done
@@ -20,6 +20,7 @@ case "$days" in
   ''|*[!0-9]*) echo "usage-report: --days must be a whole number" >&2; exit 2 ;;
 esac
 
+# shellcheck source=usage-lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/usage-lib.sh"
 bank="$USAGE_GOLDEN_BANK"
 cutoff="$(date -u -d "-$days days" +%Y-%m-%dT%H:%M:%SZ)"

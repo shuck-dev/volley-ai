@@ -16,6 +16,8 @@ if [ "$#" -gt 0 ]; then
   file="$1"
 else
   current="$dir/${CLAUDE_CODE_SESSION_ID:-}.jsonl"
+  # Transcript names are session ids, so plain ls handles them.
+  # shellcheck disable=SC2012
   [ -f "$current" ] || current="$(ls -t "$dir"/*.jsonl 2>/dev/null | head -1)"
   started="$(jq -r 'select(.timestamp) | .timestamp' "$current" 2>/dev/null | head -1)"
   start_epoch="$(date -d "$started" +%s 2>/dev/null || date +%s)"

@@ -63,7 +63,7 @@ number="$(jq -r '.tool_response | tojson' <<<"$input" 2>/dev/null \
   | grep -oE 'github\.com/[^/"[:space:]]+/[^/"[:space:]]+/pull/[0-9]+' | tail -1 | grep -oE '[0-9]+$')"
 
 if [ -z "$number" ]; then
-  cwd="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
+  working_directory="$(jq -r '.cwd // empty' <<<"$input" 2>/dev/null)"
   head=""
   repo=""
 
@@ -76,8 +76,8 @@ if [ -z "$number" ]; then
     repo="${BASH_REMATCH[2]}"
   fi
 
-  if [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
+  if [ -n "$head" ] && [ -n "$working_directory" ] && [ -d "$working_directory" ]; then
+    number="$(cd "$working_directory" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 fi
 

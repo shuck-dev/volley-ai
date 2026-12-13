@@ -22,10 +22,10 @@ expect() {
 }
 
 expect_in() {
-  local want="$1" label="$2" cwd="$3" command="$4"
+  local want="$1" label="$2" working_directory="$3" command="$4"
   local got=allow
 
-  if jq -n --arg command "$command" --arg cwd "$cwd" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
+  if jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
 
@@ -100,6 +100,8 @@ expect_decision none "quoted non-zz target" 'rm "/tmp/b" /tmp/zz_a'
 expect_decision none "quoted zz target is not vouched for" 'rm "/tmp/zz_a"'
 expect_decision none "abbreviated recursive flag" "rm --recur /tmp/zz_a"
 expect_decision none "bracket glob that only looks like zz" "rm /tmp/zz_a /tmp/b[zz]"
+# The single-quoted text is the literal input under test, so it must not expand.
+# shellcheck disable=SC2016
 expect_decision deny "zz rm beside a subshell rm" 'rm /tmp/zz_a $(rm /tmp/b)'
 
 echo "git-guards hook:$passed passed, $failed failed"

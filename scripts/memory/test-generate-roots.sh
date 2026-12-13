@@ -273,13 +273,13 @@ make_trunk "$DIR4E" "trunk_aa" "short"
 
 assert_exit "budget-validate: non-integer --budget exits 1" 1 "$GEN" "$DIR4E" --budget abc
 
-budget_err=$("$GEN" "$DIR4E" --budget xyz 2>&1 || true)
+budget_error=$("$GEN" "$DIR4E" --budget xyz 2>&1 || true)
 
-if echo "$budget_err" | grep -qF "must be a positive integer"; then
+if echo "$budget_error" | grep -qF "must be a positive integer"; then
     echo "PASS: budget-validate: clear error message on non-integer --budget"
     pass=$((pass + 1))
 else
-    echo "FAIL: budget-validate: expected clear error message, got: $budget_err"
+    echo "FAIL: budget-validate: expected clear error message, got: $budget_error"
     fail=$((fail + 1))
 fi
 

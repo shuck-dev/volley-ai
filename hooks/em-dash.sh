@@ -108,17 +108,17 @@ strip_code_heredocs() {
 
 case "$tool_name" in
   Bash)
-    cmd="$(jq -r '.tool_input.command // empty' <<<"$input")"
-    [ -n "$cmd" ] || allow
+    command="$(jq -r '.tool_input.command // empty' <<<"$input")"
+    [ -n "$command" ] || allow
     # Other redirects and heredocs only get the em-dash check.
     # Their hyphens are flags, stdin markers (python3 -), or arithmetic.
-    prose="$(printf '%s' "$cmd" | strip_code_heredocs)"
+    prose="$(printf '%s' "$command" | strip_code_heredocs)"
 
     if echo "$prose" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
-      check_scan "$cmd" 1
+      check_scan "$command" 1
       check_scan "$(printf '%s' "$prose" | strip_shell_dashes)"
-    elif echo "$cmd" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then
-      check_scan "$cmd" 1
+    elif echo "$command" | grep -qE '>>?[[:space:]]*[^[:space:]]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<'; then
+      check_scan "$command" 1
     fi
     ;;
   Edit)

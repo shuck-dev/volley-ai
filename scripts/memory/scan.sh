@@ -17,6 +17,7 @@ stamp="${XDG_RUNTIME_DIR:-/tmp}/volley-memory-scan.stamp"
 # The stamp would not land, and the gate would block a real scan.
 touch "$stamp"
 
+# shellcheck source=usage-lib.sh
 . "$(dirname "$0")/usage-lib.sh" 2>/dev/null
 declare -A surfaced=()
 

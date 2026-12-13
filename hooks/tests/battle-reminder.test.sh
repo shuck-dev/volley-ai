@@ -85,6 +85,8 @@ expect "multi-line quoted string holding the words" "" "$(payload $'printf "%s" 
 expect "single-quoted string holding the words" "" "$(payload $'echo \'x\ngh pr create\'' "$url" | run)"
 expect "create after a heredoc ends" "PR #1348" "$(payload $'cat <<EOF\nhi\nEOF\ngh pr create --draft' "$url" | run)"
 expect "create in a subshell" "PR #1348" "$(payload '(cd x && gh pr create --draft)' "$url" | run)"
+# The single-quoted text is the literal input under test, so it must not expand.
+# shellcheck disable=SC2016
 expect "create in a command substitution" "PR #1348" "$(payload 'out=$(gh pr create --draft)' "$url" | run)"
 expect "real create with a pull URL" "PR #1348" "$(payload 'gh pr create --draft --body "see gh pr create docs"' "$url" | run)"
 expect "failed create, no URL, exit code" "" "$(payload 'git push && gh pr create --draft' '{"exit_code": 1, "stdout": "", "stderr": "GraphQL: error"}' | run)"

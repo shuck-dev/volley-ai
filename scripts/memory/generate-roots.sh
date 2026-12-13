@@ -111,19 +111,19 @@ for slug in $(printf '%s\n' "${!IS_TRUNK[@]}" | sort); do
 done
 
 # Assemble output in a buffer, enforcing the char budget.
-output_buf=""
+output_buffer=""
 truncated=0
 
 append_line() {
     local line="$1"
-    local len=$(( ${#line} + 1 ))
+    local line_length=$(( ${#line} + 1 ))
 
-    if (( ${#output_buf} + len > BUDGET )); then
+    if (( ${#output_buffer} + line_length > BUDGET )); then
         truncated=1
 
         return 1
     fi
-    output_buf+="${line}"$'\n'
+    output_buffer+="${line}"$'\n'
 }
 
 for trunk_slug in "${trunks[@]}"; do
@@ -140,7 +140,7 @@ for trunk_slug in "${trunks[@]}"; do
     fi
 done
 
-printf '%s' "$output_buf"
+printf '%s' "$output_buffer"
 
 if [[ "$truncated" -eq 1 ]]; then
     echo "generate-roots: crown truncated; output exceeded $BUDGET chars" >&2

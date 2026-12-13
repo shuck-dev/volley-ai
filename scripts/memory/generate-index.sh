@@ -117,9 +117,9 @@ declare -a CHILDREN=()
 while IFS= read -r -d '' filepath; do
     child_slug="$(basename "$filepath" .md)"
     [[ "$child_slug" == "$SLUG" ]] && continue
-    parent_val="$(read_parent "$filepath")"
+    parent_value="$(read_parent "$filepath")"
 
-    if [[ "$parent_val" == "$SLUG" ]]; then
+    if [[ "$parent_value" == "$SLUG" ]]; then
         CHILDREN+=("$child_slug")
     fi
 done < <(find "$MEMORY_DIR" -name "*.md" -print0 | sort -z)

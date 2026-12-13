@@ -39,7 +39,7 @@ resolved="[]"
 
 while IFS= read -r create; do
   number="$(jq -r '.number // empty' <<<"$create")"
-  cwd="$(jq -r '.cwd // empty' <<<"$create")"
+  working_directory="$(jq -r '.cwd // empty' <<<"$create")"
   command="$(jq -r '.command' <<<"$create")"
   head=""
   repo=""
@@ -52,8 +52,8 @@ while IFS= read -r create; do
     repo="${BASH_REMATCH[2]}"
   fi
 
-  if [ -z "$number" ] && [ -n "$head" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    number="$(cd "$cwd" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
+  if [ -z "$number" ] && [ -n "$head" ] && [ -n "$working_directory" ] && [ -d "$working_directory" ]; then
+    number="$(cd "$working_directory" && timeout 5 gh pr list ${repo:+-R "$repo"} --head "$head" --state open --json number -q '.[0].number' 2>/dev/null)"
   fi
 
   [[ "$number" =~ ^[0-9]+$ ]] || continue
@@ -61,8 +61,8 @@ while IFS= read -r create; do
   # The branch a reviewer brief can name before the PR number exists.
   branch="$head"
 
-  if [ -z "$branch" ] && [ -n "$cwd" ] && [ -d "$cwd" ]; then
-    branch="$(git -C "$cwd" branch --show-current 2>/dev/null)"
+  if [ -z "$branch" ] && [ -n "$working_directory" ] && [ -d "$working_directory" ]; then
+    branch="$(git -C "$working_directory" branch --show-current 2>/dev/null)"
   fi
 
   [ -n "$branch" ] || branch="$(jq -r '.branch // empty' <<<"$create")"

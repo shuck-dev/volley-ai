@@ -5,6 +5,7 @@
 
 exec 2>/dev/null
 
+# shellcheck source=usage-lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/usage-lib.sh" || exit 0
 
 input="$(cat)"
@@ -12,7 +13,7 @@ fields="$(jq -r '[.tool_name // "", .tool_input.file_path // "",
   (.tool_input.skill // .tool_input.name // ""), .session_id // "",
   .agent_id // "", .agent_type // "", .cwd // ""] | join("\u001f")' <<<"$input" 2>/dev/null)" || exit 0
 
-IFS=$'\x1f' read -r tool path skill session agent_id agent_type cwd <<<"$fields"
+IFS=$'\x1f' read -r tool path skill session agent_id agent_type working_directory <<<"$fields"
 
 subagent=false
 [ -n "$agent_id" ] && subagent=true
@@ -21,7 +22,7 @@ subagent=false
 # Segments split on ; && || | and newlines; a leading `cd X` moves the base for later
 # relative paths. Globs, expansions and quoted spaces are skipped, not guessed at.
 usage_bash_reads() {
-  local cmd="$1" base="$2" seg tok target skip word
+  local command="$1" base="$2" seg tok target skip word
   local -a toks
 
   while IFS= read -r seg; do
@@ -71,14 +72,14 @@ usage_bash_reads() {
       node="$(usage_node_name "$target")" || continue
       usage_append read "$node" "$session" "$subagent" "$agent_type" "$agent_id" "$(usage_rel_path "$target")"
     done
-  done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$cmd")
+  done < <(sed -E 's/(&&|\|\||;|\|)/\n/g' <<<"$command")
 }
 
 case "$tool" in
   Bash)
-    cmd="$(jq -r '.tool_input.command // ""' <<<"$input" 2>/dev/null)" || exit 0
-    [ -n "$cmd" ] || exit 0
-    usage_bash_reads "$cmd" "$cwd"
+    command="$(jq -r '.tool_input.command // ""' <<<"$input" 2>/dev/null)" || exit 0
+    [ -n "$command" ] || exit 0
+    usage_bash_reads "$command" "$working_directory"
     ;;
   Read)
     case "$path" in
