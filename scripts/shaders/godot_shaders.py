@@ -35,9 +35,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-import xml.etree.ElementTree as ElementTree
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree import ElementTree
 
 SITE = "https://godotshaders.com"
 SHADERS_API = f"{SITE}/wp-json/gds/v1/shaders"
@@ -51,6 +51,9 @@ LICENSE_SLUG = re.compile(r"^[a-z0-9_-]+$")
 SHADER_TYPE = "canvas_item"
 API_PAGE_SIZE = 100
 DESCRIPTION_LENGTH = 280
+REQUEST_TIMEOUT_SECONDS = 30
+QUERY_DELAY_SECONDS = 1.0
+REFRESH_DELAY_SECONDS = 1.5
 CONTENT_NAMESPACE = "{http://purl.org/rss/1.0/modules/content/}encoded"
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CATALOGUE = REPOSITORY_ROOT / "references" / "godot-shaders-2d.jsonl"
@@ -58,7 +61,7 @@ DEFAULT_CATALOGUE = REPOSITORY_ROOT / "references" / "godot-shaders-2d.jsonl"
 
 def fetch(url):
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=30) as response:
+    with urllib.request.urlopen(request, timeout=REQUEST_TIMEOUT_SECONDS) as response:
         return response.read()
 
 
@@ -280,20 +283,25 @@ def main():
     query.add_argument("words", nargs="+")
     query.add_argument("--license", default="", help="comma-separated licence slugs (cc0, mit, gnu_gpl3, shadertoy_port); default all")
     query.add_argument("--godot", default="", help="godot_version slug, for example 4-7 or godot_version_46")
-    query.add_argument("--delay", type=float, default=1.0, help="seconds between requests")
+    query.add_argument("--delay", type=float, default=QUERY_DELAY_SECONDS, help="seconds between requests")
     query.set_defaults(run=run_query)
 
     refresh = commands.add_parser("refresh", help="rebuild the catalogue across every licence")
     refresh.add_argument("--output", default=str(DEFAULT_CATALOGUE))
-    refresh.add_argument("--delay", type=float, default=1.5, help="seconds between requests")
+    refresh.add_argument("--delay", type=float, default=REFRESH_DELAY_SECONDS, help="seconds between requests")
     refresh.set_defaults(run=run_refresh)
 
     arguments = parser.parse_args()
+
     try:
         arguments.run(arguments)
     except urllib.error.URLError as error:
-        sys.exit(f"request failed: {error}")
+        print(f"request failed: {error}", file=sys.stderr)
+
+        return 1
+
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
