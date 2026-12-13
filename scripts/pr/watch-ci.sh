@@ -5,6 +5,8 @@
 # Stops on its own, exit 0 with one line and no check summary, once the PR is merged or
 # closed, its head is no longer SHA, or it conflicts with its base: "merged:", "closed:",
 # "superseded:" or "conflicting:". A mergeable state of UNKNOWN is GitHub still computing, so the wait goes on.
+# A PR head that is an ancestor of SHA is GitHub not yet caught up to the push, so the wait goes on;
+# "superseded:" is only for a head that moved past SHA or away from it.
 
 set -euo pipefail
 
@@ -21,6 +23,8 @@ total_timeout="${WATCH_TIMEOUT:-3600}"
 # An event can land between a read and the listener attaching. The wake-up bound
 # makes a lost event cost at most this long, not the whole wait.
 wake_seconds="${WATCH_WAKE_SECONDS:-120}"
+# While the PR head lags the pushed sha no event is coming, so poll on this short interval instead.
+lag_poll_seconds="${WATCH_LAG_POLL_SECONDS:-5}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 
 read_checks() {
@@ -38,6 +42,15 @@ read_pr_state_and_head() {
     --jq '"\(.state) \(.headRefOid) \(.mergeable)"'
 }
 
+# How the PR head relates to SHA: identical, ahead, behind or diverged, as GitHub names it
+# for the compare HEAD...SHA. "ahead" means HEAD is an ancestor of SHA.
+head_to_sha_status() {
+  gh api "repos/$repository/compare/$1...$sha" --jq '.status'
+}
+
+# Sets head_lagging to 1 while the PR head is an ancestor of SHA (the push has not reached the PR yet).
+head_lagging=0
+
 # A watcher for a stale sha has nothing left to report, so it ends here instead of lingering.
 stop_if_stale() {
   local state head mergeable
@@ -52,9 +65,21 @@ stop_if_stale() {
       exit 0
       ;;
   esac
+  head_lagging=0
   if [ "$head" != "$sha" ]; then
-    echo "superseded: PR #$pr_number head is now $(short_sha "$head"), stopped watching $(short_sha "$sha")"
-    exit 0
+    local relation
+    relation="$(head_to_sha_status "$head")"
+    case "$relation" in
+      ahead)
+        head_lagging=1
+        return 0
+        ;;
+      identical) ;;
+      *)
+        echo "superseded: PR #$pr_number head is now $(short_sha "$head"), stopped watching $(short_sha "$sha")"
+        exit 0
+        ;;
+    esac
   fi
   if [ "$mergeable" = "CONFLICTING" ]; then
     echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
@@ -66,6 +91,14 @@ deadline=$((SECONDS + total_timeout))
 
 while :; do
   stop_if_stale
+  if [ "$head_lagging" -eq 1 ]; then
+    if [ $((deadline - SECONDS)) -le 0 ]; then
+      echo "timed out after ${total_timeout}s waiting for PR #$pr_number to move to $(short_sha "$sha")" >&2
+      exit 8
+    fi
+    sleep "$lag_poll_seconds"
+    continue
+  fi
   checks="$(read_checks)"
   pending="$(awk -F'\t' '$2 != "completed"' <<<"$checks" | wc -l)"
   total="$(grep -c . <<<"$checks" || true)"
