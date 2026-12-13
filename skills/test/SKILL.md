@@ -42,7 +42,7 @@ A unit test leads with its statement, the claim the test checks, and a scenario 
 
 gdlint's `max-public-methods: 20` is the guard on test file size. Each test function stays one case in a flat file, so the count keeps measuring the file. When a file nears the cap, I shrink it in this order:
 
-1. **Table one rule over many inputs.** One test with `use_parameters` over a `ParameterFactory.named_parameters` table, so each row, named `row`, reads by column name (`row.time_to_contact`), each row carrying a one-line comment on what it proves.
+1. **Table one rule over many inputs.** One test with `use_parameters` over a `ParameterFactory.named_parameters` table, so each row, named `row`, reads by column name (`row.time_to_contact`). A row whose numbers need a derivation may carry a one-line comment giving it, and a comment that only narrates the case goes (the `code-comments` skill, Tests follow the same rule).
 2. **Fold functions only ever called together** into one, and fold their tests with them.
 3. **Split the class only when it holds two concerns**, one test file per class. When I split a class's tests by concern, each split file is named `test_<class_snake>.<concern>.gd` (`test_ball_manager.feeder_loading.gd`). Everything before the dot is the class under test.
 

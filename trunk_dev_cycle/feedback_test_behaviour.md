@@ -41,7 +41,7 @@ Treat these as the rule's grep targets. If any appear in code I am about to writ
 
 ## Where the rule has to fire in the dispatch loop
 
-1. **Writing tests myself.** Before the first `assert_*`, write a one-line comment in player-facing English. If it mentions a formula, rewrite.
+1. **Writing tests myself.** Before the first `assert_*`, I state the behaviour in player-facing English in the test's name, which carries it with no per-case comment. If the name mentions a formula, I rewrite it.
 2. **Implementer brief.** When I tell an implementer "add a test for X", the brief specifies the behavioural shape. Never pass through AC numeric targets as assertion targets. Example wording: `"assert centre and edge hits produce visibly different return angles (sign or relative magnitude), NOT a specific degree value."`
 3. **Reviewer brief.** Test-coverage reviewers get an explicit clause: `"flag any assert_eq / assert_almost_eq whose expected value is a literal numeric output of the production formula."`
 4. **Reading a returning implementer's test diff.** Grep their test file for the stop-and-rewrite signals above before accepting "tests green."

@@ -33,9 +33,9 @@ A private member is read by whoever is already reading the body, so its name is 
 
 `#` is an inline comment, same bar again: a single line, only for the WHY the code can't hold, on or directly above the line it explains. A private function body is the place this is least likely to be earned: signal handlers and helpers get the explanation from their names, and the reason they exist belongs to the public entry that reaches them.
 
-## Test files document themselves
+## Tests follow the same rule
 
-A test needs no comments. The file name, the `test_*` function name, and the assertion messages already say what is under test and what should hold, so a test file and its support stubs carry no header docstring, no per-test explanation, and no `# --- group ---` dividers. If a test seems to need a comment to be understood, the test name or the test itself is what to fix.
+A `#` comment in a test states a WHY in one line, only where the code cannot say it: an engine or harness timing fact the test depends on, why a setup looks odd, or where a magic number comes from. `# The ball is released a frame before it is read, so gravity has already moved it a little.` and `# A 3-frame wind-up at 4 fps takes 0.75s.` each earn their line. The file name, the `test_*` name and the assertion messages say what is under test and what should hold. So a test file and its support stubs carry no header comment, no per-case narration and no section dividers (`# --- group ---`). When a test seems to need a comment to say what it checks, I fix the test name or the test. A `named_parameters` row follows the same bar: a row whose numbers need a derivation may carry a one-line comment giving it, and a comment that only narrates the case goes. Josh, 2026-12-13, after PR #1577's sweep stripped every comment from the tests: "for 1577 should we be keeping some of those comments, some seems useful", then "y" to restoring about 18 WHY comments. Corrects: a blanket ban on test comments, which stripped the WHY comments along with the narration.
 
 ## Let the code carry it instead of commenting
 

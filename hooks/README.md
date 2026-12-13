@@ -101,6 +101,16 @@ the guard does not recognise, always allows.
   (`description` or `patch`), it measures the saved description in the response
   and blocks with a cut-it-back instruction when it exceeds 600, since a patch
   carries no full body to pre-check. Tests: `hooks/tests/caps.test.sh`.
+- **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
+  runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
+  `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
+  the last command's and lets `tail` cut the failed-check list, which read as a green CI on 2026-12-13. The
+  scanner splits the line like a shell (quotes, `$(...)`, backticks, `( )` and `{ }` groups, heredoc bodies,
+  comments), skips env assignments and wrappers (`bash`, `timeout`, `env`, `nohup`, `bash -c '...'`), and
+  looks only at the command word, so `grep watch-ci.sh | head` and `$(git rev-parse HEAD | head)` as an
+  argument pass. It passes a runner unpiped, redirected to a file (`> f 2>&1`), followed by `; echo exit=$?`,
+  or with stdout redirected before the pipe. The `|&` operator is denied even then. Fails open on unparsable
+  input. Tests: `hooks/tests/runner-pipe-guard.test.sh`.
 - **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__save_issue`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
