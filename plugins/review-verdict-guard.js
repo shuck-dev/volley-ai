@@ -2,7 +2,7 @@
 // Any call that puts a verdict body on the conversation thread is banned, because inline diff lines are the correct channel for findings.
 // Case 1 is a non-empty body on a review submitted with --comment, a commented verdict and the self-approval trap.
 // Case 2 is a gh api path matching pulls/.../reviews with a body but no comments, the REST equivalent of the same trap.
-// Unparseable input or an unhandled tool fails open and does not throw.
+// Unparsable input or an unhandled tool fails open and does not throw.
 
 import { Plugin } from "@opencode/plugin"
 

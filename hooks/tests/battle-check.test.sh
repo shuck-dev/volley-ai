@@ -167,7 +167,7 @@ fresh; agent code-quality "Review feature/1-xy"; create "chore: tidy" 21
 expect block "no --head: reviewer naming a longer session branch"
 
 printf 'not json\n' > "$transcript"
-expect allow "unparseable transcript"
+expect allow "unparsable transcript"
 
 transcript="$work/missing.jsonl"
 expect allow "missing transcript"

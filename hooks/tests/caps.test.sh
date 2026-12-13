@@ -45,7 +45,7 @@ expect "post: patch over the cap, object response" "now 630 chars" "$(post "$pat
 expect "post: block says to cut back with a full save" "full description" "$(post "$patch" "$(as_text "$long")" | run)"
 expect "post: patch under the cap passes" "" "$(post "$patch" "$(as_text "$short")" | run)"
 expect "post: state-only save passes" "" "$(post '{"id": "SH-1", "state": "Done"}' "$(as_text "$long")" | run)"
-expect "post: unparseable response passes" "" "$(post "$patch" '"saved"' | run)"
+expect "post: unparsable response passes" "" "$(post "$patch" '"saved"' | run)"
 expect "post: other tool passes" "" "$(jq -n '{hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: {}, tool_response: {}}' | run)"
 
 echo "caps: $passed passed, $failed failed"

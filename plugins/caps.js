@@ -1,5 +1,5 @@
 // Output-length caps, ported from the four *-body-cap hooks, on a Linear issue body, a Linear comment, a synthesis body and an inline review comment.
-// Each denies when this call sets a field longer than its cap, so a state-only save passes, and fails open on anything unparseable.
+// Each denies when this call sets a field longer than its cap, so a state-only save passes, and fails open on anything unparsable.
 // MCP tool names are matched loosely (/linear/ plus save_issue or save_comment), because the namespaced name depends on the configured server id.
 // A save_issue that edits the body also has its saved description measured, since a patch carries no full body for the pre-check.
 // The edit has already landed by then, so the warning is prepended to the result and tells the agent to cut the body back now.

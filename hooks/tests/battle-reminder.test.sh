@@ -91,7 +91,7 @@ expect "create in a command substitution" "PR #1348" "$(payload 'out=$(gh pr cre
 expect "real create with a pull URL" "PR #1348" "$(payload 'gh pr create --draft --body "see gh pr create docs"' "$url" | run)"
 expect "failed create, no URL, exit code" "" "$(payload 'git push && gh pr create --draft' '{"exit_code": 1, "stdout": "", "stderr": "GraphQL: error"}' | run)"
 expect "not a bash call" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh pr create"}}' | run)"
-expect "unparseable input" "" "$(printf 'not json' | run)"
+expect "unparsable input" "" "$(printf 'not json' | run)"
 
 find "$work" -type f -delete
 find "$work" -depth -type d -empty -delete

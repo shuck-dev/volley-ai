@@ -10,7 +10,7 @@ const GH_READ = /gh pr (view|list|status|checks)|gh api[^\n]*(\/pulls|\/issues)/
 
 describe("MENTIONS_PR", () => {
   const should = (label, text) => it(label, () => assert.ok(MENTIONS_PR.test(text)))
-  const shouldNot = (label, text) => it(label, () => assert.ok(!MENTIONS_PR.test(text)))
+  const shouldNotMatch = (label, text) => it(label, () => assert.ok(!MENTIONS_PR.test(text)))
 
   should("PR #1001", "PR #1001 is merged")
   should("pull request #1001", "pull request #1001 needs review")
@@ -18,11 +18,11 @@ describe("MENTIONS_PR", () => {
   should("PRs standalone", "both PRs are green")
   should("pull request standalone", "the pull request is ready")
 
-  shouldNot("GitHub issue #N", "GitHub issue #1011 is open")
-  shouldNot("bare issue #N", "issue #1011 tracks the LFS work")
-  shouldNot("ticket #N", "ticket #1011 has no comments")
-  shouldNot("SH- dash reference", "SH-522 is Ready")
-  shouldNot("plain text no PR mention", "the game runs at 120 fps")
+  shouldNotMatch("GitHub issue #N", "GitHub issue #1011 is open")
+  shouldNotMatch("bare issue #N", "issue #1011 tracks the LFS work")
+  shouldNotMatch("ticket #N", "ticket #1011 has no comments")
+  shouldNotMatch("SH- dash reference", "SH-522 is Ready")
+  shouldNotMatch("plain text no PR mention", "the game runs at 120 fps")
 })
 
 // ---- STATE_CLAIM ----

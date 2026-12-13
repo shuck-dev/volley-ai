@@ -13,7 +13,7 @@ scratch.
 
 Each script reads the Claude Code hook JSON on stdin (`.tool_name`,
 `.tool_input`, `.tool_response`, `.transcript_path`, etc.) and writes a
-decision JSON to stdout. Fail open throughout: unparseable input, or a tool
+decision JSON to stdout. Fail open throughout: unparsable input, or a tool
 the guard does not recognise, always allows.
 
 ## Files
