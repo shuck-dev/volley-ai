@@ -49,7 +49,9 @@ Why the branch is the number's only home: a closing verb in a body (`closes`/`fi
 
 ## Hooks
 
-Let lefthook fire on commit. Do not run `lefthook run pre-commit` by hand. The pre-commit runs the full GUT suite, so I run every `git commit` with `run_in_background: true` ([[feedback_background_long_commands]]). If a hook fails, fix the underlying issue and create a new commit; do not amend, do not `--no-verify`.
+Let lefthook fire on commit. The pre-commit runs the full GUT suite, so I run every `git commit` with `run_in_background: true` ([[feedback_background_long_commands]]). If a hook fails, fix the underlying issue and create a new commit; do not amend, do not `--no-verify`.
+
+To run the repo's checks outside a commit, I run the standard lefthook hooks, not my own invocation of a `.ci/` script with my own file list. Lefthook carries the real globs and exclusions (`addons/`, `build/`, `docs/private/`). A custom call checks the wrong files and reports noise. `lefthook run pre-commit` checks the staged files. `--command <name>` runs one command within it, `--file <path>` names a file and `--all-files` takes the whole repo, and each keeps the command's globs and exclusions: `lefthook run pre-commit --command comment-sentences --all-files`. `./.ci/run_gut.sh` is the suite runner lefthook itself calls, and I run it directly. Josh, 2026-12-13: "thats fine just note to run standard lefthook instead of custom". Corrects: `.ci/check_comments.py $(git ls-files '*.gd')`, which swept in the third-party `addons/gut` files that lefthook and CI exclude and reported a check failure that was not one ([[feedback_run_checks_through_lefthook]]).
 
 ## Tests after every code change
 

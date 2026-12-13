@@ -88,7 +88,7 @@ For scripts you create or rename in this session, instantiate via `load("res://p
 
 ## Validate as you go
 
-After every `.gd` change, run `validate(target=file, detail="brief")`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
+After every `.gd` change, run `validate(target=file, detail="brief")` and the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks). Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
 
 After every scene change, run `save_scene` once for the batch, then `spatial_audit(detail="brief")` if 3D content moved. Resolve criticals and warnings before pushing.
 

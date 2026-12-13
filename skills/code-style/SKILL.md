@@ -98,6 +98,9 @@ reimport, as the `test` skill sets out.
 - Player-observable assertions over implementation details. Don't assert
   internal flag values when an external behaviour proves the same thing.
 - Run `./.ci/run_gut.sh` before declaring done.
+- Run the other checks through lefthook (`lefthook run pre-commit`, or
+  `--command <name>` for one), never a `.ci/` script with my own file list.
+  The `commits` skill (Hooks) holds the rule.
 
 ## Test output is clean
 

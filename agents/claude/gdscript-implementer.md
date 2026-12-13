@@ -63,7 +63,7 @@ For scripts you create or rename in this session, instantiate via `load("res://p
 
 ## Validate as you go
 
-After every `.gd` change, run `gdlint`/`gdformat` on the touched file (per `code-style`) and re-run `./.ci/run_gut.sh`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
+After every `.gd` change, run the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks) and re-run `./.ci/run_gut.sh`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
 
 After every scene change, re-read the `.tscn` to confirm the edit landed as intended (no duplicate node names, no dangling `NodePath` references to a node you removed or renamed).
 
