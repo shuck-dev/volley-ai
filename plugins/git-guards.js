@@ -6,6 +6,49 @@
 
 import { Plugin } from "@opencode/plugin"
 
+// zz-scratch rm: scratch files Claude will not commit carry zz in the name, and
+// an rm of those alone is allowed. Anything the parse cannot vouch for (quotes,
+// variables, braces, unknown flags) is not a zz rm, so it falls to the old checks.
+const RM_TOKEN = /(^|[\s&|;`($\\/])rm\s/
+const SAFE_SEGMENT = /^[A-Za-z0-9_./*?~=+,@:%\s-]*$/
+
+function isZzRmSegment(seg) {
+  if (!SAFE_SEGMENT.test(seg)) return false
+  const words = seg.trim().split(/\s+/)
+  if (words[0] !== "rm") return false
+  let pastOpts = false
+  let targets = 0
+  for (const word of words.slice(1)) {
+    if (!pastOpts) {
+      if (word === "--") {
+        pastOpts = true
+        continue
+      }
+      if (word === "--force" || word === "--verbose") continue
+      if (word.startsWith("-")) {
+        if (!/^-[fviI]+$/.test(word)) return false
+        continue
+      }
+    }
+    if (!word.slice(word.lastIndexOf("/") + 1).includes("zz")) return false
+    targets += 1
+  }
+  return targets > 0
+}
+
+// True when the command holds at least one rm and every rm in it is a zz rm.
+export function onlyZzRm(cmd) {
+  let found = false
+  for (const seg of cmd.split(/[;&|`()\n]/)) {
+    const unquoted = seg.replace(/'[^']*'/g, "").replace(/"[^"]*"/g, "")
+    if (/^\s*rm(\s|$)/.test(seg) || RM_TOKEN.test(unquoted)) {
+      if (!isZzRmSegment(seg)) return false
+      found = true
+    }
+  }
+  return found
+}
+
 export default Plugin.define({
   id: "git-guards",
   async setup(ctx) {
@@ -25,7 +68,7 @@ export default Plugin.define({
       // rm-permission-reason: rm as a command token (start, whitespace,
       // separator, slash, backslash, or subshell char before it).
       const rmInvoked = /(^|[\s&|;`($\\/])rm\s/.test(cmd)
-      if (rmInvoked) {
+      if (rmInvoked && !onlyZzRm(cmd)) {
         // Chained/piped: a separator, subshell, or newline alongside the rm.
         if (cmd.includes("\n") || /(&&|\|\||;|\||`|\$\()/.test(cmd)) {
           throw new Error(

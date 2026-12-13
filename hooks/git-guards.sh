@@ -7,6 +7,17 @@ input="$(cat)"
 tool_name="$(jq -r '.tool_name // empty' <<<"$input")"
 
 allow() { echo '{}'; exit 0; }
+allow_explicit() {
+  local reason="$1"
+  jq -n --arg reason "$reason" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "allow",
+      permissionDecisionReason: $reason
+    }
+  }'
+  exit 0
+}
 deny() {
   local reason="$1"
   jq -n --arg reason "$reason" '{
@@ -96,6 +107,50 @@ if echo "$cmd" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
   && echo "$cmd" | grep -qE -- '-X[[:space:]]*(POST|PATCH)|-(-method|f|-field|F|-raw-field)([[:space:]]|=)' \
   && echo "$cmd" | grep -qE '/(comments|reviews|replies)([[:space:]/?"'\'']|$)'; then
   deny "Posting to a comments/reviews/replies endpoint via gh api is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
+fi
+
+# zz-scratch rm: Claude names every scratch file it will not commit with zz, and may delete those freely.
+rm_token='(^|[[:space:]&|;`($\\/])rm[[:space:]]'
+
+# One command segment is a plain rm of zz-named files: no recursion, every target's basename holds zz.
+# Anything the parse cannot vouch for (quotes, variables, braces, unknown flags) is not a zz rm.
+zz_rm_segment() {
+  local seg="$1" word base targets=0 past_opts=false
+  local -a words
+  local LC_ALL=C
+  [[ "$seg" =~ ^[A-Za-z0-9_./*?~=+,@:%[:space:]-]*$ ]] || return 1
+  read -ra words <<<"$seg"
+  [ "${words[0]:-}" = rm ] || return 1
+  for word in "${words[@]:1}"; do
+    if ! $past_opts; then
+      case "$word" in
+        --) past_opts=true; continue ;;
+        --force|--verbose) continue ;;
+        -*) [[ "$word" =~ ^-[fviI]+$ ]] || return 1; continue ;;
+      esac
+    fi
+    base="${word##*/}"
+    [[ "$base" == *zz* ]] || return 1
+    targets=$((targets + 1))
+  done
+  [ "$targets" -gt 0 ]
+}
+
+# True when the command holds at least one rm and every rm in it is a zz rm.
+zz_rm_only() {
+  local seg found=false
+  while IFS= read -r seg; do
+    if [[ "$seg" =~ ^[[:space:]]*rm([[:space:]]|$) ]] \
+      || printf '%s' "$seg" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | grep -qE "$rm_token"; then
+      zz_rm_segment "$seg" || return 1
+      found=true
+    fi
+  done < <(printf '%s\n' "$cmd" | tr ';&|`()' '\n')
+  $found
+}
+
+if zz_rm_only; then
+  allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
 fi
 
 # rm-permission-reason: quoted strings are data, so the token check drops them first.
