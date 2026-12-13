@@ -45,7 +45,8 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   `/home/josh/gamedev/volley-worktrees/`. All files (.gd, .tres, .tscn) are plain text; minions edit
   them directly, they do not need GodotIQ. Read-only minions run on the main tree.
 - **A minion clears a stale cache with a script.** A fresh worktree needs
-  `git lfs pull` and `godot --headless --path <tree> --import`. A stale Godot or
+  `git lfs pull` and `godot --headless --path <tree> --import`, each run in the
+  background. A stale Godot or
   Python cache clears with `/home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh <tree>`
   or `clear-pycache.sh <tree>` beside it, called by full path, which the rm -rf hook
   passes. The `test` skill has what each removes.
@@ -80,7 +81,9 @@ Brief every code-writing minion on this, or point them at this section:
 2. **Move it in.** On the go, before any recon, the ticket goes to Dispatched and into the current cycle, read live with `list_cycles` type current, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_a_ticket_moves_it_in]]). Skip the cycle if none is active. The save sets status and cycle only, and the ticket keeps the priority it has ([[feedback_priority_is_joshs]]).
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as ticket comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
-   origin/main`, resolve, re-run `./.ci/run_gut.sh`, push.
+   origin/main`, resolve, re-run `./.ci/run_gut.sh`, push. The fetch, the suite, the
+   commit and the push each run in the background
+   ([[feedback_background_long_commands]]).
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft; Josh
    flips ready as the merge gate. No auto-merge, and no label gates the merge or is
    set by hand. The informational `bot-approved` label is derived by its sync from
