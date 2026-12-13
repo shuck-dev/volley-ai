@@ -21,8 +21,8 @@ manufactures a false failure I panic over and re-run. `tail` is fine for a clean
 wrong for a commit. Run bare, read it all, then read state back.
 
 **A CI watch is read whole.** I run `scripts/pr/watch-ci.sh` with no pipe after it, and I read its
-whole output: every check line and its exit code. A pipe hides both. Any check not `success` (or
-`skipped`) is a failure, whatever the last lines or the mergeable line say. `MERGEABLE (BLOCKED)` is
+whole output: every check line and its exit code. A pipe hides both. Any check not `success`,
+`neutral` or `skipped` is a failure, whatever the last lines or the mergeable line say. `MERGEABLE (BLOCKED)` is
 not a pass. Corrects: on PR #1577 (2026-12-13) I ran `watch-ci.sh ... | grep -v ... | tail -4`,
 read four lines (Tests=success, check-pr-size=success, the sha, mergeable) and told Josh CI was
 green. Lint and text-checks had failed on ruff EXE001. The pipe cut the check list and replaced the
