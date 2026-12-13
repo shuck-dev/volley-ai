@@ -12,6 +12,7 @@ while [[ $# -gt 0 ]]; do
         --budget)
             if [[ ! "$2" =~ ^[0-9]+$ ]]; then
                 echo "generate-roots: --budget must be a positive integer, got: $2" >&2
+
                 exit 1
             fi
             BUDGET="$2"
@@ -30,6 +31,7 @@ MEMORY_DIR="${MEMORY_DIR:-$HOME/.claude/projects/-home-josh-gamedev-volley/memor
 
 if [[ ! -d "$MEMORY_DIR" ]]; then
     echo "generate-roots: memory dir not found: $MEMORY_DIR" >&2
+
     exit 1
 fi
 
@@ -103,6 +105,7 @@ done < <(find "$MEMORY_DIR" -maxdepth 1 -name "*.md" -print0 | sort -z)
 
 # Build the trunk list sorted by filename slug.
 trunks=()
+
 for slug in $(printf '%s\n' "${!IS_TRUNK[@]}" | sort); do
     trunks+=("$slug")
 done
@@ -114,8 +117,10 @@ truncated=0
 append_line() {
     local line="$1"
     local len=$(( ${#line} + 1 ))
+
     if (( ${#output_buf} + len > BUDGET )); then
         truncated=1
+
         return 1
     fi
     output_buf+="${line}"$'\n'
@@ -123,11 +128,13 @@ append_line() {
 
 for trunk_slug in "${trunks[@]}"; do
     trunk_file="${NODE_FILE[$trunk_slug]:-}"
+
     if [[ -z "$trunk_file" ]]; then
         continue
     fi
 
     trunk_gist="$(derive_gist "$trunk_file")"
+
     if ! append_line "${trunk_slug}  ${trunk_gist}"; then
         break
     fi
@@ -138,6 +145,7 @@ printf '%s' "$output_buf"
 if [[ "$truncated" -eq 1 ]]; then
     echo "generate-roots: crown truncated; output exceeded $BUDGET chars" >&2
     echo "[truncated: crown exceeded budget of $BUDGET chars]" >&2
+
     exit 2
 fi
 

@@ -27,6 +27,7 @@ case "$tool_name" in
     ;;
   Read)
     path="$(jq -r '.tool_input.file_path // empty' <<<"$input" 2>/dev/null)"
+
     case "$path" in
       */code-style/SKILL.md) stamp_now ;;
     esac

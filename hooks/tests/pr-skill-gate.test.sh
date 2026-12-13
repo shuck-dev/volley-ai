@@ -19,6 +19,7 @@ expect() {
   local want="$1" label="$2" input="$3"
   local got
   got="$(decide "$input")"
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else

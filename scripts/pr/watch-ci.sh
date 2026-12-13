@@ -13,6 +13,7 @@ set -euo pipefail
 # The sha is required: read straight after a push, the PR head can still be the previous commit.
 if [ "$#" -ne 2 ]; then
   echo "usage: watch-ci.sh PR_NUMBER SHA" >&2
+
   exit 2
 fi
 
@@ -55,34 +56,43 @@ head_lagging=0
 stop_if_stale() {
   local state head mergeable
   read -r state head mergeable <<<"$(read_pr_state_and_head)"
+
   case "$state" in
     MERGED)
       echo "merged: PR #$pr_number is merged, stopped watching $(short_sha "$sha")"
+
       exit 0
       ;;
     CLOSED)
       echo "closed: PR #$pr_number is closed, stopped watching $(short_sha "$sha")"
+
       exit 0
       ;;
   esac
   head_lagging=0
+
   if [ "$head" != "$sha" ]; then
     local relation
     relation="$(head_to_sha_status "$head")"
+
     case "$relation" in
       ahead)
         head_lagging=1
+
         return 0
         ;;
       identical) ;;
       *)
         echo "superseded: PR #$pr_number head is now $(short_sha "$head"), stopped watching $(short_sha "$sha")"
+
         exit 0
         ;;
     esac
   fi
+
   if [ "$mergeable" = "CONFLICTING" ]; then
     echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
+
     exit 0
   fi
 }
@@ -91,9 +101,11 @@ deadline=$((SECONDS + total_timeout))
 
 while :; do
   stop_if_stale
+
   if [ "$head_lagging" -eq 1 ]; then
     if [ $((deadline - SECONDS)) -le 0 ]; then
       echo "timed out after ${total_timeout}s waiting for PR #$pr_number to move to $(short_sha "$sha")" >&2
+
       exit 8
     fi
     sleep "$lag_poll_seconds"
@@ -102,13 +114,16 @@ while :; do
   checks="$(read_checks)"
   pending="$(awk -F'\t' '$2 != "completed"' <<<"$checks" | wc -l)"
   total="$(grep -c . <<<"$checks" || true)"
+
   # Zero runs means they have not been created yet (just pushed): wait for one.
   if [ "$total" -gt 0 ] && [ "$pending" -eq 0 ]; then
     break
   fi
   remaining=$((deadline - SECONDS))
+
   if [ "$remaining" -le 0 ]; then
     echo "timed out after ${total_timeout}s with $pending of $total checks pending" >&2
+
     exit 8
   fi
   wait_seconds=$((remaining < wake_seconds ? remaining : wake_seconds))
@@ -116,15 +131,19 @@ while :; do
   gh event listen --resource "$pr_url" \
     --event com.github.pull_request.check_suite.status.changed.v1 \
     --timeout "${wait_seconds}s" >/dev/null || rc=$?
+
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 8 ]; then
     echo "gh event listen failed with exit $rc" >&2
+
     exit "$rc"
   fi
 done
 
 failed=0
+
 while IFS=$'\t' read -r name _ conclusion; do
   echo "$name=$conclusion"
+
   case "$conclusion" in
     success | neutral | skipped) ;;
     *) failed=1 ;;

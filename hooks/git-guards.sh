@@ -16,6 +16,7 @@ allow_explicit() {
       permissionDecisionReason: $reason
     }
   }'
+
   exit 0
 }
 deny() {
@@ -27,6 +28,7 @@ deny() {
       permissionDecisionReason: $reason
     }
   }'
+
   exit 0
 }
 
@@ -41,16 +43,22 @@ hook_cwd="$(jq -r '.cwd // empty' <<<"$input")"
 is_volley_ai() {
   local dir top
   dir="$(printf '%s' "$cmd" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:]]+).*/\1/p' | head -n1)"
+
   if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
+
   if [ -z "$dir" ]; then
     dir="$(printf '%s' "$cmd" | sed -nE 's/^[[:space:]]*cd[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:];&|]+)[[:space:]]*&&.*/\1/p' | head -n1)"
+
     if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
   fi
   [ -n "$dir" ] || dir="$hook_cwd"
   dir="${dir/#\~/$HOME}"
+
   if [ -n "$dir" ] && [[ "$dir" != /* ]] && [ -n "$hook_cwd" ]; then dir="$hook_cwd/$dir"; fi
+
   if [ -n "$dir" ] && top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$top" ]; then
     [ "$top" = "/home/josh/gamedev/volley-ai" ] || [ "$(basename "$top")" = "volley-ai" ]
+
     return
   fi
   echo "$cmd" | grep -qE 'volley-ai'
@@ -75,10 +83,12 @@ fi
 # volley-ai pushes to main and has no branch convention, so exempt it.
 if ! is_volley_ai; then
   newbranch="$(echo "$cmd" | grep -oE 'git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+' | grep -oE '[^[:space:]]+$' || true)"
+
   if [ -n "$newbranch" ]; then
     if echo "$newbranch" | grep -qiE 'sh-[0-9]'; then
       deny "Branch name carries a Linear id (sh-N). The issue number on a branch is the GitHub number, no sh-/gh- prefix: feature/<number>-slug. Rename before creating."
     fi
+
     if echo "$newbranch" | grep -qE '^feature/' && ! echo "$newbranch" | grep -qE '^feature/[0-9]+(-[0-9]+)*-'; then
       deny "feature/ branch must be feature/<github-issue-number>-slug (e.g. feature/1075-drop-targets). Fix the name before creating."
     fi
@@ -103,6 +113,7 @@ if echo "$cmd" | grep -qE 'gh[[:space:]]+(pr|issue)[[:space:]]+comment([[:space:
   || echo "$cmd" | grep -qE 'gh[[:space:]]+pr[[:space:]]+review([[:space:]]|$)'; then
   deny "Posting PR/issue comments is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
 fi
+
 if echo "$cmd" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
   && echo "$cmd" | grep -qE -- '-X[[:space:]]*(POST|PATCH)|-(-method|f|-field|F|-raw-field)([[:space:]]|=)' \
   && echo "$cmd" | grep -qE '/(comments|reviews|replies)([[:space:]/?"'\'']|$)'; then
@@ -121,6 +132,7 @@ zz_rm_segment() {
   [[ "$seg" =~ ^[A-Za-z0-9_./*?~=+,@:%[:space:]-]*$ ]] || return 1
   read -ra words <<<"$seg"
   [ "${words[0]:-}" = rm ] || return 1
+
   for word in "${words[@]:1}"; do
     if ! $past_opts; then
       case "$word" in
@@ -140,8 +152,10 @@ zz_rm_segment() {
 # Exit 1: no rm, or some rm is not a zz rm (the checks below decide).
 zz_rm_check() {
   local seg found=false mixed=false
+
   while IFS= read -r seg; do
     [[ "$seg" =~ ^[[:space:]]*$ ]] && continue
+
     if [[ "$seg" =~ ^[[:space:]]*rm([[:space:]]|$) ]] \
       || printf '%s' "$seg" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | grep -qE "$rm_token"; then
       zz_rm_segment "$seg" || return 1
@@ -152,6 +166,7 @@ zz_rm_check() {
   done < <(printf '%s\n' "$cmd" | tr ';&|`()' '\n')
   $found || return 1
   $mixed && return 2
+
   return 0
 }
 

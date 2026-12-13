@@ -11,6 +11,7 @@ USAGE_WORKING_BANK="${VOLLEY_USAGE_WORKING:-/home/josh/.claude/projects/-home-jo
 # else the bank-relative path without extension. Returns 1 outside both banks.
 usage_node_name() {
   local file="$1" bank rel name
+
   for bank in "$USAGE_GOLDEN_BANK" "$USAGE_WORKING_BANK"; do
     case "$file" in
       "$bank"/*) rel="${file#"$bank"/}"; break ;;
@@ -32,11 +33,13 @@ usage_node_name() {
 # Prints a file's path relative to its bank, without extension.
 usage_rel_path() {
   local file="$1" bank
+
   for bank in "$USAGE_GOLDEN_BANK" "$USAGE_WORKING_BANK"; do
     case "$file" in
       "$bank"/*) file="${file#"$bank"/}"; printf '%s' "${file%.*}"; return 0 ;;
     esac
   done
+
   return 1
 }
 
@@ -59,5 +62,6 @@ usage_append() {
   [ -n "$line" ] || return 0
   mkdir -p "$(dirname "$USAGE_LOG")" 2>/dev/null
   printf '%s\n' "$line" >>"$USAGE_LOG" 2>/dev/null
+
   return 0
 }

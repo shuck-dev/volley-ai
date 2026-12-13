@@ -23,13 +23,16 @@ subagent=false
 usage_bash_reads() {
   local cmd="$1" base="$2" seg tok target skip word
   local -a toks
+
   while IFS= read -r seg; do
     read -ra toks <<<"$seg"
     [ "${#toks[@]}" -gt 0 ] || continue
     word="${toks[0]}"
+
     if [ "$word" = cd ]; then
       target="${toks[1]:-}"
       target="${target#[\"\']}"; target="${target%[\"\']}"
+
       case "$target" in
         ""|-|*[\$\`*?\[\{~\"\'\\]*) base="" ;;
         /*) base="$target" ;;
@@ -37,18 +40,23 @@ usage_bash_reads() {
       esac
       continue
     fi
+
     case "$word" in cat|head|tail) ;; *) continue ;; esac
     skip=0
+
     for tok in "${toks[@]:1}"; do
       if [ "$skip" = 1 ]; then skip=0; continue; fi
+
       case "$tok" in
         [0-9]*[\<\>]|[\<\>]*) case "$tok" in *[\<\>]) skip=1 ;; esac; continue ;;
       esac
       tok="${tok#[\"\']}"; tok="${tok%[\"\']}"
+
       case "$tok" in
         *.md) ;;
         *) continue ;;
       esac
+
       case "$tok" in
         *[\$\`*?\[\{~\"\'\\]*) continue ;;
         /*) target="$tok" ;;
@@ -56,6 +64,7 @@ usage_bash_reads() {
       esac
       target="$(realpath -ms -- "$target" 2>/dev/null)" || continue
       [ -f "$target" ] || continue
+
       case "$target" in
         */usage/*|*/.git/*|*/scratchpads/*) continue ;;
       esac
@@ -76,6 +85,7 @@ case "$tool" in
       *.md) ;;
       *) exit 0 ;;
     esac
+
     case "$path" in
       */usage/*|*/.git/*|*/scratchpads/*) exit 0 ;;
     esac
@@ -87,4 +97,5 @@ case "$tool" in
     usage_append skill "$skill" "$session" "$subagent" "$agent_type" "$agent_id"
     ;;
 esac
+
 exit 0

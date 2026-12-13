@@ -8,9 +8,11 @@ failed=0
 expect() {
   local want="$1" label="$2" input="$3"
   local got=allow
+
   if printf '%s' "$input" | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else

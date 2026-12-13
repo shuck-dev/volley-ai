@@ -31,15 +31,18 @@ if [ "$event_name" = "PostToolUse" ]; then
       ) // empty
   ' <<<"$input" 2>/dev/null || true)"
   len=${#saved}
+
   if [ -n "$saved" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
     jq -n --arg reason "The saved issue body is now ${len} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second ticket." '{
       decision: "block",
       reason: $reason,
       hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: $reason }
     }'
+
     exit 0
   fi
   echo '{}'
+
   exit 0
 fi
 
@@ -53,6 +56,7 @@ deny() {
       permissionDecisionReason: $reason
     }
   }'
+
   exit 0
 }
 
@@ -60,6 +64,7 @@ case "$tool_name" in
   mcp__linear__save_issue)
     description="$(jq -r '.tool_input.description // empty' <<<"$input")"
     len=${#description}
+
     if [ -n "$description" ] && [ "$len" -gt "$ISSUE_CAP" ]; then
       deny "Issue body is ${len} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
     fi
@@ -68,6 +73,7 @@ case "$tool_name" in
   mcp__linear__save_comment)
     body="$(jq -r '.tool_input.body // empty' <<<"$input")"
     len=${#body}
+
     if [ -n "$body" ] && [ "$len" -gt "$COMMENT_CAP" ]; then
       deny "Comment body is ${len} chars; the cap is ${COMMENT_CAP}. Collapse to the clause that matters; push depth into the issue body, the linked doc, or the git log."
     fi

@@ -17,6 +17,7 @@ deny() {
       permissionDecisionReason: $reason
     }
   }'
+
   exit 0
 }
 
@@ -31,8 +32,10 @@ if echo "$cmd" | grep -qE '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+review(
   has_body=false
   echo "$cmd" | grep -qE -- '--comment([[:space:]]|$)' && has_comment=true
   echo "$cmd" | grep -qE -- '--body([[:space:]]|=)' && has_body=true
+
   if $has_comment && $has_body; then
     body_val="$(echo "$cmd" | grep -oP -- '--body(=\S+|\s+\S+)' | head -1 | sed -E 's/^--body[= ]//')"
+
     if [ -n "$body_val" ] && [ "$body_val" != '""' ] && [ "$body_val" != "''" ]; then
       deny "gh pr review --comment --body posts a COMMENTED verdict to the conversation tab. This is banned (reviewers skill: self-approval trap). On approve, report only to the dispatcher; on block, use the gh api reviews subresource with inline line comments, not --body."
     fi
@@ -46,6 +49,7 @@ if echo "$cmd" | grep -qP 'gh\s+api\s+.*pulls/[^\s]*/reviews(\s|$)'; then
   has_comments_flag=false
   echo "$cmd" | grep -qE '(^|[[:space:]])-f[[:space:]]+body=' && has_body_flag=true
   echo "$cmd" | grep -qE '(^|[[:space:]])-f[[:space:]]+comments=' && has_comments_flag=true
+
   if $has_body_flag && ! $has_comments_flag; then
     deny "gh api .../reviews with -f body= but without -f comments= posts a verdict body to the conversation tab. This is banned. Use -f comments= for inline line comments, and include body only when you also provide comments."
   fi

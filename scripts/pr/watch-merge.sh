@@ -13,6 +13,7 @@ set -euo pipefail
 
 if [ "$#" -ne 1 ]; then
   echo "usage: watch-merge.sh PR_NUMBER" >&2
+
   exit 2
 fi
 
@@ -58,27 +59,34 @@ linear_state() {
 remove_captures() {
   local tree="$1" head_branch="$2"
   local capture_root="$tree/build/layout-capture"
+
   case "$head_branch" in
     "" | /* | */ | *//* | . | .. | ./* | ../* | */. | */.. | */./* | */../*)
       echo "captures: refused branch name '$head_branch' in $tree"
+
       return 0
       ;;
   esac
+
   if [ ! -d "$capture_root/$head_branch" ]; then
     echo "captures: none for '$head_branch' in $tree"
+
     return 0
   fi
   local expected_root real_root real_folder
   expected_root="$(realpath -e "$tree")/build/layout-capture"
   real_root="$(realpath -e "$capture_root")"
   real_folder="$(realpath -e "$capture_root/$head_branch")"
+
   if [ "$real_root" != "$expected_root" ] || [ "$real_folder" != "$real_root/$head_branch" ]; then
     echo "captures: refused $capture_root/$head_branch, it resolves to $real_folder"
+
     return 0
   fi
   rm -rf -- "$real_folder"
   echo "captures: removed $real_folder"
   local parent="${real_folder%/*}"
+
   while [ "$parent" != "$real_root" ] && rmdir -- "$parent" 2>/dev/null; do
     parent="${parent%/*}"
   done
@@ -89,10 +97,12 @@ remove_captures() {
 # the first entry of the list and never matches.
 find_worktree() {
   local head_branch="$1" line candidate="" first=1 found=""
+
   while IFS= read -r line; do
     case "$line" in
       "worktree "*)
         candidate="${line#worktree }"
+
         if [ "$first" -eq 1 ]; then candidate=""; first=0; fi
         ;;
       "branch refs/heads/$head_branch")
@@ -108,11 +118,13 @@ find_worktree() {
 restore_import_files() {
   local tree="$1" status_line
   local -a import_files=()
+
   while IFS= read -r status_line; do
     case "$status_line" in
       "M  "*.import | " M "*.import | "MM "*.import) import_files+=("${status_line:3}") ;;
     esac
   done < <(git -C "$tree" status --porcelain)
+
   if [ "${#import_files[@]}" -gt 0 ]; then
     git -C "$tree" checkout HEAD -- "${import_files[@]}"
   fi
@@ -157,9 +169,11 @@ on_merged() {
 
   local worktree_path
   worktree_path="$(find_worktree "$head_branch")"
+
   if [ -n "$worktree_path" ]; then
     remove_captures "$worktree_path" "$head_branch"
   fi
+
   if [ -z "$worktree_path" ]; then
     echo "worktree: none for '$head_branch'"
   elif ! restore_import_files "$worktree_path"; then
@@ -181,29 +195,38 @@ was_queued=0
 
 while :; do
   IFS=$'\t' read -r state queued head_branch mergeable < <(read_state)
+
   case "$state" in
     MERGED)
       on_merged "$head_branch"
+
       exit 0
       ;;
     CLOSED)
       echo "closed: PR #$pr_number closed without merging"
+
       exit 1
       ;;
   esac
+
   if [ "$mergeable" = "CONFLICTING" ]; then
     echo "conflicting: PR #$pr_number conflicts with its base, stopped watching"
+
     exit 0
   fi
+
   if [ "$queued" = "true" ]; then
     was_queued=1
   elif [ "$was_queued" -eq 1 ]; then
     echo "dequeued: PR #$pr_number left the merge queue unmerged"
+
     exit 1
   fi
   remaining=$((deadline - SECONDS))
+
   if [ "$remaining" -le 0 ]; then
     echo "timed out after ${total_timeout}s, PR #$pr_number still open" >&2
+
     exit 8
   fi
   wait_seconds=$((remaining < wake_seconds ? remaining : wake_seconds))
@@ -211,8 +234,10 @@ while :; do
   gh event listen --resource "$pr_url" \
     --event com.github.pull_request.state.changed.v1 \
     --timeout "${wait_seconds}s" >/dev/null || rc=$?
+
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 8 ]; then
     echo "gh event listen failed with exit $rc" >&2
+
     exit "$rc"
   fi
 done

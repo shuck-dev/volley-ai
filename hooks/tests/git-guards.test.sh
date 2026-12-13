@@ -8,9 +8,11 @@ failed=0
 expect() {
   local want="$1" label="$2" command="$3"
   local got=allow
+
   if jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else
@@ -22,9 +24,11 @@ expect() {
 expect_in() {
   local want="$1" label="$2" cwd="$3" command="$4"
   local got=allow
+
   if jq -n --arg command "$command" --arg cwd "$cwd" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else
@@ -68,6 +72,7 @@ expect deny "rm chained before another command" "rm notes.txt; ls"
 expect_decision() {
   local want="$1" label="$2" command="$3" got
   got="$(jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else

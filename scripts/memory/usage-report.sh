@@ -7,6 +7,7 @@
 set -uo pipefail
 
 days=28
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --days) days="${2:?--days needs a number}"; shift 2 ;;
@@ -14,6 +15,7 @@ while [ "$#" -gt 0 ]; do
     *) echo "usage: usage-report.sh [--days N] [--log FILE]" >&2; exit 2 ;;
   esac
 done
+
 case "$days" in
   ''|*[!0-9]*) echo "usage-report: --days must be a whole number" >&2; exit 2 ;;
 esac
@@ -47,6 +49,7 @@ forest() {
       printf '%s\t%s\t0\t%s\n' "$name" "$kind" "$path"
     fi
   done
+
   for file in "$bank"/skills/*/SKILL.md; do
     [ -e "$file" ] && printf '%s\tskill\t0\t%s\n' "$(usage_node_name "$file")" "$(usage_rel_path "$file")"
   done
@@ -56,6 +59,7 @@ forest_tsv="$(forest)"
 
 if [ ! -s "$USAGE_LOG" ]; then
   echo "usage-report: no log at $USAGE_LOG yet"
+
   exit 0
 fi
 
@@ -85,10 +89,12 @@ echo
 echo "Never in the log over the window (boot-injected nodes excluded):"
 logged="$(jq -Rr --arg cutoff "$cutoff" 'fromjson? | select(.ts >= $cutoff) | .node' "$USAGE_LOG" 2>/dev/null | sort -u)"
 never=0
+
 while IFS=$'\t' read -r name kind boot path; do
   [ -n "$name" ] || continue
   [ "$boot" = 1 ] && continue
   grep -qxF -- "$name" <<<"$logged" && continue
+
   if [ "$name" = "$path" ]; then
     printf '  %s (%s)\n' "$name" "$kind"
   else
@@ -97,4 +103,5 @@ while IFS=$'\t' read -r name kind boot path; do
   never=$((never + 1))
 done <<<"$forest_tsv"
 echo "  total: $never"
+
 exit 0

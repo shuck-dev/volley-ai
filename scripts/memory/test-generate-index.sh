@@ -17,6 +17,7 @@ assert_exit() {
     shift 2
     local actual_exit=0
     "$@" >/dev/null 2>&1 || actual_exit=$?
+
     if [[ "$actual_exit" -eq "$expected_exit" ]]; then
         echo "PASS: $description"
         pass=$((pass + 1))
@@ -32,6 +33,7 @@ assert_output_contains() {
     shift 2
     local output
     output=$("$@" 2>&1 || true)
+
     if echo "$output" | grep -qF "$expected_substring"; then
         echo "PASS: $description"
         pass=$((pass + 1))
@@ -48,6 +50,7 @@ assert_output_not_contains() {
     shift 2
     local output
     output=$("$@" 2>&1 || true)
+
     if echo "$output" | grep -qF "$absent_substring"; then
         echo "FAIL: $description (unexpected '$absent_substring' found)"
         echo "  actual output: $output"
@@ -64,6 +67,7 @@ assert_stdout_contains() {
     shift 2
     local output
     output=$("$@" 2>/dev/null || true)
+
     if echo "$output" | grep -qF "$expected_substring"; then
         echo "PASS: $description"
         pass=$((pass + 1))
@@ -80,6 +84,7 @@ assert_stdout_not_contains() {
     shift 2
     local output
     output=$("$@" 2>/dev/null || true)
+
     if echo "$output" | grep -qF "$absent_substring"; then
         echo "FAIL: $description (unexpected '$absent_substring' found in stdout)"
         echo "  actual stdout: $output"
@@ -133,6 +138,7 @@ make_node "$DIR2" "leaf-node" "" "A standalone leaf."
 assert_exit "leaf: exits 0 (skip, not error)" 0 "$GEN" "leaf-node" "$DIR2"
 
 leaf_stdout=$("$GEN" "leaf-node" "$DIR2" 2>/dev/null || true)
+
 if [[ -z "$leaf_stdout" ]]; then
     echo "PASS: leaf: no stdout emitted"
     pass=$((pass + 1))
@@ -195,6 +201,7 @@ assert_stdout_contains "prose-gist: first prose line used" "First prose line of 
 # Skips when the hook is absent or does not support MEMDIR_OVERRIDE.
 
 hook_has_override=0
+
 if [[ -f "$HOOK" ]] && grep -qF "MEMDIR_OVERRIDE" "$HOOK" 2>/dev/null; then
     hook_has_override=1
 fi
@@ -210,6 +217,7 @@ else
     make_node "$DIR7" "child-two" "big-topic" "Child two."
 
     long_content=""
+
     for index in $(seq 1 50); do
         long_content+="This is a line of content to push past 2000 chars. Line $index of the content.\n"
     done

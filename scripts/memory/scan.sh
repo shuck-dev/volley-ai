@@ -6,6 +6,7 @@ set -uo pipefail
 
 if [ "$#" -eq 0 ]; then
   echo "usage: scan.sh KEYWORD [KEYWORD...]" >&2
+
   exit 2
 fi
 
@@ -23,6 +24,7 @@ for keyword in "$@"; do
   echo "== $keyword"
   files="$(grep -rIil --include='*.md' -e "$keyword" "$root" \
     | grep -v -e '/letters/' -e '/.git/')"
+
   # Logged before printing, so a reader that cuts the output short still leaves the trace.
   while read -r file; do
     [ -n "$file" ] || continue
@@ -31,6 +33,7 @@ for keyword in "$@"; do
     surfaced[$node]=1
     usage_append surfaced "$node" "" "" "" "" "$(usage_rel_path "$file")" 2>/dev/null
   done <<<"$files"
+
   while read -r file; do
     [ -n "$file" ] || continue
     name="${file#"$root"/}"

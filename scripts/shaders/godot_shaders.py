@@ -75,12 +75,16 @@ class CardParser(HTMLParser):
     def handle_starttag(self, tag, attributes):
         attributes = dict(attributes)
         classes = (attributes.get("class") or "").split()
+
         if tag == "article" and "gds-shader-card" in classes:
             self.card = {"title": "", "url": "", "author": "", "likes": 0, "comments": 0}
             self.cards.append(self.card)
+
             return
+
         if self.card is None:
             return
+
         if tag == "a" and "gds-shader-card__link" in classes:
             self.card["url"] = attributes.get("href") or ""
         elif tag == "h3" and "gds-shader-card__title" in classes:
@@ -95,6 +99,7 @@ class CardParser(HTMLParser):
     def handle_endtag(self, tag):
         if tag in ("h3", "div", "span"):
             self.field = None
+
         if tag == "article":
             self.card = None
             self.stat = None
@@ -102,8 +107,10 @@ class CardParser(HTMLParser):
     def handle_data(self, data):
         if self.card is None or self.field is None:
             return
+
         if self.field in ("likes", "comments"):
             digits = re.sub(r"\D", "", data)
+
             if digits:
                 self.card[self.field] = int(digits)
         else:
@@ -120,29 +127,36 @@ def search_page(license_slug, page, words="", godot_version=""):
         "orderby": "likes",
         "order": "desc",
     }
+
     if words:
         parameters["q"] = words
+
     if godot_version:
         parameters["godot_version"] = godot_version
     body = json.loads(fetch(f"{SHADERS_API}?{urllib.parse.urlencode(parameters)}"))
     parser = CardParser()
     parser.feed(body.get("html") or "")
     cards = [card for card in parser.cards if card["url"].startswith(SHADER_URL_PREFIX)]
+
     for card in cards:
         card["license"] = license_slug
         card["reuse"] = reuse_for(license_slug)
+
     return cards, int(body.get("max_pages") or 0)
 
 
 def search_all(license_slug, delay, words="", godot_version=""):
     shaders = []
     page, max_pages = 1, 1
+
     while page <= max_pages:
         cards, max_pages = search_page(license_slug, page, words, godot_version)
         shaders.extend(cards)
         page += 1
+
         if page <= max_pages:
             time.sleep(delay)
+
     return shaders
 
 
@@ -151,8 +165,10 @@ def plain_text(markup):
     text = html.unescape(text)
     text = "".join(character for character in text if character.isprintable() or character.isspace())
     text = re.sub(r"\s+", " ", text).strip()
+
     if len(text) > DESCRIPTION_LENGTH:
         text = text[:DESCRIPTION_LENGTH].rsplit(" ", 1)[0] + "..."
+
     return text
 
 
@@ -160,6 +176,7 @@ def feed_descriptions(delay):
     """Map shader url to plain-text description, from every page of the RSS feed."""
     descriptions = {}
     page = 1
+
     while True:
         url = FEED_URL if page == 1 else f"{FEED_URL}?paged={page}"
         try:
@@ -169,15 +186,19 @@ def feed_descriptions(delay):
                 break
             raise
         items = ElementTree.fromstring(document).findall("./channel/item")
+
         if not items:
             break
+
         for item in items:
             link = (item.findtext("link") or "").strip()
             content = item.findtext(CONTENT_NAMESPACE) or item.findtext("description") or ""
+
             if link.startswith(SHADER_URL_PREFIX):
                 descriptions[link] = plain_text(content)
         page += 1
         time.sleep(delay)
+
     return descriptions
 
 
@@ -193,6 +214,7 @@ def site_licenses():
     except (urllib.error.URLError, ValueError):
         slugs = []
     slugs = [slug for slug in slugs if LICENSE_SLUG.match(slug or "")]
+
     return slugs or list(KNOWN_LICENSES)
 
 
@@ -201,8 +223,10 @@ def licenses_from(argument):
         return site_licenses()
     requested = [slug.strip() for slug in argument.split(",") if slug.strip()]
     malformed = [slug for slug in requested if not LICENSE_SLUG.match(slug)]
+
     if malformed:
         sys.exit(f"not a licence slug: {', '.join(malformed)}")
+
     return requested
 
 
@@ -212,14 +236,17 @@ def by_likes(shaders):
 
 def run_query(arguments):
     shaders = []
+
     for license_slug in licenses_from(arguments.license):
         shaders.extend(search_all(license_slug, arguments.delay, " ".join(arguments.words), arguments.godot))
+
     for shader in by_likes(shaders):
         print(json.dumps(shader, ensure_ascii=False))
 
 
 def run_refresh(arguments):
     shaders = []
+
     for license_slug in site_licenses():
         time.sleep(arguments.delay)
         found = search_all(license_slug, arguments.delay)
@@ -227,11 +254,13 @@ def run_refresh(arguments):
         shaders.extend(found)
     descriptions = feed_descriptions(arguments.delay)
     described = 0
+
     for shader in shaders:
         description = descriptions.get(shader["url"], "")
         shader["third_party_description"] = description
         described += bool(description)
     reuse_counts = {}
+
     for shader in shaders:
         reuse_counts[shader["reuse"]] = reuse_counts.get(shader["reuse"], 0) + 1
     print(f"reuse: {json.dumps(reuse_counts, sort_keys=True)}", file=sys.stderr)

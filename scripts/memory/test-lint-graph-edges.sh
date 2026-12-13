@@ -15,6 +15,7 @@ assert_exit() {
     shift 2
     local actual_exit=0
     "$@" >/dev/null 2>&1 || actual_exit=$?
+
     if [[ "$actual_exit" -eq "$expected_exit" ]]; then
         echo "PASS: $description"
         pass=$((pass + 1))
@@ -30,6 +31,7 @@ assert_output_contains() {
     shift 2
     local output
     output=$("$@" 2>&1 || true)
+
     if grep -qF -- "$expected_substring" <<<"$output"; then
         echo "PASS: $description"
         pass=$((pass + 1))

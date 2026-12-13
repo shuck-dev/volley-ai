@@ -35,6 +35,7 @@ colour_at_depth() {
 
 
 mode="lint"
+
 while [[ "${1:-}" == -* ]]; do
     case "$1" in
         --tree|-tree) mode="tree" ;;
@@ -50,6 +51,7 @@ MEMORY_DIR="${1:-$(cd "$_SELF_DIR/../.." && pwd)}"
 
 if [[ ! -d "$MEMORY_DIR" ]]; then
     echo "lint-graph-edges: memory dir not found: $MEMORY_DIR" >&2
+
     exit 1
 fi
 
@@ -66,6 +68,7 @@ is_memory_node() {
     [[ "$name" == feedback_* ]]       && return 0
     [[ "$name" == project_* ]]        && return 0
     [[ "$name" == reference_* ]]      && return 0
+
     return 1
 }
 
@@ -106,6 +109,7 @@ done < <(find "$MEMORY_DIR" -path "$MEMORY_DIR/scripts" -prune -o -name "*.md" -
 # No spine means MEMORY_DIR is the wrong tree, not an empty forest.
 if [[ -z "${IS_NODE[MEMORY]:-}" || -z "${IS_NODE[trunk_unordered]:-}" ]]; then
     echo "lint-graph-edges: $MEMORY_DIR has no MEMORY.md/trunk spine; wrong dir?" >&2
+
     exit 2
 fi
 
@@ -114,6 +118,7 @@ fi
 for child in "${!PARENT_OF[@]}"; do
     parent="${PARENT_OF[$child]}"
     [[ -z "$parent" ]] && continue
+
     if [[ -z "${IS_NODE[$parent]:-}" ]]; then
         echo "dangling parent: $child -> $parent (no node: $parent)"
         dangling=$((dangling + 1))
@@ -125,6 +130,7 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
     # A node with an empty or unresolved parent is treated as a root.
     print_children() {
         local parent="$1" indent="$2" depth="$3" child colour
+
         for child in $(printf '%s\n' "${!PARENT_OF[@]}" | sort); do
             if [[ "${PARENT_OF[$child]}" == "$parent" ]]; then
                 colour="$(colour_at_depth "$depth")"
@@ -138,6 +144,7 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
     is_root() { local parent="${PARENT_OF[$1]:-}"; [[ -z "$parent" || -z "${IS_NODE[$parent]:-}" ]]; }
     typed_roots=0
     unordered=0
+
     for node in $(printf '%s\n' "${!IS_NODE[@]}" | sort); do
         if is_root "$node" && has_children "$node"; then
             [[ $typed_roots -gt 0 ]] && echo

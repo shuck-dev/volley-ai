@@ -17,6 +17,7 @@ deny() {
       permissionDecisionReason: $reason
     }
   }'
+
   exit 0
 }
 
@@ -33,12 +34,15 @@ check_scan() {
   local scan="$1"
   local skip_hyphen_check="${2:-}"
   [ -n "$scan" ] || return 0
+
   if printf '%s' "$scan" | grep -qF "$EM"; then
     deny "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
   fi
+
   if [ -n "$skip_hyphen_check" ]; then
     return 0
   fi
+
   # Spaced-hyphen prose connector: [^ ] - (?!>)[^ ]  i.e. "word - word" but not "word ->word"
   if printf '%s' "$scan" | strip_quoted_bullets | grep -qE '[^ ] - [^>][^ ]|[^ ] - $'; then
     deny "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
@@ -74,6 +78,7 @@ CODE_TARGET='>>?[[:space:]]*[^[:space:]]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gd
 HEREDOC_OPEN="(^|[^<])<<-?[[:space:]]*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?"
 strip_code_heredocs() {
   local line delimiter="" segment first
+
   while IFS= read -r line || [ -n "$line" ]; do
     if [ -n "$delimiter" ]; then
       if [[ "$line" =~ ^[[:space:]]*"$delimiter"[[:space:]]*$ ]]; then
@@ -89,10 +94,12 @@ strip_code_heredocs() {
     segment="${line%%<<*}"
     segment="${segment##*[;&|(\{]}"
     read -r first _ <<<"$segment"
+
     while [[ "$first" == *=* ]]; do
       segment="${segment#*"$first"}"
       read -r first _ <<<"$segment"
     done
+
     if [[ "${first##*/}" =~ $CODE_INTERPRETER ]] || [[ "$line" =~ $CODE_TARGET ]]; then
       delimiter="$name"
     fi
@@ -106,6 +113,7 @@ case "$tool_name" in
     # Other redirects and heredocs only get the em-dash check.
     # Their hyphens are flags, stdin markers (python3 -), or arithmetic.
     prose="$(printf '%s' "$cmd" | strip_code_heredocs)"
+
     if echo "$prose" | grep -qE '(^|[;&|[:space:]])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)([[:space:]]|$)|gh pr (create|edit)|>>?[[:space:]]*[^[:space:]]*\.(md|txt)([[:space:]]|$)'; then
       check_scan "$cmd" 1
       check_scan "$(printf '%s' "$prose" | strip_shell_dashes)"

@@ -51,6 +51,7 @@ declare -a PATTERN_REGEXES=(
 )
 
 extra=""
+
 if [ -n "$content" ]; then
   for index in "${!PATTERN_NAMES[@]}"; do
     if printf '%s' "$content" | grep -qzP "${PATTERN_REGEXES[$index]}" 2>/dev/null; then

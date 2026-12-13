@@ -11,6 +11,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         -*)
             echo "generate-index: unknown flag: $1" >&2
+
             exit 1
             ;;
         *)
@@ -26,6 +27,7 @@ done
 
 if [[ -z "$SLUG" ]]; then
     echo "generate-index: usage: generate-index.sh <slug> [MEMORY_DIR]" >&2
+
     exit 1
 fi
 
@@ -33,12 +35,15 @@ MEMORY_DIR="${MEMORY_DIR:-$HOME/.claude/projects/-home-josh-gamedev-volley/memor
 
 if [[ ! -d "$MEMORY_DIR" ]]; then
     echo "generate-index: memory dir not found: $MEMORY_DIR" >&2
+
     exit 1
 fi
 
 TOPIC_FILE="$MEMORY_DIR/${SLUG}.md"
+
 if [[ ! -f "$TOPIC_FILE" ]]; then
     echo "generate-index: node not found: $TOPIC_FILE" >&2
+
     exit 1
 fi
 
@@ -108,10 +113,12 @@ read_parent() {
 
 # Collect direct children: files whose parent: field equals SLUG.
 declare -a CHILDREN=()
+
 while IFS= read -r -d '' filepath; do
     child_slug="$(basename "$filepath" .md)"
     [[ "$child_slug" == "$SLUG" ]] && continue
     parent_val="$(read_parent "$filepath")"
+
     if [[ "$parent_val" == "$SLUG" ]]; then
         CHILDREN+=("$child_slug")
     fi
@@ -121,6 +128,7 @@ child_count="${#CHILDREN[@]}"
 
 if [[ "$child_count" -eq 0 ]]; then
     echo "generate-index: $SLUG is a leaf (no children); skipping" >&2
+
     exit 0
 fi
 
@@ -132,6 +140,7 @@ printf 'Children:\n'
 for child_slug in "${CHILDREN[@]}"; do
     child_file="$MEMORY_DIR/${child_slug}.md"
     child_gist=""
+
     if [[ -f "$child_file" ]]; then
         child_gist="$(derive_gist "$child_file")"
     fi

@@ -20,11 +20,13 @@ else
   started="$(jq -r 'select(.timestamp) | .timestamp' "$current" 2>/dev/null | head -1)"
   start_epoch="$(date -d "$started" +%s 2>/dev/null || date +%s)"
   file=""
+
   # A transcript's last entry dates its end. Its mtime can trail a /clear by seconds.
   while read -r candidate; do
     [ "$candidate" = "$current" ] && continue
     ended="$(tail -n 200 "$candidate" | jq -r 'select(.timestamp) | .timestamp' 2>/dev/null | tail -1)"
     end_epoch="$(date -d "$ended" +%s 2>/dev/null || stat -c %Y "$candidate")"
+
     if [ "$end_epoch" -lt "$start_epoch" ]; then
       file="$candidate"
       break
@@ -34,6 +36,7 @@ fi
 
 if [ -z "$file" ] || [ ! -f "$file" ]; then
   echo "last-session-tail: no previous transcript found in $dir" >&2
+
   exit 1
 fi
 

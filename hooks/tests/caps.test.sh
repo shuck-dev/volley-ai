@@ -25,6 +25,7 @@ post() {
 
 expect() {
   local label="$1" pattern="$2" got="$3"
+
   if { [ -z "$pattern" ] && [ -z "$got" ]; } || { [ -n "$pattern" ] && [[ "$got" == *$pattern* ]]; }; then
     passed=$((passed + 1))
   else

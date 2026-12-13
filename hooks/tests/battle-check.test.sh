@@ -37,6 +37,7 @@ expect() {
   local want="$1" label="$2"
   local got
   got="$(decide)"
+
   if [ "$got" = "$want" ]; then
     passed=$((passed + 1))
   else
@@ -88,6 +89,7 @@ expect block "test title"
 
 fresh; create "chore: tidy" 21
 expect block "sweep with no reviewer"
+
 if jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test2"}' | "$hook" | grep -q "off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (block reason gives an off-stream PR one reviewer)"; fi
 
 fresh; create "chore: tidy" 21; agent code-quality "Sweep, reviewed #21"
