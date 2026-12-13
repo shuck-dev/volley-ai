@@ -119,19 +119,39 @@ restore_import_files() {
   [ -z "$(git -C "$tree" status --porcelain)" ]
 }
 
+# Another fetch in the same repository (a second watcher, an editor) holds the ref
+# lock for a moment, so a failed fetch is retried before the fast-forward is skipped.
+fetch_origin() {
+  local attempt
+
+  for attempt in 1 2 3 4 5; do
+    if git -C "$main_tree" fetch origin; then
+      return 0
+    fi
+
+    echo "fetch: attempt $attempt failed, retrying" >&2
+    sleep "$attempt"
+  done
+
+  return 1
+}
+
 on_merged() {
   local head_branch="$1"
   echo "merged: PR #$pr_number"
-  git -C "$main_tree" fetch origin
   local current_branch
   current_branch="$(git -C "$main_tree" branch --show-current)"
-  if [ "$current_branch" != "main" ]; then
+
+  if ! fetch_origin; then
+    echo "main tree: fetch failed, left alone"
+  elif [ "$current_branch" != "main" ]; then
     echo "main tree: on '$current_branch', left alone"
   elif [ -n "$(git -C "$main_tree" status --porcelain)" ]; then
     echo "main tree: dirty, left alone"
-  else
-    git -C "$main_tree" merge --ff-only origin/main
+  elif git -C "$main_tree" merge --ff-only origin/main; then
     echo "main tree: fast-forwarded to $(git -C "$main_tree" rev-parse --short HEAD)"
+  else
+    echo "main tree: fast-forward failed, left alone"
   fi
   remove_captures "$main_tree" "$head_branch"
 
@@ -144,12 +164,13 @@ on_merged() {
     echo "worktree: none for '$head_branch'"
   elif ! restore_import_files "$worktree_path"; then
     echo "worktree: $worktree_path is dirty, left alone"
-  else
-    # Two --force: the harness locks its worktrees, and git refuses to remove a
-    # locked one without the flag twice. Dirtiness was checked above, so force
-    # only lifts the lock.
-    git -C "$main_tree" worktree remove --force --force "$worktree_path"
+  # Two --force: the harness locks its worktrees, and git refuses to remove a
+  # locked one without the flag twice. Dirtiness was checked above, so force
+  # only lifts the lock.
+  elif git -C "$main_tree" worktree remove --force --force "$worktree_path"; then
     echo "worktree: removed $worktree_path"
+  else
+    echo "worktree: removing $worktree_path failed, left alone"
   fi
 
   linear_state
