@@ -1,0 +1,343 @@
+#!/usr/bin/env python3
+"""Check comment prose in .gd, .js, .py, .sh and .yml files: sentence structure, issue references, semicolons, and the GDScript file header cap.
+Every prose comment line ends a sentence, and an issue reference sits last before the final full stop or right after `todo:`, which always carries one.
+"""
+
+import re
+import sys
+
+SENTENCE_END = re.compile(r"[.!?][)\]}\"'`]*$")
+NOT_PROSE = re.compile(r"^\s*([-*+]\s|\d+[.)]\s|@|[^\w\s]*$|[-=#_*~]{3})")
+DIRECTIVE = re.compile(r"^\s*(shellcheck|noqa|type:|pylint:|mypy:|pyright:|ruff:|yamllint|nosec|pragma)\b")
+COMMENTED_CODE = re.compile(r"^ {2,}\S")
+CODE_SPAN = re.compile(r"`[^`]*`")
+SENTENCE_BREAK = re.compile(r"(?<!\be\.g)(?<!\bi\.e)(?<!\bvs)(?<!\betc)[.!?]\s+(?=[A-Z(\"'])")
+ISSUE_REFERENCE = r"(?:godot#\d+|#\d{1,5})\b"
+ISSUE_REFERENCE_TOKEN = re.compile(r"(?<![\w/&#])" + ISSUE_REFERENCE)
+TRAILING_REFERENCES = re.compile(r",\s+" + ISSUE_REFERENCE + r"(?:\s+" + ISSUE_REFERENCE + r")*(?=[.!?][)\]}\"'`]*$)")
+TODO_REFERENCE = re.compile(r"^\s*todo:\s+" + ISSUE_REFERENCE + r"(?=\s)", re.IGNORECASE)
+TODO_MARKER = re.compile(r"^\s*todo:(?=\s|$)", re.IGNORECASE)
+TODO_LOWERCASE = re.compile(r"^\s*todo:")
+LINEAR_ID = re.compile(r"\bSH-\d+\b")
+LONG_LINE = 100
+VAR_DECLARATION = re.compile(r"^\s*(@\w+(\([^)]*\))?\s+)*(static\s+)?var\s")
+DOC_LINE = re.compile(r"^\s*##")
+CLASS_HEADER = re.compile(r"^\s*(extends|class_name)\b")
+CLASS_ANNOTATION = re.compile(r"^\s*@(tool|icon|abstract|static_unload)\b")
+HEREDOC_START = re.compile(r"(?<!<)<<-?\s*[\"']?(\w+)[\"']?")
+
+
+def comment_pattern(path):
+    if path.endswith(".gd"):
+        return re.compile(r"^(\s*)(##|#)(.*)$")
+
+    if path.endswith(".js"):
+        return re.compile(r"^(\s*)(//)(.*)$")
+
+    return re.compile(r"^(\s*)(#)(.*)$")
+
+
+def comment_prose(line, pattern, skip_commented_code):
+    match = pattern.match(line)
+
+    if match is None or not match.group(3).startswith(" "):
+        return None
+
+    if NOT_PROSE.match(match.group(3)) or DIRECTIVE.match(match.group(3)):
+        return None
+
+    if skip_commented_code and COMMENTED_CODE.match(match.group(3)):
+        return None
+
+    return match
+
+
+def comment_candidates(lines, path, skip_commented_code=False):
+    pattern = comment_pattern(path)
+    candidates = []
+    in_triple_quote = False
+    heredoc_end = None
+
+    for index, line in enumerate(lines):
+        if heredoc_end is not None:
+            if line.strip() == heredoc_end:
+                heredoc_end = None
+
+            candidates.append(None)
+            continue
+
+        if path.endswith(".py") and line.count('"""') % 2 == 1:
+            in_triple_quote = not in_triple_quote
+            candidates.append(None)
+            continue
+
+        if in_triple_quote:
+            candidates.append(None)
+            continue
+
+        started = HEREDOC_START.search(line)
+
+        is_shell_command = started is not None and not line.lstrip().startswith("#") and not path.endswith((".gd", ".js", ".py"))
+
+        if is_shell_command and any(later.strip() == started.group(1) for later in lines[index + 1 :]):
+            heredoc_end = started.group(1)
+
+        candidates.append(comment_prose(line, pattern, skip_commented_code))
+
+    return candidates
+
+
+def find_split_sentences(lines, path):
+    candidates = comment_candidates(lines, path)
+    found = []
+
+    for index in range(len(lines) - 1):
+        first = candidates[index]
+        second = candidates[index + 1]
+
+        if first is None or second is None:
+            continue
+
+        if first.group(1) != second.group(1) or first.group(2) != second.group(2):
+            continue
+
+        if not SENTENCE_END.search(first.group(3).rstrip()):
+            found.append(index)
+
+    return found
+
+
+def find_unended_comments(lines, path):
+    candidates = comment_candidates(lines, path, skip_commented_code=True)
+    found = []
+
+    for index, candidate in enumerate(candidates):
+        if candidate is None or SENTENCE_END.search(candidate.group(3).rstrip()):
+            continue
+
+        following = candidates[index + 1] if index + 1 < len(candidates) else None
+
+        if following is not None and following.group(1) == candidate.group(1) and following.group(2) == candidate.group(2):
+            continue
+
+        found.append(index)
+
+    return found
+
+
+def misplaced_issue_reference(text):
+    prose = CODE_SPAN.sub("", text).rstrip()
+    prose = TODO_REFERENCE.sub("", prose, count=1)
+    prose = TRAILING_REFERENCES.sub("", prose, count=1)
+
+    return ISSUE_REFERENCE_TOKEN.search(prose) is not None
+
+
+def find_misplaced_issue_references(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is not None and misplaced_issue_reference(candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_unnumbered_todos(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        text = candidate.group(3)
+
+        if TODO_MARKER.match(text) and TODO_REFERENCE.match(text) is None:
+            found.append(index)
+
+    return found
+
+
+def find_shouty_todos(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is None:
+            continue
+
+        text = candidate.group(3)
+
+        if TODO_MARKER.match(text) and TODO_LOWERCASE.match(text) is None:
+            found.append(index)
+
+    return found
+
+
+def find_linear_ids(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path, skip_commented_code=True)):
+        if candidate is not None and LINEAR_ID.search(candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_semicolons(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is not None and ";" in CODE_SPAN.sub("", candidate.group(3)):
+            found.append(index)
+
+    return found
+
+
+def find_long_multi_sentence(lines, path):
+    found = []
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is None or len(lines[index].rstrip()) <= LONG_LINE:
+            continue
+
+        if SENTENCE_BREAK.search(CODE_SPAN.sub("Code", candidate.group(3))):
+            found.append(index)
+
+    return found
+
+
+def find_multi_sentence_docstrings(lines, path):
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    for index, candidate in enumerate(comment_candidates(lines, path)):
+        if candidate is None or candidate.group(2) != "##":
+            continue
+
+        if SENTENCE_BREAK.search(CODE_SPAN.sub("Code", candidate.group(3))):
+            found.append(index)
+
+    return found
+
+
+def find_multiline_var_docs(lines, path):
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    for index, line in enumerate(lines):
+        if not VAR_DECLARATION.match(line):
+            continue
+
+        if index >= 2 and DOC_LINE.match(lines[index - 1]) and DOC_LINE.match(lines[index - 2]):
+            found.append(index)
+
+    return found
+
+
+def find_long_file_headers(lines, path):
+    found = []
+
+    if not path.endswith(".gd"):
+        return found
+
+    index = 0
+    seen_class_header = False
+
+    while index < len(lines):
+        if lines[index].strip() == "":
+            index += 1
+            continue
+
+        if CLASS_HEADER.match(lines[index]):
+            seen_class_header = True
+            index += 1
+            continue
+
+        if CLASS_ANNOTATION.match(lines[index]):
+            index += 1
+            continue
+
+        break
+
+    if index >= len(lines) or not DOC_LINE.match(lines[index]):
+        return found
+
+    start = index
+
+    while index < len(lines) and DOC_LINE.match(lines[index]):
+        index += 1
+
+    count = index - start
+    followed_by_blank = index >= len(lines) or lines[index].strip() == ""
+
+    if seen_class_header and not followed_by_blank:
+        return found
+
+    if count <= 2:
+        return found
+
+    found.append((start, count))
+
+    return found
+
+
+def main(arguments):
+    failed = False
+
+    for path in arguments:
+        with open(path) as handle:
+            lines = handle.read().split("\n")
+
+        for index in find_split_sentences(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment line ends mid-sentence, keep whole sentences per line: {lines[index].strip()}")
+
+        for index in find_unended_comments(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment line does not end with a full stop, end the sentence: {lines[index].strip()}")
+
+        for index in find_misplaced_issue_references(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: issue reference goes last before the full stop, after a comma, or right after todo: {lines[index].strip()}")
+
+        for index in find_unnumbered_todos(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: todo carries an issue number, write todo: #N and what is left: {lines[index].strip()}")
+
+        for index in find_shouty_todos(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: todo is lowercase, write todo: #N and what is left: {lines[index].strip()}")
+
+        for index in find_linear_ids(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment names a Linear id, cite the GitHub issue as #N instead: {lines[index].strip()}")
+
+        for index in find_semicolons(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: comment uses a semicolon, split it into sentences: {lines[index].strip()}")
+
+        for index in find_long_multi_sentence(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: long comment holds several sentences, give each its own line: {lines[index].strip()}")
+
+        for index in find_multiline_var_docs(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: a variable's docstring is one line: {lines[index].strip()}")
+
+        for index in find_multi_sentence_docstrings(lines, path):
+            failed = True
+            print(f"{path}:{index + 1}: a docstring holds one sentence: {lines[index].strip()}")
+
+        for start, count in find_long_file_headers(lines, path):
+            failed = True
+            print(f"{path}:{start + 1}: file header runs to {count} lines, keep it to two")
+
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

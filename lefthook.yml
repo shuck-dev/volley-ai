@@ -1,8 +1,8 @@
 # Run `lefthook install` once after a clone.
 # The working-copy repo keeps its own copy with the memory commands only, because the style checks need scripts/lint/.
-# hook-tests, plugin-tests and single-letter-names fire only when a staged file sits under hooks/ or plugins/.
-# The style checks read volley's .ci/ through scripts/lint/volley-check.sh and fire on staged shell, Python and workflow files, never on memory nodes.
-# Once volley's JavaScript support merges, full-words and comment-sentences take *.js and single-letter-names goes.
+# hook-tests and plugin-tests fire only when a staged file sits under hooks/ or plugins/, lint-tests under scripts/lint/.
+# The style checks are copies of volley's .ci/ checkers in scripts/lint/, so they drift on purpose and are edited here.
+# They fire on staged JavaScript, shell, Python and workflow files, never on memory nodes.
 no_auto_install: true
 
 output:
@@ -24,24 +24,24 @@ pre-commit:
     plugin-tests:
       glob: "plugins/**"
       run: node --test plugins/tests/
-    single-letter-names:
-      glob: "plugins/**/*.js"
-      run: node scripts/lint/single-letter-names.js {staged_files}
+    lint-tests:
+      glob: "scripts/lint/**"
+      run: python3 -m unittest discover -s scripts/lint/tests
     codespell:
       glob: "*.{sh,py,js,yml}"
-      run: scripts/lint/volley-check.sh codespell {staged_files}
+      run: command -v codespell >/dev/null || { echo "codespell not installed, skipping" >&2; exit 0; }; codespell --config scripts/lint/codespellrc {staged_files}
     full-words:
-      glob: "*.{sh,py}"
-      run: scripts/lint/volley-check.sh check_full_words.py {staged_files}
+      glob: "*.{js,py,sh}"
+      run: python3 scripts/lint/check_full_words.py {staged_files}
     comment-sentences:
-      glob: "*.{sh,py,yml}"
-      run: scripts/lint/volley-check.sh check_comments.py {staged_files}
+      glob: "*.{js,py,sh,yml}"
+      run: python3 scripts/lint/check_comments.py {staged_files}
     blank-lines:
       glob: "*.{sh,py}"
-      run: scripts/lint/volley-check.sh check_gd_spacing.py {staged_files}
+      run: python3 scripts/lint/check_gd_spacing.py {staged_files}
     shellcheck:
       glob: "*.sh"
       run: command -v shellcheck >/dev/null || { echo "shellcheck not installed, skipping" >&2; exit 0; }; shellcheck {staged_files}
     ruff:
       glob: "*.py"
-      run: scripts/lint/volley-check.sh ruff {staged_files}
+      run: if command -v ruff >/dev/null; then ruff check --config scripts/lint/ruff.toml {staged_files}; else uvx ruff@0.17.6 check --config scripts/lint/ruff.toml {staged_files}; fi
