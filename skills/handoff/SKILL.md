@@ -44,7 +44,7 @@ File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug namin
 
 Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
 
-A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]).
+A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]). A plan a ticket carries lives in a Linear document on that ticket, so the handoff names the ticket ([[feedback_ticket_plans_are_linear_documents]]).
 
 ## Land it
 

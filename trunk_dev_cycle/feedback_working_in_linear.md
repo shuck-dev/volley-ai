@@ -15,6 +15,7 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_ticket_edits_are_joshs]]: a ticket or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[reference_linear_cycle_archive]]: an archived cycle comes back only through the team archive in the UI (`G` then `X`); the API has no `cycleUnarchive`.
 - [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.
+- [[feedback_ticket_plans_are_linear_documents]]: a plan or notes a ticket carries go in a Linear document attached to it; the body stays short and links to it.
 - [[feedback_ask_before_saving_an_issue]]: I show a new ticket's draft in chat, then call `save_issue`; its permission prompt is Josh's go, with no separate ask in chat.
 - [[feedback_prefactors_ride_in_the_enabled_ticket]]: a prefactor takes no ticket; it is an acceptance criterion on the ticket it enables.
 - [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless it has reached Linear's capacity; breaking bugs into the current one. A cycle spans as few projects as possible. Open Source Release tickets go in with no cycle.

@@ -45,9 +45,9 @@ A spike ticket's acceptance criteria are its questions and its fidelity bar. The
 
 ## Links over restatement
 
-Attach design docs, scratchpads, PRs, and commits as `links`; relate sibling and parent tickets via `relatedTo` and `parentId`; record blocking via `blockedBy`. If a fact only matters to the file-time reader, it belongs in a link.
+Attach design docs, PRs, and commits as `links`; relate sibling and parent tickets via `relatedTo` and `parentId`; record blocking via `blockedBy`. If a fact only matters to the file-time reader, it belongs in a link.
 
-Research and technical notes gathered for a ticket go in a Linear document, and the ticket links to that document. Neither the ticket body nor a Linear comment carries the notes.
+A plan the ticket carries (a refactor plan, an implementation plan, a design survey's recommendation) is a Linear document attached to the ticket. Research and technical notes gathered for a ticket go in a Linear document too. The ticket body stays short and links to that document. Neither the ticket body nor a Linear comment carries the plan or the notes. The volley-ai scratchpads keep only minion reports with no ticket to attach to ([[feedback_ticket_plans_are_linear_documents]]). Corrects: the paddle-hit refactor survey headed for `scratchpads/plans/` (Josh, 2026-12-13: "can be linear doc plan").
 
 The body fits the 600-character cap a hook enforces on an issue body. An edit sent as `patch` is bound by the same cap. The hook measures the saved body after the call. When that body is over the cap, I cut it back at once with a full-description save. Corrects: a patch that took SH-675 to 630 characters (Josh, 2026-12-10: "does a ticket edit also adhere to char cap rules?"). The cap is the point: a ticket holds the outcome and its criteria. When a draft overflows, I cut it to fit. Genuine design depth moves into the linked doc. Build details drop. The overflow stays out of every side channel, whether a comment, a second ticket or anything else that routes around the cap. Corrects: a cut line proposed as a comment on the ticket after saving (Josh, 2026-12-09: "dont subvert char lim by comment").
 
