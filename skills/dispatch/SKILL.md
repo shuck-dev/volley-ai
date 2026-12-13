@@ -73,10 +73,11 @@ Brief every code-writing minion on this, or point them at this section:
    No-ticket chore: I show Josh the drafted ticket and call `save_issue`, and his
    answer at its permission prompt decides whether it earns a ticket
    ([[feedback_ask_before_saving_an_issue]]; [[tickets]] holds the shape;
+   it goes in with no priority, [[feedback_priority_is_joshs]];
    the GitHub mirror mints `#N` moments later). Branch
    `<label>/<gh-number>-<slug>`, the ticket's label as prefix; commit the claim on it,
    never `main`.
-2. **Move it in.** On the go, before any recon, the ticket goes to Dispatched and into the current cycle, read live with `list_cycles` type current, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_a_ticket_moves_it_in]]). Skip the cycle if none is active.
+2. **Move it in.** On the go, before any recon, the ticket goes to Dispatched and into the current cycle, read live with `list_cycles` type current, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_a_ticket_moves_it_in]]). Skip the cycle if none is active. The save sets status and cycle only, and the ticket keeps the priority it has ([[feedback_priority_is_joshs]]).
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as ticket comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
    origin/main`, resolve, re-run `./.ci/run_gut.sh`, push.

@@ -16,7 +16,7 @@ When Gru files a Ride issue, lead the response with it: Josh is Agnes and can't 
 
 ### Ride issue shape
 - **Title:** bare mission codename or feature tag (e.g. `Anteater`). No "Ride:"/"Playtest:" prefix, the `ride` label handles type. No issue IDs in the title; wire sources via Linear `relatedTo`. (2026-05-24 on SH-426: I filed `Ride: Anteater`; Josh: "no title was correct label handles type.")
-- **Priority:** High (2), so it surfaces ahead of Vault work.
+- **Priority:** none, unless Josh names one ([[feedback_priority_is_joshs]]).
 - **Body:** user story (`As a player / I want <capability> / So that <payoff>`) then the AC checklist. Not a system-story VERIFY shape. (2026-05-24 on SH-426: filed system-story; Josh: "have you looked at previous?")
 - **Blocking:** an active Ride blocks every **tech** issue (`feature`/`bug`/`spike`) AND every **sfx** issue. Art/music/writing/design (study, asset, revision, concept, cue, rework, draft, rewrite, discovery, tune) are NOT blocked. On mixed labels, a tech label dominates and the Ride blocks it; sfx does not confer that override (sfx is blocked because the discipline rides second to feature, not because it is tech). (Reinforced 2026-04-24: "Ride also blocks all other tech in cycle", "sfx is second to feature", "sfx is not tech".)
 
@@ -24,7 +24,7 @@ When Gru files a Ride issue, lead the response with it: Josh is Agnes and can't 
 
 While Josh is actively riding, capture each finding as a filed issue and stop. Don't dispatch fixes mid-Ride, don't propose wave 1 / wave 2, don't propose action plans or prioritisations. (2026-04-24 mid-SH-228: "just note until everything is in then make an action dandori." Reactive per-finding dispatch fragments attention and pulls Gru out of capture mode while Josh plays.)
 
-- Each finding: file the issue (bug-format, priority per impact, in cycle as Ready, related to the source feature + Ride issue). Acknowledge briefly. Stop.
+- Each finding: file the issue (bug-format, no priority, in cycle as Ready, related to the source feature + Ride issue). Acknowledge briefly. Stop.
 - When Josh signals done ("ride done" / "that's everything" / "move on"), THEN dandori: cluster findings by area, mark blocking vs cosmetic, propose dispatch order, file a sub-mission codename if warranted. Treat it as a Dossier-shaped pre-mission move: estimate, name the cast, line up dependencies, propose, get the go.
 
 ## A Ride-found defect reopens the source issue
