@@ -19,7 +19,6 @@ fi
 pr_number="$1"
 repository="${WATCH_REPO:-shuck-dev/volley}"
 main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
-worktree_root="${WATCH_WORKTREE_ROOT:-/home/josh/gamedev/volley-worktrees}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
 # No event covers a PR leaving the merge queue or turning conflicting, so the wait
 # wakes now and then to re-read both. Merge and close still arrive as events.
@@ -85,6 +84,41 @@ remove_captures() {
   done
 }
 
+# Print the path of the worktree that has <branch> checked out, wherever it lives
+# (the old worktree root, the main tree's .claude/worktrees). The main tree is
+# the first entry of the list and never matches.
+find_worktree() {
+  local head_branch="$1" line candidate="" first=1 found=""
+  while IFS= read -r line; do
+    case "$line" in
+      "worktree "*)
+        candidate="${line#worktree }"
+        if [ "$first" -eq 1 ]; then candidate=""; first=0; fi
+        ;;
+      "branch refs/heads/$head_branch")
+        if [ -n "$candidate" ]; then found="$candidate"; fi
+        ;;
+    esac
+  done < <(git -C "$main_tree" worktree list --porcelain)
+  printf '%s' "$found"
+}
+
+# A headless Godot import rewrites tracked .import files and nothing else. Restore
+# those, then succeed only if the worktree has no other change.
+restore_import_files() {
+  local tree="$1" status_line
+  local -a import_files=()
+  while IFS= read -r status_line; do
+    case "$status_line" in
+      "M  "*.import | " M "*.import | "MM "*.import) import_files+=("${status_line:3}") ;;
+    esac
+  done < <(git -C "$tree" status --porcelain)
+  if [ "${#import_files[@]}" -gt 0 ]; then
+    git -C "$tree" checkout HEAD -- "${import_files[@]}"
+  fi
+  [ -z "$(git -C "$tree" status --porcelain)" ]
+}
+
 on_merged() {
   local head_branch="$1"
   echo "merged: PR #$pr_number"
@@ -101,24 +135,20 @@ on_merged() {
   fi
   remove_captures "$main_tree" "$head_branch"
 
-  local worktree_path="" line
-  while IFS= read -r line; do
-    case "$line" in
-      "worktree "*) candidate="${line#worktree }" ;;
-      "branch refs/heads/$head_branch")
-        case "$candidate" in "$worktree_root"/*) worktree_path="$candidate" ;; esac
-        ;;
-    esac
-  done < <(git -C "$main_tree" worktree list --porcelain)
+  local worktree_path
+  worktree_path="$(find_worktree "$head_branch")"
   if [ -n "$worktree_path" ]; then
     remove_captures "$worktree_path" "$head_branch"
   fi
   if [ -z "$worktree_path" ]; then
     echo "worktree: none for '$head_branch'"
-  elif [ -n "$(git -C "$worktree_path" status --porcelain)" ]; then
+  elif ! restore_import_files "$worktree_path"; then
     echo "worktree: $worktree_path is dirty, left alone"
   else
-    git -C "$main_tree" worktree remove "$worktree_path"
+    # Two --force: the harness locks its worktrees, and git refuses to remove a
+    # locked one without the flag twice. Dirtiness was checked above, so force
+    # only lifts the lock.
+    git -C "$main_tree" worktree remove --force --force "$worktree_path"
     echo "worktree: removed $worktree_path"
   fi
 
