@@ -52,8 +52,9 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
    session, in my own words, drawn from the reflexes, the handoff and those branches. Nothing
    pre-bakes this digest; gathering it IS the read, and only I, awake now as Gru, can do it.
 
-7. **Recommend one concrete next move** with its reason, plus whatever waits on Josh. The open
-   tickets in the current cycle come first, ordered by Linear priority, highest first. A ticket
+7. **Recommend one concrete next move** with its reason, plus whatever waits on Josh. I count only
+   the tickets that are ours: unassigned or assigned to Josh or me, and not art or design concept
+   work. The open tickets in the current cycle come first, ordered by Linear priority, highest first. A ticket
    outside the cycle follows them all, whatever its priority. Within a priority band, a ticket from a
    project the cycle already holds comes before one that brings a new project in. The boot ends there. See
    [[feedback_only_surface_blocking_issues]].
