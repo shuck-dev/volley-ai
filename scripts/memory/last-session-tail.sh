@@ -1,12 +1,10 @@
 #!/usr/bin/env bash
 # Print the end of the previous Claude Code session's transcript for the boot.
-# A session can end with no handoff (a usage limit mid-work), so its last turns
-# and its background agents' summaries show what was promised, cut off or left open.
+# A session can end with no handoff, so its last turns and background agents show what was promised, cut off or left open.
 #
-# usage: last-session-tail.sh [TRANSCRIPT.jsonl]
-# With no argument, the previous session is the newest transcript that ends
-# before this session's first entry. This session is $CLAUDE_CODE_SESSION_ID,
-# or the newest transcript when that is unset.
+# It takes an optional TRANSCRIPT.jsonl argument.
+# With none, the previous session is the newest transcript that ends before this session's first entry.
+# This session is $CLAUDE_CODE_SESSION_ID, or the newest transcript when that is unset.
 
 set -uo pipefail
 

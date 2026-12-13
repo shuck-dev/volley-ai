@@ -67,7 +67,7 @@ read_field() {
 }
 
 read_prose_gist() {
-    # the first prose line, with markdown stripped so the gist reads clean
+    # Strip the markdown from the first prose line so the gist reads clean.
     awk '
         /^---[[:space:]]*$/ { fence++; next }
         fence < 2 { next }

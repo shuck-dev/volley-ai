@@ -2,9 +2,8 @@
 # Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
 # State-only saves (field absent) pass.
 #
-# PostToolUse on save_issue re-checks the saved description, since an edit sent as
-# `patch` carries no full body for the pre-check to measure. The edit has already
-# landed by then, so the hook blocks with an instruction to cut the body back.
+# PostToolUse on save_issue re-checks the saved description, since a `patch` edit carries no full body to pre-check.
+# The edit has landed by then, so the hook blocks with an instruction to cut the body back.
 
 set -uo pipefail
 
@@ -19,10 +18,10 @@ event_name="$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")"
 
 if [ "$event_name" = "PostToolUse" ]; then
   [ "$tool_name" = "mcp__linear__save_issue" ] || { echo '{}'; exit 0; }
-  # Only a body edit (description or patch) is measured; a state-only save passes.
+  # Only a body edit (description or patch) is measured, so a state-only save passes.
   jq -e '.tool_input | (.description // .patch) != null' <<<"$input" >/dev/null 2>&1 || { echo '{}'; exit 0; }
-  # The saved issue's description: on an object in the response, or inside a JSON
-  # text block. The first match in document order is the issue's own.
+  # The saved description sits on an object in the response, or inside a JSON text block.
+  # The first match in document order is the issue's own.
   saved="$(jq -r '
     .tool_response as $response
     | first(

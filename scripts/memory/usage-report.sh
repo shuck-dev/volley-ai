@@ -2,7 +2,7 @@
 # Reports memory-node and skill usage from usage/usage.jsonl over a window.
 # Read counts inform strengthening, never pruning: a rule that goes unread is a prompt to ask why.
 #
-# usage: usage-report.sh [--days N] [--log FILE]
+# It takes an optional --days N window and an optional --log FILE.
 
 set -uo pipefail
 
@@ -25,8 +25,7 @@ esac
 bank="$USAGE_GOLDEN_BANK"
 cutoff="$(date -u -d "-$days days" +%Y-%m-%dT%H:%M:%SZ)"
 
-# Boot-injected: MEMORY itself plus the nodes linked in its "resident reflexes" step,
-# read by the boot sequence rather than by a Read the hook could see.
+# The boot sequence reads MEMORY and the nodes in its "resident reflexes" step without a Read the hook could see.
 boot_names() {
   echo MEMORY
   awk '/^2\. /{on=1; next} /^[0-9]+\. /{on=0} on' "$bank/MEMORY.md" 2>/dev/null \

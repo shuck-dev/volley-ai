@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# PostToolUse hook (matcher Read|Skill|Bash): appends one line to usage/usage.jsonl
-# when a memory node is read (Read, or cat/head/tail in Bash) or a skill is loaded.
+# PostToolUse hook for Read, Skill and Bash that appends one line to usage/usage.jsonl.
+# It logs a memory node read through Read or cat/head/tail in Bash, and a skill load.
 # Never blocks, never prints, never runs git.
 
 exec 2>/dev/null
@@ -19,8 +19,8 @@ subagent=false
 [ -n "$agent_id" ] && subagent=true
 
 # Logs a read for each memory .md file that a cat/head/tail in a Bash command names.
-# Segments split on ; && || | and newlines; a leading `cd X` moves the base for later
-# relative paths. Globs, expansions and quoted spaces are skipped, not guessed at.
+# A leading `cd X` moves the base for later relative paths, because segments split on command separators and newlines.
+# Globs, expansions and quoted spaces are skipped, not guessed at.
 usage_bash_reads() {
   local command="$1" base="$2" seg tok target skip word
   local -a toks

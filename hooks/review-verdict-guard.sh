@@ -26,7 +26,7 @@ deny() {
 command="$(jq -r '.tool_input.command // empty' <<<"$input")"
 [ -n "$command" ] || allow
 
-# Case 1: gh pr review --comment --body <non-empty>
+# Case 1 is a non-empty body on a review submitted with --comment.
 if echo "$command" | grep -qE '(^|[;&|[:space:]])gh[[:space:]]+pr[[:space:]]+review([[:space:]]|$)'; then
   has_comment=false
   has_body=false

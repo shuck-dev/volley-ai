@@ -14,8 +14,8 @@ stamps="${VOLLEY_BATTLE_STAMPS:-${XDG_RUNTIME_DIR:-/tmp}/volley-battle-check}"
 
 [ -n "$transcript_path" ] && [ -f "$transcript_path" ] || allow
 
-# Every successful `gh pr create` in the session, as {at, number, cwd, branch}; number is null
-# when the output carried no pull URL (a piped create).
+# Every successful `gh pr create` in the session, as {at, number, cwd, branch}.
+# The number is null when the output carried no pull URL, as in a piped create.
 creates="$(jq -Rnc '
   def flat: if type == "array" then map(.text? // "") | join("\n") else tostring end;
 

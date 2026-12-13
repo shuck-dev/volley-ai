@@ -47,7 +47,7 @@ assert_output_contains() {
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 
-# Writes <dir>/<path>.md with an optional parent; a third arg of "metadata" nests it.
+# Writes <dir>/<path>.md with an optional parent, which a third argument of "metadata" nests.
 make_node() {
     local dir="$1"
     local path="$2"

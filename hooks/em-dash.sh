@@ -43,7 +43,7 @@ check_scan() {
     return 0
   fi
 
-  # Spaced-hyphen prose connector: [^ ] - (?!>)[^ ]  i.e. "word - word" but not "word ->word"
+  # A spaced hyphen between words is a prose connector, but "word ->word" is not.
   if printf '%s' "$scan" | strip_quoted_bullets | grep -qE '[^ ] - [^>][^ ]|[^ ] - $'; then
     deny "Spaced-hyphen prose connector ( word - word ) detected. A hyphen as prose punctuation is banned per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
   fi
@@ -69,8 +69,8 @@ strip_shell_dashes() {
     -e 's/(^|[[:space:]])-[[:space:]]*(<|\||$)/\1\2/g'
 }
 
-# A heredoc fed to an interpreter (python3 - <<EOF) or redirected into a code file
-# (cat > tool.gd <<EOF) carries code, so its body leaves the prose checks.
+# A heredoc fed to an interpreter (python3 - <<EOF) or redirected into a code file (cat > tool.gd <<EOF) carries code.
+# Its body therefore leaves the prose checks.
 # A shell heredoc (bash <<EOF) can hold a commit, so its body stays.
 # A line opening two heredocs keeps both bodies.
 CODE_INTERPRETER='^(python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[[:alnum:]._-]*)$'

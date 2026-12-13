@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
-# Shared by usage-hook.sh, scan.sh and usage-report.sh: where the usage log lives,
-# how a memory file becomes a node name, and the one-line append.
+# Shared by usage-hook.sh, scan.sh and usage-report.sh for the usage log location, node names and the one-line append.
 # Sourced, never run. It must stay silent and never exit the caller.
 
 USAGE_LOG="${VOLLEY_USAGE_LOG:-/home/josh/gamedev/volley-ai/usage/usage.jsonl}"
 USAGE_GOLDEN_BANK="${VOLLEY_USAGE_GOLDEN:-/home/josh/gamedev/volley-ai}"
 USAGE_WORKING_BANK="${VOLLEY_USAGE_WORKING:-/home/josh/.claude/projects/-home-josh-gamedev-volley/memory}"
 
-# Prints the node name for a file inside either bank: the frontmatter name,
-# else the bank-relative path without extension. Returns 1 outside both banks.
+# Prints the node name for a file inside either bank, which is the frontmatter name or else the bank-relative path.
+# Returns 1 outside both banks.
 usage_node_name() {
   local file="$1" bank rel name
 
@@ -43,10 +42,9 @@ usage_rel_path() {
   return 1
 }
 
-# usage_append KIND NODE SESSION SUBAGENT AGENT_TYPE AGENT_ID [PATH]
-# PATH is the bank-relative path, kept because a node name can be free text.
-# SUBAGENT is true, false or empty (unknown). One printf, one write, so
-# concurrent appenders cannot interleave inside a line.
+# Takes KIND, NODE, SESSION, SUBAGENT, AGENT_TYPE, AGENT_ID and an optional PATH, the bank-relative path kept because a node name can be free text.
+# SUBAGENT is true, false or empty when unknown.
+# One printf makes one write, so concurrent appenders cannot interleave inside a line.
 usage_append() {
   local line
   line="$(jq -nc \

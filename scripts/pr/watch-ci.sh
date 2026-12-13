@@ -2,10 +2,10 @@
 # Wait for every check on a pushed sha of a PR to finish, then report.
 # Event-driven: a check suite completing wakes the loop, which re-reads the checks.
 # Read-only on GitHub. Exits 1 if any check failed, 8 if WATCH_TIMEOUT ran out.
-# Stops on its own, exit 0 with one line and no check summary, once the PR is merged or
-# closed, its head is no longer SHA, or it conflicts with its base: "merged:", "closed:",
-# "superseded:" or "conflicting:". A mergeable state of UNKNOWN is GitHub still computing, so the wait goes on.
-# A PR head that is an ancestor of SHA is GitHub not yet caught up to the push, so the wait goes on;
+# It also stops on its own with exit 0 and one line, "merged:", "closed:", "superseded:" or "conflicting:".
+# That happens once the PR is merged or closed, its head is no longer SHA, or it conflicts with its base.
+# A mergeable state of UNKNOWN is GitHub still computing, so the wait goes on.
+# A PR head that is an ancestor of SHA is GitHub not yet caught up to the push, so the wait goes on.
 # "superseded:" is only for a head that moved past SHA or away from it.
 
 set -euo pipefail
@@ -21,8 +21,8 @@ pr_number="$1"
 sha="$2"
 repository="${WATCH_REPO:-shuck-dev/volley}"
 total_timeout="${WATCH_TIMEOUT:-3600}"
-# An event can land between a read and the listener attaching. The wake-up bound
-# makes a lost event cost at most this long, not the whole wait.
+# An event can land between a read and the listener attaching.
+# The wake-up bound makes a lost event cost at most this long, not the whole wait.
 wake_seconds="${WATCH_WAKE_SECONDS:-120}"
 # While the PR head lags the pushed sha no event is coming, so poll on this short interval instead.
 lag_poll_seconds="${WATCH_LAG_POLL_SECONDS:-5}"
@@ -43,8 +43,8 @@ read_pr_state_and_head() {
     --jq '"\(.state) \(.headRefOid) \(.mergeable)"'
 }
 
-# How the PR head relates to SHA: identical, ahead, behind or diverged, as GitHub names it
-# for the compare HEAD...SHA. "ahead" means HEAD is an ancestor of SHA.
+# Reports how the PR head relates to SHA as GitHub names it for the compare HEAD...SHA.
+# That is identical, ahead, behind or diverged, and "ahead" means HEAD is an ancestor of SHA.
 head_to_sha_status() {
   gh api "repos/$repository/compare/$1...$sha" --jq '.status'
 }

@@ -12,8 +12,8 @@ quiet() { exit 0; }
 
 command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
 
-# Quoted strings and heredoc bodies are data, not commands: blank them so a test file or note that
-# merely contains the words cannot look like a create. Keep plugins/battle-reminder.js in step.
+# Quoted strings and heredoc bodies are data, so blanking them stops a note that quotes the words looking like a create.
+# Keep plugins/battle-reminder.js in step.
 read -r -d '' blank_data <<'AWK'
 function scan(line,   position, char, line_length, rest, strip, out) {
   out = ""; line_length = length(line); position = 1
@@ -67,7 +67,7 @@ if [ -z "$number" ]; then
   head=""
   repo=""
 
-  # Only the create's own --head/-H names a branch; the payload cwd is the session's, not where the command ran.
+  # Only the create's own --head/-H names a branch, because the payload cwd is the session's, not where the command ran.
   if [[ "$command" =~ (--head|-H)[[:space:]=]+[\"\']?([^[:space:]\"\']+) ]]; then
     head="${BASH_REMATCH[2]#*:}"
   fi

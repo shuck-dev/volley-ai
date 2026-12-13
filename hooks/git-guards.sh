@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Denies shell commands the swarm must not run; hooks/README.md lists them.
+# Denies shell commands the swarm must not run, which hooks/README.md lists.
 
 set -euo pipefail
 
@@ -39,7 +39,7 @@ hook_working_directory="$(jq -r '.cwd // empty' <<<"$input")"
 [ -n "$command" ] || allow
 
 # The repo git will run in: the -C target, else a leading cd target, else the hook cwd.
-# volley-ai when that toplevel is volley-ai; with no resolvable directory, the command text decides.
+# That toplevel decides whether it is volley-ai, and with no resolvable directory the command text decides.
 is_volley_ai() {
   local dir top
   dir="$(printf '%s' "$command" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:]]+).*/\1/p' | head -n1)"
@@ -101,7 +101,7 @@ if echo "$command" | grep -qE 'gh[[:space:]]+pr[[:space:]]+close([[:space:]]|$)'
 fi
 
 # no-verify guard: pre-commit hooks must run. --no-verify and -n are blocked.
-# The scan stops at ; & | so a later command's own -n (grep -n) is not the commit's.
+# The scan stops at a semicolon, ampersand or pipe, so a later command's own -n (grep -n) is not the commit's.
 if echo "$command" | grep -qE 'git[[:space:]]+commit[^;&|]*--no-verify' \
   || echo "$command" | grep -qE 'git[[:space:]]+commit[^;&|]*[[:space:]]-n([[:space:]]|$)'; then
   deny "git commit --no-verify is blocked. Pre-commit hooks (gdlint, gdformat, gut) must run. Fix the failures instead of bypassing them."
@@ -172,7 +172,7 @@ zz_rm_check() {
 
 zz_status=0
 zz_rm_check || zz_status=$?
-# allow only when nothing but zz rm runs; a mixed line gets no decision, so the normal permission flow covers it.
+# Allow only when nothing but zz rm runs, so a mixed line gets no decision and the normal permission flow covers it.
 [ "$zz_status" -eq 0 ] && allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
 [ "$zz_status" -eq 2 ] && allow
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fails when a parent: slug in the corpus has no matching .md file; --tree renders the forest.
-# parent: may sit at the top level or under metadata:, at any indent.
+# Fails when a parent: slug in the corpus has no matching .md file, and --tree renders the forest.
+# The parent: key may sit at the top level or under metadata:, at any indent.
 
 set -euo pipefail
 
@@ -85,7 +85,7 @@ read_parent() {
 
 dangling=0
 orphans=0
-# slug -> parent slug, for the tree render
+# Maps each slug to its parent slug, for the tree render.
 declare -A PARENT_OF
 declare -A IS_NODE
 

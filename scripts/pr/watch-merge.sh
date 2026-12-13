@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Wait until a PR is merged or closed, or leaves the merge queue unmerged.
-# On merge: fetch, fast-forward a clean main tree, delete the merged branch's
-# layout captures (build/layout-capture/<branch>) in the main tree and the PR's
-# worktree, remove the PR's worktree, and print the linked Linear issue's state.
-# Read-only on GitHub; never forces, never deletes a branch, never runs git in a
-# dirty tree, never deletes anything outside build/layout-capture/<branch>.
-# Also stops, exit 0, when the PR turns CONFLICTING with its base ("conflicting:"); a push to
-# main raises no event on the PR, so the periodic re-read below is what notices it.
+# On merge it fetches, fast-forwards a clean main tree and deletes the merged branch's layout captures (build/layout-capture/<branch>).
+# It then removes the PR's worktree and prints the linked Linear issue's state.
+# It is read-only on GitHub, never forces, never deletes a branch and never runs git in a dirty tree.
+# It never deletes anything outside build/layout-capture/<branch>.
+# It also stops with exit 0 when the PR turns CONFLICTING with its base ("conflicting:").
+# A push to main raises no event on the PR, so the periodic re-read below is what notices it.
 # Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
 
 set -euo pipefail
@@ -21,8 +20,8 @@ pr_number="$1"
 repository="${WATCH_REPO:-shuck-dev/volley}"
 main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
-# No event covers a PR leaving the merge queue or turning conflicting, so the wait
-# wakes now and then to re-read both. Merge and close still arrive as events.
+# No event covers a PR leaving the merge queue or turning conflicting, so the wait wakes now and then to re-read both.
+# Merge and close still arrive as events.
 wake_seconds="${WATCH_WAKE_SECONDS:-600}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 owner="${repository%%/*}"
@@ -52,10 +51,10 @@ linear_state() {
     <<<"$response"
 }
 
-# Delete <tree>/build/layout-capture/<branch>, the folder capture.sh writes a
-# PR's captures to. The folder's resolved path must be exactly the capture root
-# plus the branch name, so `..`, `.`, empty segments and symlinks never reach
-# outside it. Empty parent folders (feature/ of feature/1419-x) go too.
+# Deletes <tree>/build/layout-capture/<branch>, the folder capture.sh writes a PR's captures to.
+# The folder's resolved path must be exactly the capture root plus the branch name.
+# That keeps `..`, `.`, empty segments and symlinks from reaching outside it.
+# Empty parent folders, such as feature/ of feature/1419-x, go too.
 remove_captures() {
   local tree="$1" head_branch="$2"
   local capture_root="$tree/build/layout-capture"
@@ -92,9 +91,8 @@ remove_captures() {
   done
 }
 
-# Print the path of the worktree that has <branch> checked out, wherever it lives
-# (the old worktree root, the main tree's .claude/worktrees). The main tree is
-# the first entry of the list and never matches.
+# Prints the path of the worktree that has <branch> checked out, wherever it lives.
+# That covers the old worktree root and the main tree's .claude/worktrees, and the main tree never matches as the first entry.
 find_worktree() {
   local head_branch="$1" line candidate="" first=1 found=""
 
@@ -113,8 +111,8 @@ find_worktree() {
   printf '%s' "$found"
 }
 
-# A headless Godot import rewrites tracked .import files and nothing else. Restore
-# those, then succeed only if the worktree has no other change.
+# A headless Godot import rewrites tracked .import files and nothing else.
+# Restore those, then succeed only if the worktree has no other change.
 restore_import_files() {
   local tree="$1" status_line
   local -a import_files=()
@@ -131,8 +129,8 @@ restore_import_files() {
   [ -z "$(git -C "$tree" status --porcelain)" ]
 }
 
-# Another fetch in the same repository (a second watcher, an editor) holds the ref
-# lock for a moment, so a failed fetch is retried before the fast-forward is skipped.
+# Another fetch in the same repository, such as a second watcher or an editor, holds the ref lock for a moment.
+# A failed fetch is therefore retried before the fast-forward is skipped.
 fetch_origin() {
   local attempt
 
@@ -178,9 +176,8 @@ on_merged() {
     echo "worktree: none for '$head_branch'"
   elif ! restore_import_files "$worktree_path"; then
     echo "worktree: $worktree_path is dirty, left alone"
-  # Two --force: the harness locks its worktrees, and git refuses to remove a
-  # locked one without the flag twice. Dirtiness was checked above, so force
-  # only lifts the lock.
+  # Two --force flags because the harness locks its worktrees and git refuses to remove a locked one without both.
+  # Dirtiness was checked above, so force only lifts the lock.
   elif git -C "$main_tree" worktree remove --force --force "$worktree_path"; then
     echo "worktree: removed $worktree_path"
   else
