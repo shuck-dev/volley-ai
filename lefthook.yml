@@ -1,5 +1,8 @@
-# volley-ai and the working-copy repo share this file; run `lefthook install` once in each.
+# Run `lefthook install` once after a clone.
+# The working-copy repo keeps its own copy with the memory commands only, because the style checks need scripts/lint/.
 # hook-tests, plugin-tests and single-letter-names fire only when a staged file sits under hooks/ or plugins/.
+# The style checks read volley's .ci/ through scripts/lint/volley-check.sh and fire on staged shell, Python and workflow files, never on memory nodes.
+# Once volley's JavaScript support merges, full-words and comment-sentences take *.js and single-letter-names goes.
 no_auto_install: true
 
 output:
@@ -24,3 +27,21 @@ pre-commit:
     single-letter-names:
       glob: "plugins/**/*.js"
       run: node scripts/lint/single-letter-names.js {staged_files}
+    codespell:
+      glob: "*.{sh,py,js,yml}"
+      run: scripts/lint/volley-check.sh codespell {staged_files}
+    full-words:
+      glob: "*.{sh,py}"
+      run: scripts/lint/volley-check.sh check_full_words.py {staged_files}
+    comment-sentences:
+      glob: "*.{sh,py,yml}"
+      run: scripts/lint/volley-check.sh check_comments.py {staged_files}
+    blank-lines:
+      glob: "*.{sh,py}"
+      run: scripts/lint/volley-check.sh check_gd_spacing.py {staged_files}
+    shellcheck:
+      glob: "*.sh"
+      run: command -v shellcheck >/dev/null || { echo "shellcheck not installed, skipping" >&2; exit 0; }; shellcheck {staged_files}
+    ruff:
+      glob: "*.py"
+      run: scripts/lint/volley-check.sh ruff {staged_files}
