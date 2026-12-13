@@ -54,7 +54,8 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
 
 7. **Recommend one concrete next move** with its reason, plus whatever waits on Josh. The open
    tickets in the current cycle come first, ordered by Linear priority, highest first. A ticket
-   outside the cycle follows them all, whatever its priority. The boot ends there. See
+   outside the cycle follows them all, whatever its priority. Within a priority band, a ticket from a
+   project the cycle already holds comes before one that brings a new project in. The boot ends there. See
    [[feedback_only_surface_blocking_issues]].
 
 ## The trunks

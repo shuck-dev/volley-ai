@@ -17,6 +17,6 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 - [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.
 - [[feedback_ask_before_saving_an_issue]]: I show a new ticket's draft in chat, then call `save_issue`; its permission prompt is Josh's go, with no separate ask in chat.
 - [[feedback_prefactors_ride_in_the_enabled_ticket]]: a prefactor takes no ticket; it is an acceptance criterion on the ticket it enables.
-- [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless full; breaking bugs into the current one. Open Source Release tickets go in with no cycle.
+- [[feedback_new_tickets_skip_the_current_cycle]]: new tickets go into the next cycle unless it has reached Linear's capacity; breaking bugs into the current one. A cycle spans as few projects as possible. Open Source Release tickets go in with no cycle.
 - [[feedback_fall_back_to_linear_api]]: every issue change goes through the Linear tools, never a script or curl; a declined tool call goes to Josh. The PR link curl is the one carve-out; templates and custom views use the API.
 - [[feedback_starting_a_ticket_moves_it_in]]: starting a ticket moves it in on the go: Dispatched, and the current cycle read live with `list_cycles` type current.
