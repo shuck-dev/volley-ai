@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_flat_condition_outcome
-description: "FIRES WHEN naming a GUT test. A unit test and an integration test take different name shapes. A unit test names what it tests in literal plain words, with no figure of speech and no jargon like register. It leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. Its subject is the thing under test, its verb something that subject can do, its setup words the exact condition at the moment the `when` names, and it claims no more than the test sets up (test_an_item_cannot_be_bought_when_soul_is_too_little, test_apex_returns_arc_bend_when_below_ceiling, and a bare statement test_zero_bend_returns_zero). An integration test names the player's flow in plain words, starting at the action, with the player implied, articles dropped, and no stated expectation or `when` (test_buy_ball_and_drop_it_on_court, test_let_go_before_paying_and_get_soul_back). One flow may make several checks. I write no test for an action with no effect, integration or unit (dropping a bought ball back on the shop). A test checks the effect of an action. A sweep renames existing tests to the shape."
+description: "FIRES WHEN naming a GUT test. Every test name, unit, node or integration, drops connecting words that carry no meaning (the, a, an) and keeps each word in its plain grammatical role, never turning a verb into a noun (test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more, not test_the_dog_takes_its_carry). A unit test and an integration test take different name shapes. A unit test names what it tests in literal plain words, with no figure of speech and no jargon like register. It leads with its statement, the claim the test checks, and a scenario the test sets up follows as a `when` modifier, never a leading `with ...` clause. Its subject is the thing under test, its verb something that subject can do, its setup words the exact condition at the moment the `when` names, and it claims no more than the test sets up (test_item_cannot_be_bought_when_soul_is_too_little, test_apex_returns_arc_bend_when_below_ceiling, and a bare statement test_zero_bend_returns_zero). An integration test names the player's flow in plain words, starting at the action, with the player implied, articles dropped, and no stated expectation or `when` (test_buy_ball_and_drop_it_on_court, test_let_go_before_paying_and_get_soul_back). One flow may make several checks. I write no test for an action with no effect, integration or unit (dropping a bought ball back on the shop). A test checks the effect of an action. A sweep renames existing tests to the shape."
 metadata:
   node_type: memory
   type: feedback
@@ -18,16 +18,22 @@ I name a test by what it tests, and the kind of test decides the shape. Josh, 20
 
 **The name is literal.** I write each name in plain words that name a thing the test sets up, does or checks. A figure of speech (an item "out of reach", a "freshly loaded" court, a ball that "waits") makes the reader translate it back to the real condition. Josh, 2026-12-08, on #1451 and #1452:
 
-- `test_an_item_out_of_reach_cannot_be_bought` ("a bit of a metaphor") became `test_too_little_soul_cannot_buy_an_item`. In the unit statement-first shape it is `test_an_item_cannot_be_bought_when_soul_is_too_little`.
+- `test_an_item_out_of_reach_cannot_be_bought` ("a bit of a metaphor") became `test_too_little_soul_cannot_buy_an_item`. In the unit statement-first shape, with its articles dropped, it is `test_item_cannot_be_bought_when_soul_is_too_little`.
 - `test_a_bought_item_stands_in_a_freshly_loaded_court` ("freshly loaded court?") became `test_a_bought_item_is_in_the_court_when_it_loads`.
 - `test_the_starting_ball_waits_on_the_court_when_a_new_game_opens` ("balls dont wait") became `test_a_new_game_starts_with_the_old_ball_on_the_court`.
+
+## Every name keeps only the words that carry meaning
+
+**I drop the connecting words.** Every test name, unit, node and integration alike, leaves out articles and other connecting words that carry no meaning ("the", "a", "an"). Josh, 2026-12-13, on PR #1533's unit tests: "for tests contecting words can be killed like the a". `test_the_dog_takes_all_the_balls_it_can_carry_when_the_feeder_has_room_for_more` became `test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more`. The older names above that keep their articles take the cut in a sweep.
+
+**I use each word in its plain grammatical role.** A verb stays a verb, so the name says what the subject can do rather than turning the action into a noun. Josh, on the same PR: "carry is not really a noun here". The dog's "its carry" became "all balls it can carry".
 
 ## Integration tests name the player's flow
 
 **I name the flow the player drives, starting at the action.** The name reads as what the player does, in order, in plain words: `test_buy_ball_and_drop_it_on_court`, `test_buy_two_balls_and_drop_both_on_court`, `test_let_go_before_paying_and_get_soul_back`. Josh, 2026-12-12, on these names:
 
 - **The player is implied.** Every integration test is the player acting, so the name leaves the player out. Josh: "player in name is redundant".
-- **Articles drop.** "Buy ball", not "buy a ball". Josh: "for stuff like this a can drop".
+- **Articles drop**, as in every test name (above). "Buy ball", not "buy a ball". Josh: "for stuff like this a can drop".
 - **The name states no expectation and no `when`.** The checks inside the test carry what should hold. Josh, of a name ending "both stay on court": it "still expects". The flow's own last step ("get soul back") stays, because the player does it.
 
 **One flow makes several checks.** An integration test checks what it needs to along its one flow. I keep those checks in that one test, rather than splitting the flow into one claim per test.
