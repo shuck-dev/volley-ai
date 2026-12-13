@@ -1,16 +1,9 @@
-// Em-dash / spaced-hyphen prose guard, ported from em-dash-pre-tool.sh.
-// Bans U+2014 and the spaced-hyphen prose connector ( word - word ) on every
-// prose surface. Per feedback_no_em_dashes.
-//
-// Tool scanning, mirroring the Claude hook:
-//   - bash: a command can legitimately CONTAIN an em dash as a search pattern,
-//     so scan ONLY commands that write prose to a permanent surface (commit
-//     message, PR create/edit, redirect/heredoc into a text file). Otherwise skip.
-//     A heredoc body fed to an interpreter or a code file is code, not prose.
-//   - edit: scan only the written side (newString), never oldString (matching a
-//     dash to remove it is the cure, not the violation).
-//   - write: scan the content.
-//   - Linear/PR text MCP tools: scan their text args in full.
+// Em-dash and spaced-hyphen prose guard, ported from em-dash-pre-tool.sh.
+// It bans U+2014 and the spaced-hyphen prose connector ( word - word ) on every prose surface, per feedback_no_em_dashes.
+// A bash command can legitimately contain an em dash as a search pattern, so only commands that write prose to a permanent surface are scanned.
+// Those are a commit message, a PR create or edit, and a redirect or heredoc into a text file.
+// An edit scans only the written side (newString), because matching a dash to remove it is the cure, not the violation.
+// A write scans its content, and the Linear and PR text MCP tools have their text arguments scanned in full.
 
 import { Plugin } from "@opencode/plugin"
 
@@ -18,7 +11,7 @@ const EM = "—"
 const SPACED_HYPHEN = /[^ ] - (?!>)[^ ]/
 
 // Commands that write prose to a permanent surface get both checks.
-const PROSE_CMD =
+const PROSE_COMMAND =
   /(^|[;&|\s])(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)(\s|$)|gh pr (create|edit)|>>?\s*[^\s]*\.(md|txt)(\s|$)/
 
 // Code redirects and heredocs only carry the em-dash check.
@@ -52,10 +45,9 @@ function stripShellDashes(text) {
     .replace(/(^|\s)-\s*(<|\||$)/g, "$1$2")
 }
 
-// A heredoc fed to an interpreter (python3 - <<EOF) or redirected into a code file
-// (cat > tool.gd <<EOF) carries code, so its body leaves the prose checks.
-// A shell heredoc (bash <<EOF) can hold a commit, so its body stays.
-// A line opening two heredocs keeps both bodies.
+// A heredoc fed to an interpreter (python3 - <<EOF) or redirected into a code file (cat > tool.gd <<EOF) carries code.
+// Its body therefore leaves the prose checks.
+// A shell heredoc (bash <<EOF) can hold a commit, so its body stays, and a line opening two heredocs keeps both bodies.
 const CODE_INTERPRETER = /^(python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[\w.-]*)$/
 const CODE_TARGET = />>?\s*[^\s]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)([\s);]|$)/
 const HEREDOC_OPEN = /(^|[^<])<<-?\s*["']?([A-Za-z_][A-Za-z0-9_]*)["']?/
@@ -95,13 +87,13 @@ export function checkEvent(event) {
   const args = event.input ?? {}
 
   if (event.tool === "bash") {
-    const cmd = typeof args.command === "string" ? args.command : ""
-    if (!cmd) return null
-    const prose = stripCodeHeredocs(cmd)
-    if (PROSE_CMD.test(prose)) {
-      return checkScan(cmd, true) ?? checkScan(stripShellDashes(prose), false)
+    const command = typeof args.command === "string" ? args.command : ""
+    if (!command) return null
+    const prose = stripCodeHeredocs(command)
+    if (PROSE_COMMAND.test(prose)) {
+      return checkScan(command, true) ?? checkScan(stripShellDashes(prose), false)
     }
-    if (CODE_REDIRECT.test(cmd)) return checkScan(cmd, true)
+    if (CODE_REDIRECT.test(command)) return checkScan(command, true)
     return null
   }
 
@@ -129,8 +121,8 @@ export function checkEvent(event) {
 
 export default Plugin.define({
   id: "em-dash",
-  async setup(ctx) {
-    await ctx.tool.hook("execute.before", (event) => {
+  async setup(context) {
+    await context.tool.hook("execute.before", (event) => {
       const reason = checkEvent(event)
       if (reason) throw new Error(reason)
     })

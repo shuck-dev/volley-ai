@@ -10,6 +10,7 @@ const POOL = Object.values(codenamesJson.pool).flat()
 
 function pickCodenameSessionUnique(usedNames) {
   const free = POOL.find((name) => !usedNames.has(name))
+
   if (free) { usedNames.add(free); return free }
   return null
 }
@@ -19,6 +20,7 @@ describe("codename uniqueness per session", () => {
   it("assigns a unique codename each time until the pool is exhausted", () => {
     const used = new Set()
     const assigned = new Set()
+
     for (let index = 0; index < POOL.length; index++) {
       const name = pickCodenameSessionUnique(used)
       assert.ok(name !== null, `pool should have an unused name at iteration ${index}`)
@@ -63,6 +65,7 @@ describe("pool integrity", () => {
 
   it("every name in codenames.json resolves to a unique entry", () => {
     const seen = new Set()
+
     for (const name of POOL) {
       assert.ok(!seen.has(name), `duplicate codename "${name}" found across universes`)
       seen.add(name)
@@ -79,6 +82,7 @@ describe("pool integrity", () => {
 
   it("agent pool contains only named individuals", () => {
     const forbidden = ["Slig", "Minion", "Hearthian", "Nomai", "Mudokon", "Glukkon", "Vykkers"]
+
     for (const name of POOL) {
       for (const bad of forbidden) {
         assert.ok(name !== bad, `"${bad}" is a group label, not a named individual`)

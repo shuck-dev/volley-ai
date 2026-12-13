@@ -1,5 +1,5 @@
-// Gates creating a NEW memory node on a fresh scan. Ported from
-// memory-scan-gate.sh; edits to existing nodes pass.
+// Gates creating a new memory node on a fresh scan, ported from memory-scan-gate.sh.
+// Edits to existing nodes pass.
 
 import { Plugin } from "@opencode/plugin"
 import { existsSync, statSync } from "node:fs"
@@ -22,10 +22,11 @@ function isFresh(path) {
 
 export default Plugin.define({
   id: "memory-scan-gate",
-  async setup(ctx) {
-    await ctx.tool.hook("execute.before", (event) => {
+  async setup(context) {
+    await context.tool.hook("execute.before", (event) => {
       if (event.tool !== "write") return
       const path = event.input?.path ?? event.input?.filePath
+
       if (typeof path !== "string" || !path.endsWith(".md")) return
       if (!MEMORY_ROOTS.some((root) => path.startsWith(root))) return
       if (existsSync(path)) return

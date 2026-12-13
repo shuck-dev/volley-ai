@@ -1,6 +1,5 @@
-// Swarm dispatch for OpenCode: parallel, non-blocking subagents that report back
-// to the dispatcher when done. Fills the gap left by the native task tool (which
-// is sequential and blocking). Design: SWARM-DISPATCH-SCOPE.md.
+// Swarm dispatch for OpenCode runs parallel, non-blocking subagents that report back to the dispatcher when done.
+// It fills the gap left by the native task tool, which is sequential and blocking, and SWARM-DISPATCH-SCOPE.md holds the design.
 
 import { Plugin } from "@opencode/plugin"
 import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync } from "node:fs"
@@ -12,36 +11,36 @@ import os from "node:os"
 
 const execFileAsync = promisify(execFile)
 
-// Pool is canonical data in codenames.json (authority: feedback_sub_agent_codenames),
-// not hardcoded here, so it can't drift.
+// The pool is canonical data in codenames.json, per feedback_sub_agent_codenames, so it is not hardcoded here to drift.
 const NAME_POOLS = (() => {
   try {
     const here = dirname(fileURLToPath(import.meta.url))
+
     return JSON.parse(readFileSync(join(here, "codenames.json"), "utf8")).pool
   } catch {
     return { fallback: ["Dipper", "Zaphod", "Feldspar", "Bender", "Kevin", "Martha"] }
   }
 })()
 
-function shuffle(arr) {
-  for (let index = arr.length - 1; index > 0; index--) {
+function shuffle(array) {
+  for (let index = array.length - 1; index > 0; index--) {
     const swapIndex = Math.floor(Math.random() * (index + 1))
-    ;[arr[index], arr[swapIndex]] = [arr[swapIndex], arr[index]]
+    ;[array[index], array[swapIndex]] = [array[swapIndex], array[index]]
   }
-  return arr
+
+  return array
 }
 
 const CONCURRENCY_DEFAULT = 5
 const MINION_TIMEOUT_MS = 10 * 60 * 1000
 const MAX_DEPTH = 3
-// A report longer than this is truncated in the pushed message and spilled in
-// full to a file, so the dispatcher loses nothing but isn't flooded inline.
+// A report longer than this is truncated in the pushed message and spilled in full to a file.
+// The dispatcher loses nothing and is not flooded inline.
 const REPORT_INLINE_LIMIT = 1500
 const SPILL_DIR = join(os.tmpdir(), "opencode-swarm-reports")
 
-// Completion events that mean a minion is finished. session.idle is the normal
-// signal; the execution.* events cover length-limited and errored minions that
-// never go idle.
+// Completion events mean a minion is finished.
+// The session.idle event is the normal signal, and the execution.* events cover length-limited and errored minions that never go idle.
 const COMPLETE_EVENTS = new Set([
   "session.idle",
   "session.execution.succeeded",
@@ -49,52 +48,59 @@ const COMPLETE_EVENTS = new Set([
   "session.execution.interrupted",
 ])
 
-// Run a git command in `dir` and return { ok, text }. Never throws, so callers
-// stay fail-open.
+// Runs a git command in `dir` and returns { ok, text }.
+// It never throws, so callers stay fail-open.
 async function git(dir, args) {
   try {
     const { stdout } = await execFileAsync("git", ["-C", dir, ...args])
+
     return { ok: true, text: (stdout || "").trim() }
   } catch (error) {
     const stderr = error && error.stderr ? String(error.stderr).trim() : ""
+
     return { ok: false, text: stderr || (error && error.message) || "" }
   }
 }
 
 export default Plugin.define({
   id: "swarm-dispatch",
-  async setup(ctx) {
-    const directory = ctx.location.directory
+  async setup(context) {
+    const directory = context.location.directory
     const swarms = new Map()
 
     function getSwarm(id) {
       let swarm = swarms.get(id)
+
       if (!swarm) {
         const poolKeys = shuffle(Object.keys(NAME_POOLS))
         const names = poolKeys.flatMap((key) => NAME_POOLS[key])
         swarm = { dispatcherID: id, minions: new Map(), usedNames: new Set(), names }
         swarms.set(id, swarm)
       }
+
       return swarm
     }
 
-    // A finished minion wakes the dispatcher with its result, in its own voice. The
-    // dispatcher has no sense of time, so completion must arrive, never be polled for.
+    // A finished minion wakes the dispatcher with its result, in its own voice.
+    // The dispatcher has no sense of time, so completion must arrive, never be polled for.
     async function reportToDispatcher(swarm, rec) {
       let body = ""
       let lastFinish = ""
       try {
-        const msgs = await ctx.session.context({ sessionID: rec.childID })
-        for (let index = msgs.length - 1; index >= 0; index--) {
-          const mm = msgs[index]
-          if (mm.type !== "assistant") continue
-          lastFinish = mm.finish ?? ""
-          body = (mm.content ?? []).filter((part) => part.type === "text").map((part) => part.text || "").join("\n")
+        const messages = await context.session.context({ sessionID: rec.childID })
+
+        for (let index = messages.length - 1; index >= 0; index--) {
+          const message = messages[index]
+
+          if (message.type !== "assistant") continue
+          lastFinish = message.finish ?? ""
+          body = (message.content ?? []).filter((part) => part.type === "text").map((part) => part.text || "").join("\n")
           break
         }
       } catch {
         body = "(could not read my output)"
       }
+
       if (lastFinish === "length") {
         rec.truncated = true
         try {
@@ -106,8 +112,9 @@ export default Plugin.define({
       const status = rec.killed ? "killed" : rec.timedOut ? "timed out before finishing" : rec.error ? `errored: ${rec.error}` : rec.truncated ? "truncated (token limit)" : "reporting"
       const head = `${rec.codename} (${rec.agent}) ${status} on ${rec.label}:\n\n`
       let report = body || "(no output)"
-      // Long reports spill to a file: push the head plus a pointer so the dispatcher
-      // can read the rest on demand, rather than swallowing it at the cut.
+
+      // Long reports spill to a file, and the head plus a pointer is pushed.
+      // The dispatcher reads the rest on demand rather than swallowing it at the cut.
       if (body && body.length > REPORT_INLINE_LIMIT) {
         const spill = spillReport(rec, body)
         report = spill
@@ -117,12 +124,13 @@ export default Plugin.define({
       }
       const text = head + report
 
-      // Retry: the dispatcher may be mid-turn and reject the prompt. Swallowing that
-      // would silently lose the result. Delete the session only once the report lands.
+      // The dispatcher may be mid-turn and reject the prompt, and swallowing that would silently lose the result, so retry.
+      // Delete the session only once the report lands.
       let delivered = false
+
       for (let attempt = 0; attempt < 6; attempt++) {
         try {
-          await ctx.session.prompt({ sessionID: swarm.dispatcherID, text })
+          await context.session.prompt({ sessionID: swarm.dispatcherID, text })
           delivered = true
           break
         } catch {
@@ -132,7 +140,8 @@ export default Plugin.define({
 
       if (delivered) {
         rec.reported = true
-        ctx.session.remove({ sessionID: rec.childID }).catch(() => {})
+        context.session.remove({ sessionID: rec.childID }).catch(() => {})
+
         // Keep isolate records: swarm_cleanup finds their worktree via this map.
         if (!rec.isolate) swarm.minions.delete(rec.childID)
       }
@@ -142,6 +151,7 @@ export default Plugin.define({
       if (rec.done) return
       rec.done = true
       rec.finishedAt = Date.now()
+
       if (rec.timer) clearTimeout(rec.timer)
       if (rec.healthTimer) clearTimeout(rec.healthTimer)
       if (swarm.pending && swarm.pending.length && swarm.launch) {
@@ -153,32 +163,38 @@ export default Plugin.define({
 
     function pickCodename(swarm) {
       const free = swarm.names.find((name) => !swarm.usedNames.has(name))
+
       if (free) {
         swarm.usedNames.add(free)
+
         return free
       }
-      // Names are session-scoped: never freed per-minion. Exhaustion means a
-      // fan-out wider than the whole pool.
+
+      // Names are session-scoped and never freed per minion.
+      // Exhaustion means a fan-out wider than the whole pool.
       return null
     }
 
     async function depthOf(sessionID) {
       let depth = 0
-      let cur = sessionID
-      for (let index = 0; index < MAX_DEPTH + 2 && cur; index++) {
+      let current = sessionID
+
+      for (let index = 0; index < MAX_DEPTH + 2 && current; index++) {
         try {
-          const info = await ctx.session.get({ sessionID: cur })
-          cur = info?.parentID
-          if (cur) depth++
+          const info = await context.session.get({ sessionID: current })
+          current = info?.parentID
+
+          if (current) depth++
           else break
         } catch {
           break
         }
       }
+
       return depth
     }
 
-    await ctx.tool.transform((editor) => {
+    await context.tool.transform((editor) => {
       editor.add({
         name: "swarm_dispatch",
         description:
@@ -210,8 +226,8 @@ export default Plugin.define({
           },
           required: ["minions"],
         },
-        async execute(args, context) {
-          const dispatcherID = context.sessionID
+        async execute(args, toolContext) {
+          const dispatcherID = toolContext.sessionID
 
           if ((await depthOf(dispatcherID)) >= MAX_DEPTH) {
             return { content: `Refused: dispatch depth reaches the cap (${MAX_DEPTH}). A minion may not spawn a deep chain of sub-minions.` }
@@ -224,6 +240,7 @@ export default Plugin.define({
 
           async function launch(minion, index) {
             const codename = pickCodename(swarm)
+
             if (!codename) {
               return {
                 label: minion.label,
@@ -238,6 +255,7 @@ export default Plugin.define({
 
             if (minion.isolate) {
               const wt = await makeWorktree(directory, codename, minion.label, minion.task)
+
               if (wt.error) return { codename, label: minion.label, error: wt.error }
               dir = wt.path
               worktreePath = wt.path
@@ -255,11 +273,13 @@ export default Plugin.define({
             try { readFileSync(agentLocal); agentFound = true } catch {}
             try { readFileSync(agentGlobal); agentFound = true } catch {}
             try { readFileSync(agentMinions); foundInMinions = true; agentFound = true } catch {}
+
             if (!agentFound) {
               return { codename, label: minion.label, error: `agent "${minion.agent}" not found, check the agent name` }
             }
-            // Auto-symlink: if the agent lives only in volley-ai/minions/, mirror it
-            // into .opencode/agents/ so opencode's sub-agent resolution finds it.
+
+            // An agent that lives only in volley-ai/minions/ is mirrored into .opencode/agents/ with a symlink.
+            // That is where opencode's sub-agent resolution finds it.
             if (foundInMinions && !existsSync(agentLocal)) {
               try {
                 mkdirSync(join(dir, ".opencode", "agents"), { recursive: true })
@@ -269,7 +289,7 @@ export default Plugin.define({
 
             let childID
             try {
-              const res = await ctx.session.create({
+              const res = await context.session.create({
                 parentID: dispatcherID,
                 title,
                 agent: minion.agent,
@@ -279,39 +299,40 @@ export default Plugin.define({
             } catch (error) {
               return { codename, label: minion.label, error: `session.create failed: ${error}` }
             }
+
             if (!childID) return { codename, label: minion.label, error: "no child session id returned" }
 
             const rec = { codename, label: minion.label, agent: minion.agent, childID, dir, worktreePath, branch, isolate: !!minion.isolate, startedAt: Date.now(), done: false }
             swarm.minions.set(childID, rec)
 
-            // Fire and don't await; the result comes back via reportToDispatcher.
+            // Fire and do not await, because the result comes back via reportToDispatcher.
             // If the prompt itself fails the minion never starts, so auto-report the error.
-            ctx.session
+            context.session
               .prompt({ sessionID: childID, text: minion.task })
               .catch((error) => {
                 rec.error = `prompt failed: ${error}`
                 markDone(swarm, rec)
               })
 
-            // A hung child never goes idle, so it would hold its slot forever; abort on timeout.
+            // A hung child never goes idle and would hold its slot forever, so abort on timeout.
             rec.timer = setTimeout(() => {
               if (rec.done) return
-              ctx.session.interrupt({ sessionID: childID, resume: false }).catch(() => {})
+              context.session.interrupt({ sessionID: childID, resume: false }).catch(() => {})
               rec.timedOut = true
               markDone(swarm, rec)
             }, MINION_TIMEOUT_MS)
 
-            // Early dead-session check: if no assistant message appears within 30 s,
-            // the agent likely wasn't resolved by opencode (file exists on disk but
-            // wasn't loaded). Abort fast instead of waiting for the full timeout.
+            // Early dead-session check for an assistant message that never appears, which means opencode did not load an agent file that exists on disk.
+            // Abort fast instead of waiting for the full timeout.
             rec.healthTimer = setTimeout(async () => {
               if (rec.done) return
               try {
-                const msgs = await ctx.session.context({ sessionID: childID })
-                const hasOutput = msgs.some((mm) => mm.type === "assistant")
+                const messages = await context.session.context({ sessionID: childID })
+                const hasOutput = messages.some((message) => message.type === "assistant")
                 rec.hasOutput = hasOutput
+
                 if (!hasOutput) {
-                  await ctx.session.interrupt({ sessionID: childID, resume: false }).catch(() => {})
+                  await context.session.interrupt({ sessionID: childID, resume: false }).catch(() => {})
                   rec.error = `agent produced no output after 30 s; opencode may not have found the agent file. Check .opencode/agents/${minion.agent}.md`
                   markDone(swarm, rec)
                 }
@@ -323,6 +344,7 @@ export default Plugin.define({
 
           const initial = queue.splice(0, cap)
           const results = await Promise.all(initial.map((minion, index) => launch(minion, index)))
+
           for (const result of results) {
             dispatched.push(
               result.error
@@ -330,11 +352,12 @@ export default Plugin.define({
                 : `  ${result.codename} (${result.agent}) -> ${result.label}` + (result.isolate ? ` [worktree ${result.branch}]` : "")
             )
           }
-          // Overflow waits for slots; the event handler launches it via swarm.launch.
+          // Overflow waits for slots, and the event handler launches it via swarm.launch.
           swarm.pending = queue.map((minion, position) => ({ ...minion, index: cap + position }))
           swarm.launch = launch
 
           const queued = swarm.pending.length
+
           return {
             content:
               `Dispatched ${initial.length} minion(s) in parallel (cap ${cap}):\n` +
@@ -353,45 +376,53 @@ export default Plugin.define({
           "uncommitted or unmerged work. Falls back to DB scan when the in-memory " +
           "state is stale (e.g. after a session restart).",
         input: { type: "object", properties: {}, additionalProperties: false },
-        async execute(_args, context) {
+        async execute(_args, toolContext) {
           const cleaned = []
-          const dispID = context.sessionID
+          const dispID = toolContext.sessionID
 
           // In-memory pass: clean tracked worktrees.
           const swarm = swarms.get(dispID)
+
           if (swarm) {
             for (const minion of swarm.minions.values()) {
               if (!minion.worktreePath) continue
               const removal = await removeWorktree(directory, minion.worktreePath)
               cleaned.push(`  ${minion.codename}: ${removal}`)
+
               if (removal.startsWith("removed")) swarm.minions.delete(minion.childID)
             }
           }
 
           // DB fallback: scan for orphaned child sessions and their worktrees.
           try {
-            const res = await ctx.session.list()
+            const res = await context.session.list()
             const sessions = res?.data ?? []
             let dbCleaned = 0
+
             for (const session of sessions) {
               if (session.parentID !== dispID) continue
-              try { await ctx.session.remove({ sessionID: session.id }) } catch {}
+              try { await context.session.remove({ sessionID: session.id }) } catch {}
               dbCleaned++
             }
+
             if (dbCleaned) cleaned.push(`  db: deleted ${dbCleaned} orphaned child session(s)`)
 
             // Scan for worktrees on disk that belong to now-dead children.
             const known = new Set()
+
             if (swarm) for (const minion of swarm.minions.values()) {
               if (minion.worktreePath) known.add(minion.worktreePath)
             }
+
             for (const session of sessions) {
               if (session.parentID !== dispID) continue
               const name = session.title?.replace(/\s*\([^)]+\)\s*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
               const wtPath = `${directory}/../volley-${name}`
+
               if (known.has(wtPath)) continue
               try {
                 const removal = await removeWorktree(directory, wtPath)
+
                 if (removal.startsWith("removed")) cleaned.push(`  worktree: ${removal}`)
               } catch {}
             }
@@ -407,25 +438,30 @@ export default Plugin.define({
           "Show the status of all dispatched minions. " +
           "Returns a table with codename, agent, label, state, elapsed time, and any error.",
         input: { type: "object", properties: {}, additionalProperties: false },
-        async execute(_args, context) {
-          const swarm = swarms.get(context.sessionID)
+        async execute(_args, toolContext) {
+          const swarm = swarms.get(toolContext.sessionID)
+
           if (!swarm || swarm.minions.size === 0) return { content: "No minion state for this session." }
           const rows = []
+
           for (const rec of swarm.minions.values()) {
             let state = "running"
+
             if (rec.done && rec.timedOut) state = "timeout"
             else if (rec.done && rec.error) state = "errored"
             else if (rec.done && rec.reported) state = "reported"
             else if (rec.done) state = "done"
             const ms = (Date.now() - rec.startedAt) / 1000
             const elapsed = rec.startedAt ? `${Math.round(ms)}s` : "-"
-            const err = rec.error ?? ""
+            const errorMessage = rec.error ?? ""
             let detail = ""
+
             if (!rec.done && ms < 30) detail = " (waiting for first output)"
             else if (!rec.done && rec.hasOutput === false) detail = " (no output, may be stalled)"
             else if (!rec.done && rec.hasOutput) detail = " (working)"
-            rows.push(`  ${rec.codename}  ${rec.agent}  ${rec.label}  ${state}  ${elapsed}${err ? "  " + err : ""}${detail}`)
+            rows.push(`  ${rec.codename}  ${rec.agent}  ${rec.label}  ${state}  ${elapsed}${errorMessage ? "  " + errorMessage : ""}${detail}`)
           }
+
           return { content: "Swarm minions:\n" + rows.join("\n") }
         },
       })
@@ -438,27 +474,32 @@ export default Plugin.define({
           properties: { codename: { type: "string", description: "the codename of the minion to tail" } },
           required: ["codename"],
         },
-        async execute(args, context) {
-          const swarm = swarms.get(context.sessionID)
+        async execute(args, toolContext) {
+          const swarm = swarms.get(toolContext.sessionID)
+
           if (!swarm) return { content: "No swarm state for this session." }
           let found = null
+
           for (const minion of swarm.minions.values()) {
             if (minion.codename === args.codename) {
               found = minion
               break
             }
           }
+
           if (!found) return { content: "no minion with that codename" }
           try {
-            const msgs = await ctx.session.context({ sessionID: found.childID })
-            const tail = msgs.slice(-5)
+            const messages = await context.session.context({ sessionID: found.childID })
+            const tail = messages.slice(-5)
+
             return {
               content: tail
-                .map((mm) => {
-                  const role = mm.type ?? "unknown"
-                  const texts = (mm.content ?? [])
+                .map((message) => {
+                  const role = message.type ?? "unknown"
+                  const texts = (message.content ?? [])
                     .filter((part) => part.type === "text")
                     .map((part) => part.text || "")
+
                   return `${role}: ${texts.join("\n").slice(0, 500)}`
                 })
                 .join("\n---\n"),
@@ -477,9 +518,10 @@ export default Plugin.define({
           properties: { codename: { type: "string", description: "the codename of the minion to kill" } },
           required: ["codename"],
         },
-        async execute(args, context) {
-          const swarm = swarms.get(context.sessionID)
+        async execute(args, toolContext) {
+          const swarm = swarms.get(toolContext.sessionID)
           let found = null
+
           if (swarm) {
             for (const minion of swarm.minions.values()) {
               if (minion.codename === args.codename) {
@@ -488,52 +530,62 @@ export default Plugin.define({
               }
             }
           }
+
           if (found) {
             found.killed = true
-            try { await ctx.session.interrupt({ sessionID: found.childID, resume: false }) } catch {}
-            try { await ctx.session.remove({ sessionID: found.childID }) } catch {}
+            try { await context.session.interrupt({ sessionID: found.childID, resume: false }) } catch {}
+            try { await context.session.remove({ sessionID: found.childID }) } catch {}
+
             if (found.worktreePath) {
               try { await removeWorktree(directory, found.worktreePath) } catch {}
             }
             found.done = true
+
             if (found.timer) clearTimeout(found.timer)
             swarm.minions.delete(found.childID)
+
             return { content: `killed ${args.codename} (${found.label})` }
           }
-          // Fallback: scan DB and filesystem for orphaned sessions and worktrees
-          // matching this codename.
+          // Fallback scan of the database and filesystem for orphaned sessions and worktrees matching this codename.
           try {
-            const res = await ctx.session.list()
+            const res = await context.session.list()
             const sessions = res?.data ?? []
             let cleaned = 0
+
             for (const session of sessions) {
               if (!session.title?.includes(`${args.codename} (`)) continue
-              try { await ctx.session.remove({ sessionID: session.id }) } catch {}
+              try { await context.session.remove({ sessionID: session.id }) } catch {}
               cleaned++
             }
+
             if (cleaned) return { content: `killed ${args.codename}: cleaned ${cleaned} orphaned session(s)` }
           } catch {}
-          // Last resort: check for stale worktree on disk
+          // Last resort is a check for a stale worktree on disk.
           const paths = [`${directory}/../volley-${args.codename.toLowerCase()}`]
+
           for (const orphanPath of paths) {
             try {
               await removeWorktree(directory, orphanPath)
+
               return { content: `killed ${args.codename}: removed orphaned worktree at ${orphanPath}` }
             } catch {}
           }
+
           return { content: `no minion, orphaned session, or worktree found for ${args.codename}` }
         },
       })
     })
 
-    // Watch the event stream for minion completion; report back when done.
+    // Watch the event stream for minion completion, and report back when done.
     const controller = new AbortController()
     void (async () => {
-      for await (const event of ctx.event.subscribe({ signal: controller.signal })) {
+      for await (const event of context.event.subscribe({ signal: controller.signal })) {
         const sid = event.data?.sessionID
+
         if (!sid) continue
         for (const swarm of swarms.values()) {
           const rec = swarm.minions.get(sid)
+
           if (!rec || rec.done) continue
 
           if (COMPLETE_EVENTS.has(event.type)) {
@@ -543,8 +595,9 @@ export default Plugin.define({
 
           // Fallback: terminal finish reason on any other event from this minion.
           try {
-            const msgs = await ctx.session.context({ sessionID: rec.childID })
-            const last = msgs[msgs.length - 1]
+            const messages = await context.session.context({ sessionID: rec.childID })
+            const last = messages[messages.length - 1]
+
             if (last && last.type === "assistant" && ["stop", "length", "content_filter", "error"].includes(last.finish)) {
               markDone(swarm, rec)
             }
@@ -567,6 +620,7 @@ function spillReport(rec, body) {
     const name = `${safeToken(rec.codename) || "minion"}-${safeToken(rec.label) || "report"}-${rec.childID}.txt`
     const path = join(SPILL_DIR, name)
     writeFileSync(path, `${rec.codename} (${rec.agent}) on ${rec.label}\n\n${body}`, "utf8")
+
     return path
   } catch {
     return null
@@ -579,17 +633,19 @@ async function makeWorktree(mainTree, codename, label, task) {
   const path = `${mainTree}/../volley-${name}`
   const branch = `feature/${slug || name}`
   const result = await git(mainTree, ["worktree", "add", path, "-b", branch])
+
   if (result.ok) return { path, branch }
   return { error: `git worktree add failed: ${result.text}` }
 }
 
-// Mirror .opencode/ (agents + skills) and AGENTS.md from the main tree into the
-// worktree so isolated minions find their agent definitions and skill files.
+// Mirrors .opencode/ (agents and skills) and AGENTS.md from the main tree into the worktree.
+// Isolated minions then find their agent definitions and skill files.
 function mirrorOpenCode(mainTree, worktreePath) {
   const sources = [
     { from: join(mainTree, ".opencode"), to: join(worktreePath, ".opencode") },
     { from: join(mainTree, "AGENTS.md"), to: join(worktreePath, "AGENTS.md") },
   ]
+
   for (const { from, to } of sources) {
     try {
       if (existsSync(from) && !existsSync(to)) {
@@ -602,11 +658,14 @@ function mirrorOpenCode(mainTree, worktreePath) {
 async function removeWorktree(mainTree, path) {
   // Never destroy unlanded work: refuse on uncommitted changes or unmerged commits.
   const status = await git(path, ["status", "--porcelain"])
+
   if (!status.ok) return `failed: ${status.text}`
   if (status.text.trim()) return `SKIPPED ${path}: uncommitted changes present`
   const unmerged = await git(path, ["log", "--oneline", "main..HEAD"])
+
   if (unmerged.ok && unmerged.text.trim()) return `SKIPPED ${path}: branch has unmerged commits (land or abandon it first)`
   const rm = await git(mainTree, ["worktree", "remove", path])
+
   if (rm.ok) return `removed ${path}`
   return `failed: ${rm.text}`
 }

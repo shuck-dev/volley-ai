@@ -5,8 +5,8 @@ const CREATE = /(^|[;&|(]|\n)\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*gh\s+pr\s+create
 const PR_URL = /github\.com\/[^/\s"]+\/[^/\s"]+\/pull\/(\d+)/g
 
 describe("battle-reminder CREATE", () => {
-  const fires = (label, cmd) => it(label, () => assert.ok(CREATE.test(cmd)))
-  const quiet = (label, cmd) => it(label, () => assert.ok(!CREATE.test(cmd)))
+  const fires = (label, command) => it(label, () => assert.ok(CREATE.test(command)))
+  const quiet = (label, command) => it(label, () => assert.ok(!CREATE.test(command)))
 
   fires("plain create", 'gh pr create --draft --title "feat: x"')
   fires("test: title", 'gh pr create --draft --title "test: x"')
@@ -48,6 +48,7 @@ esac
 `,
   )
   chmodSync(join(work, "bin", "gh"), 0o755)
+
   for (const [dir, branch] of [["open", "feature/1-x"], ["merged", "merged/branch"]]) {
     mkdirSync(join(work, dir))
     execFileSync("git", ["init", "-q", "-b", branch, join(work, dir)])
@@ -61,6 +62,7 @@ esac
     await plugin.setup({ directory, tool: { hook: async (_name, fn) => { handler = fn } } })
     const event = { tool: "bash", status, input: { command }, result: { content } }
     await handler(event)
+
     return event.result.content
   }
 
@@ -91,8 +93,8 @@ esac
   const url = "https://github.com/shuck-dev/volley/pull/1348\n"
 
   it("stays quiet for a heredoc body holding the words", async () => {
-    const cmd = "cat > /tmp/t.sh <<'EOF'\ngh pr create --draft\nEOF\nbash /tmp/t.sh"
-    assert.doesNotMatch(await remind(join(work, "open"), cmd, url), /battle-reminder/)
+    const command = "cat > /tmp/t.sh <<'EOF'\ngh pr create --draft\nEOF\nbash /tmp/t.sh"
+    assert.doesNotMatch(await remind(join(work, "open"), command, url), /battle-reminder/)
   })
 
   it("stays quiet for an indented heredoc body", async () => {

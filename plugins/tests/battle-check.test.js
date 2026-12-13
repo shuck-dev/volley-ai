@@ -28,7 +28,7 @@ async function blocked(steps) {
   const prompts = []
   let idle
   const idleSeen = new Promise((resolve) => (idle = resolve))
-  const ctx = {
+  const context = {
     directory: join(work, "repo"),
     tool: { hook: async (name, fn) => { handlers[name] = fn } },
     session: { prompt: async (prompt) => { prompts.push(prompt) } },
@@ -41,7 +41,7 @@ async function blocked(steps) {
       }),
     },
   }
-  const dispose = await plugin.setup(ctx)
+  const dispose = await plugin.setup(context)
 
   for (const [kind, arg, out] of steps) {
     if (kind === "agent") {
@@ -60,6 +60,7 @@ async function blocked(steps) {
   idle()
   await new Promise((resolve) => setTimeout(resolve, 20))
   dispose()
+
   return prompts.length > 0
 }
 

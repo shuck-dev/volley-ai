@@ -1,9 +1,6 @@
-// Re-prompts once when a PR opened this session has no reviewer
-// dispatched against it. Ported from battle-check.sh, observing the create and
-// the dispatch on the tool hooks instead of the Claude transcript.
-//
-// Best-effort port: the dispatch tool names and the bash result shape should be
-// confirmed on a live session before trusting it.
+// Re-prompts once when a PR opened this session has no reviewer dispatched against it.
+// Ported from battle-check.sh, it observes the create and the dispatch on the tool hooks instead of the Claude transcript.
+// The dispatch tool names and the bash result shape should be confirmed on a live session before trusting it.
 
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
@@ -28,25 +25,26 @@ const REVIEWERS = new Set([
 const CREATE = /gh\s+pr\s+create/
 const PR_URL = /github\.com\/shuck-dev\/volley\/pull\/(\d+)/
 
-// A piped create leaves no URL in the output; the branch's PR is the fallback.
+// A piped create leaves no URL in the output, so the branch's PR is the fallback.
 const HEAD_FLAG = /(?:--head|-H)[\s=]+["']?([^\s"']+)/
 const REPO_FLAG = /(?:--repo|-R)[\s=]+["']?([^\s"']+)/
 
-function headOf(cmd) {
-  return cmd.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "") ?? ""
+function headOf(command) {
+  return command.match(HEAD_FLAG)?.[1]?.replace(/^[^:]*:/, "") ?? ""
 }
 
-// Only the create's own --head names a PR to look up; the session's cwd is not where the command ran.
-async function branchPr(cwd, cmd, head) {
+// Only the create's own --head names a PR to look up, because the session's cwd is not where the command ran.
+async function branchPr(workingDirectory, command, head) {
   try {
     if (!head) return null
 
-    const repo = cmd.match(REPO_FLAG)?.[1]
+    const repo = command.match(REPO_FLAG)?.[1]
     const { stdout } = await run(
       "gh",
       ["pr", "list", ...(repo ? ["-R", repo] : []), "--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"],
-      { cwd, timeout: 5000 },
+      { cwd: workingDirectory, timeout: 5000 },
     )
+
     return /^\d+$/.test(stdout.trim()) ? Number(stdout.trim()) : null
   } catch {
     return null
@@ -63,6 +61,7 @@ export function namesBranch(brief, branch) {
   if (!branch) return false
 
   const escaped = branch.replace(/[^A-Za-z0-9_]/g, "\\$&")
+
   return new RegExp("(^|[^A-Za-z0-9._/-])" + escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))").test(brief)
 }
 
@@ -74,9 +73,10 @@ function briefText(value) {
   return ""
 }
 
-async function currentBranch(cwd) {
+async function currentBranch(workingDirectory) {
   try {
-    const { stdout } = await run("git", ["-C", cwd, "branch", "--show-current"], { timeout: 5000 })
+    const { stdout } = await run("git", ["-C", workingDirectory, "branch", "--show-current"], { timeout: 5000 })
+
     return stdout.trim()
   } catch {
     return ""
@@ -90,6 +90,7 @@ function reviewerDispatch(tool, input) {
 
   if (tool === "swarm_dispatch") {
     const minions = Array.isArray(input?.minions) ? input.minions : []
+
     return minions.some((minion) => REVIEWERS.has(minion?.agent))
   }
 
@@ -98,20 +99,22 @@ function reviewerDispatch(tool, input) {
 
 export default Plugin.define({
   id: "battle-check",
-  async setup(ctx) {
+  async setup(context) {
     const pending = new Map()
     const briefs = new Map()
 
     function record(sessionID) {
       let entries = pending.get(sessionID)
+
       if (!entries) {
         entries = new Map()
         pending.set(sessionID, entries)
       }
+
       return entries
     }
 
-    await ctx.tool.hook("execute.before", (event) => {
+    await context.tool.hook("execute.before", (event) => {
       if (!reviewerDispatch(event.tool, event.input)) return
       const brief = briefText(event.input)
       const seen = briefs.get(event.sessionID) ?? []
@@ -123,36 +126,39 @@ export default Plugin.define({
       }
     })
 
-    await ctx.tool.hook("execute.after", async (event) => {
+    await context.tool.hook("execute.after", async (event) => {
       if (event.tool !== "bash" || event.status !== "completed") return
-      const cmd = event.input?.command
-      if (typeof cmd !== "string" || !CREATE.test(cmd)) return
+      const command = event.input?.command
+
+      if (typeof command !== "string" || !CREATE.test(command)) return
 
       const content = event.result?.content
       const output = typeof content === "string" ? content : ""
       const match = output.match(PR_URL)
-      const cwd = ctx.directory ?? process.cwd()
-      const head = headOf(cmd)
-      const number = match ? Number(match[1]) : await branchPr(cwd, cmd, head)
+      const workingDirectory = context.directory ?? process.cwd()
+      const head = headOf(command)
+      const number = match ? Number(match[1]) : await branchPr(workingDirectory, command, head)
+
       if (!number) return
 
-      const branch = head || (await currentBranch(cwd))
+      const branch = head || (await currentBranch(workingDirectory))
       const named = (briefs.get(event.sessionID) ?? []).some((brief) => namesBranch(brief, branch))
       record(event.sessionID).set(number, { reviewed: named, reminded: false, branch })
     })
 
     const controller = new AbortController()
     void (async () => {
-      for await (const event of ctx.event.subscribe({ signal: controller.signal, types: ["session.idle"] })) {
+      for await (const event of context.event.subscribe({ signal: controller.signal, types: ["session.idle"] })) {
         const sessionID = event.data?.sessionID
         const entries = sessionID ? pending.get(sessionID) : null
+
         if (!entries) continue
 
         for (const [number, entry] of entries) {
           if (entry.reviewed || entry.reminded) continue
           entry.reminded = true
           try {
-            await ctx.session.prompt({
+            await context.session.prompt({
               sessionID,
               text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle before you stop: a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.`,
             })

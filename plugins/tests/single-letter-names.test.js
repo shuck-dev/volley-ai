@@ -21,6 +21,7 @@ describe("single-letter-names lint", () => {
     ["catch binding", "try {} catch (e) {}"],
     ["function param", "function pick(s) { return s }"],
   ]
+
   for (const [label, source] of flagged) {
     it(`flags ${label}`, () => assert.equal(findSingleLetterNames(source).length > 0, true))
   }
@@ -32,6 +33,7 @@ describe("single-letter-names lint", () => {
     ["call parens", "launch(minion, index)"],
     ["underscore placeholder", "items.map((_, index) => index)"],
   ]
+
   for (const [label, source] of allowed) {
     it(`allows ${label}`, () => assert.deepEqual(findSingleLetterNames(source), []))
   }

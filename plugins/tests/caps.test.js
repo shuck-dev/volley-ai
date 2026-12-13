@@ -32,6 +32,7 @@ describe("caps after save_issue", async () => {
       result: { content: JSON.stringify({ id: "SH-1", description }) },
     }
     await handlers["execute.after"](event)
+
     return event.result.content
   }
 

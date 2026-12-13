@@ -53,8 +53,8 @@ describe("STATE_CLAIM", () => {
 // ---- GH_READ ----
 
 describe("GH_READ", () => {
-  const isRead = (label, cmd) => it(label, () => assert.ok(GH_READ.test(cmd)))
-  const notRead = (label, cmd) => it(label, () => assert.ok(!GH_READ.test(cmd)))
+  const isRead = (label, command) => it(label, () => assert.ok(GH_READ.test(command)))
+  const notRead = (label, command) => it(label, () => assert.ok(!GH_READ.test(command)))
 
   isRead("gh pr view", "gh pr view 1001 --json state,mergeable")
   isRead("gh pr list", "gh pr list --state open --json number,state")

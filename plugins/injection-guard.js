@@ -1,25 +1,21 @@
-// Untrusted-content guard, ported from injection_guard.sh (Claude PostToolUse on
-// WebSearch/WebFetch). OpenCode equivalent: tool.execute.after, which exposes a
-// mutable result. We PREPEND a standing untrusted-content directive to every web
-// tool result, plus per-pattern warnings when a structural prompt-injection
-// pattern matches.
-//
-// OpenCode web tools are `webfetch` and `websearch`. Content is never stripped;
-// this is a directive layer, not a content fence. Always succeeds (a broken guard
-// must not break the tool call).
+// Untrusted-content guard, ported from injection_guard.sh (Claude PostToolUse on WebSearch and WebFetch).
+// The OpenCode equivalent is tool.execute.after, which exposes a mutable result.
+// It prepends a standing untrusted-content directive to every web tool result, plus a warning per structural prompt-injection pattern that matches.
+// OpenCode's web tools are `webfetch` and `websearch`, and content is never stripped, so this is a directive layer, not a content fence.
+// It always succeeds, because a broken guard must not break the tool call.
 
 import { Plugin } from "@opencode/plugin"
 
-// Per-invocation nonce: raises the prefix from "copy the format" to "guess the
-// random hex". Derive from the call id + a varying piece; good enough to vary
-// per call.
+// A per-invocation nonce raises the prefix from "copy the format" to "guess the random hex".
+// It derives from the call id plus a varying piece, which is enough to vary per call.
 function nonce(seed) {
   let hash = 0
+
   for (let index = 0; index < seed.length; index++) hash = (hash * 31 + seed.charCodeAt(index)) >>> 0
   return hash.toString(16).padStart(8, "0").slice(0, 8)
 }
 
-// Structural injection patterns (from the Claude hook's SH-199 set).
+// Structural injection patterns, taken from the Claude hook's pattern set.
 const PATTERNS = [
   ["system-reminder-tag", /<\/?system-reminder[^>]*>/],
   ["openai-special-token", /<\|[^|]{1,64}\|>/],
@@ -31,13 +27,15 @@ const PATTERNS = [
 
 export default Plugin.define({
   id: "injection-guard",
-  async setup(ctx) {
-    await ctx.tool.hook("execute.after", (event) => {
+  async setup(context) {
+    await context.tool.hook("execute.after", (event) => {
       if (event.tool !== "webfetch" && event.tool !== "websearch") return
       if (event.status !== "completed") return
       const result = event.result
+
       if (!result) return
       const content = result.content
+
       if (typeof content !== "string") return
 
       const nonceValue = nonce(event.id || event.tool)
@@ -51,6 +49,7 @@ export default Plugin.define({
 
       for (const [name, re] of PATTERNS) {
         const match = re.exec(content)
+
         if (match) {
           directive +=
             `[injection-guard@${nonceValue}: pattern ${name} matched at offset ${match.index}. ` +

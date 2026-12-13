@@ -1,5 +1,5 @@
-// Gates writing a PR title or body on a fresh read of the pr skill.
-// Ported from pr-skill-gate.sh; label and ready edits carry no prose.
+// Gates writing a PR title or body on a fresh read of the pr skill, ported from pr-skill-gate.sh.
+// Label and ready edits carry no prose.
 
 import { Plugin } from "@opencode/plugin"
 import { mkdirSync, statSync, writeFileSync } from "node:fs"
@@ -23,20 +23,23 @@ function isFresh(path) {
 
 export default Plugin.define({
   id: "pr-skill-gate",
-  async setup(ctx) {
-    await ctx.tool.hook("execute.before", (event) => {
+  async setup(context) {
+    await context.tool.hook("execute.before", (event) => {
       if (event.tool === "skill") {
         const skill = event.input?.id ?? event.input?.name
+
         if (skill === "pr") touch(STAMP)
         return
       }
 
       if (event.tool !== "bash") return
-      const cmd = event.input?.command
-      if (typeof cmd !== "string" || cmd.length === 0) return
+      const command = event.input?.command
 
-      const creates = /gh\s+pr\s+create(\s|$)/.test(cmd)
-      const edits = /gh\s+pr\s+edit[^;&|]*\s(--title|--body|--body-file|-t|-b|-F)(\s|=|$)/.test(cmd)
+      if (typeof command !== "string" || command.length === 0) return
+
+      const creates = /gh\s+pr\s+create(\s|$)/.test(command)
+      const edits = /gh\s+pr\s+edit[^;&|]*\s(--title|--body|--body-file|-t|-b|-F)(\s|=|$)/.test(command)
+
       if (!creates && !edits) return
 
       if (isFresh(STAMP)) return

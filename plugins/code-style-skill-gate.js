@@ -1,5 +1,5 @@
-// Gates writing a .gd or .tscn file on a fresh read of the code-style skill.
-// Ported from code-style-skill-gate.sh; a read of the skill's file stamps too.
+// Gates writing a .gd or .tscn file on a fresh read of the code-style skill, ported from code-style-skill-gate.sh.
+// A read of the skill's file stamps too.
 
 import { Plugin } from "@opencode/plugin"
 import { mkdirSync, statSync, writeFileSync } from "node:fs"
@@ -31,10 +31,11 @@ function filePath(event) {
 
 export default Plugin.define({
   id: "code-style-skill-gate",
-  async setup(ctx) {
-    await ctx.tool.hook("execute.before", (event) => {
+  async setup(context) {
+    await context.tool.hook("execute.before", (event) => {
       if (event.tool === "skill") {
         const skill = event.input?.id ?? event.input?.name
+
         if (skill === "code-style") touch(stampPath(event))
         return
       }
