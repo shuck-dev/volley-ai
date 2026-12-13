@@ -4,3 +4,5 @@ plugins/node_modules
 
 # Minion scratchpads, transient work notes, not durable memory
 scratchpads/
+
+__pycache__/
