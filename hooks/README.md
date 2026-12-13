@@ -21,11 +21,13 @@ the guard does not recognise, always allows.
 - **git-guards.sh** (`PreToolUse` / `Bash`) — direct push to main/master on the
   game repo (not `volley-ai`, not `--force`/`--delete`); `rm` chained with
   other commands via a separator/subshell/newline; standalone `rm -rf`
-  (recursive AND force, any spelling). An `rm` is explicitly allowed (no
-  prompt, chained or not) when it is non-recursive and every target's basename
-  holds `zz`, the name for scratch files Claude will not commit; every rm in
-  the command must qualify, and a quote, variable, brace or unknown flag in the
-  rm falls back to the checks above. `git commit` with `--no-verify` or `-n`,
+  (recursive AND force, any spelling). An `rm` is non-recursive with every
+  target's basename holding `zz` (the name for scratch files Claude will not
+  commit) qualifies: a line made only of such rm segments is allowed with no
+  prompt; a line that mixes them with any other command gets no decision, so
+  the normal permission flow covers it and the chained-rm deny does not fire.
+  Every rm in the line must qualify, and a quote, variable, brace or unknown
+  flag in an rm falls back to the checks above. `git commit` with `--no-verify` or `-n`,
   read only up to the next `;`, `&` or `|` so a later `grep -n` does not count.
   Also denied: `git rebase` (`--abort`/`--quit` pass), a new branch with a Linear
   id or a malformed `feature/` name, `gh pr close`, and posting PR or issue

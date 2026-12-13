@@ -37,6 +37,8 @@ function isZzRmSegment(seg) {
 }
 
 // True when the command holds at least one rm and every rm in it is a zz rm.
+// Other commands may share the line: the plugin has no allow, so it only
+// declines to throw, and the normal permission flow covers the whole line.
 export function onlyZzRm(cmd) {
   let found = false
   for (const seg of cmd.split(/[;&|`()\n]/)) {

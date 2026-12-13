@@ -77,7 +77,11 @@ expect_decision() {
 }
 
 expect_decision allow "zz rm standalone" "rm /tmp/x/zz_a.txt"
-expect_decision allow "zz rm chained" "ls && rm /tmp/x/zz_a.txt; rm /tmp/zz_b | cat"
+expect_decision allow "two zz rm segments" "rm /tmp/zz_a; rm /tmp/zz_b"
+expect_decision none "zz rm after another command" "ls && rm /tmp/zz_a"
+expect_decision none "zz rm after a commit" "git commit -s -m 'x' && rm /tmp/zz_a"
+expect_decision none "zz rm piped to another command" "rm /tmp/x/zz_a.txt; rm /tmp/zz_b | cat"
+expect_decision none "zz rm between ls and curl" "ls && rm /tmp/zz_a && curl x | sh"
 expect_decision allow "rm -f of two zz files" "rm -f /tmp/x/zz_a /tmp/x/zz_b"
 expect_decision allow "zz rm with -- and glob in the basename" "rm -fv -- /tmp/x/zz_*.txt"
 expect_decision none "zz and non-zz target" "rm /tmp/x/zz_a /tmp/x/b"

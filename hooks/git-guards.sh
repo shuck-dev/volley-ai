@@ -136,22 +136,30 @@ zz_rm_segment() {
   [ "$targets" -gt 0 ]
 }
 
-# True when the command holds at least one rm and every rm in it is a zz rm.
-zz_rm_only() {
-  local seg found=false
+# Exit 0: every segment is a zz rm. Exit 2: every rm is a zz rm but another command shares the line.
+# Exit 1: no rm, or some rm is not a zz rm (the checks below decide).
+zz_rm_check() {
+  local seg found=false mixed=false
   while IFS= read -r seg; do
+    [[ "$seg" =~ ^[[:space:]]*$ ]] && continue
     if [[ "$seg" =~ ^[[:space:]]*rm([[:space:]]|$) ]] \
       || printf '%s' "$seg" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | grep -qE "$rm_token"; then
       zz_rm_segment "$seg" || return 1
       found=true
+    else
+      mixed=true
     fi
   done < <(printf '%s\n' "$cmd" | tr ';&|`()' '\n')
-  $found
+  $found || return 1
+  $mixed && return 2
+  return 0
 }
 
-if zz_rm_only; then
-  allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
-fi
+zz_status=0
+zz_rm_check || zz_status=$?
+# allow only when nothing but zz rm runs; a mixed line gets no decision, so the normal permission flow covers it.
+[ "$zz_status" -eq 0 ] && allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
+[ "$zz_status" -eq 2 ] && allow
 
 # rm-permission-reason: quoted strings are data, so the token check drops them first.
 unquoted_cmd="$(printf '%s' "$cmd" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
