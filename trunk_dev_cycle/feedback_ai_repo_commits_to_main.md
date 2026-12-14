@@ -1,6 +1,6 @@
 ---
 name: feedback_ai_repo_commits_to_main
-description: "volley-ai (the AI tooling and golden memory repo) and the private office repo shuck-dev/office take commits straight on main, no branch, no PR. A change outside memory nodes pushed there still gets a battle on the pushed commits. FIRES when about to branch, worktree, or open a PR in volley-ai or office, and when I push a change outside memory nodes there. Only the game repo (shuck-dev/volley) uses PRs."
+description: "volley-ai (the AI tooling and golden memory repo) and the private office repo shuck-dev/office take commits straight on main, no branch, no PR. A change outside memory nodes, handoffs and letters pushed there still gets a battle on the pushed commits. FIRES when about to branch, worktree, or open a PR in volley-ai or office, and when I push a change outside memory nodes, handoffs and letters there. Only the game repo (shuck-dev/volley) uses PRs."
 metadata:
   parent: feedback_branch_hygiene
   node_type: memory
@@ -9,7 +9,7 @@ metadata:
 
 Changes to volley-ai (skills, agents, memory, scripts) commit directly on its `main`. No branch, no worktree, no PR. The PR flow (draft challenges, bot verdicts, the merge gate) is for the game repo.
 
-**A change outside memory nodes pushed here or to `shuck-dev/office` gets a battle**, by the battle skill's rule (When to battle).
+**A change outside memory nodes, handoffs and letters pushed here or to `shuck-dev/office` gets a battle**, by the battle skill's rule (When to battle).
 
 **Why:** 2026-11-29, I opened volley-ai PRs #12 to #14 for a skill and agent change; Josh: "ai does not need prs right?" Branching also bit: local `main` ran ahead of `origin/main` with unpushed commits, so a branch cut from it carried 14 unrelated commits into the PR.
 
