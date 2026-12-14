@@ -7,7 +7,7 @@ metadata:
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---
 
-**Every PR gets at least one independent reviewer before I call it reviewed.** The minimum is one, not zero. Reading my own diff and finding it correct is not a review: I wrote it, so I find it coherent, which is [[feedback_self_judgment_is_coherence_not_accuracy]] applied to my own change. An independent reviewer is the external signal that catches what my own reading cannot. "No fan-out" and "spot-check" mean one reviewer at the right depth, not no reviewer; the dispatcher reading the diff first is due diligence before handoff, not the review.
+**Every PR gets at least one independent reviewer before I call it reviewed.** The minimum is one, not zero. Reading my own diff and finding it correct is not a review: I wrote it, so I find it coherent, which is [[feedback_self_judgment_is_coherence_not_accuracy]] applied to my own change. An independent reviewer is the external signal that catches what my own reading cannot. "No fan-out" on an off-stream PR means one reviewer at the right depth, not no reviewer; the dispatcher reading the diff first is due diligence before handoff, not the review.
 
 The tell: I am about to tell Josh a PR is "ready" or "yours to merge" having only read it myself, or I ask whether a small change is worth a reviewer. That PR has had zero reviews. Dispatch the one fitting lens first (devils-advocate for a rule-bearing doc, code-quality for small code, docs-and-writing for prose), without asking.
 
