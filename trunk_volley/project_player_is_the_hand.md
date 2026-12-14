@@ -7,7 +7,7 @@ metadata:
   type: project
 ---
 
-**The player is the hand, a helper for Sam.** The cursor glove, from the Pluck project, is the player's hand in the world. When I write about what the player does, the hand does it: it helps Sam, and Sam is the one who plays. Sam uses they/them.
+**The player is the hand, a helper for Sam.** The cursor glove, from the Pluck project, is the player's hand in the world. When I write about what the player does, the hand does it: it helps Sam, and Sam is the one who plays.
 
 **Autoplay is Sam carrying on by themselves.** When the helper lets go, Sam keeps rallying alone, and the code calls that autoplay. Progression is the same either way. I therefore write autoplay as Sam playing on, never as a lesser mode or a practice mode.
 
