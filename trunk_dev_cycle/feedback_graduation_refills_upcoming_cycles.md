@@ -1,0 +1,20 @@
+---
+name: feedback_graduation_refills_upcoming_cycles
+description: "Graduation: when an upcoming cycle (any cycle after the current one) has room under its capacity, I refill it by moving issues forward from the cycle after it. The last upcoming cycle refills from the Vault. The cascade repeats down the line. The current cycle is never refilled this way. Within the source, the highest Linear priority graduates first, then the oldest. Graduation changes only the cycle, so Josh's priority calls stay as they are. FIRES when the cycle-capacity hook output after a save shows an upcoming cycle with room, e.g. after I move an issue out of a cycle."
+metadata:
+  parent: feedback_working_in_linear
+  node_type: memory
+  type: feedback
+---
+
+**When an upcoming cycle has room, I refill it from the cycle after it.** That is graduation. An upcoming cycle is any cycle after the current one. Room means its issue count sits below capacity, by the measure in [[feedback_new_issues_skip_the_current_cycle]].
+
+- **The source is the next cycle down.** When cycle 21 has room for 2, I move two issues forward from cycle 22 into it. The last upcoming cycle refills from the Vault. A Vault issue that graduates also moves to Ready, the state for work planned for a cycle (`docs/lane-semantics.md`).
+- **The cascade repeats down the line.** Each issue I move forward opens room in its source cycle. I refill that cycle from the one after it, and so on until the last cycle refills from the Vault. I start with the earliest cycle with room.
+- **Within the source, the highest Linear priority graduates first, then the oldest.**
+- **The current cycle is never refilled this way.** It takes a started issue or a breaking bug, as [[feedback_new_issues_skip_the_current_cycle]] sets out.
+- **Graduation changes only the cycle.** Each issue keeps the priority Josh gave it ([[feedback_priority_is_joshs]]).
+- **The cycle-capacity hook's output is the trigger.** After every save that sets a cycle, the hook prints each upcoming cycle's total ("Cycle 21: 17 of 18.7, room for 2"). It then names each upcoming cycle with room and its source ("Cycle 21 has room for 2: graduate issues into it from cycle 22."). When that line appears, I graduate. Moving an issue out of a cycle into a later one is the usual cause.
+- **A save that clears a cycle prints no totals.** The hook runs only on a save that sets a cycle. After I move an issue to the Vault, I read the upcoming cycles' counts myself and graduate on what they show.
+
+**Why:** Josh, 2026-12-14: "new rule, graduation, when a cycle becomes unfull it should be refilled from next does not include current".

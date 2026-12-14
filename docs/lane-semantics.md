@@ -14,7 +14,7 @@ Two states sit off to the side. Triage holds incoming external work before it jo
 
 The order alone is not enough; each transition has a concrete trigger, and getting the trigger right is what matters.
 
-**Vault** is the backlog: work to be done someday. **Ready** is work planned for a cycle, promoted by Josh, who owns cycle membership. **Dispatched** means an agent is actively working the issue. **Challenged** means the pull request is open and the work is up for review.
+**Vault** is the backlog: work to be done someday. **Ready** is work planned for a cycle. A new issue goes into the next cycle with room. When an upcoming cycle gains room, issues graduate into it from the cycle after it, or from the Vault for the last cycle. **Dispatched** means an agent is actively working the issue. **Challenged** means the pull request is open and the work is up for review.
 
 These two transitions are driven by the Shuck team's PR automations: a draft PR opening moves the issue to Dispatched, marking it ready-for-review moves it to Challenged. The automations only fire on a PR that Linear has linked to the issue, and because branches are GitHub-facing (no `SH-N`), that link is made by hand once the PR is up (see `.claude/skills/commits/SKILL.md`, "Issue references"). Link the PR, then the state follows it.
 

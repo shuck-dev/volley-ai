@@ -86,6 +86,17 @@ expect() {
   fi
 }
 
+expect_absent() {
+  local label="$1" pattern="$2" got="$3"
+
+  if [[ "$got" != *$pattern* ]]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted no [$pattern], got [$got]"
+  fi
+}
+
 new_issue() { jq -n --arg cycle "$1" '{team: "Shuck", title: "t", cycle: $cycle}'; }
 
 stub_issue_counts 20:30 21:5 22:3
@@ -157,6 +168,21 @@ stub_issue_counts 19:23 20:17 21:5 22:19
 post="$(run_post "$(new_issue 20)")"
 expect "post hook reports the totals after an allowed save" "Cycle 20: 17 of 18.7, room for 2" "$post"
 expect "post hook reports every upcoming cycle" "Cycle 21: 5 of 18.7, room for 14" "$post"
+expect "post hook graduates into a cycle with room from the next" "Cycle 20 has room for 2: graduate issues into it from cycle 21." "$post"
+expect "post hook graduates each cycle with room" "Cycle 21 has room for 14: graduate issues into it from cycle 22." "$post"
+expect "post hook states the graduation order" "highest priority first, then oldest" "$post"
+expect_absent "post hook leaves a full cycle out of graduation" "Cycle 22 has room" "$post"
+expect_absent "post hook never refills the current cycle" "Cycle 19 has room" "$post"
+
+stub_issue_counts 19:5 20:30 21:30 22:5
+post="$(run_post "$(new_issue 20)")"
+expect "post hook graduates the last cycle from the Vault" "Cycle 22 has room for 14: graduate issues into it from the Vault." "$post"
+expect_absent "post hook skips the current cycle with room" "Cycle 19 has room" "$post"
+
+stub_issue_counts 19:5 20:30 21:30 22:25
+expect_absent "post hook names no graduation when every upcoming cycle is full" "Graduation" "$(run_post "$(new_issue 20)")"
+
+stub_issue_counts 19:23 20:17 21:5 22:19
 expect "post hook reports a save into the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$(run_post "$(new_issue 19)")"
 expect "post hook stays silent with no cycle set" "" "$(run_post '{"id": "SH-9", "state": "Done"}')"
 expect "post hook reports a save into a full cycle" "Cycle 22: 19 of 18.7" "$(run_post "$(new_issue 22)")"

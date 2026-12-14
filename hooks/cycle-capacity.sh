@@ -16,6 +16,8 @@
 # Every deny ends with a running total of each upcoming cycle, current through last, as "Cycle 20: 17 of 18.7, room for 2".
 # Room for N counts the issues that still fit while the count stays under capacity.
 # The same script runs on PostToolUse and then reports those totals as additionalContext, counting the issue just saved.
+# After the totals, it names each future cycle with room and the source that refills it: the next cycle, or the Vault after the last.
+# That is graduation, trunk_dev_cycle/feedback_graduation_refills_upcoming_cycles.md, and the current cycle takes no part in it.
 # Fails open, with a note on stderr, when the API cannot be read, so a Linear outage blocks no work.
 
 # shellcheck disable=SC2016 # GraphQL and jq variables are not shell expansions.
@@ -158,16 +160,23 @@ done
 
 count_of() { jq -r --arg number "$1" '.[$number] // 0' <<<"$issue_counts"; }
 has_room() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '$count < $capacity' | grep -q true; }
+room_of() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '[($capacity | ceil) - $count, 0] | max'; }
 
 # One line per upcoming cycle: its count against capacity and how many more issues fit under it.
 running_totals="$(jq -r '.[]' <<<"$upcoming_numbers" | while read -r number; do
-  jq -nr --argjson number "$number" --argjson count "$(count_of "$number")" --argjson capacity "$capacity" '
-    ([($capacity | ceil) - $count, 0] | max) as $room
-    | "Cycle \($number): \($count) of \($capacity * 10 | round / 10), room for \($room)"'
+  echo "Cycle $number: $(count_of "$number") of $(jq -n --argjson capacity "$capacity" '$capacity * 10 | round / 10'), room for $(room_of "$number")"
 done)"
 
 if [ "$event" = "PostToolUse" ]; then
-  jq -n --arg totals "$running_totals" '{
+  # One line per future cycle with room, naming the cycle after it, or the Vault after the last, as its source.
+  graduation="$(jq -r '. as $numbers | range(length) | "\($numbers[.]) \($numbers[. + 1] // "")"' <<<"$candidate_numbers" \
+    | while read -r number source; do
+      has_room "$number" || continue
+      echo "Cycle $number has room for $(room_of "$number"): graduate issues into it from ${source:+cycle }${source:-the Vault}."
+    done)"
+  [ -z "$graduation" ] || graduation=$'\n'"Graduation: refill each upcoming cycle with room from the one after it, highest priority first, then oldest. The current cycle is never refilled. Priority stays as Josh set it."$'\n'"$graduation"
+
+  jq -n --arg totals "$running_totals$graduation" '{
     hookSpecificOutput: {
       hookEventName: "PostToolUse",
       additionalContext: ("cycle-capacity: running totals of the upcoming cycles after this save, counting the issue just saved:\n" + $totals)

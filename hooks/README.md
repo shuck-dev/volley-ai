@@ -122,7 +122,10 @@ the guard does not recognise, always allows.
   ("Cycle 20: 17 of 18.7, room for 2"; room for N counts the issues that still fit under capacity). The same
   script also runs on `PostToolUse` / `mcp__linear__save_issue` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
-  reach the model on an allowed save too. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
+  reach the model on an allowed save too. After the totals it adds a graduation reminder: one line per future
+  cycle with room ("Cycle 21 has room for 2: graduate issues into it from cycle 22."), with the Vault as the
+  source for the last cycle and the current cycle left out. A save that clears a cycle sets none, so it
+  prints no totals. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
   cycle, a past cycle, and the cycle the issue already sits in pass. An issue in the Open Source Release
