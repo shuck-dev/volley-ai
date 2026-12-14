@@ -48,7 +48,7 @@ only; integration = core loops driven through *simulated real user input* (mouse
 `Input.parse_input_event`/viewport), not direct calls like `_drag.attempt_release(...)` or
 `_manager.take(...)`, because a direct call proves the handler works but not that input wiring
 reaches it. That integration-side requirement is tracked as Linear SH-577
-("Simulate real input for drag tests") and is the specific ticket this session's work maps to;
+("Simulate real input for drag tests") and is the specific issue this session's work maps to;
 the existing `tests/integration/**` suite still uses direct calls today and has not yet been
 converted, SH-577 is that conversion. See [[feedback_only_write_tests_when_asked]] for the
 adjacent rule from the same session (don't write tests unprompted).

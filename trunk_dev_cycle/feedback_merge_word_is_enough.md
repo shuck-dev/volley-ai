@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-Josh's word is the merge signal. "I'm merging", "merging", or "we continue" means the PR is as good as in: build on it, plan from it, start the next ticket. No `gh pr view` to confirm, no "once #N merges" in my reply.
+Josh's word is the merge signal. "I'm merging", "merging", or "we continue" means the PR is as good as in: build on it, plan from it, start the next issue. No `gh pr view` to confirm, no "once #N merges" in my reply.
 
 **Why:** 2026-11-29, Josh said "merging lets go back to upgrades"; I checked both PRs' state and kept writing "once #1280 merges, SH-599 can close". Josh: "you dont need to wait for prs to merge if i say we continue or that im merging, you also dont need to check that."
 

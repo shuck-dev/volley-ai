@@ -8,10 +8,10 @@ metadata:
   originSessionId: fe36675e
 ---
 
-The unifying principle under ticket-titles, PR bodies, commits, ACs, and design docs:
+The unifying principle under issue-titles, PR bodies, commits, ACs, and design docs:
 **name what the user gets (the outcome, the so-that), never the parts I built.** Every
 one of those surface-rules is this principle wearing a different hat. The user is usually
-the player, but per [[feedback_ticket_shape]] it can be any human user (a
+the player, but per [[feedback_issue_shape]] it can be any human user (a
 designer, or a developer for internal work such as refactors, tooling and code
 structure); write from whoever's experience the work serves, not player-only.
 
@@ -31,9 +31,9 @@ structure); write from whoever's experience the work serves, not player-only.
   capability, not by tech step.
 - **System story is the escape hatch** for irreducibly-internal work with no player
   outcome; use it rarely, never to relabel a tech task. Most "system" work is the HOW of
-  a user story, not its own ticket (the TimeoutManager restructure is a prefactor note
-  on the venue-movement story, not a separate ticket;
-  [[feedback_prefactors_ride_in_the_enabled_ticket]]).
+  a user story, not its own issue (the TimeoutManager restructure is a prefactor note
+  on the venue-movement story, not a separate issue;
+  [[feedback_prefactors_ride_in_the_enabled_issue]]).
 
 The climb to make every time, instance to root: a clumsy title -> the rule it breaks ->
 the link between that rule and the PR/commit/AC rules -> the one thing they all serve,
@@ -48,11 +48,11 @@ as the builder the FILE is vivid. "Paddle" is `paddle.gd`; "Sam" is the purpose.
 inside the diff is exactly when this should fire and doesn't. 2026-06-08 I filed "Paddle
 animation scaffold" and Josh changed it to "Sam Animation Scaffold", and the AC I wrote
 was the impl checklist, on a system story, the same Paddle->Sam fix this rule already
-recorded the day before. Cure: when the work is a ticket, descend here before drafting
+recorded the day before. Cure: when the work is an issue, descend here before drafting
 the title, do not name from the file open in front of me.
 
 The children, each the same principle on one writing surface:
-[[feedback_ticket_shape]] (ticket prose, points at the tickets skill),
+[[feedback_issue_shape]] (issue prose, points at the issues skill),
 [[feedback_describe_final_state_not_journey]] (PR/commit name the change not the journey),
 [[feedback_test_names_flat_condition_outcome]] (name a test by what it tests).
 

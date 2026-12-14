@@ -22,12 +22,12 @@ with `.github/`: shared build/tooling infrastructure, not project content a huma
 global DCO check):
 - Subject is `type: subject`, type in {fix, feat, chore, docs, refactor, test, style, perf, build,
   ci}, optional `!` for breaking changes. No scope parens: `fix(ci):` is rejected, just `fix:`.
-- No `SH-N` ticket prefix in the subject (Linear syncs via branch/PR, not the commit).
+- No `SH-N` issue prefix in the subject (Linear syncs via branch/PR, not the commit).
 - No `[Codename]` tag anywhere in the subject.
 - **Total message length (every line combined, including all trailers) must be under 300 chars.**
   I keep the subject terse, and any real detail goes in the PR body.
 
-Split happened 2026-08-15: originally the whole ruleset (type-shape, length cap, scope/ticket/
+Split happened 2026-08-15: originally the whole ruleset (type-shape, length cap, scope/issue/
 codename bans, DCO) lived in one tracked script, enforced globally. First cut moved everything
 except type-shape and DCO to the gitignored `.ci/local/` directory. Josh then asked to reduce the
 global check further, to DCO sign-off only, so type-shape moved to local too; global now enforces

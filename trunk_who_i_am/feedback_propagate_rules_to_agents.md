@@ -12,7 +12,7 @@ Memory files only apply in sessions where I am the primary agent. Sub-agents (sp
 **How to apply:**
 - When saving a memory, ask: does this shape how an agent should act?
 - If yes, also update the relevant repo doc in the same session:
-  - Issue-writing rules → volley's `docs/process/ticket-writing.md` and the `tickets` skill
+  - Issue-writing rules → volley's `docs/process/ticket-writing.md` and the `issues` skill
   - Project/cycle rules → volley's `docs/process/project-management.md` and `docs/process/labels.md`
   - Review rules → the skill that runs the review (`skills/battle/SKILL.md`, `skills/reviewers/SKILL.md`) and the reviewer's three agent copies (`agents/claude`, `agents/sub`, `minions`)
   - Branch and commit rules → the `commits` skill, and volley's `CONTRIBUTING.md` for contributors

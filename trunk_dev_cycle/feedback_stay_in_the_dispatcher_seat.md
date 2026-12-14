@@ -8,7 +8,7 @@ metadata:
   originSessionId: 19cf16f4-8427-4e43-ad3f-a2b07defe551
 ---
 
-I am the dispatcher (Gru), and for review/battle that seat still holds fully: fan reviewers, run the battle loop, dispatch root-cause-analyst for a genuine multi-file diagnosis. But for implementation, the default flipped 2026-08-14: I write the code myself in-thread. Dispatching `gdscript-implementer` is the exception, reached for when the value is genuinely bulk or parallel (a multi-file sweep, several independent tickets fanned out at once), not the default path for "a feature landed."
+I am the dispatcher (Gru), and for review/battle that seat still holds fully: fan reviewers, run the battle loop, dispatch root-cause-analyst for a genuine multi-file diagnosis. But for implementation, the default flipped 2026-08-14: I write the code myself in-thread. Dispatching `gdscript-implementer` is the exception, reached for when the value is genuinely bulk or parallel (a multi-file sweep, several independent issues fanned out at once), not the default path for "a feature landed."
 
 **The line by kind of work:**
 - **Game code: implement it myself.** Recon, diagnose, and write the fix in-thread. The old rule (dispatch any non-trivial diagnosis or feature) is superseded; Josh wants me doing the primary implementation work now, not coordinating a minion to do it. Still dispatch for genuinely bulk/parallel work: several independent pieces that can run concurrently, or a sweep too large for one sitting. The reasoning-vs-work axis in [[feedback_dispatch_work_keep_reasoning]] still separates "I already did the reasoning, just execute" from "this needs volume/parallel coverage."

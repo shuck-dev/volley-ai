@@ -10,5 +10,5 @@ metadata:
 
 The `runtime-verifier` agent (tier-2 gameplay verification) was retired. Playing the game to
 confirm behaviour is Josh's seat. The CI-and-AC `verifier` agent covers the headless sync-point
-gate: after a push, it reads CI output, the Linear ticket's ACs, and the diff, then reports
+gate: after a push, it reads CI output, the Linear issue's ACs, and the diff, then reports
 `ci_green` / `ac_satisfied` / `escalate` to the dispatcher.

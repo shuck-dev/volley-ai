@@ -1,6 +1,6 @@
 ---
 name: feedback_verifier_fires_at_sync_points
-description: "The dispatcher fires the verifier agent after every push (CI gate) and before every APPROVE verdict (AC gate). The verifier reads CI output, ticket ACs, and the diff, then reports to the dispatcher. The dispatcher only fires APPROVE when the verifier reports ci_green and ac_satisfied."
+description: "The dispatcher fires the verifier agent after every push (CI gate) and before every APPROVE verdict (AC gate). The verifier reads CI output, issue ACs, and the diff, then reports to the dispatcher. The dispatcher only fires APPROVE when the verifier reports ci_green and ac_satisfied."
 metadata:
   node_type: memory
   parent: feedback_verifying_work
@@ -15,7 +15,7 @@ The `verifier` agent fires at two sync points:
    `ci_green`, the verifier report passes and the dispatcher proceeds.
 
 2. **Pre-verdict AC gate.** Before firing `APPROVE` via `bot-review.yml`, the dispatcher fires the
-   verifier to confirm the ticket's acceptance criteria are met against the diff and CI evidence.
+   verifier to confirm the issue's acceptance criteria are met against the diff and CI evidence.
    If `ac_not_met`, the dispatcher dispatches an implementer. If `ac_satisfied`, the dispatcher
    proceeds to fire the verdict. If any AC requires runtime confirmation (unverifiable from static
    evidence), the dispatcher escalates to Josh.

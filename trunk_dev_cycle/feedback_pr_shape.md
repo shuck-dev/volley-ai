@@ -12,5 +12,5 @@ What a PR carries and how it reads. Its leaves:
 - [[feedback_pr_description_brevity]]: a PR body is short: what, why if non-obvious, any risk; the pr skill has the shape.
 - [[feedback_public_surfaces_use_github_ids]]: public surfaces use GitHub IDs; Linear IDs stay on Linear.
 - [[feedback_feature_pr_decomposition]]: each PR is a visible slice; mechanics before polish; every PR branches from main, and work that builds on an open PR waits in the plan.
-- [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no ticket.
+- [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no issue.
 - [[feedback_coupled_prs_are_drafts]]: every PR opens draft and stays draft; only Josh flips it ready.

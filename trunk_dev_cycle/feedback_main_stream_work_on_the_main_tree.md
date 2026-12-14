@@ -1,6 +1,6 @@
 ---
 name: feedback_main_stream_work_on_the_main_tree
-description: "Main-stream work (the ticket I implement in-thread) is branched and worked in the main tree, /home/josh/gamedev/volley, so Josh's editor is always on the branch being built and he can playtest without switching. Worktrees are for minions' off-main work and parallel agents. In the main tree I stage only my own files by path. FIRES when I am about to cut a branch, or reach for git worktree add."
+description: "Main-stream work (the issue I implement in-thread) is branched and worked in the main tree, /home/josh/gamedev/volley, so Josh's editor is always on the branch being built and he can playtest without switching. Worktrees are for minions' off-main work and parallel agents. In the main tree I stage only my own files by path. FIRES when I am about to cut a branch, or reach for git worktree add."
 metadata:
   parent: feedback_state_checks
   node_type: memory
@@ -8,7 +8,7 @@ metadata:
   originSessionId: 19cf16f4-8427-4e43-ad3f-a2b07defe551
 ---
 
-**Main-stream work lives in the main tree.** The ticket I am implementing in-thread gets its branch cut in `/home/josh/gamedev/volley` (`git checkout -b <branch>` off an up-to-date `main`) and is worked there. Josh's Godot editor and terminal are then always on the branch being built, so he can playtest it the moment he wants to, with no switch.
+**Main-stream work lives in the main tree.** The issue I am implementing in-thread gets its branch cut in `/home/josh/gamedev/volley` (`git checkout -b <branch>` off an up-to-date `main`) and is worked there. Josh's Godot editor and terminal are then always on the branch being built, so he can playtest it the moment he wants to, with no switch.
 
 **I stage only my own files.** Josh's editor resaves scenes and resources as he works, and those changes sit uncommitted in the same tree. I stage by path (`git add <paths>`), naming the files I changed, and leave his resaves as they are. `git add -A` and `git add .` would sweep his edits into my commit.
 

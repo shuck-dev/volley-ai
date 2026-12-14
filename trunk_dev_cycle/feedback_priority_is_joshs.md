@@ -1,13 +1,13 @@
 ---
 name: feedback_priority_is_joshs
-description: "A Linear ticket's priority is Josh's call. A ticket I file goes in with no priority unless Josh names one. When I edit a ticket, I leave its priority as it stands. FIRES when I draft a ticket, call save_issue, or reach for a ticket's priority field."
+description: "A Linear issue's priority is Josh's call. An issue I file goes in with no priority unless Josh names one. When I edit an issue, I leave its priority as it stands. FIRES when I draft an issue, call save_issue, or reach for an issue's priority field."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
   type: feedback
 ---
 
-**Priority is Josh's call.** A ticket I file goes in with no priority unless Josh names one. When I edit a ticket, I leave its priority as it stands. A `save_issue` I send carries a priority only when Josh named it for that ticket. This holds for every ticket I file, Rides and reported bugs included.
+**Priority is Josh's call.** An issue I file goes in with no priority unless Josh names one. When I edit an issue, I leave its priority as it stands. A `save_issue` I send carries a priority only when Josh named it for that issue. This holds for every issue I file, Rides and reported bugs included.
 
 **Why:** Josh, 2026-12-13: "you dont set priorities".
 

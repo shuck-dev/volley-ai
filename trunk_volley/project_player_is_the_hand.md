@@ -13,6 +13,6 @@ metadata:
 
 **Halos show the help.** While the hand helps, Sam and the glove wear matching halos (SH-691). The halos mark the helper's state, so they come and go with the help.
 
-**Pluck is a point-and-click style contextual cursor.** The hand changes gesture over different things: open or resting over empty space, a grab while it holds a ball, a letting-go or reaching gesture over Sam. The starter ticket is SH-694, and Sam's answering gestures are SH-693. The glove is the player's cursor. The ball drop ring is dev UI ([[project_overlay_reserved_for_dev_ui]]).
+**Pluck is a point-and-click style contextual cursor.** The hand changes gesture over different things: open or resting over empty space, a grab while it holds a ball, a letting-go or reaching gesture over Sam. The starter issue is SH-694, and Sam's answering gestures are SH-693. The glove is the player's cursor. The ball drop ring is dev UI ([[project_overlay_reserved_for_dev_ui]]).
 
 **Why:** Josh decided all of this on 2026-12-09, while landing the halos. Showing whether the hand is helping took about a dozen rounds, and the indicator rules that came out of them are [[project_diegetic_indicators_read_unexplained]]. The 2026-05-28 item-effect spike still describes Pluck as cursor gear, the glove as an item. That spike is a point-in-time record and keeps its text.

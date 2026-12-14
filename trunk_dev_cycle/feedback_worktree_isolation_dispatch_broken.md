@@ -15,7 +15,7 @@ metadata:
 **What `head` means:** every isolation worktree branches from the SESSION's current HEAD, not main. So an editing agent dispatched while the session sits on a feature branch builds ON TOP OF it automatically; no per-dispatch `git checkout` line needed. To stack units B/C/D/E on a feature branch, just be on that branch when dispatching, then fast-forward each unit's worktree commits back onto the branch serially.
 
 **The footgun flipped.** Under `fresh` the risk was an agent silently landing off main. Under `head` the risk is an agent silently stacking on whatever branch the session happens to sit on. So:
-- Before dispatching INDEPENDENT work (a different ticket), be on `main` first, or the worktree stacks on the current feature branch and pollutes the diff.
+- Before dispatching INDEPENDENT work (a different issue), be on `main` first, or the worktree stacks on the current feature branch and pollutes the diff.
 - The `Agent` PreToolUse hook still FORCES `isolation: worktree` on editing agents; that is unchanged.
 - cwd drift still bites: if the session shell cwd has drifted into another git repo (e.g. the memory repo after committing memory), the worktree roots in THAT repo. Confirm cwd is in the intended repo before an Agent dispatch.
 

@@ -16,7 +16,7 @@ After saving a memory file, ask: would an outside contributor benefit from this?
 
 - **Test discipline** (suite budget, no-mocks, behaviour-not-impl): `CONTRIBUTING.md` or `tests/TESTING.md`.
 - **Design discipline** (collapse-kills-surfaces, audit-writers-on-new-gate, no-shims-early-development): `designs/*` (the relevant tech doc or a top-level design notes file).
-- **Ticket discipline** (story shapes, fold-vs-file): a public `TICKETS.md` if one exists; else CONTRIBUTING.
+- **Issue discipline** (story shapes, fold-vs-file): a public `ISSUES.md` if one exists; else CONTRIBUTING.
 - **Commit / PR shape**: CONTRIBUTING.
 - **Workflow / CI shape**: README or CONTRIBUTING.
 
