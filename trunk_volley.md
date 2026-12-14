@@ -20,6 +20,7 @@ Its branches and leaves:
 - [[project_volley_paddle_racquet]]: vocab for the actor on each side (Sam on the player's side) and the paddle.
 - [[project_volley_construct_reality]]: "the construct" and "reality" are the two places; Construction and Reconstruction are the named acts.
 - [[project_people_channel_soul]]: people act and channel soul; soul is the medium they gather and spend.
+- [[project_game_length_and_pacing]]: 10 to 15 hours across three venues, the demo is the first; a 5-minute hook, then strategic upgrades, with buying ending the rally until autoplay.
 - [[project_items_are_gameplay_changers]]: every item, starters included, changes how the game plays.
 - [[project_only_powerful_items_get_names]]: ordinary items take a descriptor heading; only powerful items get names.
 - [[feedback_visual_work_starts_from_reference]]: visual work starts from a reference agreed with Josh; I build to it and judge motion from a frame strip. The frames are for checking my own work. Josh judges by playing, from what I tell him to switch on and try.
