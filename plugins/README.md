@@ -12,7 +12,8 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 ## Files
 
 - **git-guards.js** — `block-pr-merge`, `git-rebase-ask` (degraded: ask -> block,
-  OpenCode has no return-an-ask primitive), `rm-permission-reason`. Bash command gates.
+  OpenCode has no return-an-ask primitive), `rm-permission-reason`, and the direct-push-to-main guard (the same per-push repo
+  walk as the hook). Bash command gates. Tests: `plugins/tests/git-guards.test.js`.
 - **em-dash.js** — bans U+2014 and the spaced-hyphen prose connector on prose
   surfaces (bash prose-writing commands, edit `newString`, write `content`,
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.

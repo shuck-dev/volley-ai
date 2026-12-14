@@ -38,35 +38,125 @@ command="$(jq -r '.tool_input.command // empty' <<<"$input")"
 hook_working_directory="$(jq -r '.cwd // empty' <<<"$input")"
 [ -n "$command" ] || allow
 
-# The repo git will run in: the -C target, else a leading cd target, else the hook cwd.
-# That toplevel decides whether it is volley-ai, and with no resolvable directory the command text decides.
-is_volley_ai() {
-  local dir top
-  dir="$(printf '%s' "$command" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:]]+).*/\1/p' | head -n1)"
+volley_ai_toplevel=/home/josh/gamedev/volley-ai
+push_to_main_pattern='git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$)'
+branch_create_pattern='git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
 
-  if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
+# The first token of a command word list, quotes removed.
+# A leading option (cd -P, pushd -n) is skipped.
+first_path_word() {
+  local token
+  token="$(printf '%s' "$1" | sed -nE 's/^[[:space:]]*(-[-[:alnum:]]+[[:space:]]+)*("([^"]*)"|'"'"'([^'"'"']*)'"'"'|[^[:space:];&|()]+).*/\2/p')"
 
-  if [ -z "$dir" ]; then
-    dir="$(printf '%s' "$command" | sed -nE 's/^[[:space:]]*cd[[:space:]]+("([^"]+)"|'"'"'([^'"'"']+)'"'"'|[^[:space:];&|]+)[[:space:]]*&&.*/\1/p' | head -n1)"
+  if [[ "$token" == \"*\" || "$token" == \'*\' ]]; then token="${token:1:${#token}-2}"; fi
+  printf '%s' "$token"
+}
 
-    if [ -n "$dir" ] && [[ "$dir" == \"*\" || "$dir" == \'*\' ]]; then dir="${dir:1:${#dir}-2}"; fi
-  fi
-  [ -n "$dir" ] || dir="$hook_working_directory"
-  dir="${dir/#\~/$HOME}"
+# A directory word against the directory it is read from: ~ expands, a relative path joins the base.
+resolve_dir() {
+  local base="$1" target="$2"
+  target="${target/#\~/$HOME}"
 
-  if [ -n "$dir" ] && [[ "$dir" != /* ]] && [ -n "$hook_working_directory" ]; then dir="$hook_working_directory/$dir"; fi
+  if [[ "$target" != /* ]] && [ -n "$base" ]; then target="$base/$target"; fi
+  printf '%s' "$target"
+}
 
-  if [ -n "$dir" ] && top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$top" ]; then
-    [ "$top" = "/home/josh/gamedev/volley-ai" ] || [ "$(basename "$top")" = "volley-ai" ]
+# git runs in a directory: its toplevel decides, and a directory that does not resolve is judged by its path text.
+dir_is_volley_ai() {
+  local top
+
+  if top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$top" ]; then
+    [ "$top" = "$volley_ai_toplevel" ] || [ "$(basename "$top")" = "volley-ai" ]
 
     return
   fi
-  echo "$command" | grep -qE 'volley-ai'
+  [[ "$1" == *volley-ai* ]]
+}
+
+# Judges one simple command.
+# A cd or pushd moves the directory the rest of the command runs in.
+# A command matching walk_pattern is counted by the repo its own git targets (-C, else that directory).
+walk_consume() {
+  local text="$seg" target dir
+  seg=""
+
+  if [[ "$text" =~ ^[[:space:]]*(cd|pushd)([[:space:]]|$) ]]; then
+    target="$(first_path_word "${text#*"${BASH_REMATCH[1]}"}")"
+    [ -n "$target" ] || target="$HOME"
+
+    # cd - returns to a directory this walk does not track, so it stays unresolved and is judged outside.
+    if [ "$target" = "-" ]; then walk_dir="-"; else walk_dir="$(resolve_dir "$walk_dir" "$target")"; fi
+
+    return
+  fi
+  [[ "$text" =~ $walk_pattern ]] || return 0
+
+  dir="$walk_dir"
+  target="$(printf '%s' "$text" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+(.*)/\1/p')"
+  [ -z "$target" ] || dir="$(resolve_dir "$walk_dir" "$(first_path_word "$target")")"
+
+  walk_matched=$((walk_matched + 1))
+
+  if [ -n "$dir" ]; then
+    dir_is_volley_ai "$dir" || walk_outside=$((walk_outside + 1))
+  elif ! [[ "$command" == *volley-ai* ]]; then
+    walk_outside=$((walk_outside + 1))
+  fi
+}
+
+# Reads the command one simple command at a time, in order, so each git is judged where it runs.
+# Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
+# Counts the commands matching $1 in walk_matched, and those running outside volley-ai in walk_outside.
+# plugins/git-guards.js walkCommands is the twin: change them together.
+walk_commands() {
+  walk_pattern="$1"
+  walk_dir="$hook_working_directory"
+  walk_matched=0
+  walk_outside=0
+  seg=""
+
+  local quote="" char position
+  local -a saved_dirs=()
+
+  for ((position = 0; position < ${#command}; position++)); do
+    char="${command:position:1}"
+
+    if [ -n "$quote" ]; then
+      seg+="$char"
+      [ "$char" != "$quote" ] || quote=""
+      continue
+    fi
+
+    case "$char" in
+      "'" | '"') quote="$char"; seg+="$char" ;;
+      \\) seg+="$char${command:position+1:1}"; position=$((position + 1)) ;;
+      ';' | '&' | '|' | $'\n') walk_consume ;;
+      '(') walk_consume; saved_dirs+=("$walk_dir") ;;
+      ')')
+        walk_consume
+
+        if [ "${#saved_dirs[@]}" -gt 0 ]; then
+          walk_dir="${saved_dirs[-1]}"
+          unset 'saved_dirs[-1]'
+        fi
+        ;;
+      *) seg+="$char" ;;
+    esac
+  done
+  walk_consume
+}
+
+# Every git of the branch-creating kind runs in volley-ai (vacuously, when there is none).
+is_volley_ai() {
+  walk_commands "$branch_create_pattern"
+  [ "$walk_outside" -eq 0 ]
 }
 
 # block-direct-push-to-main on the game repo only, not volley-ai.
-if echo "$command" | grep -qE 'git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$)'; then
-  if ! is_volley_ai && ! echo "$command" | grep -qE -- '--force|--delete'; then
+if echo "$command" | grep -qE "$push_to_main_pattern"; then
+  walk_commands "$push_to_main_pattern"
+
+  if [ "$walk_outside" -gt 0 ] && ! echo "$command" | grep -qE -- '--force|--delete'; then
     deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
   fi
 fi

@@ -19,7 +19,8 @@ the guard does not recognise, always allows.
 ## Files
 
 - **git-guards.sh** (`PreToolUse` / `Bash`) — direct push to main/master on the
-  game repo (not `volley-ai`, not `--force`/`--delete`); `rm` chained with
+  game repo (not `volley-ai`, not `--force`/`--delete`; each push is judged by the
+  repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order); `rm` chained with
   other commands via a separator/subshell/newline; standalone `rm -rf`
   (recursive AND force, any spelling). An `rm` is non-recursive with every
   target's basename holding `zz` (the name for scratch files Claude will not
