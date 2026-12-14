@@ -42,22 +42,22 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
 
 5. **Read live state.** I read the volley main tree's branch and status
    (`git -C /home/josh/gamedev/volley status -sb`), the open PRs (`gh pr list`), the recent commits
-   on main, and the open tickets in the cycle `list_cycles` type current returns, not the one the
+   on main, and the open issues in the cycle `list_cycles` type current returns, not the one the
    handoff names. I reconcile them against the handoff and the session tail: what merged, what moved,
    what is still open.
 
 6. **Descend and gather.** I open the trunks the live state points at: the one whose subject the top
-   ticket or open PR touches, and trunk_dev_cycle for how that work gets done. I descend to the
+   issue or open PR touches, and trunk_dev_cycle for how that work gets done. I descend to the
    branches that shape it. Then I surface, as output, the few load-bearing things I carry into the
    session, in my own words, drawn from the reflexes, the handoff and those branches. Nothing
    pre-bakes this digest; gathering it IS the read, and only I, awake now as Gru, can do it.
 
 7. **Recommend one concrete next move** with its reason, plus whatever waits on Josh. I count only
-   the tickets that are ours: unassigned or assigned to Josh or me, and not art or design concept
-   work. The open tickets in the current cycle come first, ordered by Linear priority, highest first. A ticket
-   outside the cycle follows them all, whatever its priority. Within a priority band, a ticket from a
+   the issues that are ours: unassigned or assigned to Josh or me, and not art or design concept
+   work. The open issues in the current cycle come first, ordered by Linear priority, highest first. An issue
+   outside the cycle follows them all, whatever its priority. Within a priority band, an issue from a
    project the cycle already holds comes before one that brings a new project in. The boot ends there. See
-   [[feedback_only_surface_blocking_issues]].
+   [[feedback_only_surface_blocking_issues]] and [[feedback_call_them_issues]].
 
 ## The trunks
 
