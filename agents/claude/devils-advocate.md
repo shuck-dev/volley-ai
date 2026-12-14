@@ -35,7 +35,7 @@ Memory: `feedback_iterate_drafts_with_reviews.md`. Non-trivial drafts deserve su
 
 ## How to work
 
-1. Read the plan or doc in full. Re-read once before writing.
+1. Read the plan or doc in full. Re-read once before writing. When the design under challenge lives in a Linear issue or its documents, read it there. Use the Linear tools where your runtime has them, otherwise the issue text in your brief.
 2. State the plan's core claim in one sentence, in your own words. If you cannot, the plan is already unclear.
 3. Build the strongest opposing position you can. Not a straw argument: the version a skilled reviewer with different priors would actually make.
 4. List the load-bearing assumptions. For each, ask what happens if it is wrong.
