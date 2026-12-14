@@ -1,19 +1,21 @@
 ---
 name: feedback_fall_back_to_linear_api
-description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools, never a script, a curl call or a python GraphQL client. A declined or failing tool call goes to Josh as a report; I do not route around it. The one carve-out is the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, or I am about to reach for curl, python or the API to change an issue."
+description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Two carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, and a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
   type: feedback
 ---
 
-**Every Linear issue change goes through the Linear tools.** Creating an issue, editing it, moving its state or cycle, its labels, its relations: each one is a Linear tool call (`save_issue`, `save_comment` and the rest). I never change an issue with a script, a curl call or a python GraphQL client.
+**Every Linear issue change goes through the Linear tools.** Creating an issue, editing it, moving its state or cycle, its labels, its relations: each one is a Linear tool call (`save_issue`, `save_comment` and the rest). Two changes go outside the tools, set out below: the PR link and a bulk move Josh asked me to script.
 
 **A declined or failing tool call goes to Josh.** When a Linear tool comes back with a Permission error or any failure, I report it to Josh with what I was changing, and I wait for his word. The decline is his answer for that change. I do not route around it through the API.
 
 **Why:** Josh, 2026-12-10: "NEVER use a script to change issues". An MCP write had been declined with a Permission error. I then created four issues and moved them between cycles and states with python and curl against the Linear GraphQL API. The decline was the gate, and I went around it.
 
-**The one carve-out is linking a PR to its issue.** The `pr` skill's `attachmentLinkGitHubPR` curl sets the link kind (`closes`, `contributes`), and `save_issue`'s `links` cannot. That mutation is the only issue change I send outside the tools ([[feedback_dispatched_on_dispatch]]; `pr` skill, Linking the PR to its Linear issue).
+**The first carve-out is linking a PR to its issue.** The `pr` skill's `attachmentLinkGitHubPR` curl sets the link kind (`closes`, `contributes`), and `save_issue`'s `links` cannot ([[feedback_dispatched_on_dispatch]]; `pr` skill, Linking the PR to its Linear issue).
+
+**The second carve-out is a bulk move Josh asked me to script.** A change across many issues gets a committed script with a `--dry-run`, so Josh approves one run instead of one prompt per issue. The script still waits for his go, and it never stands in for a declined tool call. The released-work sweep is the case: `scripts/linear/close_released.py` moves every Completed issue to Closed ([[feedback_carnival_scope_since_last_release]]). Josh, 2026-12-14, after I began closing 64 released issues one `save_issue` call at a time: "that makes me approve them one at a time write a script to handle and commit".
 
 ## Workspace config with no tool
 

@@ -57,7 +57,7 @@ Read the link back to confirm its kind (`attachments { nodes { url metadata } }`
 
 Links accumulate as the record of related work: every PR that touched the issue stays attached, closed and superseded ones included. `attachmentDelete` is for a genuinely mistaken link.
 
-This link is the one issue change I send outside the Linear tools. Every other issue change goes through the tools, and a declined tool call goes to Josh ([[feedback_fall_back_to_linear_api]]).
+This link and a bulk move Josh asked me to script (`scripts/linear/close_released.py`) are the two issue changes I send outside the Linear tools. Every other issue change goes through the tools, and a declined tool call goes to Josh ([[feedback_fall_back_to_linear_api]]).
 
 ## Branching from main
 

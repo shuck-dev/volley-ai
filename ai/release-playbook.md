@@ -31,6 +31,8 @@ How Shuck ships a release. Agents read this only when Josh asks for a release.
 
 Once the Carnival's release is deployed to production and verified there, move every Completed issue to Closed. Those issues fill the [Since Last Release](https://linear.app/shuck-games/view/since-last-release-b75a77c527c2) view. The trigger is the release verified in production, not the release cut. Josh, 2026-12-14: "once carnival deployed and verified in prod, all completed move to closed".
 
+The close script makes the move. From the volley-ai root, with `LINEAR_API_KEY` set, run `python3 -I scripts/linear/close_released.py --dry-run` and read the list of issues it would move. Then run it without the flag. One script run replaces one approval prompt per issue.
+
 ## Release candidates
 
 For risky or pipeline-touching releases, cut a `-rc.N` prerelease first (`gh release create v0.2.0-rc.1 --draft --prerelease`). GitHub hides prereleases from "latest"; itch treats the userversion as a normal archived build. If the rc ships clean, delete the rc release and its tag once the real release is published so the Releases page stays tidy:
