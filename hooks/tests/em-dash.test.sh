@@ -109,6 +109,12 @@ expect deny "spaced hyphen in html visible text" "$(write_call page.html $'<p>th
 expect deny "spaced hyphen in html text between script blocks" "$(write_call page.html $'<script>x = a - b</script>\n<p>the wall - it floats</p>')"
 expect deny "em dash inside an html script" "$(write_call page.html $'<script>\nconst s = "a '"${em}"' b"\n</script>')"
 expect deny "em dash in html visible text" "$(write_call page.html "<p>the wall ${em} it floats</p>")"
+expect deny "spaced hyphen after a look-alike custom element" "$(write_call page.html '<style-card>x</style-card><p>the wall - it floats</p>')"
+expect deny "spaced hyphen after a script-prefixed element" "$(write_call page.html '<scripty>x</scripty><p>the wall - it floats</p>')"
+expect allow "a prefix closer does not end a script" "$(write_call page.html '<script>x</scriptx> a - b</script>')"
+expect allow "subtraction in an unclosed script strips to the end" "$(write_call page.html $'<p>Hi</p>\n<script>\nconst w = a - b')"
+expect allow "subtraction in a script closed with a spaced closer" "$(write_call page.html $'<script>x = a - b</script >')"
+expect deny "spaced hyphen after a spaced closer" "$(write_call page.html $'<script>x = a - b</script >\n<p>the wall - it floats</p>')"
 expect allow "calc subtraction in a css file" "$(write_call style.css '.a { width: calc(100% - 8px); }')"
 expect deny "em dash in a css file" "$(write_call style.css "/* a ${em} b */")"
 

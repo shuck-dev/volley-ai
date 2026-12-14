@@ -69,15 +69,14 @@ strip_html_code() {
     { text = text (NR > 1 ? "\n" : "") $0 }
     END {
       lower = tolower(text)
-      while (match(lower, /<(script|style)[^>]*>/)) {
+      while (match(lower, /<(script|style)([ \t\n\/>]|$)/)) {
         open = RSTART
         name = (substr(lower, open + 1, 6) == "script") ? "script" : "style"
-        rest = open + RLENGTH
-        close_at = index(substr(lower, rest), "</" name)
-        if (close_at == 0) { end = length(lower) }
-        else {
-          end = rest + close_at - 1
-          while (end < length(lower) && substr(lower, end, 1) != ">") end++
+        end = length(lower)
+        gt = index(substr(lower, open), ">")
+        if (gt > 0) {
+          rest = open + gt
+          if (match(substr(lower, rest), "</" name "[ \t\n]*>")) end = rest - 1 + RSTART + RLENGTH - 1
         }
         text = substr(text, 1, open - 1) substr(text, end + 1)
         lower = substr(lower, 1, open - 1) substr(lower, end + 1)

@@ -65,6 +65,12 @@ const CASES = [
   ["deny", "spaced hyphen in html text between script blocks", write("page.html", `<script>x = a${DASH}b</script>\n<p>the wall${DASH}it floats</p>`)],
   ["deny", "em dash inside an html script", write("page.html", `<script>\nconst s = "a ${EM} b"\n</script>`)],
   ["deny", "em dash in html visible text", write("page.html", `<p>the wall ${EM} it floats</p>`)],
+  ["deny", "spaced hyphen after a look-alike custom element", write("page.html", `<style-card>x</style-card><p>the wall${DASH}it floats</p>`)],
+  ["deny", "spaced hyphen after a script-prefixed element", write("page.html", `<scripty>x</scripty><p>the wall${DASH}it floats</p>`)],
+  ["allow", "a prefix closer does not end a script", write("page.html", `<script>x</scriptx> a${DASH}b</script>`)],
+  ["allow", "subtraction in an unclosed script strips to the end", write("page.html", `<p>Hi</p>\n<script>\nconst w = a${DASH}b`)],
+  ["allow", "subtraction in a script closed with a spaced closer", write("page.html", `<script>x = a${DASH}b</script >`)],
+  ["deny", "spaced hyphen after a spaced closer", write("page.html", `<script>x = a${DASH}b</script >\n<p>the wall${DASH}it floats</p>`)],
   ["allow", "calc subtraction in a css file", write("style.css", `.a { width: calc(100%${DASH}8px); }`)],
   ["deny", "em dash in a css file", write("style.css", `/* a ${EM} b */`)],
 ]
