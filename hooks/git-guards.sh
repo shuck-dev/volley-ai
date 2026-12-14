@@ -43,7 +43,7 @@ push_to_main_pattern='git[[:space:]]+([^;&|]*[[:space:]])?push[[:space:]]+(-u[[:
 branch_create_pattern='git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
 
 # A command starting with one of these is run by something the walk cannot follow.
-untracked_first_words=' { } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function '
+untracked_first_words=' { } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function export source . alias declare typeset readonly local '
 
 # A git that takes its repository from somewhere other than its directory or its one -C.
 redirected_git_pattern='GIT_DIR=|GIT_WORK_TREE=|(^|[[:space:]])env([[:space:]]|$)|xargs|[[:space:]]-c|--git-dir|--work-tree'
@@ -72,14 +72,23 @@ resolve_dir() {
   printf '%s' "$target"
 }
 
-# git runs in a directory: only a toplevel that resolves to volley-ai counts.
-# An unknown directory is outside.
+# git runs in a directory: only a toplevel that is exactly volley-ai counts.
+# An unknown directory is outside, and so is a clone that merely carries the name.
 dir_is_volley_ai() {
   local top
   [ -n "$1" ] || return 1
   top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || return 1
 
-  [ "$top" = "$volley_ai_toplevel" ] || [ "$(basename "$top")" = "volley-ai" ]
+  [ "$top" = "$volley_ai_toplevel" ]
+}
+
+# Between git and push only a single leading -C <dir> is followed.
+# Any other option may point git elsewhere.
+git_options_are_followable() {
+  local between
+  between="$(printf '%s' "$1" | sed -nE 's/^.*git[[:space:]]+(([^[:space:]]+[[:space:]]+)*)push([[:space:]].*)?$/\1/p')"
+
+  [[ "$between" =~ ^[[:space:]]*$ || "$between" =~ ^-C[[:space:]]+[^[:space:]]+[[:space:]]*$ ]]
 }
 
 # True when a command's text holds something the walk cannot resolve: an expansion or a heredoc.
@@ -138,7 +147,7 @@ walk_consume() {
     if has_unresolvable_text "$target"; then dir=""; else dir="$(resolve_dir "$walk_dir" "$target")"; fi
   fi
 
-  if [ "$walk_untracked" -ne 0 ] || [[ "$text" =~ $redirected_git_pattern ]] \
+  if [ "$walk_untracked" -ne 0 ] || [[ "$text" =~ $redirected_git_pattern ]] || ! git_options_are_followable "$text" \
     || [ "$(printf '%s' "$text" | grep -oE '[[:space:]]-C[[:space:]]' | wc -l)" -gt 1 ] \
     || ! dir_is_volley_ai "$dir"; then
     walk_outside=$((walk_outside + 1))
@@ -179,7 +188,12 @@ walk_commands() {
       "'" | '"') quote="$char"; seg+="$char" ;;
       \\) seg+="$char${command:position+1:1}"; position=$((position + 1)) ;;
       ';' | '&' | '|' | $'\n') walk_consume ;;
-      '(') walk_consume; saved_dirs+=("$walk_dir") ;;
+      '(')
+        # name() defines a function whose body runs later, somewhere the walk does not look.
+        if [[ "$seg" =~ ^[[:space:]]*[A-Za-z_][A-Za-z0-9_]*[[:space:]]*$ && "${command:position+1:1}" == ')' ]]; then walk_untracked=1; fi
+        walk_consume
+        saved_dirs+=("$walk_dir")
+        ;;
       ')')
         walk_consume
 

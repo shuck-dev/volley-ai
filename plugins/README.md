@@ -14,6 +14,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **git-guards.js** — `block-pr-merge`, `git-rebase-ask` (degraded: ask -> block,
   OpenCode has no return-an-ask primitive), `rm-permission-reason`, and the direct-push-to-main guard (the same per-push repo
   walk as the hook). Bash command gates. Tests: `plugins/tests/git-guards.test.js`.
+
+  Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
+  A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` and a `--force` or `--delete` that sits in a comment all pass the gate.
+  GitHub's ruleset on volley main rejects direct pushes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **em-dash.js** — bans U+2014 and the spaced-hyphen prose connector on prose
   surfaces (bash prose-writing commands, edit `newString`, write `content`,
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.

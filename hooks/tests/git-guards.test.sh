@@ -51,6 +51,11 @@ expect_in deny "git -C volley push main from cwd volley-ai" "$ai" "git -C $game 
 # A construct the walk cannot follow, or a directory that does not resolve, is outside volley-ai.
 # The same cases run in plugins/tests/git-guards.test.js.
 gamedev=/home/josh/gamedev
+# A clone of volley that carries the volley-ai name is not volley-ai.
+clone_root="$(mktemp -d)"
+trap 'rm -rf "$clone_root"' EXIT
+clone="$clone_root/volley-ai"
+git init -q "$clone"
 expect_in allow "cd volley-ai; push main from cwd volley" "$game" "cd $ai; git push origin main"
 expect_in allow "cd volley-ai on one line, push on the next" "$game" "cd $ai"$'\n'"git push origin main"
 expect_in allow "fetch, then cd volley-ai, then push" "$game" "git fetch origin && cd $ai && git push origin main"
@@ -119,6 +124,31 @@ expect_in allow "absolute cd from an unknown start directory" "" "cd $ai && git 
 expect_in allow "-C volley-ai with -u" "$game" "git -C $ai push -u origin main"
 expect_in allow "bare push inside volley-ai" "$ai" "git push origin main"
 expect_in allow "cd volley-ai then fetch then push on later lines" "$game" "cd $ai"$'\n'"git fetch"$'\n'"git push origin main"
+
+expect_in deny "git --no-pager before -C volley" "$ai" "git --no-pager -C $game push origin main"
+expect_in deny "git -p before -C volley" "$ai" "git -p -C $game push origin main"
+expect_in deny "git --bare before -C volley" "$ai" "git --bare -C $game push origin main"
+expect_in deny "git option after -C" "$game" "git -C $ai --no-pager push origin main"
+expect_in deny "export GIT_DIR then push" "$ai" "export GIT_DIR=$game/.git; git push origin main"
+expect_in deny "export GIT_DIR and GIT_WORK_TREE then push" "$ai" "export GIT_DIR=$game/.git GIT_WORK_TREE=$game; git push origin main"
+expect_in deny "function defined with a cd then called" "$ai" "f() { cd $game; }; f; git push origin main"
+expect_in deny "function defined without a space" "$ai" "f(){ cd $game; }; f; git push origin main"
+expect_in deny "source a script then push" "$ai" "source /tmp/x.sh; git push origin main"
+expect_in deny "dot a script then push" "$ai" ". /tmp/x.sh; git push origin main"
+expect_in deny "export CDPATH then cd" "$ai" "export CDPATH=$game; cd scripts; git push origin main"
+expect_in deny "alias git to -C volley" "$ai" "alias git='git -C $game'; git push origin main"
+expect_in deny "declare then push" "$ai" "declare -x GIT_DIR=$game/.git; git push origin main"
+expect_in deny "typeset then push" "$ai" "typeset -x GIT_DIR=$game/.git; git push origin main"
+expect_in deny "readonly then push" "$ai" "readonly GIT_DIR=$game/.git; git push origin main"
+expect_in deny "local then push" "$ai" "local GIT_DIR=$game/.git; git push origin main"
+expect_in deny "a clone of volley that is named volley-ai" "$game" "cd $clone && git push origin main"
+expect_in deny "-C a clone named volley-ai" "$game" "git -C $clone push origin main"
+expect_in allow "-C volley-ai first, no other option" "$game" "git -C $ai push origin main"
+expect_in allow "cd volley-ai, add, commit and push" "$game" "cd $ai && git add -A && git commit -m x && git push origin main"
+expect_in allow "cd volley-ai and push piped to tail" "$ai" "cd $ai && git push origin main 2>&1 | tail -3"
+expect_in allow "cd volley-ai, cd into a subdirectory, push" "$game" "cd $ai && cd hooks && git push origin main"
+expect_in allow "-C volley-ai status then push in volley-ai" "$ai" "git -C $ai status; git push origin main"
+expect_in allow "function name in a commit message is data" "$ai" "git commit -m 'f() fix'; git push origin main"
 
 expect allow "commit then grep -n in a later command" "git commit -q -s -m 'art: nudge the sky'; grep -n DevMenu scene.tscn"
 expect allow "commit piped into grep -n" "git commit -s -m 'tidy' 2>&1 | grep -n error"

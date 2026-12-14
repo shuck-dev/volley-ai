@@ -1,11 +1,21 @@
 import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { spawnSync } from "node:child_process"
+import { mkdtempSync, rmSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { after, describe, it } from "node:test"
 
 import plugin, { pushToGameMain } from "../git-guards.js"
 
 const ai = "/home/josh/gamedev/volley-ai"
 const game = "/home/josh/gamedev/volley"
 const gamedev = "/home/josh/gamedev"
+
+// A clone of volley that carries the volley-ai name is not volley-ai.
+const cloneRoot = mkdtempSync(join(tmpdir(), "git-guards-"))
+const clone = join(cloneRoot, "volley-ai")
+spawnSync("git", ["init", "-q", clone])
+after(() => rmSync(cloneRoot, { recursive: true, force: true }))
 
 // The same cases as the push cases in hooks/tests/git-guards.test.sh: change them together.
 const cases = [
@@ -82,6 +92,30 @@ const cases = [
   ["allow", "-C volley-ai with -u", game, `git -C ${ai} push -u origin main`],
   ["allow", "bare push inside volley-ai", ai, `git push origin main`],
   ["allow", "cd volley-ai then fetch then push on later lines", game, `cd ${ai}\ngit fetch\ngit push origin main`],
+  ["deny", "git --no-pager before -C volley", ai, `git --no-pager -C ${game} push origin main`],
+  ["deny", "git -p before -C volley", ai, `git -p -C ${game} push origin main`],
+  ["deny", "git --bare before -C volley", ai, `git --bare -C ${game} push origin main`],
+  ["deny", "git option after -C", game, `git -C ${ai} --no-pager push origin main`],
+  ["deny", "export GIT_DIR then push", ai, `export GIT_DIR=${game}/.git; git push origin main`],
+  ["deny", "export GIT_DIR and GIT_WORK_TREE then push", ai, `export GIT_DIR=${game}/.git GIT_WORK_TREE=${game}; git push origin main`],
+  ["deny", "function defined with a cd then called", ai, `f() { cd ${game}; }; f; git push origin main`],
+  ["deny", "function defined without a space", ai, `f(){ cd ${game}; }; f; git push origin main`],
+  ["deny", "source a script then push", ai, `source /tmp/x.sh; git push origin main`],
+  ["deny", "dot a script then push", ai, `. /tmp/x.sh; git push origin main`],
+  ["deny", "export CDPATH then cd", ai, `export CDPATH=${game}; cd scripts; git push origin main`],
+  ["deny", "alias git to -C volley", ai, `alias git='git -C ${game}'; git push origin main`],
+  ["deny", "declare then push", ai, `declare -x GIT_DIR=${game}/.git; git push origin main`],
+  ["deny", "typeset then push", ai, `typeset -x GIT_DIR=${game}/.git; git push origin main`],
+  ["deny", "readonly then push", ai, `readonly GIT_DIR=${game}/.git; git push origin main`],
+  ["deny", "local then push", ai, `local GIT_DIR=${game}/.git; git push origin main`],
+  ["deny", "a clone of volley that is named volley-ai", game, `cd ${clone} && git push origin main`],
+  ["deny", "-C a clone named volley-ai", game, `git -C ${clone} push origin main`],
+  ["allow", "-C volley-ai first, no other option", game, `git -C ${ai} push origin main`],
+  ["allow", "cd volley-ai, add, commit and push", game, `cd ${ai} && git add -A && git commit -m x && git push origin main`],
+  ["allow", "cd volley-ai and push piped to tail", ai, `cd ${ai} && git push origin main 2>&1 | tail -3`],
+  ["allow", "cd volley-ai, cd into a subdirectory, push", game, `cd ${ai} && cd hooks && git push origin main`],
+  ["allow", "-C volley-ai status then push in volley-ai", ai, `git -C ${ai} status; git push origin main`],
+  ["allow", "function name in a commit message is data", ai, `git commit -m 'f() fix'; git push origin main`],
 ]
 
 describe("git-guards push to main", () => {

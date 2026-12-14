@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process"
 import { statSync } from "node:fs"
 import { homedir } from "node:os"
-import { basename, isAbsolute, join } from "node:path"
+import { isAbsolute, join } from "node:path"
 
 import { Plugin } from "@opencode/plugin"
 
@@ -14,7 +14,7 @@ const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push\s+(?:-u\s+)?\S*\s+(?:main|master)
 
 // A command starting with one of these is run by something the walk cannot follow.
 const UNTRACKED_FIRST_WORDS = new Set(
-  "{ } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function".split(" ")
+  "{ } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function export source . alias declare typeset readonly local".split(" ")
 )
 
 // A git that takes its repository from somewhere other than its directory or its one -C.
@@ -83,14 +83,24 @@ function resolveDir(base, target) {
   return base ? join(base, expanded) : ""
 }
 
-// git runs in a directory: only a toplevel that resolves to volley-ai counts.
-// An unknown directory is outside.
+// git runs in a directory: only a toplevel that is exactly volley-ai counts.
+// An unknown directory is outside, and so is a clone that merely carries the name.
 function dirIsVolleyAi(dir) {
   if (!dir) return false
   const result = spawnSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" })
-  const top = result.status === 0 ? result.stdout.trim() : ""
 
-  return top !== "" && (top === VOLLEY_AI_TOPLEVEL || basename(top) === "volley-ai")
+  return result.status === 0 && result.stdout.trim() === VOLLEY_AI_TOPLEVEL
+}
+
+// Between git and push only a single leading -C <dir> is followed.
+// Any other option may point git elsewhere.
+function gitOptionsAreFollowable(text) {
+  const match = text.match(/.*git\s+((?:\S+\s+)*)push(?:\s|$)/)
+
+  if (!match) return false
+  const between = match[1].trim()
+
+  return between === "" || /^-C\s+\S+$/.test(between)
 }
 
 // True when a command's text holds something the walk cannot resolve: an expansion or a heredoc.
@@ -165,7 +175,7 @@ export function walkCommands(command, pattern, workingDirectory) {
     }
     const hasSecondDirectoryOption = (text.match(/\s-C\s/g) ?? []).length > 1
 
-    if (untracked || REDIRECTED_GIT.test(text) || hasSecondDirectoryOption || !dirIsVolleyAi(gitDir)) outside += 1
+    if (untracked || REDIRECTED_GIT.test(text) || !gitOptionsAreFollowable(text) || hasSecondDirectoryOption || !dirIsVolleyAi(gitDir)) outside += 1
   }
 
   for (let position = 0; position < command.length; position += 1) {
@@ -188,6 +198,8 @@ export function walkCommands(command, pattern, workingDirectory) {
     } else if (";&|\n".includes(char)) {
       consume()
     } else if (char === "(") {
+      // name() defines a function whose body runs later, somewhere the walk does not look.
+      if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*$/.test(seg) && command[position + 1] === ")") untracked = true
       consume()
       savedDirs.push(dir)
     } else if (char === ")") {
