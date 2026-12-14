@@ -1,6 +1,6 @@
 ---
 name: feedback_minion_reports_saved_to_scratchpads
-description: "A minion's report with no issue to attach to is saved, not committed, into volley-ai/scratchpads/<type>/<YYYY-MM-DD>-<slug>.md (audits/, plans/, research/, sleep/), so a later session reads it without the handoff carrying it. A plan a Linear issue will carry goes in a Linear document on that issue instead. A minion with Write saves its own file and names the path; I save the report for one without. A handoff points at the file."
+description: "A minion's report with no issue to attach to is saved, not committed, into volley-ai/scratchpads/<type>/<YYYY-MM-DD>-<slug>.md (audits/, plans/, research/, sleep/), so a later session reads it without the handoff carrying it. A plan a Linear issue will carry goes in a Linear document on that issue instead. A minion with Write saves its own file and names the path; I save the report for one without. A playtest (a Carnival or one on Josh's go) writes its findings to its audits file one scope area at a time, the moment each is done, so Josh and I read progress mid-run. A handoff points at the file. FIRES when I brief a playtest or any long-running minion that writes its own report."
 metadata:
   node_type: memory
   type: feedback
@@ -14,6 +14,8 @@ The scratchpads keep only reports with no issue to attach to. A plan a Linear is
 The folder names the report's type. `audits/` holds surveys of how the code stands, `plans/` holds sequenced plans that no issue carries, and `research/` holds the researcher's cited findings. `sleep/` holds only the sleeper's consolidation plans, named `<YYYY-MM-DD>.md`. Its newest file dates the last sleep, which the `sleep` skill's once-a-week limit measures from. A new kind of reusable report gets a folder named for its type.
 
 A minion with a Write tool writes its own file and names the path in its report. For a minion without one (the researcher, the refactor planner, the other read-only agents), I save the report myself on return. A handoff names these files by path, and their content stays in the scratchpad.
+
+**A playtest writes its report as it goes.** A playtest, a Carnival or any playtest on Josh's go, writes its findings to `scratchpads/audits/<YYYY-MM-DD>-<slug>.md` one scope area at a time. Each area lands in the file the moment it is done. Josh and I then read progress mid-run, before the final report arrives. I put this in every playtest minion's brief. Any other long-running minion that writes its own file does the same, one finished section at a time. Josh, 2026-12-14, on a local Carnival playtest minion that held all its findings until its final report: "it should write as it goes".
 
 The challenge keeps reviewer and verifier reports. My synthesis carries reviewer findings onto the PR, and a verifier's verdict holds for one HEAD.
 

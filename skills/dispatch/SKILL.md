@@ -31,7 +31,9 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   handoff carrying it. The scratchpads keep only reports with no issue to
   attach to. Brief a minion with a Write tool to write its own file and name
   the path in its report. I save the report for a minion without one
-  ([[feedback_minion_reports_saved_to_scratchpads]]).
+  ([[feedback_minion_reports_saved_to_scratchpads]]). A playtest minion, and
+  any other long-running minion with its own file, writes each scope area to
+  that file the moment it is done, so Josh and I read progress mid-run.
 - **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
   `background: true`: a single reviewer or verifier still runs in the background
   ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
