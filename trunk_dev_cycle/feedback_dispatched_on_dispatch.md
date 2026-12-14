@@ -1,6 +1,6 @@
 ---
 name: feedback_dispatched_on_dispatch
-description: "Lane triggers: I move an issue to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merging a PR linked `closes` moves the issue to Completed through the team automation, a `contributes` PR's merge does not (the pr skill's Linking section); other status edits need Josh's confirm"
+description: "Lane triggers: I move an issue to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merging a PR linked `closes` moves the issue to Completed through the team automation, a `contributes` PR's merge does not (the pr skill's Linking section); once a Carnival's release is deployed and verified in prod, I move every Completed issue to Closed; other status edits need Josh's confirm"
 metadata: 
   node_type: memory
   parent: feedback_before
@@ -15,9 +15,10 @@ The Shuck PR automations drive the two middle moves, but only on a PR Linear has
 - **Dispatched** = work has started. I move the issue there myself on the go to start it, with the current cycle, in the same beat ([[feedback_starting_an_issue_moves_it_in]]); the draft PR automation (draft PR open -> Dispatched) then finds it already there.
 - **Challenged** = the PR is marked ready-for-review (automation: PR open/ready -> Challenged). Not a merge state.
 - **Completed** = merged. The team automation moves merge to Completed, but only on a PR linked `closes`; link the finishing PR that way (the `pr` skill). An issue whose PRs all merged as `contributes` completes when its finishing PR is relinked as `closes` (the `pr` skill has the steps). Never write `Closes #N` (fires GitHub's close, overshoots the lane). Verification lives in the Ride, not here.
-- **Closed** = released to production via the cycle release carnival, which is itself the regression test (set by the pipeline, not by hand). See `docs/lane-semantics.md` (Forward only).
+- **Closed** = released to production via the cycle release carnival, which is itself the regression test. Once the Carnival's release is deployed to production and verified there, I move every Completed issue to Closed ([[feedback_carnival_scope_since_last_release]]). A PR merge never reaches Closed. See `docs/lane-semantics.md` (Forward only).
 
 **Why:** Two corrections. 2026-04-24: I dispatched Hornfels on SH-240 and left it at Ready; Josh: "should be in progress." 2026-05-28 on SH-434 Anteater 2: with both PRs open I said I'd "move the issues toward Challenged when the PRs merge"; Josh: "challenged means pr is up, is this not a memory?" I had Challenged as a post-merge state when it means PR-open. The lane order was documented but the per-state triggers were not stated sharply, so I mismapped merge.
 
 **How to apply:**
 - I move an issue to Dispatched and into the current cycle on the go to start it. The organiser links the PR after it opens; the Shuck PR automations handle ready->Challenged. Merging a PR linked `closes` moves the issue to Completed through the team automation. A `contributes` PR's merge does not. The `pr` skill's Linking section has the link kinds.
+- Once a Carnival's release is deployed and verified in prod, I move every Completed issue to Closed. Josh makes every other status move.

@@ -27,6 +27,10 @@ How Shuck ships a release. Agents read this only when Josh asks for a release.
 
 `.github/workflows/release.yml` fires on publish. It exports the Linux preset and pushes to `Speedyoshi/volley:linux` with `--userversion <tag>`. Preview continues to mirror `main` on `html5-preview` independently.
 
+## Closing the released work
+
+Once the Carnival's release is deployed to production and verified there, move every Completed issue to Closed. Those issues fill the [Since Last Release](https://linear.app/shuck-games/view/since-last-release-b75a77c527c2) view. The trigger is the release verified in production, not the release cut. Josh, 2026-12-14: "once carnival deployed and verified in prod, all completed move to closed".
+
 ## Release candidates
 
 For risky or pipeline-touching releases, cut a `-rc.N` prerelease first (`gh release create v0.2.0-rc.1 --draft --prerelease`). GitHub hides prereleases from "latest"; itch treats the userversion as a normal archived build. If the rc ships clean, delete the rc release and its tag once the real release is published so the Releases page stays tidy:
