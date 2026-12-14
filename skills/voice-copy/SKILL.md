@@ -43,7 +43,9 @@ The shop ball descriptions of 2026-12-06 carried five tics. On the revision pass
 
 ## Upgrade cards state their buff
 
-An upgrade that changes a stat states its per-level buff on its card, as "+N% <stat>": "+10% autoplay speed", "+25% dog speed", "+15% movement speed". I write the description with `UpgradeDefinition`'s `{per_level}` template and set `stat_base_value`, so the figure comes from the levels. The template reads the step between the first two levels. I tune the levels so N is a round number ending in 0 or 5, in even steps, so the per-level figure is true at every level. A count upgrade states its count in words ("Adds a slot to the Ball Kit"). An unlock carries no stat figure. Josh, 2026-12-13: "ideally an upgrade text should include the stat buff" and "ideally the stat would be a X0 or X5 number". PRs #1547 and #1551 are the shape.
+An upgrade that changes a stat states its per-level buff on its card, as "+N% <stat>": "+10% autoplay speed", "+25% dog speed", "+15% movement speed". I write the description with `UpgradeDefinition`'s `{per_level}` template and set `stat_base_value`, so the figure comes from the levels. The template reads the step between the first two levels. I tune the levels so N is a round number ending in 0 or 5, in even steps, so the per-level figure is true at every level. An unlock carries no stat figure. Josh, 2026-12-13: "ideally an upgrade text should include the stat buff" and "ideally the stat would be a X0 or X5 number". PRs #1547 and #1551 are the shape.
+
+A count upgrade states its per-level buff as "+N <thing>": "+1 ball per trip", "+1 Ball Kit slot". `{per_level}` gives only percentages. I therefore write the figure as a literal. The literal holds only while each level steps by N. When I tune a count card's levels, I check its text. Josh, 2026-12-14, on the dog capacity card in PR #1583: "should be on upgrade card +1 then they can just count upgrades", then "y" to applying it to every count card. Corrects: count cards written in words ("Carries one more ball each trip", "Adds a tube of balls to the feeder").
 
 ## Naming
 
