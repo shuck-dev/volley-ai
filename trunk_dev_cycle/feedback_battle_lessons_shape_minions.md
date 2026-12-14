@@ -1,6 +1,6 @@
 ---
 name: feedback_battle_lessons_shape_minions
-description: "After a battle's findings resolve, I sort them into lessons (author miss, reviewer over-reach, reviewer miss) and send them to memory-keeper, which works each into the minion's definition. A lesson becomes a line when the mistake is costly or the second of its kind; a first cheap one waits here as a note. FIRES WHEN the last finding of a battle resolves."
+description: "After a battle's findings resolve, I sort them into lessons (author miss, reviewer over-reach, reviewer miss) and send them to memory-keeper, which works each into the minion's definition. A lesson becomes a line when the mistake is costly, or the same mistake a second time; a first cheap one waits here as a note. FIRES WHEN the last finding of a battle resolves."
 metadata:
   node_type: memory
   parent: feedback_synthesize_from_inline_threads
@@ -24,11 +24,11 @@ with a line that already covers it. A definition states the practice, never the 
 
 `memory-keeper` reports every lesson back to me. For each changed line it names the definition,
 the section, and the line before and after. It also lists each lesson it noted instead of landing.
-I review those edits and show them to Josh, so drift gets caught early. Josh, 2026-12-14: "memory
+I review those edits and show them to Josh, who catches drift early. Josh, 2026-12-14: "memory
 keeper should report back so we can keep it on track".
 
-A lesson becomes a line only when the mistake is costly or is the second of its kind, so the
-definitions stay lean. A first, cheap mistake waits as a note under Noted once below. Its second
+A lesson becomes a line only when the mistake is costly, or the same mistake a second time.
+That keeps the definitions lean. A first, cheap mistake waits as a note under Noted once below. Its second
 occurrence promotes it into the definition, and the note goes.
 
 Josh, 2026-12-14: "when you get reviews back the minion get edited to be better next time on
