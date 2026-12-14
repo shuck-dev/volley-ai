@@ -57,6 +57,16 @@ const CASES = [
   ["deny", "spaced hyphen redirected into markdown", bash(`printf 'a${DASH}b' > notes.md`)],
   ["deny", "spaced hyphen written to markdown", write("notes.md", `the wall${DASH}it floats`)],
   ["deny", "em dash in a commit message", bash(`git commit -m 'wall ${EM} floats'`)],
+  ["allow", "subtraction inside an html script", write("page.html", `<p>Hello</p>\n<script>\nconst w = width${DASH}margin.right\n</script>\n<p>Bye</p>`)],
+  ["allow", "subtraction inside an uppercase html script with attributes", write("page.htm", `<SCRIPT type="module">\nconst w = a${DASH}b\n</SCRIPT>`)],
+  ["allow", "subtraction inside an html style block", write("page.html", `<style>\n.a { width: calc(100%${DASH}8px); }\n</style>`)],
+  ["allow", "subtraction in two html script blocks around prose", write("page.html", `<script>x = a${DASH}b</script>\n<p>Middle</p>\n<script>y = c${DASH}d</script>`)],
+  ["deny", "spaced hyphen in html visible text", write("page.html", `<p>the wall${DASH}it floats</p>`)],
+  ["deny", "spaced hyphen in html text between script blocks", write("page.html", `<script>x = a${DASH}b</script>\n<p>the wall${DASH}it floats</p>`)],
+  ["deny", "em dash inside an html script", write("page.html", `<script>\nconst s = "a ${EM} b"\n</script>`)],
+  ["deny", "em dash in html visible text", write("page.html", `<p>the wall ${EM} it floats</p>`)],
+  ["allow", "calc subtraction in a css file", write("style.css", `.a { width: calc(100%${DASH}8px); }`)],
+  ["deny", "em dash in a css file", write("style.css", `/* a ${EM} b */`)],
 ]
 
 describe("em-dash guard", () => {

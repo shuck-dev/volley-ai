@@ -26,7 +26,7 @@ EM=$'\xe2\x80\x94' # U+2014
 
 is_code_file() {
   case "$1" in
-    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini) return 0 ;;
+    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini|*.css) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -59,6 +59,40 @@ strip_quoted_bullets() {
 # The em-dash check still sees the original text.
 strip_markdown_code() {
   awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, "code"); print }'
+}
+
+# A <script> or <style> block in an HTML page is code, so the hyphen check skips it.
+# The text around the blocks is prose and stays.
+# The em-dash check still sees the original text.
+strip_html_code() {
+  awk '
+    { text = text (NR > 1 ? "\n" : "") $0 }
+    END {
+      lower = tolower(text)
+      while (match(lower, /<(script|style)[^>]*>/)) {
+        open = RSTART
+        name = (substr(lower, open + 1, 6) == "script") ? "script" : "style"
+        rest = open + RLENGTH
+        close_at = index(substr(lower, rest), "</" name)
+        if (close_at == 0) { end = length(lower) }
+        else {
+          end = rest + close_at - 1
+          while (end < length(lower) && substr(lower, end, 1) != ">") end++
+        }
+        text = substr(text, 1, open - 1) substr(text, end + 1)
+        lower = substr(lower, 1, open - 1) substr(lower, end + 1)
+      }
+      print text
+    }
+  '
+}
+
+# Prose in an HTML page is checked, so the page leaves its code blocks behind first.
+prose_text() {
+  case "$1" in
+    *.html|*.htm) strip_html_code | strip_markdown_code ;;
+    *) strip_markdown_code ;;
+  esac
 }
 
 # A lone "-" is shell syntax after a flag (python3 -I - <<EOF, git apply -p1 -).
@@ -125,13 +159,13 @@ case "$tool_name" in
     file_path="$(jq -r '.tool_input.file_path // empty' <<<"$input")"
     scan="$(jq -r '.tool_input.new_string // empty' <<<"$input")"
     check_scan "$scan" 1
-    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | strip_markdown_code)"
+    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | prose_text "$file_path")"
     ;;
   Write)
     file_path="$(jq -r '.tool_input.file_path // empty' <<<"$input")"
     scan="$(jq -r '.tool_input.content // empty' <<<"$input")"
     check_scan "$scan" 1
-    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | strip_markdown_code)"
+    is_code_file "$file_path" || check_scan "$(printf '%s' "$scan" | prose_text "$file_path")"
     ;;
   mcp__linear__save_*)
     scan="$(jq -r '[.tool_input.body, .tool_input.description, .tool_input.title, .tool_input.content] | map(select(. != null)) | join("\n")' <<<"$input")"

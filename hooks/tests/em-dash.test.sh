@@ -100,5 +100,17 @@ expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b
 expect deny "spaced hyphen written to markdown" "$(write_call notes.md "the wall - it floats")"
 expect deny "em dash in a commit message" "$(bash_call "git commit -m 'wall ${em} floats'")"
 
+page_script=$'<p>Hello</p>\n<script>\nconst w = width - margin.right\n</script>\n<p>Bye</p>'
+expect allow "subtraction inside an html script" "$(write_call page.html "$page_script")"
+expect allow "subtraction inside an uppercase html script with attributes" "$(write_call page.htm $'<SCRIPT type="module">\nconst w = a - b\n</SCRIPT>')"
+expect allow "subtraction inside an html style block" "$(write_call page.html $'<style>\n.a { width: calc(100% - 8px); }\n</style>')"
+expect allow "subtraction in two html script blocks around prose" "$(write_call page.html $'<script>x = a - b</script>\n<p>Middle</p>\n<script>y = c - d</script>')"
+expect deny "spaced hyphen in html visible text" "$(write_call page.html $'<p>the wall - it floats</p>')"
+expect deny "spaced hyphen in html text between script blocks" "$(write_call page.html $'<script>x = a - b</script>\n<p>the wall - it floats</p>')"
+expect deny "em dash inside an html script" "$(write_call page.html $'<script>\nconst s = "a '"${em}"' b"\n</script>')"
+expect deny "em dash in html visible text" "$(write_call page.html "<p>the wall ${em} it floats</p>")"
+expect allow "calc subtraction in a css file" "$(write_call style.css '.a { width: calc(100% - 8px); }')"
+expect deny "em dash in a css file" "$(write_call style.css "/* a ${em} b */")"
+
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

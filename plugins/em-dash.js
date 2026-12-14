@@ -17,7 +17,7 @@ const PROSE_COMMAND =
 // Code redirects and heredocs only carry the em-dash check.
 const CODE_REDIRECT = />>?\s*[^\s]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<</
 
-const CODE_FILE = /\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|uid|py|js|ts|awk|toml|ini)$/i
+const CODE_FILE = /\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|uid|py|js|ts|awk|toml|ini|css)$/i
 
 const EM_REASON =
   "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per feedback_no_em_dashes. Replace with a comma, semicolon, period, or parentheses, then retry."
@@ -31,6 +31,16 @@ function isCodeFile(path) {
 // Inline code spans and fenced blocks are code, not prose, so the hyphen check skips them.
 function stripMarkdownCode(text) {
   return String(text).replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "code")
+}
+
+// A <script> or <style> block in an HTML page is code, so the hyphen check skips it.
+// The text around the blocks is prose and stays.
+function stripHtmlCode(text) {
+  return String(text).replace(/<(script|style)\b[^>]*>[\s\S]*?(<\/\1\s*>|$)/gi, "")
+}
+
+function proseText(path, text) {
+  return /\.html?$/i.test(path) ? stripMarkdownCode(stripHtmlCode(text)) : stripMarkdownCode(text)
 }
 
 // A bullet inside a blockquote is a list marker, not prose.
@@ -106,7 +116,7 @@ export function checkEvent(event) {
     const em = checkScan(raw, true)
     if (em) return em
     if (isCodeFile(path)) return null
-    return checkScan(stripMarkdownCode(raw), false)
+    return checkScan(proseText(path, raw), false)
   }
 
   if (/linear/i.test(event.tool) || /pr|issue|comment/i.test(event.tool)) {
