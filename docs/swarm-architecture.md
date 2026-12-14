@@ -4,9 +4,9 @@ How Volley's parallel agent system is shaped, why it is shaped that way, and whe
 
 ## The lifecycle
 
-Not all work earns the lifecycle. A single ticket whose acceptance criteria are their own verification files and skips straight to Build. What runs the full arc is a mission: work with several units, or a verification beat (a Ride or a CI gate) at the end.
+Not all work earns the lifecycle. A single issue whose acceptance criteria are their own verification files and skips straight to Build. What runs the full arc is a mission: work with several units, or a verification beat (a Ride or a CI gate) at the end.
 
-A mission runs five stages, from a ticket landing on the desk to the work merging. Each stage states what happens and names the doc that owns the detail. Stages 1 to 3 are the planning arc; 4 to 5 are execution.
+A mission runs five stages, from an issue landing on the desk to the work merging. Each stage states what happens and names the doc that owns the detail. Stages 1 to 3 are the planning arc; 4 to 5 are execution.
 
 1. **Scope.** Read the issue's full AC, open every linked design doc, grep any term in the AC that is not already concrete, check memory. Surface each ambiguity as one precise question and wait for the answer; only zero ambiguities proceeds. A proposal is never the first response to an issue being named. Give the mission a short label if one helps the dispatch briefs; that is a convenience, not a step.
 
@@ -14,7 +14,7 @@ A mission runs five stages, from a ticket landing on the desk to the work mergin
 
 3. **Plan.** Per work unit: name the crew, recon the surfaces, name the scope cap, decide the split shape, confirm. Recon dispatches a read-only minion to map each unit's fix surface and the file overlap across units, so concurrent worktrees get non-overlapping write slices, or file-sharing units collapse into one serialized stream. Detail in [`dandori.md`](../skills/dandori/SKILL.md).
 
-4. **Build.** The seven-step minion flow runs per work unit: claim the ticket, place it in the cycle, log progress, sync before opening, open the challenge, hand off, block or spin. Worktree isolation, tier discipline, and the paired-dispatch shapes live in [`dispatch.md`](../skills/dispatch/SKILL.md). Review, merge, and teardown are steps inside Build, not separate stages:
+4. **Build.** The seven-step minion flow runs per work unit: claim the issue, place it in the cycle, log progress, sync before opening, open the challenge, hand off, block or spin. Worktree isolation, tier discipline, and the paired-dispatch shapes live in [`dispatch.md`](../skills/dispatch/SKILL.md). Review, merge, and teardown are steps inside Build, not separate stages:
    - **Every PR gets at least one reviewer.** A main feature slice gets the full path-matched battle; an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer. Fan only the scope-matched reviewers, run one round, and re-check a blocked finding with the one reviewer who raised it, not a fresh fan-out. A big PR is one review surface, reviewed once at the right depth, never re-battled per commit. The verdict contract (for when a battle does run) is in [`reviewers.md`](../skills/reviewers/SKILL.md).
    - **Merge** rides the queue: it pulls the challenge into a merge group, re-runs lint and tests against `main` plus the change, then fast-forwards. Each challenge stands alone against current `main`. Josh merges; the dispatcher does not.
    - **Teardown** on done: worktrees come down, merged branches delete, per-task scratchpads scrub once keepers promote to memory or docs.
@@ -23,22 +23,22 @@ A mission runs five stages, from a ticket landing on the desk to the work mergin
 
 ## The Gru model
 
-A single Claude thread runs as Gru. Gru reads tickets, dandoris the fan-out, dispatches minions in parallel, merges diffs, and talks to Josh. Minions do the specialised work: write code, write tests, review diffs, draft docs, plan refactors. Gru writes almost no code.
+A single Claude thread runs as Gru. Gru reads issues, dandoris the fan-out, dispatches minions in parallel, merges diffs, and talks to Josh. Minions do the specialised work: write code, write tests, review diffs, draft docs, plan refactors. Gru writes almost no code.
 
-This shape is a deliberate bet against the blackboard pattern. Blackboard systems let every agent post to and read from one shared surface, which reports 13 to 57 percent gains over master-slave when agents have overlapping expertise and the controller cannot reliably pick who does what (see the 2025 blackboard-architecture papers). Volley's roles are specialised and legible: `test-author` writes tests, `docs-and-writing` reviews prose, `ci-and-workflows` knows GitHub Actions. Gru does know who fits each ticket, so a blackboard buys overhead without the routing win. The orchestrator model keeps the authority single and the state small.
+This shape is a deliberate bet against the blackboard pattern. Blackboard systems let every agent post to and read from one shared surface, which reports 13 to 57 percent gains over master-slave when agents have overlapping expertise and the controller cannot reliably pick who does what (see the 2025 blackboard-architecture papers). Volley's roles are specialised and legible: `test-author` writes tests, `docs-and-writing` reviews prose, `ci-and-workflows` knows GitHub Actions. Gru does know who fits each issue, so a blackboard buys overhead without the routing win. The orchestrator model keeps the authority single and the state small.
 
 Anthropic's own write-up of the Research system says the same thing in plainer terms: each minion needs an objective, an output format, tool scope, and clear task boundaries. Gru's job is to supply those four cleanly and let the minion run. Most coordination pain in multi-agent systems traces back to fuzziness in one of the four; the MAST taxonomy attributes roughly 79 percent of production failures across seven frameworks to specification ambiguity. Sharper briefs beat fatter boards.
 
 ## Two pools
 
-The impl pool produces artefacts: tickets, code, tests, plans, research, analysis. The reviewer pool applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable over time. Codenames rotate per work unit, picked to fit each case's personality, so a tense save-integrity bug feels different from a warm narrative copy pass even when the same roles are in play. The full role table and codename pool live in the README.
+The impl pool produces artefacts: issues, code, tests, plans, research, analysis. The reviewer pool applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable over time. Codenames rotate per work unit, picked to fit each case's personality, so a tense save-integrity bug feels different from a warm narrative copy pass even when the same roles are in play. The full role table and codename pool live in the README.
 
 ## Scratchpad layout
 
 Everything lives under `ai/swarm/`. Three kinds of file, one tracked surface, and one tracked board.
 
 - `agents/{name}.md`: per-minion working state, gitignored, private to the worktree that owns it. Appends only.
-- `tasks/{id}.md`: per-task work, one file per ticket, gitignored today. Carries claims, blocked-by, rich context for the minion working the ticket. Scrubs on ticket close.
+- `tasks/{id}.md`: per-task work, one file per issue, gitignored today. Carries claims, blocked-by, rich context for the minion working the issue. Scrubs on issue close.
 - `README.md`: the tracked reference for how the swarm works. Stable; changes rarely.
 - Live state: not a tracked file. Linear's `Dispatched` status names the active minions; `gh pr list --json files,headRefName,number --state open` names the open challenges and the files each one touches. Cross-referencing those two queries is the modern equivalent of an Active table, without the merge-conflict tax.
 
@@ -48,7 +48,7 @@ The split between tracked and gitignored mattered when there was a tracked live 
 
 ## Worktree discipline
 
-Code-writing minions dispatch with `isolation: "worktree"` so each gets a clean tree at `../volley-sh-N` and cannot collide with siblings. Non-worktree minions (research, design-doc-reader, devils-advocate, the read-only reviewers) stay on the main tree. Gru owns every merge back; minions never merge into main and never merge each other's worktrees. When a ticket closes Gru removes the worktree and deletes the branch.
+Code-writing minions dispatch with `isolation: "worktree"` so each gets a clean tree at `../volley-sh-N` and cannot collide with siblings. Non-worktree minions (research, design-doc-reader, devils-advocate, the read-only reviewers) stay on the main tree. Gru owns every merge back; minions never merge into main and never merge each other's worktrees. When an issue closes Gru removes the worktree and deletes the branch.
 
 ## Commit discipline
 
@@ -98,9 +98,9 @@ Freshness is a query, not a header line. `mcp__linear__list_issues(state: "Dispa
 
 The sweep rules:
 
-- A challenge merge moves its Linear ticket to Done. No table row to migrate.
+- A challenge merge moves its Linear issue to Done. No table row to migrate.
 - Cycle close clears `Dispatched` issues that did not finish. Carry-over rolls into the next cycle.
-- Blocks live as Linear comments on the ticket, escalated when needed; no Blocked table to clear.
+- Blocks live as Linear comments on the issue, escalated when needed; no Blocked table to clear.
 - The narrative history is the git log plus Linear comments; nothing gets truncated.
 
 Gru runs the cycle-cut the same turn it lists candidates for the new cycle.
@@ -115,7 +115,7 @@ Standing PR-triggered workflows may only do mechanical GitHub API work: strip an
 
 When two spikes work adjacent territory they can silently disagree on naming. The earlier fix (a Vocabulary claims column on the live board) tried to format a judgment call into a table cell, which does not work: there is no standard lexicon to check against, so collision detection is a reasoning task, not a lookup.
 
-The plan: a reconciliation minion reads all live per-task files plus the relevant tickets and reasons about whether two claims describe the same concept under different names. It runs at claim time (preventive) and pre-push (detective), reports candidate collisions to Gru, and Gru escalates to Josh. Task files carry claims as plain prose, not schema.
+The plan: a reconciliation minion reads all live per-task files plus the relevant issues and reasons about whether two claims describe the same concept under different names. It runs at claim time (preventive) and pre-push (detective), reports candidate collisions to Gru, and Gru escalates to Josh. Task files carry claims as plain prose, not schema.
 
 Tracked as [SH-191](https://linear.app/shuck-games/issue/SH-191/spike-reconciliation-agent-for-naming-drift). Dependent spikes: [SH-192](https://linear.app/shuck-games/issue/SH-192/spike-per-task-file-schema) (per-task file schema, which the reconciler reads) and [SH-193](https://linear.app/shuck-games/issue/SH-193/spike-activity-log-archival-policy) (activity log archival).
 

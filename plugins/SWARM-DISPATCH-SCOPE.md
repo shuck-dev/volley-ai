@@ -89,7 +89,7 @@ controls each child's `directory`.
 Per write-capable minion dispatched with `isolate: true`:
 1. `git -C /home/josh/gamedev/volley worktree add ../volley-<codename> -b
    <label>/<gh-number>-<slug>` , a real worktree + branch (branch name
-   follows the dispatch rule: ticket label, GitHub number, not SH-N).
+   follows the dispatch rule: issue label, GitHub number, not SH-N).
 2. Pin the child session `directory` to `../volley-<codename>` so its file tools
    resolve there.
 3. Track {codename, worktreePath, branch, childSessionID} in plugin state.

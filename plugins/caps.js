@@ -61,7 +61,7 @@ export default Plugin.define({
 
         if (typeof description === "string" && description.length > ISSUE_CAP) {
           throw new Error(
-            `Issue body is ${description.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket.`
+            `Issue body is ${description.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
           )
         }
 
@@ -134,7 +134,7 @@ export default Plugin.define({
         const warning =
           `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
           `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. ` +
-          `Never route the overflow into a comment or a second ticket.]\n`
+          `Never route the overflow into a comment or a second issue.]\n`
         const content = typeof result?.content === "string" ? result.content : ""
         event.result = { ...result, content: warning + content }
       } catch {}

@@ -32,7 +32,7 @@ if [ "$event_name" = "PostToolUse" ]; then
   saved_length=${#saved}
 
   if [ -n "$saved" ] && [ "$saved_length" -gt "$ISSUE_CAP" ]; then
-    jq -n --arg reason "The saved issue body is now ${saved_length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second ticket." '{
+    jq -n --arg reason "The saved issue body is now ${saved_length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second issue." '{
       decision: "block",
       reason: $reason,
       hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: $reason }
@@ -65,7 +65,7 @@ case "$tool_name" in
     description_length=${#description}
 
     if [ -n "$description" ] && [ "$description_length" -gt "$ISSUE_CAP" ]; then
-      deny "Issue body is ${description_length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second ticket."
+      deny "Issue body is ${description_length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue."
     fi
     allow
     ;;

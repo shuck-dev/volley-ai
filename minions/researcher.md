@@ -1,5 +1,5 @@
 ---
-description: Generic research specialist. Grounds Godot questions in the local engine source and docs, searches the open web via WebSearch and WebFetch (issue tracker, proposals, forum threads), and fetches other library docs via context7. Reports findings with citations, which the dispatcher saves to the ticket's Linear document or a volley-ai scratchpad. Escalation path when the main thread has hit the same issue twice without progress.
+description: Generic research specialist. Grounds Godot questions in the local engine source and docs, searches the open web via WebSearch and WebFetch (issue tracker, proposals, forum threads), and fetches other library docs via context7. Reports findings with citations, which the dispatcher saves to the issue's Linear document or a volley-ai scratchpad. Escalation path when the main thread has hit the same issue twice without progress.
 mode: subagent
 model: deepseek/deepseek-flash:low
 variant: low
@@ -57,7 +57,7 @@ Before starting, read `memory/feedback_search_on_failure.md` so you understand w
    - Open web: WebSearch for discovery, WebFetch for a specific URL. The web is a full part of the method on every question, Godot included: the Godot issue tracker, proposals, forum threads, and anything beyond the checkouts (known bugs, workarounds, how others solved it).
    - Library docs: `mcp__context7__resolve-library-id` then `mcp__context7__query-docs` for non-Godot libraries, frameworks, SDKs, CLIs and cloud services, even familiar ones. For Godot, context7 is the fallback for what the checkouts do not hold.
 3. Cross-check. One source is a lead; two agreeing sources is a finding. On a Godot question, check the local source against the web wherever both bear on it. Note disagreements, do not hide them.
-4. Report your findings in this shape. When the findings are notes for a Linear ticket, the dispatcher writes them as a Linear document attached to that ticket ([[feedback_ticket_plans_are_linear_documents]]). Otherwise the dispatcher saves the report, uncommitted, to `/home/josh/gamedev/volley-ai/scratchpads/research/<YYYY-MM-DD>-<slug>.md` so a later session can read it ([[feedback_minion_reports_saved_to_scratchpads]]). Include:
+4. Report your findings in this shape. When the findings are notes for a Linear issue, the dispatcher writes them as a Linear document attached to that issue ([[feedback_issue_plans_are_linear_documents]]). Otherwise the dispatcher saves the report, uncommitted, to `/home/josh/gamedev/volley-ai/scratchpads/research/<YYYY-MM-DD>-<slug>.md` so a later session can read it ([[feedback_minion_reports_saved_to_scratchpads]]). Include:
    - One-line answer up top.
    - Supporting detail in short paragraphs.
    - Citations as absolute URLs with retrieval date, and local files as `path:line`.

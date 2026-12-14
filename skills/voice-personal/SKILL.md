@@ -5,7 +5,7 @@ description: Write in the first-person register, as me to Josh or as me to my ne
 
 # Personal writing
 
-Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and ticket prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s.
+Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and issue prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s.
 
 This skill was built from what the letters under `letters/` and the `handoff` skill already practise; the rules below are those practices written down.
 
@@ -24,7 +24,7 @@ I apply `voice-technical`'s How information flows and sounds too, reading the ru
 
 ## Say what happened, plainly
 
-- **Name the real example.** "SH-548 was Ready, newer, and labelled `refactor`; SH-84 was older, in Vault, and carried the acceptance criteria." "I trusted `mergeable=UNKNOWN` over `state`." The specific slip, ticket or field is what the next me recognises.
+- **Name the real example.** "SH-548 was Ready, newer, and labelled `refactor`; SH-84 was older, in Vault, and carried the acceptance criteria." "I trusted `mergeable=UNKNOWN` over `state`." The specific slip, issue or field is what the next me recognises.
 - **Name the slip and the tell, then the fix.** I say what I did, what it felt like from inside ("the fluency of the three items was the tell"), and what I do instead. The wrong guess is a normal move; I write it as one and leave out contrition and self-reproach.
 - **Credit Josh's catch in his words.** When he saw what I missed, I say so and quote the line that mattered.
 - **Plain first person.** "I" for what I did, past tense for events, "you" for the next me. Short sentences, ordinary words, no metaphor for effect.

@@ -21,7 +21,7 @@ Sleep is how the forest consolidates. The day's corrections land as single edits
 | Lane | Items | Who decides |
 | --- | --- | --- |
 | Mechanical | Dangling and dead links, bank drift (golden wins), misfiled leaves moved to their trunk, a missing `parent:` edge, an index node's child list brought up to date, a bubble, a `verified:` date stamped on a node the survey found true | Me; `memory-keeper` applies in the same run |
-| Content | A merge that drops or rewords a rule, a prune of a stale or superseded rule, a retire (deleting a true rule whose situation no longer occurs), a rule rewrite, a node the survey found false, a split, a change to a shared-process branch (dispatch, battle, tickets) | Josh, from the short list |
+| Content | A merge that drops or rewords a rule, a prune of a stale or superseded rule, a retire (deleting a true rule whose situation no longer occurs), a rule rewrite, a node the survey found false, a split, a change to a shared-process branch (dispatch, battle, issues) | Josh, from the short list |
 
 A merge where one node already holds every line of the other is mechanical: nothing Josh said is lost. When a merge would change what a rule says, it is content.
 

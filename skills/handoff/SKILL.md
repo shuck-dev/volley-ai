@@ -14,7 +14,7 @@ Read each of these live before writing a line; the conversation's sense of it dr
 1. **Checkouts.** `git -C /home/josh/gamedev/volley status -sb`, the current branch, and `git worktree list` (any minion worktree still present is in-flight work).
 2. **Open PRs.** `gh pr list --state open --json number,title,headRefName,isDraft`, and for each: merged-into state, whether it is reviewed (main PR battled, off-stream PR given its one reviewer), and CI.
 3. **The plan.** The project's PR plan document in Linear (for upgrades, "Upgrade loop PR plan"): which slice is open, which is next.
-4. **Linear.** Tickets created or moved this session, and their cycle.
+4. **Linear.** Issues created or moved this session, and their cycle.
 5. **In flight.** Any minion still running, and what it was asked to do.
 6. **Waiting on Josh.** Questions asked and not answered, playtests owed, PRs ready for him to merge.
 7. **Uncommitted.** Anything in a working tree or stash that is not on a branch.
@@ -44,7 +44,7 @@ File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug namin
 
 Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
 
-A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]). A plan a ticket carries lives in a Linear document on that ticket, so the handoff names the ticket ([[feedback_ticket_plans_are_linear_documents]]).
+A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]). A plan an issue carries lives in a Linear document on that issue, so the handoff names the issue ([[feedback_issue_plans_are_linear_documents]]).
 
 ## Land it
 

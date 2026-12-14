@@ -125,7 +125,7 @@ the guard does not recognise, always allows.
   reach the model on an allowed save too. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
-  cycle, a past cycle, and the cycle the issue already sits in pass. A ticket in the Open Source Release
+  cycle, a past cycle, and the cycle the issue already sits in pass. An issue in the Open Source Release
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-spread preference of the rule stays judgment, not enforced. Tests, with
   `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`

@@ -22,7 +22,7 @@ Preload these pointers before editing:
 - Positive framing, lead with what a thing is and does: [[feedback_state_positive_shape]]
 - No em dashes, no exclamation marks outside `Volley!`: the `voice-technical` skill, "What a technical doc is not".
 
-Scope: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `BEST_PRACTICES.md`, `CODE_STYLE.md`, everything under `ai/*.md`, everything under `docs/**`, everything under `designs/**`. Out of scope: PR descriptions, commit messages, Linear tickets, code comments, GDScript docstrings.
+Scope: `README.md`, `CONTRIBUTING.md`, `SECURITY.md`, `BEST_PRACTICES.md`, `CODE_STYLE.md`, everything under `ai/*.md`, everything under `docs/**`, everything under `designs/**`. Out of scope: PR descriptions, commit messages, Linear issues, code comments, GDScript docstrings.
 
 Operating rules, as prose:
 

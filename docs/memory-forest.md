@@ -150,8 +150,8 @@ Discovery as a development process, one mid-root and its branch:
 
 ```
 discovery (you do not know up front; the doing teaches you, correct the structure to match)
-|- formal    the lifecycle stage: discovery issue -> spike (design+tech) -> feature tickets
-|- informal  constant learning-by-doing, too small to ticket; correct as you go
+|- formal    the lifecycle stage: discovery issue -> spike (design+tech) -> feature issues
+|- informal  constant learning-by-doing, too small to issue; correct as you go
              (reconciliation is this, applied to the memory surface)
 ```
 

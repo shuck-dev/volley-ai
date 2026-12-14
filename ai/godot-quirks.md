@@ -1,6 +1,6 @@
 # Godot edge cases
 
-Compatibility traps that have bitten this project or are documented in Godot 4. Check against these before declaring a ticket done. Agents consult this at QA time; it is not required reading at ticket start.
+Compatibility traps that have bitten this project or are documented in Godot 4. Check against these before declaring an issue done. Agents consult this at QA time; it is not required reading at issue start.
 
 ## Scene / node
 
@@ -45,4 +45,4 @@ Compatibility traps that have bitten this project or are documented in Godot 4. 
 - **GUT does not recurse subdirs.** If `tests/unit/` or `tests/integration/` have subfolders, set `"include_subdirs": true` in `.gutconfig.json` or GUT only runs top-level files. Symptom: test count drops after a reorg.
 - **GodotIQ `run(action="play")` timeouts**: expected with heavy loads; wait, `state_inspect`, then `run(stop)` before retry. Don't kill-and-respawn.
 
-If you hit an edge case not on this list, append it here before closing your ticket.
+If you hit an edge case not on this list, append it here before closing your issue.

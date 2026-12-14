@@ -86,44 +86,44 @@ expect() {
   fi
 }
 
-new_ticket() { jq -n --arg cycle "$1" '{team: "Shuck", title: "t", cycle: $cycle}'; }
+new_issue() { jq -n --arg cycle "$1" '{team: "Shuck", title: "t", cycle: $cycle}'; }
 
 stub_issue_counts 20:30 21:5 22:3
-reason="$(run "$(new_ticket 20)")"
+reason="$(run "$(new_issue 20)")"
 expect "full next cycle denied" "Cycle 20 is full: 30 issues against a capacity of 18.7" "$reason"
 expect "full next cycle names the roll-forward cycle" "Cycle 21 has room" "$reason"
 
 stub_issue_counts 20:30 21:19 22:3
-expect "roll-forward skips a full cycle" "Cycle 22 has room" "$(run "$(new_ticket 20)")"
+expect "roll-forward skips a full cycle" "Cycle 22 has room" "$(run "$(new_issue 20)")"
 
 stub_issue_counts 20:30 21:19 22:25
-expect "no later cycle with room names the Vault" "Vault" "$(run "$(new_ticket 20)")"
+expect "no later cycle with room names the Vault" "Vault" "$(run "$(new_issue 20)")"
 
 stub_issue_counts 20:18 21:5 22:3
-expect "cycle under capacity allowed" "" "$(run "$(new_ticket 20)")"
+expect "cycle under capacity allowed" "" "$(run "$(new_issue 20)")"
 
 stub_issue_counts 20:19 21:5 22:3
-expect "cycle over the fractional capacity denied" "Cycle 20 is full: 19 issues" "$(run "$(new_ticket 20)")"
+expect "cycle over the fractional capacity denied" "Cycle 20 is full: 19 issues" "$(run "$(new_issue 20)")"
 
 stub_issue_counts 20:5 21:5 22:3
-expect "duplicate and canceled issues do not count" "" "$(run "$(new_ticket 20)")"
+expect "duplicate and canceled issues do not count" "" "$(run "$(new_issue 20)")"
 
 stub_issue_counts 19:40 20:5
-expect "current cycle allowed when over capacity" "" "$(run "$(new_ticket 19)")"
+expect "current cycle allowed when over capacity" "" "$(run "$(new_issue 19)")"
 
 # A later target while an earlier upcoming cycle has room.
 stub_issue_counts 20:18 21:5 22:3
-reason="$(run "$(new_ticket 22)")"
+reason="$(run "$(new_issue 22)")"
 expect "earlier cycle with room denies a later target" "Cycle 20 has room (18 issues against a capacity of 18.7); file it there." "$reason"
 
 stub_issue_counts 20:30 21:5 22:3
-expect "earliest cycle with room is named" "Cycle 21 has room (5 issues" "$(run "$(new_ticket 22)")"
+expect "earliest cycle with room is named" "Cycle 21 has room (5 issues" "$(run "$(new_issue 22)")"
 
 stub_issue_counts 20:30 21:25 22:3
-expect "all earlier cycles full allows the later target" "" "$(run "$(new_ticket 22)")"
+expect "all earlier cycles full allows the later target" "" "$(run "$(new_issue 22)")"
 
 stub_issue_counts 20:18 21:5 22:3
-expect "current cycle target allowed with room ahead" "" "$(run "$(new_ticket 19)")"
+expect "current cycle target allowed with room ahead" "" "$(run "$(new_issue 19)")"
 expect "spike label skips the earlier-cycle check" "" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "labels": ["Spike"]}')"
 expect "spike addLabels skips the earlier-cycle check" "" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "addLabels": ["spike"]}')"
 expect "other label keeps the earlier-cycle check" "Cycle 20 has room" "$(run '{"team": "Shuck", "title": "t", "cycle": "22", "labels": ["Bug"]}')"
@@ -141,28 +141,28 @@ stub_existing_issue 21 "Pipeline"
 expect "moving an issue into a full cycle denied" "Cycle 20 is full" "$(run '{"id": "SH-9", "cycle": "20"}')"
 
 stub_existing_issue null "Open Source Release"
-expect "open source release ticket denied a cycle" "Open Source Release" "$(run '{"id": "SH-9", "cycle": "21"}')"
+expect "open source release issue denied a cycle" "Open Source Release" "$(run '{"id": "SH-9", "cycle": "21"}')"
 expect "open source release on create denied a cycle" "Open Source Release" "$(run '{"team": "Shuck", "title": "t", "project": "Open Source Release", "cycle": "21"}')"
 
 expect "no cycle argument allowed" "" "$(run '{"id": "SH-9", "state": "Done"}')"
 expect "cycle cleared allowed" "" "$(run '{"id": "SH-9", "cycle": null}')"
 
 stub_issue_counts 19:23 20:30 21:17 22:19
-reason="$(run "$(new_ticket 20)")"
+reason="$(run "$(new_issue 20)")"
 expect "deny reason carries the running total of the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$reason"
 expect "deny reason carries the running total of an upcoming cycle" "Cycle 21: 17 of 18.7, room for 2" "$reason"
 expect "deny reason carries the running total of the last cycle" "Cycle 22: 19 of 18.7, room for 0" "$reason"
 
 stub_issue_counts 19:23 20:17 21:5 22:19
-post="$(run_post "$(new_ticket 20)")"
+post="$(run_post "$(new_issue 20)")"
 expect "post hook reports the totals after an allowed save" "Cycle 20: 17 of 18.7, room for 2" "$post"
 expect "post hook reports every upcoming cycle" "Cycle 21: 5 of 18.7, room for 14" "$post"
-expect "post hook reports a save into the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$(run_post "$(new_ticket 19)")"
+expect "post hook reports a save into the current cycle" "Cycle 19: 23 of 18.7, room for 0" "$(run_post "$(new_issue 19)")"
 expect "post hook stays silent with no cycle set" "" "$(run_post '{"id": "SH-9", "state": "Done"}')"
-expect "post hook reports a save into a full cycle" "Cycle 22: 19 of 18.7" "$(run_post "$(new_ticket 22)")"
+expect "post hook reports a save into a full cycle" "Cycle 22: 19 of 18.7" "$(run_post "$(new_issue 22)")"
 expect "post hook ignores another tool" "" "$(jq -n '{hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: {command: "ls"}}' | "$hook" | jq -r '.hookSpecificOutput.additionalContext // empty')"
 export STUB_FAIL=1
-post="$(run_post "$(new_ticket 20)")"
+post="$(run_post "$(new_issue 20)")"
 unset STUB_FAIL
 expect "post hook fails open on an API failure" "" "$post"
 
@@ -170,15 +170,15 @@ expect "cycle named by id resolved" "Cycle 20 is full" "$(stub_issue_counts 20:3
 
 stub_issue_counts 20:30 21:5
 export STUB_FAIL=1
-reason="$(run "$(new_ticket 20)")"
+reason="$(run "$(new_issue 20)")"
 unset STUB_FAIL
 expect "API failure fails open" "" "$reason"
 expect "API failure leaves a note on stderr" "allowing the save unchecked" "$(cat "$workdir/stderr")"
 
-reason="$(LINEAR_API_KEY='' run "$(new_ticket 20)")"
+reason="$(LINEAR_API_KEY='' run "$(new_issue 20)")"
 expect "missing API key fails open" "" "$reason"
 
-expect "unknown cycle fails open" "" "$(run "$(new_ticket 99)")"
+expect "unknown cycle fails open" "" "$(run "$(new_issue 99)")"
 
 expect "other tool passes" "" "$(jq -n '{hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {command: "ls"}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')"
 

@@ -10,8 +10,8 @@ a ceremony and not a lifecycle stage; it is the thinking that makes the fan-out
 sharp: what the units are, what each touches, where the scope ends, how it lands,
 and writing that down as the plan I navigate by.
 
-On the go to start a ticket, I move it in before the first recon: Dispatched,
-current cycle ([[feedback_starting_a_ticket_moves_it_in]]).
+On the go to start an issue, I move it in before the first recon: Dispatched,
+current cycle ([[feedback_starting_an_issue_moves_it_in]]).
 
 The substance, not a checklist to march:
 
@@ -21,7 +21,7 @@ The substance, not a checklist to march:
 
 - **Recon the real surfaces.** Before committing to a split, send a read-only
   `Explore` to find each unit's actual fix surface (file + function) and map where
-  units overlap. Ground the slices in current state, not in what a ticket body
+  units overlap. Ground the slices in current state, not in what an issue body
   implies. Two units that share a file are caught here, cheaply, not after they
   collide.
 

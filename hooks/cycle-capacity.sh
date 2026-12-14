@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Denies a save_issue that files a ticket into a future cycle already at or over capacity.
+# Denies a save_issue that files an issue into a future cycle already at or over capacity.
 # It also denies a later future cycle while an earlier upcoming cycle still has room.
-# The rule: trunk_dev_cycle/feedback_new_tickets_skip_the_current_cycle.md.
+# The rule: trunk_dev_cycle/feedback_new_issues_skip_the_current_cycle.md.
 #
 # Capacity is the mean completed count of the last three cycles that completed any work.
 # Linear exposes no capacity field, so it is computed from the GraphQL API.
@@ -9,10 +9,10 @@
 # A cycle has room when its count is below capacity, so 18 issues against 18.7 leaves room for one.
 #
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
-# The current cycle takes a started ticket and a breaking bug.
+# The current cycle takes a started issue and a breaking bug.
 # A spike, labelled spike on the issue or in labels or addLabels, skips the earlier-cycle check.
 # It looks one cycle further than the default, and that placement is left to judgement.
-# A ticket in the Open Source Release project takes no cycle at all, so that is denied.
+# An issue in the Open Source Release project takes no cycle at all, so that is denied.
 # Every deny ends with a running total of each upcoming cycle, current through last, as "Cycle 20: 17 of 18.7, room for 2".
 # Room for N counts the issues that still fit while the count stays under capacity.
 # The same script runs on PostToolUse and then reports those totals as additionalContext, counting the issue just saved.
@@ -104,7 +104,7 @@ if [ -n "$issue_id" ]; then
 fi
 
 if [ "$event" = "PreToolUse" ] && [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
-  deny "A ticket in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
+  deny "An issue in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
 fi
 
 [ -n "${LINEAR_API_KEY:-}" ] || fail_open "LINEAR_API_KEY is not set"
