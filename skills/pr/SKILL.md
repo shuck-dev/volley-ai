@@ -32,7 +32,7 @@ Cut: session history, rationale duplicating the issue AC, meta-commentary, a `##
 
 Tone: prose follows `voice-technical` (load it before writing the body); the PR body adds past tense and active voice naming what the author did: "Folded the comments doc into `CODE_STYLE.md`", not "The comments doc was folded". It also keeps out casual phrasing, AI-register words ("delve", "leverage", "robust") and scope understatement ("small game").
 
-References: the branch name carries the GitHub `#N`. That does not link the PR in Linear; link it by hand straight after `gh pr create` (see Linking below). Public surfaces use GitHub IDs; Linear IDs live on Linear (`feedback_public_surfaces_use_github_ids`). Why the branch is the number's only home: a `closes #N` verb hands GitHub the issue-close on merge, carrying the Linear issue to Closed against the manual-merge intent, and keeping every number in the branch makes that form one nobody reaches for.
+References: the branch name carries the GitHub `#N`. That does not link the PR in Linear; link it by hand straight after `gh pr create` (see Linking below). Public surfaces use GitHub IDs; Linear IDs live on Linear (`feedback_public_surfaces_use_github_ids`). An engine issue or proposal in the body is written in full, `godotengine/godot#N` or `godotengine/godot-proposals#N`, because GitHub autolinks only `owner/repo#N` (the `code-comments` skill, Length, issue references and TODOs). Why the branch is the number's only home: a `closes #N` verb hands GitHub the issue-close on merge, carrying the Linear issue to Closed against the manual-merge intent, and keeping every number in the branch makes that form one nobody reaches for.
 
 ## Linking the PR to its Linear issue
 
