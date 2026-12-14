@@ -4,6 +4,7 @@
 Run with --dry-run first to list what would move; LINEAR_API_KEY must be set.
 """
 
+import argparse
 import json
 import os
 import sys
@@ -14,6 +15,7 @@ API_URL = "https://api.linear.app/graphql"
 TEAM_KEY = "SH"
 FROM_STATUS = "Completed"
 TO_STATUS = "Closed"
+PAGE_SIZE = 100
 
 STATES_QUERY = """
 query($team: String!) {
@@ -22,11 +24,11 @@ query($team: String!) {
 """
 
 ISSUES_QUERY = """
-query($team: String!, $status: String!, $after: String) {
+query($team: String!, $stateId: ID!, $pageSize: Int!, $after: String) {
   issues(
-    first: 100,
+    first: $pageSize,
     after: $after,
-    filter: { team: { key: { eq: $team } }, state: { name: { eq: $status } } }
+    filter: { team: { key: { eq: $team } }, state: { id: { eq: $stateId } } }
   ) {
     nodes { id identifier title }
     pageInfo { hasNextPage endCursor }
@@ -41,6 +43,13 @@ mutation($id: String!, $stateId: String!) {
 """
 
 
+def read_error_body(error: urllib.error.HTTPError) -> str:
+    try:
+        return error.read().decode()
+    except OSError:
+        return ""
+
+
 def post_graphql(api_key: str, query: str, variables: dict) -> dict:
     body = json.dumps({"query": query, "variables": variables}).encode()
     request = urllib.request.Request(
@@ -52,6 +61,8 @@ def post_graphql(api_key: str, query: str, variables: dict) -> dict:
     try:
         with urllib.request.urlopen(request, timeout=30) as response:
             payload = json.loads(response.read())
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"Linear request failed: {error} {read_error_body(error)}") from error
     except (OSError, ValueError) as error:
         raise RuntimeError(f"Linear request failed: {error}") from error
 
@@ -61,22 +72,28 @@ def post_graphql(api_key: str, query: str, variables: dict) -> dict:
     return payload["data"]
 
 
-def find_state_id(api_key: str, name: str) -> str:
+def find_state_ids(api_key: str) -> tuple[str, str]:
     states = post_graphql(api_key, STATES_QUERY, {"team": TEAM_KEY})["workflowStates"]["nodes"]
+    ids_by_name = {state["name"]: state["id"] for state in states}
 
-    for state in states:
-        if state["name"] == name:
-            return state["id"]
+    for name in (FROM_STATUS, TO_STATUS):
+        if name not in ids_by_name:
+            raise RuntimeError(f"No '{name}' status on team {TEAM_KEY}")
 
-    raise RuntimeError(f"No '{name}' status on team {TEAM_KEY}")
+    return ids_by_name[FROM_STATUS], ids_by_name[TO_STATUS]
 
 
-def find_completed_issues(api_key: str) -> list[dict]:
+def find_completed_issues(api_key: str, completed_state_id: str) -> list[dict]:
     issues: list[dict] = []
     cursor = None
 
     while True:
-        variables = {"team": TEAM_KEY, "status": FROM_STATUS, "after": cursor}
+        variables = {
+            "team": TEAM_KEY,
+            "stateId": completed_state_id,
+            "pageSize": PAGE_SIZE,
+            "after": cursor,
+        }
         page = post_graphql(api_key, ISSUES_QUERY, variables)["issues"]
         issues.extend(page["nodes"])
 
@@ -104,8 +121,40 @@ def close_issue(api_key: str, issue: dict, closed_state_id: str) -> bool:
     return True
 
 
+def parse_arguments(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--dry-run", action="store_true", help="list what would close, change nothing")
+
+    return parser.parse_args(argv)
+
+
+def close_all(api_key: str, dry_run: bool) -> int:
+    completed_state_id, closed_state_id = find_state_ids(api_key)
+    issues = find_completed_issues(api_key, completed_state_id)
+    print(f"{len(issues)} issues in {FROM_STATUS}.")
+
+    closed = 0
+
+    for issue in issues:
+        if dry_run:
+            print(f"would close {issue['identifier']}: {issue['title']}")
+        elif close_issue(api_key, issue, closed_state_id):
+            print(f"closed {issue['identifier']}: {issue['title']}")
+            closed += 1
+
+    if dry_run:
+        print(f"would close {len(issues)}.")
+
+        return 0
+
+    failed = len(issues) - closed
+    print(f"closed {closed} of {len(issues)}, {failed} failed.")
+
+    return 1 if failed else 0
+
+
 def main() -> int:
-    dry_run = "--dry-run" in sys.argv[1:]
+    arguments = parse_arguments()
     api_key = os.environ.get("LINEAR_API_KEY")
 
     if not api_key:
@@ -113,23 +162,12 @@ def main() -> int:
 
         return 1
 
-    closed_state_id = find_state_id(api_key, TO_STATUS)
-    issues = find_completed_issues(api_key)
-    print(f"{len(issues)} issues in {FROM_STATUS}.")
+    try:
+        return close_all(api_key, arguments.dry_run)
+    except RuntimeError as error:
+        print(error, file=sys.stderr)
 
-    failures = 0
-
-    for issue in issues:
-        if dry_run:
-            print(f"would close {issue['identifier']}: {issue['title']}")
-            continue
-
-        if close_issue(api_key, issue, closed_state_id):
-            print(f"closed {issue['identifier']}: {issue['title']}")
-        else:
-            failures += 1
-
-    return 1 if failures else 0
+        return 1
 
 
 if __name__ == "__main__":
