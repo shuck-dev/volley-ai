@@ -61,9 +61,7 @@ strip_markdown_code() {
   awk '/^[[:space:]]*```/ { fenced = !fenced; next } !fenced { gsub(/`[^`]*`/, "code"); print }'
 }
 
-# A <script> or <style> block in an HTML page is code, so the hyphen check skips it.
-# The text around the blocks is prose and stays.
-# The em-dash check still sees the original text.
+# A <script> or <style> block is code, so the hyphen check skips it.
 strip_html_code() {
   awk '
     { text = text (NR > 1 ? "\n" : "") $0 }

@@ -100,6 +100,10 @@ expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b
 expect deny "spaced hyphen written to markdown" "$(write_call notes.md "the wall - it floats")"
 expect deny "em dash in a commit message" "$(bash_call "git commit -m 'wall ${em} floats'")"
 
+edit_call() {
+  jq -n --arg path "$1" --arg text "$2" '{tool_name: "Edit", tool_input: {file_path: $path, new_string: $text}}'
+}
+
 page_script=$'<p>Hello</p>\n<script>\nconst w = width - margin.right\n</script>\n<p>Bye</p>'
 expect allow "subtraction inside an html script" "$(write_call page.html "$page_script")"
 expect allow "subtraction inside an uppercase html script with attributes" "$(write_call page.htm $'<SCRIPT type="module">\nconst w = a - b\n</SCRIPT>')"
@@ -118,6 +122,8 @@ expect deny "spaced hyphen after a spaced closer" "$(write_call page.html $'<scr
 expect allow "subtraction in an uppercase HTML path" "$(write_call PAGE.HTML '<script>x = a - b</script>')"
 expect deny "spaced hyphen in an uppercase HTML path" "$(write_call PAGE.HTML '<p>the wall - it floats</p>')"
 expect allow "calc subtraction in an uppercase CSS path" "$(write_call STYLE.CSS '.a { width: calc(100% - 8px); }')"
+expect deny "bare script fragment in an html edit is prose" "$(edit_call page.html 'const w = width - margin.right')"
+expect allow "script block inside an html edit" "$(edit_call page.html '<script>const w = a - b</script>')"
 expect allow "calc subtraction in a css file" "$(write_call style.css '.a { width: calc(100% - 8px); }')"
 expect deny "em dash in a css file" "$(write_call style.css "/* a ${em} b */")"
 

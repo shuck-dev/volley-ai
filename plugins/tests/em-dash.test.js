@@ -15,6 +15,10 @@ function write(path, content) {
   return { tool: "write", input: { path, content } }
 }
 
+function edit(path, newString) {
+  return { tool: "edit", input: { path, newString } }
+}
+
 const DIAL_EDIT = [
   `python3${DASH}<<'EOF'`,
   "from pathlib import Path",
@@ -74,6 +78,8 @@ const CASES = [
   ["allow", "subtraction in an uppercase HTML path", write("PAGE.HTML", `<script>x = a${DASH}b</script>`)],
   ["deny", "spaced hyphen in an uppercase HTML path", write("PAGE.HTML", `<p>the wall${DASH}it floats</p>`)],
   ["allow", "calc subtraction in an uppercase CSS path", write("STYLE.CSS", `.a { width: calc(100%${DASH}8px); }`)],
+  ["deny", "bare script fragment in an html edit is prose", edit("page.html", `const w = width${DASH}margin.right`)],
+  ["allow", "script block inside an html edit", edit("page.html", `<script>const w = a${DASH}b</script>`)],
   ["allow", "calc subtraction in a css file", write("style.css", `.a { width: calc(100%${DASH}8px); }`)],
   ["deny", "em dash in a css file", write("style.css", `/* a ${EM} b */`)],
 ]

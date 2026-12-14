@@ -33,8 +33,7 @@ function stripMarkdownCode(text) {
   return String(text).replace(/```[\s\S]*?```/g, "").replace(/`[^`]*`/g, "code")
 }
 
-// A <script> or <style> block in an HTML page is code, so the hyphen check skips it.
-// The text around the blocks is prose and stays.
+// A <script> or <style> block is code, so the hyphen check skips it.
 function stripHtmlCode(text) {
   return String(text).replace(/<(script|style)(?=[\s/>]|$)(?:[^>]*>[\s\S]*?(?:<\/\1\s*>|$)|[\s\S]*$)/gi, "")
 }
