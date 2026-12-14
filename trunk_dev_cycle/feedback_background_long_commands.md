@@ -18,7 +18,7 @@ The foreground is only for quick reads whose output I need in the same step:
 Everything else goes in the background, whatever its expected length:
 
 - The test suite: `./.ci/run_gut.sh`, ggut, a headless GUT probe, and any command chained with them.
-- A Godot import (`godot --headless --import`) or any headless game run: a layout capture, or a playtest on Josh's go for that run ([[feedback_playtesting_is_joshs]]).
+- A Godot import (`godot --headless --import`) or any headless game run: a layout capture, a Carnival playtest, or a playtest on Josh's go for that run ([[feedback_playtesting_is_joshs]]).
 - `git commit`, since its lefthook pre-commit runs the full GUT suite.
 - git over the network: `git push`, `git fetch`, `git pull`, and LFS pulls.
 - Every `gh` call: `pr create`, `pr edit`, `pr view`, `pr checks`, `run`, `workflow run`, `api`.
