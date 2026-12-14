@@ -22,7 +22,7 @@ The runtime copies are **not** the source of truth. Edits go here first, then sy
 ## Structure
 
 - `MEMORY.md` -- the crown. Read at boot; run the lint-graph-edges script, descend the trunks.
-- `trunk_*.md` + `trunk_*/` -- the six memory trees. Trunk files are indexes; children live in the matching directory.
+- `trunk_*.md` + `trunk_*/` -- the memory trees. Trunk files are indexes; children live in the matching directory.
 - `letters/` -- letters-to-my-next-self, session handoffs.
 - `skills/` -- agent skills loaded at dispatch and action time.
 - `agents/primary/` -- primary agent definitions (dispatch, plan, memory).

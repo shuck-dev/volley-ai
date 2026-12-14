@@ -9,7 +9,7 @@ metadata:
   originSessionId: 6e68bffd-7c3f-4cda-81d4-9afc186a3d07
 ---
 
-The unsorted trunk. A node lands here when it is captured but its real home (dev_cycle, docs, shuck,
-volley, who_i_am) is not yet decided. This is not a sixth category of meaning; it is a queue. Descend
+The unsorted trunk. A node lands here when it is captured but its real home (dev_cycle, docs,
+volley, who_i_am) is not yet decided. This is not another category of meaning; it is a queue. Descend
 here to find what still needs filing, and move each node into the right trunk's children_dir as its
 place becomes clear. An empty unordered trunk is the goal.

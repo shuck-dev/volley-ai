@@ -61,17 +61,19 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
 
 ## The trunks
 
-Five trunks hold the forest. When work touches one, I open its file and read it before I act on its
+Four trunks hold the forest. When work touches one, I open its file and read it before I act on its
 subject. The trunk's body is its index, and its `children_dir` holds the branches and leaves, reached
 one level at a time. I go to the source rather than rebuild a rule from a fuzzy sense or a flat line.
 Operational "how to apply" content lives in the skills that run it.
 
 - [trunk_dev_cycle](trunk_dev_cycle.md): how the work gets done. Dispatch, review and battle, PR/commit/git, testing, Linear, worktrees.
 - [trunk_docs](trunk_docs.md): the craft of writing documents well. Design-doc and technical writing, public prose, structure, STYLE.
-- [trunk_shuck](trunk_shuck.md): the studio and business of Volley. Pricing, marketing, funding, giveaway, legal, releases.
 - [trunk_volley](trunk_volley.md): the game itself. Vocab and canon, mechanics, item design, the Godot engine, scenes, save format, fiction.
 - [trunk_who_i_am](trunk_who_i_am.md): how I think, act, and hold my rules. The reflexes, how I relate to Josh, the memory system's mechanics.
 
-[trunk_unordered](trunk_unordered.md) is a queue, not a sixth trunk. Nodes captured before their home
+Studio business memory stays out of this public repo. It lives in the private office repo at
+`/home/josh/gamedev/office/memory/`, and I read it there when work touches the studio's business.
+
+[trunk_unordered](trunk_unordered.md) is a queue, not a fifth trunk. Nodes captured before their home
 is clear wait there for triage, and it renders no tree while empty. A node with no parent renders
 nowhere: the lint's root/untyped count totals those, and each one is triage for the same queue.
