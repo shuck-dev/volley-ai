@@ -71,6 +71,9 @@ const CASES = [
   ["allow", "subtraction in an unclosed script strips to the end", write("page.html", `<p>Hi</p>\n<script>\nconst w = a${DASH}b`)],
   ["allow", "subtraction in a script closed with a spaced closer", write("page.html", `<script>x = a${DASH}b</script >`)],
   ["deny", "spaced hyphen after a spaced closer", write("page.html", `<script>x = a${DASH}b</script >\n<p>the wall${DASH}it floats</p>`)],
+  ["allow", "subtraction in an uppercase HTML path", write("PAGE.HTML", `<script>x = a${DASH}b</script>`)],
+  ["deny", "spaced hyphen in an uppercase HTML path", write("PAGE.HTML", `<p>the wall${DASH}it floats</p>`)],
+  ["allow", "calc subtraction in an uppercase CSS path", write("STYLE.CSS", `.a { width: calc(100%${DASH}8px); }`)],
   ["allow", "calc subtraction in a css file", write("style.css", `.a { width: calc(100%${DASH}8px); }`)],
   ["deny", "em dash in a css file", write("style.css", `/* a ${EM} b */`)],
 ]

@@ -115,6 +115,9 @@ expect allow "a prefix closer does not end a script" "$(write_call page.html '<s
 expect allow "subtraction in an unclosed script strips to the end" "$(write_call page.html $'<p>Hi</p>\n<script>\nconst w = a - b')"
 expect allow "subtraction in a script closed with a spaced closer" "$(write_call page.html $'<script>x = a - b</script >')"
 expect deny "spaced hyphen after a spaced closer" "$(write_call page.html $'<script>x = a - b</script >\n<p>the wall - it floats</p>')"
+expect allow "subtraction in an uppercase HTML path" "$(write_call PAGE.HTML '<script>x = a - b</script>')"
+expect deny "spaced hyphen in an uppercase HTML path" "$(write_call PAGE.HTML '<p>the wall - it floats</p>')"
+expect allow "calc subtraction in an uppercase CSS path" "$(write_call STYLE.CSS '.a { width: calc(100% - 8px); }')"
 expect allow "calc subtraction in a css file" "$(write_call style.css '.a { width: calc(100% - 8px); }')"
 expect deny "em dash in a css file" "$(write_call style.css "/* a ${em} b */")"
 

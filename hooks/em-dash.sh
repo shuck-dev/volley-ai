@@ -25,7 +25,7 @@ EM=$'\xe2\x80\x94' # U+2014
 
 
 is_code_file() {
-  case "$1" in
+  case "${1,,}" in
     *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini|*.css) return 0 ;;
     *) return 1 ;;
   esac
@@ -88,7 +88,7 @@ strip_html_code() {
 
 # Prose in an HTML page is checked, so the page leaves its code blocks behind first.
 prose_text() {
-  case "$1" in
+  case "${1,,}" in
     *.html|*.htm) strip_html_code | strip_markdown_code ;;
     *) strip_markdown_code ;;
   esac
