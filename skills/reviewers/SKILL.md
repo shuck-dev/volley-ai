@@ -96,6 +96,8 @@ Your dispatcher report is your sole output. It carries:
 - Failure modes checked and confidence level.
 - Runtime-check output (GUT results, scene parse check, etc.).
 
+Before your report, wait for or stop every background command you started (a GUT run, a Godot import), so you exit clean.
+
 The report is free-form prose. It is as long as you need. The dispatcher reads every report, decides what to fix, and fires the verdict. You post nothing on the PR.
 
 ## Examples

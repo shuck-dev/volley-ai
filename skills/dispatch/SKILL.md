@@ -34,6 +34,13 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   ([[feedback_minion_reports_saved_to_scratchpads]]). A playtest minion, and
   any other long-running minion with its own file, writes each scope area to
   that file the moment it is done, so Josh and I read progress mid-run.
+- **Every brief carries the exit line:** "Before your final report, wait for
+  or stop every background command you started, so you exit clean." When a
+  completion notification says a minion is waiting on its own background work,
+  I check what it still runs and TaskStop it in the same turn once its work is
+  done. A SendMessage mid-run can push the minion's current call into the
+  background, so it is my cue to check on return
+  ([[feedback_minion_exits_at_report]]).
 - **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
   `background: true`: a single reviewer or verifier still runs in the background
   ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
@@ -96,8 +103,9 @@ Brief every code-writing minion on this, or point them at this section:
    skill gate, so the minion pushes the branch and reports the drafted title and
    body, and I open the draft PR under the `pr` skill and link it in Linear
    ([[feedback_dispatch_tool_by_harness]]).
-6. **Hand off.** Re-sync against `main`, report the challenge. The challenge is the
-   source of truth, not chat.
+6. **Hand off.** Re-sync against `main`. Wait for or stop every background command
+   you started, then report the challenge. The challenge is the source of truth,
+   not chat.
 7. **Block or spin.** Two genuinely different strategies, then escalate. No silent
    third variant.
 
