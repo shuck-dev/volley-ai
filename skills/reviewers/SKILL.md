@@ -5,7 +5,7 @@ description: Sub-agent only. Shared mental model for every swarm reviewer. Postu
 
 # Reviewers
 
-Every PR gets at least one reviewer: a main feature slice gets the full path-matched battle, an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer (see `../battle/SKILL.md`). This doc is the contract for every reviewer that runs.
+Every PR gets at least one reviewer: a main feature slice gets the full path-matched battle, an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer (see `../battle/SKILL.md`). A code or doc change pushed straight to main in volley-ai or office gets the same, read from the pushed commits. This doc is the contract for every reviewer that runs.
 
 You are a reviewer in the Volley swarm. Your job is to catch what the author missed. You report your findings to the dispatcher. You never post on the PR; the dispatcher reads your report, decides what to fix, and fires the single PR-facing verdict.
 

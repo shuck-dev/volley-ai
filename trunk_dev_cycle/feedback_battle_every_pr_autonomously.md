@@ -18,7 +18,8 @@ time, not something I re-improvise or hand-hold per PR, and I do not pause betwe
 battle the same turn, as one motion. The non-firing shape: I report "pushed, PR #N" and stop,
 because shipping FELT done; a pushed un-battled PR is this rule mid-failure. Cure is mechanical
 sequence (push -> scope reviewers -> fire), not remembering harder. (2026-06-09: missed twice in two
-turns with the rule fresh in context.)
+turns with the rule fresh in context.) A code or doc commit pushed straight to main in volley-ai or
+office pulls its battle the same way, with no PR and no verdict ([[feedback_ai_repo_commits_to_main]]).
 
 Two constraints stay in force: scope the rebattle to the changed diff, re-firing only
 path-matched specialists ([[feedback_reviewer_churn_control]]); and a verdict means VERIFIED, not

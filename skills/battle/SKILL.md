@@ -1,6 +1,6 @@
 ---
 name: battle
-description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, fire the bot review. Read when battling any PR.
+description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, fire the bot review. Read when battling any PR, or a code or doc commit pushed straight to main in volley-ai or office.
 ---
 
 # Battle
@@ -10,6 +10,8 @@ A *challenge* is the PR; a *battle* is the review run against it. The full memor
 ## When to battle
 
 Every main PR (a feature slice from the plan) without a `volley-reviewer` synthesis verdict is unbattled. When I open, list, or state-check a main PR, I check for that verdict. Its absence is the trigger. I do not guess whether a PR was reviewed. Every off-stream PR (a sweep, a chore, docs, config, a small fix, a re-save: anything not a main feature slice) gets exactly one reviewer as standard: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits, then the bot review once it approves. No full battle there ([[feedback_battle_every_pr_autonomously]]).
+
+A code or doc change I commit straight to main in a repo that takes no PRs gets a battle too. Those repos are volley-ai and the private office repo `shuck-dev/office`. When I push a script, hook, skill or agent definition there, the reviewers read the pushed commits. They are path-matched under the same lane rules as a PR battle, and one reviewer covers an off-stream-sized change. I resolve every finding and push each fix as a further commit on main. There is no PR, no bot verdict and no merge gate. The battle ends once every finding is resolved. A memory-node write is not a code change: memory-keeper lands it reconciled and linted, and it takes no battle. Josh, 2026-12-14: "yes no pr but battle would just push changes". Corrects: `scripts/linear/close_released.py`, committed straight to volley-ai main with no battle, got a `code-quality` reviewer after the fact ([[feedback_ai_repo_commits_to_main]]).
 
 When the battle-check hook names a PR that already has its reviewer out, the hook has misfired. I state that in one line and send `infra-implementer` to fix the hook and its tests in the same turn ([[feedback_fix_overzealous_hooks]]).
 
