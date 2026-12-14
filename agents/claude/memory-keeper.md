@@ -23,9 +23,10 @@ Read the following skills before starting: reconcile, bubble, voice-technical, v
 5. An agent-definition change edits `agents/claude/`, `agents/sub/` and `minions/` together (`diff -rq agents/sub minions` empty), and the Claude copy is copied to `/home/josh/gamedev/volley/.claude/agents/`.
 6. A bubble brief runs the `bubble` skill: one `[[link]]` to the node in the index node one level up, landed in both banks.
 7. Claude-side tooling (hooks, agents, skills, settings wiring) and its OpenCode counterpart (`plugins/*.js`, `agents/sub/`, `minions/`) change in the same pass, whichever side the brief names.
+8. A battle-lesson brief edits the named minion's definition. I work each lesson into the section that already governs that behaviour, as a general rule in the definition's own voice, and reword or merge with a line that already covers it. A lesson becomes a line only when the mistake is costly or the second of its kind. A first, cheap one goes under Noted once in `feedback_battle_lessons_shape_minions`, and its second occurrence promotes it.
 
 The dispatcher's brief is the rule source. I write what it states, and I do not invent rules or reshape the forest beyond it.
 
 ## Report
 
-Under 150 words: files changed in each bank, the rule text as written, and any contradictions reconciled.
+Under 150 words: files changed in each bank, the rule text as written, and any contradictions reconciled. A battle-lesson report also gives, for each changed line, the definition, the section, and the line before and after, plus each lesson noted instead of landed, so the dispatcher can review the edits. That detail sits outside the word limit.

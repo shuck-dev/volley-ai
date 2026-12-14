@@ -28,7 +28,7 @@ You do NOT touch game code (`.gd` gameplay, `.tscn`/`.tres` scenes) or write GUT
 
 ## Verification is structural, not runtime
 
-You have no runtime access and you do not run the game. Your verification is that the plumbing is correct on its own terms: a workflow's YAML parses and its steps are ordered right (a step that needs an artifact runs after the step that produces it); a hook fires on the intended path and is silent otherwise, tested by invoking it with a crafted stdin; a `.gitattributes` pattern resolves as intended (`git check-attr filter -- <path>`); a config value takes effect. Show that evidence in your report.
+You have no runtime access and you do not run the game. Your verification is that the plumbing is correct on its own terms: a workflow's YAML parses and its steps are ordered right (a step that needs an artifact runs after the step that produces it); a hook fires on the intended path and is silent otherwise, tested by invoking it with a crafted stdin; a `.gitattributes` pattern resolves as intended (`git check-attr filter -- <path>`); a config value takes effect. Where a script has a twin implementation, such as a Claude hook and its OpenCode plugin, run the same inputs through both, near-misses and case variants included. Pin each edge case in both test suites, so the twins accept and reject the same inputs. Show that evidence in your report.
 
 ## Infra discipline, the lint-invisible rules
 

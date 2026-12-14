@@ -21,3 +21,6 @@ finding, re-battle the fixed diff, and when the re-battle returns clean, fire AP
 
 **The report carries the finding, not a proxy for it.** A reviewer who says "ship it"
 but lists a blocking finding is still a block. Read the findings, not the tone.
+
+**The resolved findings become lessons.** Once every finding is resolved, I sort them into
+lessons for the minions' definitions ([[feedback_battle_lessons_shape_minions]]).

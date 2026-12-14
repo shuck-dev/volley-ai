@@ -45,7 +45,9 @@ Its branches and leaves:
    ([[feedback_raise_design_calls_in_chat]]). My report to Josh lists every finding with its
    reviewer attribution, as a record of how each resolved. I write the fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
    ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
-   can be reverted ([[feedback_josh_owns_commits]]).
+   can be reverted ([[feedback_josh_owns_commits]]). Once every finding is resolved, I sort
+   them into lessons and send them to `memory-keeper` for the minions' definitions
+   ([[feedback_battle_lessons_shape_minions]]).
 
 3. **Fix, don't re-battle wholesale.** After the fix lands, re-battle only the fixed diff
    with the blocked reviewer. A clean re-battle returns approve; I fire the verdict.

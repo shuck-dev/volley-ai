@@ -1,0 +1,39 @@
+---
+name: feedback_battle_lessons_shape_minions
+description: "After a battle's findings resolve, I sort them into lessons (author miss, reviewer over-reach, reviewer miss) and send them to memory-keeper, which works each into the minion's definition. A lesson becomes a line when the mistake is costly or the second of its kind; a first cheap one waits here as a note. FIRES WHEN the last finding of a battle resolves."
+metadata:
+  node_type: memory
+  parent: feedback_synthesize_from_inline_threads
+  type: feedback
+---
+
+A battle's findings teach the minions that wrote and reviewed the work. Once every finding is
+resolved, I sort each one by what it says about a minion:
+
+- **Author miss.** A real finding the authoring minion should have caught. The lesson goes to
+  the author's definition.
+- **Reviewer over-reach.** A finding I declined because the reviewer was over-zealous. The
+  lesson goes to that reviewer's definition.
+- **Reviewer miss.** A defect that CI, Josh or another reviewer caught inside a lane whose
+  reviewer passed it. The lesson goes to that lane's reviewer.
+
+I send the lessons to `memory-keeper`, which edits the definitions under volley-ai `agents/`,
+all three copies, by the `reconcile` skill. It works each lesson into the section that already
+governs the behaviour, as a general rule in the definition's own voice, and rewords or merges
+with a line that already covers it. A definition states the practice, never the incident.
+
+`memory-keeper` reports every lesson back to me. For each changed line it names the definition,
+the section, and the line before and after. It also lists each lesson it noted instead of landing.
+I review those edits and show them to Josh, so drift gets caught early. Josh, 2026-12-14: "memory
+keeper should report back so we can keep it on track".
+
+A lesson becomes a line only when the mistake is costly or is the second of its kind, so the
+definitions stay lean. A first, cheap mistake waits as a note under Noted once below. Its second
+occurrence promotes it into the definition, and the note goes.
+
+Josh, 2026-12-14: "when you get reviews back the minion get edited to be better next time on
+missed cases or being over under zealous etc".
+
+## Noted once
+
+None yet. Each note names the minion, the kind and the lesson in one line.

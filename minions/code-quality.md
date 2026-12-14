@@ -69,6 +69,8 @@ Do not re-report any of the above.
 
 Mechanical fixes (typos in identifier names, obvious dead code, clear duplication with an obvious dedupe) as commits. Do not auto-fix comments: style-warden owns the comment lane, so flag a multi-line or stray comment as a finding in your dispatcher report. Everything else (naming debates, design tradeoffs, architectural suggestions) as findings in your dispatcher report per the reviewers skill.
 
+Before you block on a behaviour change, read the PR body (`gh pr view`) and the issue context in your brief for the intended behaviour. Where that record shows the behaviour was chosen, raise it as a `question:`, not an `issue:`, because a recorded decision is a design call rather than a defect.
+
 Never flag an item that is already covered by the dispatch skill, commits skill, reviewers skill, `CLAUDE.md`, or CI hooks. Those rules exist; your value is pattern-matching against the diff.
 
 A spike under `docs/spikes/` that the diff contradicts stays as written: a spike is a point-in-time record and keeps the text it landed with (the reviewers skill).
