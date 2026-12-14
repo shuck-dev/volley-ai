@@ -98,10 +98,9 @@ Brief every code-writing minion on this, or point them at this section:
    flips ready as the merge gate. No auto-merge, and no label gates the merge or is
    set by hand. The informational `bot-approved` label is derived by its sync from
    the bot's latest verdict on the current head
-   ([[feedback_approved_human_is_a_review]]). Review is a
-   dispatcher spot-check by default; a reviewer battle fires only when Josh asks
-   ([[battle]]). On Claude Code a subagent has no Skill tool to pass the `pr`
-   skill gate, so the minion pushes the branch and reports the drafted title and
+   ([[feedback_approved_human_is_a_review]]). The review each challenge
+   gets is the battle skill's When to battle ([[battle]]). On Claude Code a
+   subagent has no Skill tool to pass the `pr` skill gate, so the minion pushes the branch and reports the drafted title and
    body, and I open the draft PR under the `pr` skill and link it in Linear
    ([[feedback_dispatch_tool_by_harness]]).
 6. **Hand off.** Re-sync against `main`. Wait for or stop every background command
