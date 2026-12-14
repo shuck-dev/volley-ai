@@ -39,8 +39,14 @@ hook_working_directory="$(jq -r '.cwd // empty' <<<"$input")"
 [ -n "$command" ] || allow
 
 volley_ai_toplevel=/home/josh/gamedev/volley-ai
-push_to_main_pattern='git[[:space:]]+(-C[[:space:]]+[^[:space:]]+[[:space:]]+)?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$)'
+push_to_main_pattern='git[[:space:]]+([^;&|]*[[:space:]])?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$|[;&|<>)"'"'"'])|xargs[[:space:]]+([^;&|]*[[:space:]])?git[[:space:]]+([^;&|]*[[:space:]])?push'
 branch_create_pattern='git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
+
+# A command starting with one of these is run by something the walk cannot follow.
+untracked_first_words=' { } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function '
+
+# A git that takes its repository from somewhere other than its directory or its one -C.
+redirected_git_pattern='GIT_DIR=|GIT_WORK_TREE=|(^|[[:space:]])env([[:space:]]|$)|xargs|[[:space:]]-c|--git-dir|--work-tree'
 
 # The first token of a command word list, quotes removed.
 # A leading option (cd -P, pushd -n) is skipped.
@@ -53,59 +59,95 @@ first_path_word() {
 }
 
 # A directory word against the directory it is read from: ~ expands, a relative path joins the base.
+# With no base to join, a relative path resolves to nothing, which stands for an unknown directory.
 resolve_dir() {
   local base="$1" target="$2"
-  target="${target/#\~/$HOME}"
 
-  if [[ "$target" != /* ]] && [ -n "$base" ]; then target="$base/$target"; fi
+  # shellcheck disable=SC2088
+  if [[ "$target" == "~" || "$target" == "~/"* ]]; then target="$HOME${target:1}"; fi
+
+  if [[ "$target" != /* ]]; then
+    if [ -z "$base" ]; then target=""; else target="$base/$target"; fi
+  fi
   printf '%s' "$target"
 }
 
-# git runs in a directory: its toplevel decides, and a directory that does not resolve is judged by its path text.
+# git runs in a directory: only a toplevel that resolves to volley-ai counts.
+# An unknown directory is outside.
 dir_is_volley_ai() {
   local top
+  [ -n "$1" ] || return 1
+  top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" || return 1
 
-  if top="$(git -C "$1" rev-parse --show-toplevel 2>/dev/null)" && [ -n "$top" ]; then
-    [ "$top" = "$volley_ai_toplevel" ] || [ "$(basename "$top")" = "volley-ai" ]
+  [ "$top" = "$volley_ai_toplevel" ] || [ "$(basename "$top")" = "volley-ai" ]
+}
+
+# True when a command's text holds something the walk cannot resolve: an expansion or a heredoc.
+has_unresolvable_text() {
+  [[ "$1" == *'$'* || "$1" == *'`'* || "$1" == *'<<'* ]]
+}
+
+# Moves the walk for one cd or pushd, which only counts when it surely ran in this shell and surely succeeded.
+walk_change_directory() {
+  local text="$1" target moved
+
+  if [ "$walk_previous_terminator" = '|' ] || [ "$walk_terminator" = '|' ] \
+    || { [ "$walk_terminator" = '&' ] && [ "$walk_terminator_next" != '&' ]; } \
+    || has_unresolvable_text "$text"; then
+    walk_untracked=1
 
     return
   fi
-  [[ "$1" == *volley-ai* ]]
+  target="$(first_path_word "${text#*"$walk_cd_word"}")"
+  [ -n "$target" ] || target="$HOME"
+  moved="$(resolve_dir "$walk_dir" "$target")"
+
+  # A directory that does not exist means the cd failed, and the next command ran where it was.
+  if [ -n "$moved" ] && [ -d "$moved" ]; then walk_dir="$moved"; else walk_dir=""; fi
 }
 
 # Judges one simple command.
 # A cd or pushd moves the directory the rest of the command runs in.
 # A command matching walk_pattern is counted by the repo its own git targets (-C, else that directory).
 walk_consume() {
-  local text="$seg" target dir
+  local text="$seg" first_word dir target
   seg=""
+  read -r first_word _ <<<"$text" || true
+
+  if [[ "$untracked_first_words" == *" $first_word "* ]] || [[ "$first_word" == *=* ]] || [[ "$text" == *'<<'* ]]; then
+    walk_untracked=1
+  fi
 
   if [[ "$text" =~ ^[[:space:]]*(cd|pushd)([[:space:]]|$) ]]; then
-    target="$(first_path_word "${text#*"${BASH_REMATCH[1]}"}")"
-    [ -n "$target" ] || target="$HOME"
-
-    # cd - returns to a directory this walk does not track, so it stays unresolved and is judged outside.
-    if [ "$target" = "-" ]; then walk_dir="-"; else walk_dir="$(resolve_dir "$walk_dir" "$target")"; fi
+    walk_cd_word="${BASH_REMATCH[1]}"
+    walk_change_directory "$text"
+    walk_previous_terminator="$walk_terminator"
 
     return
   fi
+  walk_previous_terminator="$walk_terminator"
   [[ "$text" =~ $walk_pattern ]] || return 0
 
+  walk_matched=$((walk_matched + 1))
   dir="$walk_dir"
   target="$(printf '%s' "$text" | sed -nE 's/.*git[[:space:]]+-C[[:space:]]+(.*)/\1/p')"
-  [ -z "$target" ] || dir="$(resolve_dir "$walk_dir" "$(first_path_word "$target")")"
 
-  walk_matched=$((walk_matched + 1))
+  if [ -n "$target" ]; then
+    target="$(first_path_word "$target")"
 
-  if [ -n "$dir" ]; then
-    dir_is_volley_ai "$dir" || walk_outside=$((walk_outside + 1))
-  elif ! [[ "$command" == *volley-ai* ]]; then
+    if has_unresolvable_text "$target"; then dir=""; else dir="$(resolve_dir "$walk_dir" "$target")"; fi
+  fi
+
+  if [ "$walk_untracked" -ne 0 ] || [[ "$text" =~ $redirected_git_pattern ]] \
+    || [ "$(printf '%s' "$text" | grep -oE '[[:space:]]-C[[:space:]]' | wc -l)" -gt 1 ] \
+    || ! dir_is_volley_ai "$dir"; then
     walk_outside=$((walk_outside + 1))
   fi
 }
 
 # Reads the command one simple command at a time, in order, so each git is judged where it runs.
 # Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
+# A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
 # Counts the commands matching $1 in walk_matched, and those running outside volley-ai in walk_outside.
 # plugins/git-guards.js walkCommands is the twin: change them together.
 walk_commands() {
@@ -113,6 +155,10 @@ walk_commands() {
   walk_dir="$hook_working_directory"
   walk_matched=0
   walk_outside=0
+  walk_untracked=0
+  walk_terminator=""
+  walk_terminator_next=""
+  walk_previous_terminator=""
   seg=""
 
   local quote="" char position
@@ -126,6 +172,8 @@ walk_commands() {
       [ "$char" != "$quote" ] || quote=""
       continue
     fi
+    walk_terminator="$char"
+    walk_terminator_next="${command:position+1:1}"
 
     case "$char" in
       "'" | '"') quote="$char"; seg+="$char" ;;
@@ -143,6 +191,11 @@ walk_commands() {
       *) seg+="$char" ;;
     esac
   done
+
+  # A quote left open swallowed the rest of the command, so what ran after it is unknown.
+  [ -z "$quote" ] || walk_untracked=1
+  walk_terminator=""
+  walk_terminator_next=""
   walk_consume
 }
 
@@ -156,7 +209,8 @@ is_volley_ai() {
 if echo "$command" | grep -qE "$push_to_main_pattern"; then
   walk_commands "$push_to_main_pattern"
 
-  if [ "$walk_outside" -gt 0 ] && ! echo "$command" | grep -qE -- '--force|--delete'; then
+  # A gate match the walk found no push for (an unbalanced quote) is not vouched for.
+  if { [ "$walk_outside" -gt 0 ] || [ "$walk_matched" -eq 0 ]; } && ! echo "$command" | grep -qE -- '--force|--delete'; then
     deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
   fi
 fi

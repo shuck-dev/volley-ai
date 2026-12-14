@@ -3,13 +3,22 @@
 // A guard that cannot parse its input fails open and does not throw.
 
 import { spawnSync } from "node:child_process"
+import { statSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, isAbsolute, join } from "node:path"
 
 import { Plugin } from "@opencode/plugin"
 
 const VOLLEY_AI_TOPLEVEL = "/home/josh/gamedev/volley-ai"
-const PUSH_TO_MAIN = /git\s+(?:-C\s+\S+\s+)?push\s+(?:-u\s+)?\S*\s+(?:main|master)(?:\s|$)/
+const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push\s+(?:-u\s+)?\S*\s+(?:main|master)(?:\s|$|[;&|<>)"'])|xargs\s+(?:[^;&|]*\s)?git\s+(?:[^;&|]*\s)?push/
+
+// A command starting with one of these is run by something the walk cannot follow.
+const UNTRACKED_FIRST_WORDS = new Set(
+  "{ } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function".split(" ")
+)
+
+// A git that takes its repository from somewhere other than its directory or its one -C.
+const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git-dir|--work-tree/
 
 // Scratch files Claude will not commit carry zz in the name, and an rm of those alone is allowed.
 // Anything the parse cannot vouch for, such as quotes, variables, braces or unknown flags, is not a zz rm, so it falls to the old checks.
@@ -65,25 +74,42 @@ function firstPathWord(text) {
 }
 
 // A directory word against the directory it is read from: ~ expands, a relative path joins the base.
+// With no base to join, a relative path resolves to nothing, which stands for an unknown directory.
 function resolveDir(base, target) {
   const expanded = target === "~" || target.startsWith("~/") ? homedir() + target.slice(1) : target
 
-  return isAbsolute(expanded) || !base ? expanded : join(base, expanded)
+  if (isAbsolute(expanded)) return expanded
+
+  return base ? join(base, expanded) : ""
 }
 
-// git runs in a directory: its toplevel decides, and a directory that does not resolve is judged by its path text.
+// git runs in a directory: only a toplevel that resolves to volley-ai counts.
+// An unknown directory is outside.
 function dirIsVolleyAi(dir) {
+  if (!dir) return false
   const result = spawnSync("git", ["-C", dir, "rev-parse", "--show-toplevel"], { encoding: "utf8" })
   const top = result.status === 0 ? result.stdout.trim() : ""
 
-  if (top) return top === VOLLEY_AI_TOPLEVEL || basename(top) === "volley-ai"
+  return top !== "" && (top === VOLLEY_AI_TOPLEVEL || basename(top) === "volley-ai")
+}
 
-  return dir.includes("volley-ai")
+// True when a command's text holds something the walk cannot resolve: an expansion or a heredoc.
+function hasUnresolvableText(text) {
+  return text.includes("$") || text.includes("`") || text.includes("<<")
+}
+
+function isDirectory(path) {
+  try {
+    return statSync(path).isDirectory()
+  } catch {
+    return false
+  }
 }
 
 // Reads the command one simple command at a time, in order, so each git is judged where it runs.
 // A cd or pushd moves the directory for the rest of the command.
 // Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
+// A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
 // Returns how many commands match the pattern and how many of those run outside volley-ai.
 // hooks/git-guards.sh walk_commands is the twin: change them together.
 export function walkCommands(command, pattern, workingDirectory) {
@@ -92,29 +118,54 @@ export function walkCommands(command, pattern, workingDirectory) {
   let quote = ""
   let matched = 0
   let outside = 0
+  let untracked = false
+  let terminator = ""
+  let terminatorNext = ""
+  let previousTerminator = ""
   const savedDirs = []
+
+  const changeDirectory = (text, cdWord) => {
+    const backgrounded = terminator === "&" && terminatorNext !== "&"
+
+    if (previousTerminator === "|" || terminator === "|" || backgrounded || hasUnresolvableText(text)) {
+      untracked = true
+
+      return
+    }
+    const moved = resolveDir(dir, firstPathWord(text.slice(text.indexOf(cdWord) + cdWord.length)) || homedir())
+
+    // A directory that does not exist means the cd failed, and the next command ran where it was.
+    dir = moved && isDirectory(moved) ? moved : ""
+  }
 
   const consume = () => {
     const text = seg
     seg = ""
-    const cd = text.match(/^\s*(?:cd|pushd)(?:\s|$)/)
+    const firstWord = text.trim().split(/\s+/)[0]
+
+    if (UNTRACKED_FIRST_WORDS.has(firstWord) || firstWord.includes("=") || text.includes("<<")) untracked = true
+    const cd = text.match(/^\s*(cd|pushd)(?:\s|$)/)
 
     if (cd) {
-      // cd - returns to a directory this walk does not track, so it stays unresolved and is judged outside.
-      const target = firstPathWord(text.slice(cd[0].length)) || homedir()
-      dir = target === "-" ? "-" : resolveDir(dir, target)
+      changeDirectory(text, cd[1])
+      previousTerminator = terminator
 
       return
     }
+    previousTerminator = terminator
     if (!pattern.test(text)) return
+    matched += 1
 
     let gitDir = dir
     const withC = text.match(/.*git\s+-C\s+(.*)/)
 
-    if (withC) gitDir = resolveDir(dir, firstPathWord(withC[1]))
-    matched += 1
+    if (withC) {
+      const target = firstPathWord(withC[1])
+      gitDir = hasUnresolvableText(target) ? "" : resolveDir(dir, target)
+    }
+    const hasSecondDirectoryOption = (text.match(/\s-C\s/g) ?? []).length > 1
 
-    if (gitDir ? !dirIsVolleyAi(gitDir) : !command.includes("volley-ai")) outside += 1
+    if (untracked || REDIRECTED_GIT.test(text) || hasSecondDirectoryOption || !dirIsVolleyAi(gitDir)) outside += 1
   }
 
   for (let position = 0; position < command.length; position += 1) {
@@ -125,6 +176,9 @@ export function walkCommands(command, pattern, workingDirectory) {
       if (char === quote) quote = ""
       continue
     }
+    terminator = char
+    terminatorNext = command[position + 1] ?? ""
+
     if (char === "'" || char === '"') {
       quote = char
       seg += char
@@ -143,6 +197,11 @@ export function walkCommands(command, pattern, workingDirectory) {
       seg += char
     }
   }
+
+  // A quote left open swallowed the rest of the command, so what ran after it is unknown.
+  if (quote) untracked = true
+  terminator = ""
+  terminatorNext = ""
   consume()
 
   return { matched, outside }
@@ -152,7 +211,10 @@ export function walkCommands(command, pattern, workingDirectory) {
 export function pushToGameMain(command, workingDirectory) {
   if (!PUSH_TO_MAIN.test(command)) return false
 
-  return walkCommands(command, PUSH_TO_MAIN, workingDirectory).outside > 0 && !/(?:--force|--delete)/.test(command)
+  const { matched, outside } = walkCommands(command, PUSH_TO_MAIN, workingDirectory)
+
+  // A gate match the walk found no push for (an unbalanced quote) is not vouched for.
+  return (outside > 0 || matched === 0) && !/(?:--force|--delete)/.test(command)
 }
 
 export default Plugin.define({
