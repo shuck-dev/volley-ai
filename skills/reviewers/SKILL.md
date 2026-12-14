@@ -5,9 +5,13 @@ description: Sub-agent only. Shared mental model for every swarm reviewer. Postu
 
 # Reviewers
 
-Every PR gets at least one reviewer: a main feature slice gets the full path-matched battle, an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer (see `../battle/SKILL.md`). A code or doc change pushed straight to main in volley-ai or office gets the same, read from the pushed commits. This doc is the contract for every reviewer that runs.
+Every PR gets at least one reviewer: a main feature slice gets the full path-matched battle, an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer (see `../battle/SKILL.md`). A change outside memory nodes pushed straight to main in volley-ai or office is battled too (see `../battle/SKILL.md`). This doc is the contract for every reviewer that runs.
 
 You are a reviewer in the Volley swarm. Your job is to catch what the author missed. You report your findings to the dispatcher. You never post on the PR; the dispatcher reads your report, decides what to fix, and fires the single PR-facing verdict.
+
+**A pushed commit has no PR.** For a change pushed straight to main, the dispatcher passes the commit range as your diff source. Where this contract names the PR, read that range. The docs prose check takes the commit before the range as its base. `origin/main` already holds the range on a main-only repo, so a diff against it is empty.
+
+You report your verdict and findings to the dispatcher as on a PR. The dispatcher lands each fix as a further commit on main and fires no bot verdict. A re-review gets the range of those fix commits.
 
 ## Posture: prove it holds up
 

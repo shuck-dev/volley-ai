@@ -11,7 +11,7 @@ How a branch is cut, committed to and left behind once it merges. Its leaves:
 
 - [[feedback_fresh_branch_after_merge]]: never pile commits onto a merged branch; cut a new one off main.
 - [[feedback_read_the_pr_branch_not_main]]: investigate an open PR on its branch, not main.
-- [[feedback_ai_repo_commits_to_main]]: volley-ai takes commits straight on main, no PRs, and each pushed code or doc change gets a battle.
+- [[feedback_ai_repo_commits_to_main]]: volley-ai takes commits straight on main, no PRs, and each pushed change outside memory nodes gets a battle.
 - [[feedback_merge_word_is_enough]]: "merging" or "continue" is the merge; move on.
 - [[feedback_never_hand_type_signoff]]: let `git commit -s` write the sign-off.
 - [[feedback_strip_debug_logs_before_commit]]: debug prints come out before the commit that ships the fix.

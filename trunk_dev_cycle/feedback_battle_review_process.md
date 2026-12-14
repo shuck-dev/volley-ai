@@ -11,7 +11,8 @@ metadata:
 The full loop for battling and approving a PR. Sub-rules on reviewer output live in
 [[feedback_reviewer_output]]; battle depth in [[feedback_battle_is_a_confidence_pass]];
 the trigger that fires a battle is [[feedback_missing_synthesis_means_battle_needed]].
-This file is the spine that ties them into a process.
+This file is the spine that ties them into a process. A change pushed straight to main in a
+repo with no PRs runs only the fan and resolve steps, by the battle skill (When to battle).
 
 Its branches and leaves:
 
