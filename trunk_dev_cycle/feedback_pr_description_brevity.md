@@ -3,7 +3,7 @@ metadata:
   node_type: memory
 name: Keep challenge descriptions as short as possible
 parent: feedback_pr_shape
-description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional underlined Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words."
+description: "A challenge body is a one-line summary, then up to five short past-tense bullets that each name one change, then an optional underlined Notes list for an engine quirk with its reference or a design decision Josh would find interesting. A reason rides in a bullet only when it fits in a few words. A PR that changes the UI carries at least one image of the change, a GIF when it animates."
 type: feedback
 originSessionId: 8ccd039c-e27c-4f2f-888a-5678ecd02dfd
 ---
@@ -29,4 +29,6 @@ Moved the drag tests onto real mouse input through `Input`, as a player's mouse 
 
 **Why:** Josh reads every challenge, and he reads it to see what actually changed. A body that walks the diff one bullet per commit, or argues the why in every bullet, makes him dig for the change. Josh, 2026-12-04: "there should be a very short summary and the bullets should be concise and easy to read to see what actually changed and why, why does not go in the bullet unless really short", and on Notes, "optionally raise any further input like an engine bug with reference or specific design decision that might be interesting to me". When I then put Notes on all three PRs: "i said optionally". On tense: "should be past still as it is about doing", and "past tense is about what the author has done not the work".
 
-The full shape, with cuts and linking, lives in the `pr` skill.
+**An image of any UI change.** When the PR changes anything the player sees in the UI, the body carries at least one cropped capture of the change. When the change animates, that capture is a GIF of the motion. I replace it when a later push changes the look. Josh reads the image in the PR, and it does not stand in for his playtest. Josh, 2026-12-15: "new rule, when making a ui change put an image in the pr", then "for animations you could do a gif".
+
+The full shape, with cuts, linking and the image's capture and upload steps, lives in the `pr` skill.
