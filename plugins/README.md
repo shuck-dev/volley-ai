@@ -20,7 +20,8 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   so do `git clean` (not a dry run), `rsync` that removes files, `mv` into
   `/dev/null` and inline deleting code, the same set as the hook; quoted
   content is data to the `git clean`, `rsync` and `mv` checks, except a quoted
-  single bare word such as `git "clean"`);
+  single bare word such as `git "clean"`; `bash`, `sh`, `zsh` or `dash` with
+  `-c`, and `eval`, ask whatever string they run);
   the plugin throws on deny only, since OpenCode has no ask
   primitive, and leaves the ask to `opencode.json` permissions. Tests: `plugins/tests/git-guards.test.js`.
 

@@ -288,6 +288,22 @@ expect_decision none "git log --grep clean" "git log --grep clean"
 expect_decision none "commit message that names rsync --delete" 'git commit -m "fix: rsync --delete docs"'
 expect_decision none "commit message that names mv to /dev/null" 'git commit -m "docs: mv a /dev/null"'
 expect_decision none "quoted git clean in echo" "echo 'git clean -fd'"
+# A nested shell string (bash, sh, zsh, dash with -c, or eval) asks whatever it holds, unless a deny applies.
+expect_decision ask "bash -c with a double-quoted git clean" 'bash -c "git clean -fd"'
+expect_decision ask "bash -c with a single-quoted git clean" "bash -c 'git clean -fd'"
+expect_decision ask "sh -c with rsync --delete" 'sh -c "rsync -a --delete a b"'
+expect_decision ask "sh -c with mv to /dev/null" 'sh -c "mv x /dev/null"'
+expect_decision ask "bash -lc holding a harmless string" 'bash -lc "ls"'
+expect_decision ask "zsh -ec" 'zsh -ec "ls"'
+expect_decision ask "dash -c" "dash -c 'ls'"
+expect_decision ask "eval of a string" 'eval "ls"'
+expect_decision ask "eval of a variable" "eval cmd"
+expect_decision ask "bash -c by path" '/bin/bash -c "ls"'
+expect_decision deny "bash -c holding a quoted rm -rf" "bash -c 'rm -rf x'"
+expect_decision none "bash of a script file" "bash script.sh"
+expect_decision none "bash --norc script" "bash --norc script.sh"
+expect_decision none "quoted text that says bash -c" 'echo "bash -c"'
+expect_decision none "a word that only contains sh" "echo wash -c"
 # The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016

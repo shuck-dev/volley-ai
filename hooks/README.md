@@ -51,6 +51,10 @@ the guard does not recognise, always allows.
   which keeps its text because a quoted command word still runs. `git clean`
   also needs only git's own options (`-C dir`, `-c key=value`, `--flag`)
   before it, so `git commit -m clean` is not one.
+  A nested shell string asks whatever it holds: `bash`, `sh`, `zsh` or `dash`
+  with `-c` (clustered flags such as `-lc` count) and `eval`, read from the
+  command with quoted content removed, so `echo "bash -c"` and `bash script.sh`
+  stay silent. A deny inside still wins (`bash -c 'rm -rf x'` denies).
   Not covered: a deleter reached through an import alias or a script file.
   Every rm in the line must qualify to be allowed, and a quote, variable, brace
   or unknown flag in an rm falls back to the checks above. The hook raises the

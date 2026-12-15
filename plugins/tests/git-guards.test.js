@@ -233,6 +233,21 @@ const rmCases = [
   ["none", "commit message that names rsync --delete", "git commit -m \"fix: rsync --delete docs\""],
   ["none", "commit message that names mv to /dev/null", "git commit -m \"docs: mv a /dev/null\""],
   ["none", "quoted git clean in echo", "echo 'git clean -fd'"],
+  ["ask", "bash -c with a double-quoted git clean", "bash -c \"git clean -fd\""],
+  ["ask", "bash -c with a single-quoted git clean", "bash -c 'git clean -fd'"],
+  ["ask", "sh -c with rsync --delete", "sh -c \"rsync -a --delete a b\""],
+  ["ask", "sh -c with mv to /dev/null", "sh -c \"mv x /dev/null\""],
+  ["ask", "bash -lc holding a harmless string", "bash -lc \"ls\""],
+  ["ask", "zsh -ec", "zsh -ec \"ls\""],
+  ["ask", "dash -c", "dash -c 'ls'"],
+  ["ask", "eval of a string", "eval \"ls\""],
+  ["ask", "eval of a variable", "eval cmd"],
+  ["ask", "bash -c by path", "/bin/bash -c \"ls\""],
+  ["deny", "bash -c holding a quoted rm -rf", "bash -c 'rm -rf x'"],
+  ["none", "bash of a script file", "bash script.sh"],
+  ["none", "bash --norc script", "bash --norc script.sh"],
+  ["none", "quoted text that says bash -c", "echo \"bash -c\""],
+  ["none", "a word that only contains sh", "echo wash -c"],
 ]
 
 describe("git-guards rm decision", () => {

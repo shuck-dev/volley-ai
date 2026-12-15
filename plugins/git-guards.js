@@ -85,6 +85,8 @@ const INLINE_DELETE = /(^|[^A-Za-z0-9_])(os\.(remove|unlink|rmdir|removedirs)|sh
 const RSYNC_WORD = /(^|[^A-Za-z0-9_])rsync([^A-Za-z0-9_]|$)/
 const RSYNC_DELETE = /(^|\s)--(del|delete[a-z-]*|remove-(source|sent)-files)([=\s]|$)/
 const MOVE_TO_NULL = /(^|[^A-Za-z0-9_])mv\s+([^;&|]*\s)?\/dev\/null([^A-Za-z0-9_/.-]|$)/
+// bash, sh, zsh or dash with -c (also clustered, as in -lc) runs a string, and so does eval.
+const NESTED_SHELL = /(^|[^A-Za-z0-9_])(bash|sh|zsh|dash)\s+([^;&|]*\s)?-[a-zA-Z]*c[a-zA-Z]*(\s|$)|(^|[^A-Za-z0-9_])eval([^A-Za-z0-9_]|$)/
 // Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
 const GIT_CLEAN = /(^|[^A-Za-z0-9_])git\s+(((-C|-c)\s+\S+|--?[A-Za-z][A-Za-z-]*(=\S+)?)\s+)*clean(\s|$)/
 
@@ -129,6 +131,8 @@ function otherDeleterNamed(command, quoteFree) {
   const words = removeQuotedContent(command)
 
   if (MOVE_TO_NULL.test(words)) return true
+  // A nested shell string is code the checks above cannot read, whatever quotes hold it, so it asks.
+  if (NESTED_SHELL.test(words)) return true
   if (RSYNC_WORD.test(words) && RSYNC_DELETE.test(words)) return true
 
   // A git clean runs for real when its segment holds no dry-run flag.
