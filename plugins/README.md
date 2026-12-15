@@ -16,8 +16,8 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   walk as the hook). Bash command gates. Tests: `plugins/tests/git-guards.test.js`.
 
   Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
-  A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` and a `--force` or `--delete` that sits in a comment all pass the gate.
-  GitHub's ruleset on volley main rejects direct pushes for everyone, so those pushes fail on the server, and the hook is defence in depth.
+  A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` all pass the gate, and so does any command with `--force` or `--delete` anywhere in it (`git push --force origin main`, `git push origin main --delete`).
+  GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **em-dash.js** — bans U+2014 and the spaced-hyphen prose connector on prose
   surfaces (bash prose-writing commands, edit `newString`, write `content`,
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.
