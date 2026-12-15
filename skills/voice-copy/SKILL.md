@@ -47,6 +47,8 @@ An upgrade that changes a stat states its per-level buff on its card, as "+N% <s
 
 A count upgrade states its per-level buff as "+N <thing>": "+1 ball per trip", "+1 Ball Kit slot". `{per_level}` gives only percentages. I therefore write the figure as a literal. The literal holds only while each level steps by N. When I tune a count card's levels, I check its text. Josh, 2026-12-14, on the dog capacity card in PR #1583: "should be on upgrade card +1 then they can just count upgrades", then "y" to applying it to every count card. Corrects: count cards written in words ("Carries one more ball each trip", "Adds a tube of balls to the feeder").
 
+A card holds at most three levels, and each continuation card repeats the display name and description ([[project_upgrade_card_holds_three_levels]]).
+
 ## Naming
 
 Only powerful items get names. Ordinary items take a descriptor heading ([[project_only_powerful_items_get_names]]).
