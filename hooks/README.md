@@ -30,7 +30,12 @@ the guard does not recognise, always allows.
   short reason: a non-zz rm, a zz rm mixed with a non-zz target, or zz rm
   segments sharing the line with another command (the chained-rm deny does not
   fire for that last case). The denies keep precedence: chained rm and `rm -rf`
-  deny, never ask. An rm named only inside quotes is data and gets no decision.
+  deny, never ask. The hook fails closed on any deleting command it cannot vouch for: a line
+  whose raw text, quotes and backslashes included, names `rm`, `rmdir`, `unlink`,
+  `shred` or find's `-delete` as a word asks (`"rm" foo`, `bash -c "rm foo"`,
+  `rm${IFS}foo`, `xargs rm`, `r''m foo`). A quoted rm or `-c` string that also
+  holds a recursive and a force flag denies like `rm -rf`. A commit message
+  that mentions rm therefore prompts too, and one that says `rm -rf` is denied.
   Every rm in the line must qualify to be allowed, and a quote, variable, brace
   or unknown flag in an rm falls back to the checks above. The hook raises the
   prompt itself, so the user settings need no `Bash(rm:*)` ask rule (and an ask

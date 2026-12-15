@@ -291,7 +291,7 @@ if echo "$command" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
 fi
 
 # zz-scratch rm: Claude names every scratch file it will not commit with zz, and may delete those freely.
-rm_token='(^|[[:space:]&|;`($\\/])rm[[:space:]]'
+rm_token='(^|[[:space:]&|;`($\\/])rm([[:space:]]|$)'
 
 # One command segment is a plain rm of zz-named files: no recursion, every target's basename holds zz.
 # Anything the parse cannot vouch for (quotes, variables, braces, unknown flags) is not a zz rm.
@@ -347,25 +347,33 @@ zz_rm_check || zz_status=$?
 [ "$zz_status" -eq 0 ] && allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
 [ "$zz_status" -eq 2 ] && ask "rm of zz-named scratch files shares the line with another command: confirm the whole line."
 
-# rm-permission-reason: quoted strings are data, so the token check drops them first.
+# rm-permission-reason: an unquoted rm token decides the chained-rm deny, since quoted strings are data there.
+# Whether any deleting command is named at all is read from the raw text, so a quote or backslash cannot hide it.
+# A deleter is a word: rm, rmdir, unlink, shred or find's -delete, so rmdir and a commit message that says rm ask too.
+deleter_word_pattern='(^|[^[:alnum:]_])(rm|rmdir|unlink|shred)([^[:alnum:]_]|$)|(^|[^[:alnum:]_-])-delete([^[:alnum:]_-]|$)'
 unquoted_command="$(printf '%s' "$command" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
-if echo "$unquoted_command" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; then
-  # Chained/piped: a separator, subshell, or newline alongside the rm.
-  if [[ "$command" == *$'\n'* ]] || echo "$command" | grep -qE '(&&|\|\||;|\||`|\$\()'; then
+quote_free_command="$(printf '%s' "$command" | tr -d "'\"\\\\")"
+
+if echo "$command" | grep -qE "$deleter_word_pattern" || echo "$quote_free_command" | grep -qE "$deleter_word_pattern"; then
+  # Chained/piped: a separator, subshell, or newline alongside an unquoted rm.
+  if echo "$unquoted_command" | grep -qE "$rm_token" \
+    && { [[ "$command" == *$'\n'* ]] || echo "$command" | grep -qE '(&&|\|\||;|\||`|\$\()'; }; then
     deny "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step."
   fi
 
-  # Standalone rm -rf: recursive AND force, any spelling.
+  # Recursive AND force, any spelling, read with the quotes removed so a quoted rm or a -c string counts.
   recursive=false
   force=false
   # A flag starts its own word, so a dash inside a filename (volley-pr-skill) is not one.
-  echo "$command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' && recursive=true
-  echo "$command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)' && force=true
+  echo "$quote_free_command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' && recursive=true
+  echo "$quote_free_command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)' && force=true
+
   if $recursive && $force; then
     deny "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
   fi
-  # Any other rm, with the denies above not firing, is not a zz scratch rm: Josh confirms it.
-  ask "rm of files that are not all zz-named scratch files: confirm what it deletes."
+
+  # Any other deleter, with the denies above not firing, is not a zz scratch rm: Josh confirms it.
+  ask "A deleting command (rm, rmdir, unlink, shred, find -delete) that is not a plain zz-named scratch rm: confirm what it deletes."
 fi
 
 allow

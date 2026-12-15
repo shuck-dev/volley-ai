@@ -15,7 +15,9 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   OpenCode has no return-an-ask primitive), `rm-permission-reason`, and the direct-push-to-main guard (the same per-push repo
   walk as the hook). Bash command gates. `rmDecision` makes the hook's rm
   decision (allow zz scratch rm, ask for any other rm, deny chained rm and
-  `rm -rf`); the plugin throws on deny only, since OpenCode has no ask
+  `rm -rf`, quoted or not; any line naming rm, rmdir, unlink, shred or
+  `-delete` as a word asks, so a commit message that mentions rm asks too);
+  the plugin throws on deny only, since OpenCode has no ask
   primitive, and leaves the ask to `opencode.json` permissions. Tests: `plugins/tests/git-guards.test.js`.
 
   Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.

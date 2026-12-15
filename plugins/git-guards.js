@@ -22,7 +22,7 @@ const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git
 
 // Scratch files Claude will not commit carry zz in the name, and an rm of those alone is allowed.
 // Anything the parse cannot vouch for, such as quotes, variables, braces or unknown flags, is not a zz rm, so it falls to the old checks.
-const RM_TOKEN = /(^|[\s&|;`($\\/])rm\s/
+const RM_TOKEN = /(^|[\s&|;`($\\/])rm(\s|$)/
 const SAFE_SEGMENT = /^[A-Za-z0-9_./*?~=+,@:%\s-]*$/
 
 function isZzRmSegment(seg) {
@@ -72,9 +72,11 @@ function zzRmStatus(command) {
   return mixed ? "mixed" : "only"
 }
 
+// A deleter is a word: rm, rmdir, unlink, shred or find's -delete, so rmdir and a commit message that says rm ask too.
+const DELETER_WORD = /(^|[^A-Za-z0-9_])(rm|rmdir|unlink|shred)([^A-Za-z0-9_]|$)|(^|[^A-Za-z0-9_-])-delete([^A-Za-z0-9_-]|$)/
 const CHAINED = /(&&|\|\||;|\||`|\$\()/
 
-// What the rm guard decides for a command: "allow" (zz scratch rm only), "ask", "deny" or "none" (no rm to judge).
+// What the rm guard decides for a command: "allow" (zz scratch rm only), "ask", "deny" or "none" (no deleting command named).
 // OpenCode has no return-an-ask primitive, so the plugin acts on "deny" alone and leaves "ask" to opencode.json permissions.
 // hooks/git-guards.sh makes the same decisions: change them together.
 export function rmDecision(command) {
@@ -82,16 +84,18 @@ export function rmDecision(command) {
 
   if (status === "only") return "allow"
   if (status === "mixed") return "ask"
-  // Quoted strings are data, so the token check drops them first.
+  // The chained-rm deny reads an unquoted rm token, since quoted strings are data there.
+  // Whether any deleting command is named at all is read from the raw text, so a quote or backslash cannot hide it.
   const unquoted = command.replace(/'[^']*'/g, "").replace(/"[^"]*"/g, "")
+  const quoteFree = command.replace(/['"\\]/g, "")
 
-  if (!RM_TOKEN.test(unquoted)) return "none"
-  // Chained/piped: a separator, subshell, or newline alongside the rm.
-  if (command.includes("\n") || CHAINED.test(command)) return "deny"
-  // Standalone rm -rf: recursive AND force, any spelling.
+  if (!DELETER_WORD.test(command) && !DELETER_WORD.test(quoteFree)) return "none"
+  // Chained/piped: a separator, subshell, or newline alongside an unquoted rm.
+  if (RM_TOKEN.test(unquoted) && (command.includes("\n") || CHAINED.test(command))) return "deny"
+  // Recursive AND force, any spelling, read with the quotes removed so a quoted rm or a -c string counts.
   // A flag starts its own word, so a dash inside a filename is not one.
-  const recursive = /(^|\s)(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(\s|$)/.test(command)
-  const force = /(^|\s)(-[a-zA-Z]*f[a-zA-Z]*|--force)(\s|$)/.test(command)
+  const recursive = /(^|\s)(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(\s|$)/.test(quoteFree)
+  const force = /(^|\s)(-[a-zA-Z]*f[a-zA-Z]*|--force)(\s|$)/.test(quoteFree)
 
   return recursive && force ? "deny" : "ask"
 }

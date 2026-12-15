@@ -206,9 +206,35 @@ expect_decision ask "non-zz single rm" "rm notes.txt"
 expect_decision ask "mixed zz and non-zz targets" "rm /tmp/zz_a /tmp/notes.txt"
 expect_decision deny "chained rm" "ls && rm notes.txt"
 expect_decision deny "rm -rf" "rm -rf build"
-expect_decision none "rm only inside single quotes" "git commit -s -m 'docs: rm guard asks'"
-expect_decision none "rm only inside double quotes" 'echo "rm notes.txt"'
+expect_decision ask "rm only inside single quotes" "git commit -s -m 'docs: rm guard asks'"
+expect_decision ask "rm only inside double quotes" 'echo "rm notes.txt"'
 expect_decision none "no rm at all" "ls /tmp"
+# A deleting command named anywhere in the raw text asks, so a commit message that says rm prompts too.
+expect_decision ask "double-quoted rm" '"rm" foo'
+expect_decision ask "single-quoted rm" "'rm' foo"
+expect_decision ask "double-quoted rm by path" '"/bin/rm" foo'
+expect_decision deny "double-quoted rm -rf" '"rm" -rf foo'
+expect_decision deny "rm at the end of a pipe through xargs" "echo foo | xargs rm"
+expect_decision ask "bare xargs rm" "xargs rm"
+expect_decision ask "bash -c with a double-quoted rm" 'bash -c "rm foo"'
+expect_decision deny "sh -c with a single-quoted rm -rf" "sh -c 'rm -rf x'"
+# The expansions are literal input under test, so they must not expand.
+# shellcheck disable=SC2016
+expect_decision ask "rm with a braced IFS" 'rm${IFS}foo'
+# shellcheck disable=SC2016
+expect_decision ask "rm with a bare IFS" 'rm$IFS foo'
+# shellcheck disable=SC2016
+expect_decision ask "rm from a default expansion" '${RM:-rm} foo'
+expect_decision ask "find -delete" "find . -delete"
+expect_decision ask "unlink" "unlink foo"
+expect_decision ask "shred" "shred foo"
+expect_decision ask "rmdir" "rmdir foo"
+expect_decision ask "rm split by empty quotes" "r''m foo"
+expect_decision ask "rm with a backslash" '\rm foo'
+expect_decision ask "rm by path" "/bin/rm foo"
+expect_decision ask "rm behind sudo" "sudo rm foo"
+expect_decision none "a word that only ends in rm" "echo format"
+expect_decision none "find without -delete" "find . -name x"
 # The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
