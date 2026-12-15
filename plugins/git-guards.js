@@ -76,6 +76,25 @@ function zzRmStatus(command) {
 const DELETER_WORD = /(^|[^A-Za-z0-9_])(rm|rmdir|unlink|shred)([^A-Za-z0-9_]|$)|(^|[^A-Za-z0-9_-])-delete([^A-Za-z0-9_-]|$)/
 const CHAINED = /(&&|\|\||;|\||`|\$\()/
 
+// Other deleters only ask, never deny: git clean, rsync that removes files, a move into /dev/null, and inline code that deletes.
+// hooks/git-guards.sh other_deleter_named is the twin: change them together.
+const INLINE_DELETE = /(^|[^A-Za-z0-9_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree|fs\.(promises\.)?(rm|rmdir|unlink)(Sync)?)([^A-Za-z0-9_]|$)|\.(unlink|rmdir)\s*\(/
+const RSYNC_WORD = /(^|[^A-Za-z0-9_])rsync([^A-Za-z0-9_]|$)/
+const RSYNC_DELETE = /(^|\s)--(del|delete[a-z-]*|remove-(source|sent)-files)([=\s]|$)/
+const MOVE_TO_NULL = /(^|[^A-Za-z0-9_])mv\s+([^;&|]*\s)?\/dev\/null([^A-Za-z0-9_/.-]|$)/
+const GIT_CLEAN = /(^|[^A-Za-z0-9_])git\s+([^;&|]*\s)?clean(\s|$)/
+const DRY_RUN = /(^|\s)(-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(\s|$)/
+
+function otherDeleterNamed(command, quoteFree) {
+  for (const text of [command, quoteFree]) {
+    if (INLINE_DELETE.test(text) || MOVE_TO_NULL.test(text)) return true
+    if (RSYNC_WORD.test(text) && RSYNC_DELETE.test(text)) return true
+  }
+
+  // A git clean runs for real when its segment holds no dry-run flag.
+  return quoteFree.split(/[;&|`()\n]/).some((seg) => GIT_CLEAN.test(seg) && !DRY_RUN.test(seg))
+}
+
 // What the rm guard decides for a command: "allow" (zz scratch rm only), "ask", "deny" or "none" (no deleting command named).
 // OpenCode has no return-an-ask primitive, so the plugin acts on "deny" alone and leaves "ask" to opencode.json permissions.
 // hooks/git-guards.sh makes the same decisions: change them together.
@@ -89,7 +108,7 @@ export function rmDecision(command) {
   const unquoted = command.replace(/'[^']*'/g, "").replace(/"[^"]*"/g, "")
   const quoteFree = command.replace(/['"\\]/g, "")
 
-  if (!DELETER_WORD.test(command) && !DELETER_WORD.test(quoteFree)) return "none"
+  if (!DELETER_WORD.test(command) && !DELETER_WORD.test(quoteFree)) return otherDeleterNamed(command, quoteFree) ? "ask" : "none"
   // Chained/piped: a separator, subshell, or newline alongside an unquoted rm.
   if (RM_TOKEN.test(unquoted) && (command.includes("\n") || CHAINED.test(command))) return "deny"
   // Recursive AND force, any spelling, read with the quotes removed so a quoted rm or a -c string counts.

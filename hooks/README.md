@@ -36,6 +36,13 @@ the guard does not recognise, always allows.
   `rm${IFS}foo`, `xargs rm`, `r''m foo`). A quoted rm or `-c` string that also
   holds a recursive and a force flag denies like `rm -rf`. A commit message
   that mentions rm therefore prompts too, and one that says `rm -rf` is denied.
+  These other deleters ask and never deny, and never pass silently: `git clean`
+  with any flags (a segment holding `-n` or `--dry-run` stays without a
+  decision), `rsync` with `--remove-source-files` or `--del`/`--delete*`,
+  `mv <anything> /dev/null`, and inline code that deletes (`os.remove`,
+  `os.unlink`, `os.rmdir`, `shutil.rmtree`, `.unlink(` or `.rmdir(` on a Path,
+  `fs.rm`, `fs.unlink`, `fs.rmSync`, `fs.unlinkSync`) anywhere in the text.
+  Not covered: a deleter reached through an import alias or a script file.
   Every rm in the line must qualify to be allowed, and a quote, variable, brace
   or unknown flag in an rm falls back to the checks above. The hook raises the
   prompt itself, so the user settings need no `Bash(rm:*)` ask rule (and an ask

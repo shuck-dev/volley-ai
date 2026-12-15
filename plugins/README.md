@@ -16,7 +16,9 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   walk as the hook). Bash command gates. `rmDecision` makes the hook's rm
   decision (allow zz scratch rm, ask for any other rm, deny chained rm and
   `rm -rf`, quoted or not; any line naming rm, rmdir, unlink, shred or
-  `-delete` as a word asks, so a commit message that mentions rm asks too);
+  `-delete` as a word asks, so a commit message that mentions rm asks too;
+  so do `git clean` (not a dry run), `rsync` that removes files, `mv` into
+  `/dev/null` and inline deleting code, the same set as the hook);
   the plugin throws on deny only, since OpenCode has no ask
   primitive, and leaves the ask to `opencode.json` permissions. Tests: `plugins/tests/git-guards.test.js`.
 

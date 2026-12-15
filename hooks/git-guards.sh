@@ -376,4 +376,40 @@ if echo "$command" | grep -qE "$deleter_word_pattern" || echo "$quote_free_comma
   ask "A deleting command (rm, rmdir, unlink, shred, find -delete) that is not a plain zz-named scratch rm: confirm what it deletes."
 fi
 
+# Other deleters only ask, never deny: git clean, rsync that removes files, a move into /dev/null, and inline code that deletes.
+# plugins/git-guards.js otherDeleterNamed is the twin: change them together.
+inline_delete_pattern='(^|[^[:alnum:]_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree|fs\.(promises\.)?(rm|rmdir|unlink)(Sync)?)([^[:alnum:]_]|$)|\.(unlink|rmdir)[[:space:]]*\('
+rsync_word_pattern='(^|[^[:alnum:]_])rsync([^[:alnum:]_]|$)'
+rsync_delete_pattern='(^|[[:space:]])--(del|delete[a-z-]*|remove-(source|sent)-files)([=[:space:]]|$)'
+move_to_null_pattern='(^|[^[:alnum:]_])mv[[:space:]]+([^;&|]*[[:space:]])?/dev/null([^[:alnum:]_/.-]|$)'
+git_clean_pattern='(^|[^[:alnum:]_])git[[:space:]]+([^;&|]*[[:space:]])?clean([[:space:]]|$)'
+dry_run_pattern='(^|[[:space:]])(-[a-zA-Z]*n[a-zA-Z]*|--dry-run)([[:space:]]|$)'
+
+# True when some git clean runs for real: a segment of the command holds git clean and no dry-run flag.
+git_clean_runs_for_real() {
+  local seg
+
+  while IFS= read -r seg; do
+    if [[ "$seg" =~ $git_clean_pattern ]] && ! [[ "$seg" =~ $dry_run_pattern ]]; then return 0; fi
+  done < <(printf '%s\n' "$quote_free_command" | tr ';&|`()' '\n')
+
+  return 1
+}
+
+other_deleter_named() {
+  local text
+
+  for text in "$command" "$quote_free_command"; do
+    echo "$text" | grep -qE "$inline_delete_pattern" && return 0
+    echo "$text" | grep -qE "$move_to_null_pattern" && return 0
+
+    if echo "$text" | grep -qE "$rsync_word_pattern" && echo "$text" | grep -qE -- "$rsync_delete_pattern"; then return 0; fi
+  done
+  git_clean_runs_for_real
+}
+
+if other_deleter_named; then
+  ask "git clean, rsync that removes files, a move into /dev/null, or inline code that deletes: confirm what it deletes."
+fi
+
 allow

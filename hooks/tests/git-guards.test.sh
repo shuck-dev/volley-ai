@@ -235,6 +235,39 @@ expect_decision ask "rm by path" "/bin/rm foo"
 expect_decision ask "rm behind sudo" "sudo rm foo"
 expect_decision none "a word that only ends in rm" "echo format"
 expect_decision none "find without -delete" "find . -name x"
+# git clean, rsync that removes files, a move into /dev/null and inline deleting code ask too.
+# A dry run is not a delete.
+expect_decision ask "git clean -fd" "git clean -fd"
+expect_decision ask "git clean with no flags" "git clean"
+expect_decision ask "git clean -fdx" "git clean -fdx"
+expect_decision ask "git -C clean" "git -C /tmp/x clean -f"
+expect_decision ask "git clean -f after a dry run" "git clean -n; git clean -fd"
+expect_decision ask "git clean in a subshell" "(git clean -fd)"
+expect_decision none "git clean -n" "git clean -n"
+expect_decision none "git clean --dry-run" "git clean --dry-run"
+expect_decision none "git clean -nd" "git clean -nd"
+expect_decision none "git cleanup is another word" "git cleanup"
+expect_decision ask "rsync --delete" "rsync -a --delete src/ dst/"
+expect_decision ask "rsync --delete-after" "rsync -a --delete-after src/ dst/"
+expect_decision ask "rsync --del" "rsync -a --del src/ dst/"
+expect_decision ask "rsync --remove-source-files" "rsync -a --remove-source-files src/ dst/"
+expect_decision none "rsync without a delete flag" "rsync -a src/ dst/"
+expect_decision none "rsync --delay-updates" "rsync -a --delay-updates src/ dst/"
+expect_decision ask "mv into /dev/null" "mv notes.txt /dev/null"
+expect_decision ask "mv of two files into /dev/null" "mv -f a b /dev/null"
+expect_decision none "mv to a path that only starts like /dev/null" "mv a /dev/nullable"
+expect_decision none "plain mv" "mv a b"
+expect_decision ask "os.remove" 'python3 -c "import os; os.remove(p)"'
+expect_decision ask "os.unlink" 'python3 -c "import os; os.unlink(p)"'
+expect_decision ask "os.rmdir" 'python3 -c "import os; os.rmdir(p)"'
+expect_decision ask "shutil.rmtree" 'python3 -c "import shutil; shutil.rmtree(p)"'
+expect_decision ask "Path unlink" 'python3 -c "from pathlib import Path; Path(p).unlink()"'
+expect_decision ask "Path rmdir" 'python3 -c "from pathlib import Path; Path(p).rmdir()"'
+expect_decision ask "fs.rm" 'node -e "fs.rm(p, cb)"'
+expect_decision ask "fs.unlink" 'node -e "fs.unlink(p, cb)"'
+expect_decision ask "fs.rmSync" 'node -e "fs.rmSync(p)"'
+expect_decision ask "fs.unlinkSync" 'node -e "fs.unlinkSync(p)"'
+expect_decision none "inline code that deletes nothing" 'python3 -c "import os; print(os.getcwd())"'
 # The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
