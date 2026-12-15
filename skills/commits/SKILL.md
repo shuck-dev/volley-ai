@@ -21,6 +21,7 @@ EOF
 - `-s` for the DCO sign-off (`Signed-off-by: ...`). The DCO check blocks challenges without it. **Let `-s` generate the sign-off.** Git derives `Signed-off-by:` from your user config, so it always matches the author name. Typing it by hand is how the name drifts and DCO fails.
 - **Bare Conventional Commit subject.** `<type>: <subject>`. No `[Codename]` prefix or suffix, no `SH-N` prefix, no `(sh-N)` scope. Codename lives in the dispatch description, not on the commit.
 - **One trailer: `Signed-off-by:`, from `-s`.** The git author field carries authorship; the sign-off satisfies DCO. That pair is the whole footer.
+- **A message that names a deleting word goes in a file.** The git-guards hook asks whenever a command's raw text, quoted text included, names `rm`, `rmdir`, `unlink`, `shred` or `-delete`, and it denies a quoted `rm -rf` (volley-ai ad1f0f2). When a commit message mentions one, I write it with the Write tool to a zz-named file and commit with `git commit -s -F <file>`. A PR body takes `gh pr create --body-file <file>` the same way. Corrects: on 2026-12-15 Thistle's first commit of the fail-closed fix carried rm in its `-m` text and prompted Josh, who denied it. Thistle switched to `-F`, and Josh said "that makes sense".
 
 ## What goes in the subject
 
