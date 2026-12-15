@@ -86,7 +86,8 @@ const RSYNC_WORD = /(^|[^A-Za-z0-9_])rsync([^A-Za-z0-9_]|$)/
 const RSYNC_DELETE = /(^|\s)--(del|delete[a-z-]*|remove-(source|sent)-files)([=\s]|$)/
 const MOVE_TO_NULL = /(^|[^A-Za-z0-9_])mv\s+([^;&|]*\s)?\/dev\/null([^A-Za-z0-9_/.-]|$)/
 // bash, sh, zsh or dash with -c (also clustered, as in -lc) runs a string, and so does eval.
-const NESTED_SHELL = /(^|[^A-Za-z0-9_])(bash|sh|zsh|dash)\s+([^;&|]*\s)?-[a-zA-Z]*c[a-zA-Z]*(\s|$)|(^|[^A-Za-z0-9_])eval([^A-Za-z0-9_]|$)/
+// So does a pipe into a shell (optionally behind sudo), and a here-string or heredoc fed to one.
+const NESTED_SHELL = /(^|[^A-Za-z0-9_])(bash|sh|zsh|dash)\s+([^;&|]*\s)?-[a-zA-Z]*c[a-zA-Z]*(\s|$)|(^|[^A-Za-z0-9_])eval([^A-Za-z0-9_]|$)|(^|[^|])\|\s*(sudo\s+([^;&|]*\s)?)?([^\s;&|]*\/)?(bash|sh|zsh|dash)([^A-Za-z0-9_./-]|$)|(^|[^A-Za-z0-9_])(bash|sh|zsh|dash)(\s[^;&|<]*)?<</
 // Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
 const GIT_CLEAN = /(^|[^A-Za-z0-9_])git\s+(((-C|-c)\s+\S+|--?[A-Za-z][A-Za-z-]*(=\S+)?)\s+)*clean(\s|$)/
 

@@ -55,6 +55,12 @@ the guard does not recognise, always allows.
   with `-c` (clustered flags such as `-lc` count) and `eval`, read from the
   command with quoted content removed, so `echo "bash -c"` and `bash script.sh`
   stay silent. A deny inside still wins (`bash -c 'rm -rf x'` denies).
+  A script fed to a shell asks the same way: a pipe into `bash`, `sh`, `zsh` or
+  `dash` (with flags, behind `sudo`, or by path: `| bash -s`, `| sudo bash`), a
+  here-string (`bash <<< "..."`) and a heredoc (`bash <<EOF`). The text is read
+  with quoted content removed, so `echo "x | bash"` stays silent, and so do
+  `bash script.sh`, `bash ./.ci/run_gut.sh`, `source x` and a fallback after
+  `||`. A plain `bash < file` redirect is not covered.
   Not covered: a deleter reached through an import alias or a script file.
   Every rm in the line must qualify to be allowed, and a quote, variable, brace
   or unknown flag in an rm falls back to the checks above. The hook raises the

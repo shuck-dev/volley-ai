@@ -386,7 +386,8 @@ rsync_word_pattern='(^|[^[:alnum:]_])rsync([^[:alnum:]_]|$)'
 rsync_delete_pattern='(^|[[:space:]])--(del|delete[a-z-]*|remove-(source|sent)-files)([=[:space:]]|$)'
 move_to_null_pattern='(^|[^[:alnum:]_])mv[[:space:]]+([^;&|]*[[:space:]])?/dev/null([^[:alnum:]_/.-]|$)'
 # bash, sh, zsh or dash with -c (also clustered, as in -lc) runs a string, and so does eval.
-nested_shell_pattern='(^|[^[:alnum:]_])(bash|sh|zsh|dash)[[:space:]]+([^;&|]*[[:space:]])?-[a-zA-Z]*c[a-zA-Z]*([[:space:]]|$)|(^|[^[:alnum:]_])eval([^[:alnum:]_]|$)'
+# So does a pipe into a shell (optionally behind sudo), and a here-string or heredoc fed to one.
+nested_shell_pattern='(^|[^[:alnum:]_])(bash|sh|zsh|dash)[[:space:]]+([^;&|]*[[:space:]])?-[a-zA-Z]*c[a-zA-Z]*([[:space:]]|$)|(^|[^[:alnum:]_])eval([^[:alnum:]_]|$)|(^|[^|])\|[[:space:]]*(sudo[[:space:]]+([^;&|]*[[:space:]])?)?([^[:space:];&|]*/)?(bash|sh|zsh|dash)([^[:alnum:]_./-]|$)|(^|[^[:alnum:]_])(bash|sh|zsh|dash)([[:space:]][^;&|<]*)?<<'
 # Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
 git_clean_pattern='(^|[^[:alnum:]_])git[[:space:]]+(((-C|-c)[[:space:]]+[^[:space:]]+|--?[A-Za-z][A-Za-z-]*(=[^[:space:]]+)?)[[:space:]]+)*clean([[:space:]]|$)'
 command_words="$(printf '%s' "$command" | sed -E "s/\"([A-Za-z0-9_.\/=-]+)\"/\1/g; s/'([A-Za-z0-9_.\/=-]+)'/\1/g; s/'[^']*'//g; s/\"[^\"]*\"//g" | tr -d "\\\\")"
