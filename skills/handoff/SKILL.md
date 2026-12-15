@@ -42,7 +42,7 @@ File: `/home/josh/gamedev/volley-ai/handoffs/<YYYY-MM-DD>-<slug>.md`, slug namin
 <minions running, worktrees, stashes; "none" if clean>
 ```
 
-Facts only, each one read live. A line I could not confirm says so. Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
+Facts only, each one read live. A line I could not confirm says so. Every PR or issue ID carries its title, "#1636 (fix: let a ball draw one swing per approach)" ([[feedback_ids_carry_their_title]]). Keep it to a screen: the next session reads it whole. The register is `voice-personal`'s.
 
 A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]). A plan an issue carries lives in a Linear document on that issue, so the handoff names the issue ([[feedback_issue_plans_are_linear_documents]]).
 

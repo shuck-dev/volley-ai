@@ -13,3 +13,7 @@ reasoning unless asked. No option-menus, no narrating each step, no restating wh
 just did. A correction does not need a paragraph of contrition, fix it and move on.
 Josh 2026-06-06: "I can't be reading all this." The tell: a reply longer than a few
 sentences, or one that walks through my thinking before the point. Cut to the point.
+
+Its leaf:
+
+- [[feedback_ids_carry_their_title]]: an issue or PR I name to Josh by ID carries its title, "#1636 (fix: let a ball draw one swing per approach)", never a bare "#1636".
