@@ -19,6 +19,18 @@ allow_explicit() {
 
   exit 0
 }
+ask() {
+  local reason="$1"
+  jq -n --arg reason "$reason" '{
+    hookSpecificOutput: {
+      hookEventName: "PreToolUse",
+      permissionDecision: "ask",
+      permissionDecisionReason: $reason
+    }
+  }'
+
+  exit 0
+}
 deny() {
   local reason="$1"
   jq -n --arg reason "$reason" '{
@@ -330,9 +342,10 @@ zz_rm_check() {
 
 zz_status=0
 zz_rm_check || zz_status=$?
-# Allow only when nothing but zz rm runs, so a mixed line gets no decision and the normal permission flow covers it.
+# Allow only when nothing but zz rm runs.
+# A mixed line asks, so the prompt comes from this hook and no settings ask rule is needed.
 [ "$zz_status" -eq 0 ] && allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
-[ "$zz_status" -eq 2 ] && allow
+[ "$zz_status" -eq 2 ] && ask "rm of zz-named scratch files shares the line with another command: confirm the whole line."
 
 # rm-permission-reason: quoted strings are data, so the token check drops them first.
 unquoted_command="$(printf '%s' "$command" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
@@ -351,7 +364,8 @@ if echo "$unquoted_command" | grep -qE '(^|[[:space:]&|;`($\\/])rm[[:space:]]'; 
   if $recursive && $force; then
     deny "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
   fi
-  # Standalone plain rm: allowed (still surfaces in the "ask" permission list).
+  # Any other rm, with the denies above not firing, is not a zz scratch rm: Josh confirms it.
+  ask "rm of files that are not all zz-named scratch files: confirm what it deletes."
 fi
 
 allow

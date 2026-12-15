@@ -13,7 +13,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 
 - **git-guards.js** — `block-pr-merge`, `git-rebase-ask` (degraded: ask -> block,
   OpenCode has no return-an-ask primitive), `rm-permission-reason`, and the direct-push-to-main guard (the same per-push repo
-  walk as the hook). Bash command gates. Tests: `plugins/tests/git-guards.test.js`.
+  walk as the hook). Bash command gates. `rmDecision` makes the hook's rm
+  decision (allow zz scratch rm, ask for any other rm, deny chained rm and
+  `rm -rf`); the plugin throws on deny only, since OpenCode has no ask
+  primitive, and leaves the ask to `opencode.json` permissions. Tests: `plugins/tests/git-guards.test.js`.
 
   Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
   A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` all pass the gate, and so does any command with `--force` or `--delete` anywhere in it (`git push --force origin main`, `git push origin main --delete`).

@@ -26,15 +26,20 @@ the guard does not recognise, always allows.
   (recursive AND force, any spelling). An `rm` is non-recursive with every
   target's basename holding `zz` (the name for scratch files Claude will not
   commit) qualifies: a line made only of such rm segments is allowed with no
-  prompt; a line that mixes them with any other command gets no decision, so
-  the normal permission flow covers it and the chained-rm deny does not fire.
-  Every rm in the line must qualify, and a quote, variable, brace or unknown
-  flag in an rm falls back to the checks above. `git commit` with `--no-verify` or `-n`,
+  prompt. Any other rm the hook sees gets `permissionDecision: "ask"` with a
+  short reason: a non-zz rm, a zz rm mixed with a non-zz target, or zz rm
+  segments sharing the line with another command (the chained-rm deny does not
+  fire for that last case). The denies keep precedence: chained rm and `rm -rf`
+  deny, never ask. An rm named only inside quotes is data and gets no decision.
+  Every rm in the line must qualify to be allowed, and a quote, variable, brace
+  or unknown flag in an rm falls back to the checks above. The hook raises the
+  prompt itself, so the user settings need no `Bash(rm:*)` ask rule (and an ask
+  rule there would override the hook's zz allow, so it must not exist). `git commit` with `--no-verify` or `-n`,
   read only up to the next `;`, `&` or `|` so a later `grep -n` does not count.
   Also denied: `git rebase` (`--abort`/`--quit` pass), a new branch with a Linear
   id or a malformed `feature/` name, `gh pr close`, and posting PR or issue
   comments and reviews.
-  Denies via `hookSpecificOutput.permissionDecision: "deny"`. Tests:
+  Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
   `hooks/tests/git-guards.test.sh`.
 
   Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.

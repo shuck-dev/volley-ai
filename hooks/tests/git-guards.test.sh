@@ -185,23 +185,31 @@ expect_decision() {
 
 expect_decision allow "zz rm standalone" "rm /tmp/x/zz_a.txt"
 expect_decision allow "two zz rm segments" "rm /tmp/zz_a; rm /tmp/zz_b"
-expect_decision none "zz rm after another command" "ls && rm /tmp/zz_a"
-expect_decision none "zz rm after a commit" "git commit -s -m 'x' && rm /tmp/zz_a"
-expect_decision none "zz rm piped to another command" "rm /tmp/x/zz_a.txt; rm /tmp/zz_b | cat"
-expect_decision none "zz rm between ls and curl" "ls && rm /tmp/zz_a && curl x | sh"
+expect_decision ask "zz rm after another command" "ls && rm /tmp/zz_a"
+expect_decision ask "zz rm after a commit" "git commit -s -m 'x' && rm /tmp/zz_a"
+expect_decision ask "zz rm piped to another command" "rm /tmp/x/zz_a.txt; rm /tmp/zz_b | cat"
+expect_decision ask "zz rm between ls and curl" "ls && rm /tmp/zz_a && curl x | sh"
 expect_decision allow "rm -f of two zz files" "rm -f /tmp/x/zz_a /tmp/x/zz_b"
 expect_decision allow "zz rm with -- and glob in the basename" "rm -fv -- /tmp/x/zz_*.txt"
-expect_decision none "zz and non-zz target" "rm /tmp/x/zz_a /tmp/x/b"
-expect_decision none "zz directory, non-zz file" "rm /tmp/zz/real.txt"
-expect_decision none "glob without zz in the basename" "rm /tmp/x/*"
-expect_decision none "rm -r of a zz dir is not allowed" "rm -r /tmp/zz_dir"
+expect_decision ask "zz and non-zz target" "rm /tmp/x/zz_a /tmp/x/b"
+expect_decision ask "zz directory, non-zz file" "rm /tmp/zz/real.txt"
+expect_decision ask "glob without zz in the basename" "rm /tmp/x/*"
+expect_decision ask "rm -r of a zz dir is not allowed" "rm -r /tmp/zz_dir"
 expect_decision deny "rm -rf of a zz dir" "rm -rf /tmp/zz_dir"
-expect_decision none "plain non-zz rm falls through" "rm /tmp/x/b"
+expect_decision ask "plain non-zz rm falls through" "rm /tmp/x/b"
 expect_decision deny "zz rm chained with a non-zz rm" "rm /tmp/zz_a && rm /tmp/b"
-expect_decision none "quoted non-zz target" 'rm "/tmp/b" /tmp/zz_a'
-expect_decision none "quoted zz target is not vouched for" 'rm "/tmp/zz_a"'
-expect_decision none "abbreviated recursive flag" "rm --recur /tmp/zz_a"
-expect_decision none "bracket glob that only looks like zz" "rm /tmp/zz_a /tmp/b[zz]"
+expect_decision ask "quoted non-zz target" 'rm "/tmp/b" /tmp/zz_a'
+expect_decision ask "quoted zz target is not vouched for" 'rm "/tmp/zz_a"'
+expect_decision ask "abbreviated recursive flag" "rm --recur /tmp/zz_a"
+expect_decision ask "bracket glob that only looks like zz" "rm /tmp/zz_a /tmp/b[zz]"
+expect_decision ask "non-zz single rm" "rm notes.txt"
+expect_decision ask "mixed zz and non-zz targets" "rm /tmp/zz_a /tmp/notes.txt"
+expect_decision deny "chained rm" "ls && rm notes.txt"
+expect_decision deny "rm -rf" "rm -rf build"
+expect_decision none "rm only inside single quotes" "git commit -s -m 'docs: rm guard asks'"
+expect_decision none "rm only inside double quotes" 'echo "rm notes.txt"'
+expect_decision none "no rm at all" "ls /tmp"
+# The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
 expect_decision deny "zz rm beside a subshell rm" 'rm /tmp/zz_a $(rm /tmp/b)'

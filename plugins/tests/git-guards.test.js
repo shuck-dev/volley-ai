@@ -5,7 +5,7 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, it } from "node:test"
 
-import plugin, { pushToGameMain } from "../git-guards.js"
+import plugin, { pushToGameMain, rmDecision } from "../git-guards.js"
 
 const ai = "/home/josh/gamedev/volley-ai"
 const game = "/home/josh/gamedev/volley"
@@ -122,6 +122,52 @@ describe("git-guards push to main", () => {
   for (const [want, label, workingDirectory, command] of cases) {
     it(`${want}s ${label}`, () => {
       assert.equal(pushToGameMain(command, workingDirectory) ? "deny" : "allow", want)
+    })
+  }
+})
+
+// The same cases as the rm cases in hooks/tests/git-guards.test.sh: change them together.
+const rmCases = [
+  ["allow", "zz rm standalone", "rm /tmp/x/zz_a.txt"],
+  ["allow", "two zz rm segments", "rm /tmp/zz_a; rm /tmp/zz_b"],
+  ["allow", "rm -f of two zz files", "rm -f /tmp/x/zz_a /tmp/x/zz_b"],
+  ["allow", "zz rm with -- and glob in the basename", "rm -fv -- /tmp/x/zz_*.txt"],
+  ["ask", "zz rm after another command", "ls && rm /tmp/zz_a"],
+  ["ask", "zz rm after a commit", "git commit -s -m 'x' && rm /tmp/zz_a"],
+  ["ask", "zz rm piped to another command", "rm /tmp/x/zz_a.txt; rm /tmp/zz_b | cat"],
+  ["ask", "zz rm between ls and curl", "ls && rm /tmp/zz_a && curl x | sh"],
+  ["ask", "zz and non-zz target", "rm /tmp/x/zz_a /tmp/x/b"],
+  ["ask", "mixed zz and non-zz targets", "rm /tmp/zz_a /tmp/notes.txt"],
+  ["ask", "zz directory, non-zz file", "rm /tmp/zz/real.txt"],
+  ["ask", "glob without zz in the basename", "rm /tmp/x/*"],
+  ["ask", "rm -r of a zz dir is not allowed", "rm -r /tmp/zz_dir"],
+  ["ask", "plain non-zz rm", "rm /tmp/x/b"],
+  ["ask", "non-zz single rm", "rm notes.txt"],
+  ["ask", "rm -f of files whose names contain -r", "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"],
+  ["ask", "quoted non-zz target", 'rm "/tmp/b" /tmp/zz_a'],
+  ["ask", "quoted zz target is not vouched for", 'rm "/tmp/zz_a"'],
+  ["ask", "abbreviated recursive flag", "rm --recur /tmp/zz_a"],
+  ["ask", "bracket glob that only looks like zz", "rm /tmp/zz_a /tmp/b[zz]"],
+  ["deny", "chained rm", "ls && rm notes.txt"],
+  ["deny", "rm chained before another command", "rm notes.txt; ls"],
+  ["deny", "rm -rf", "rm -rf build"],
+  ["deny", "rm -fr", "rm -fr build"],
+  ["deny", "rm -r -f", "rm -r -f build"],
+  ["deny", "rm --recursive --force", "rm --recursive --force build"],
+  ["deny", "rm -Rf", "rm -Rf build"],
+  ["deny", "rm -rf of a zz dir", "rm -rf /tmp/zz_dir"],
+  ["deny", "zz rm chained with a non-zz rm", "rm /tmp/zz_a && rm /tmp/b"],
+  ["deny", "zz rm beside a subshell rm", "rm /tmp/zz_a $(rm /tmp/b)"],
+  ["none", "rm only inside single quotes", "git commit -s -m 'docs: rm guard asks'"],
+  ["none", "rm only inside double quotes", 'echo "rm notes.txt"'],
+  ["none", "rm in a quoted commit message", "git add a b && git commit -m 'hooks: rm guard reads flags as whole words' && git push"],
+  ["none", "no rm at all", "ls /tmp"],
+]
+
+describe("git-guards rm decision", () => {
+  for (const [want, label, command] of rmCases) {
+    it(`${want}s ${label}`, () => {
+      assert.equal(rmDecision(command), want)
     })
   }
 })

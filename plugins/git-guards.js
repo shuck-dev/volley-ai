@@ -49,20 +49,51 @@ function isZzRmSegment(seg) {
   return targets > 0
 }
 
-// True when the command holds at least one rm and every rm in it is a zz rm.
-// Other commands may share the line, because the plugin has no allow and the normal permission flow covers the whole line.
-export function onlyZzRm(command) {
+// "only": the line holds at least one rm and every rm is a zz rm, with nothing else on it.
+// "mixed": every rm is a zz rm but another command shares the line.
+// "other": no rm, or some rm is not a zz rm (the checks after it decide).
+// hooks/git-guards.sh zz_rm_check is the twin: change them together.
+function zzRmStatus(command) {
   let found = false
+  let mixed = false
   for (const seg of command.split(/[;&|`()\n]/)) {
+    if (/^\s*$/.test(seg)) continue
     const unquoted = seg.replace(/'[^']*'/g, "").replace(/"[^"]*"/g, "")
 
     if (/^\s*rm(\s|$)/.test(seg) || RM_TOKEN.test(unquoted)) {
-      if (!isZzRmSegment(seg)) return false
+      if (!isZzRmSegment(seg)) return "other"
       found = true
+    } else {
+      mixed = true
     }
   }
+  if (!found) return "other"
 
-  return found
+  return mixed ? "mixed" : "only"
+}
+
+const CHAINED = /(&&|\|\||;|\||`|\$\()/
+
+// What the rm guard decides for a command: "allow" (zz scratch rm only), "ask", "deny" or "none" (no rm to judge).
+// OpenCode has no return-an-ask primitive, so the plugin acts on "deny" alone and leaves "ask" to opencode.json permissions.
+// hooks/git-guards.sh makes the same decisions: change them together.
+export function rmDecision(command) {
+  const status = zzRmStatus(command)
+
+  if (status === "only") return "allow"
+  if (status === "mixed") return "ask"
+  // Quoted strings are data, so the token check drops them first.
+  const unquoted = command.replace(/'[^']*'/g, "").replace(/"[^"]*"/g, "")
+
+  if (!RM_TOKEN.test(unquoted)) return "none"
+  // Chained/piped: a separator, subshell, or newline alongside the rm.
+  if (command.includes("\n") || CHAINED.test(command)) return "deny"
+  // Standalone rm -rf: recursive AND force, any spelling.
+  // A flag starts its own word, so a dash inside a filename is not one.
+  const recursive = /(^|\s)(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(\s|$)/.test(command)
+  const force = /(^|\s)(-[a-zA-Z]*f[a-zA-Z]*|--force)(\s|$)/.test(command)
+
+  return recursive && force ? "deny" : "ask"
 }
 
 // The first path word of a cd, pushd or git -C argument list, quotes removed.
@@ -245,25 +276,13 @@ export default Plugin.define({
         )
       }
 
-      // The rm-permission-reason matches rm as a command token, after a start, whitespace, separator, slash, backslash or subshell character.
-      const rmInvoked = /(^|[\s&|;`($\\/])rm\s/.test(command)
-      if (rmInvoked && !onlyZzRm(command)) {
-        // Chained/piped: a separator, subshell, or newline alongside the rm.
-        if (command.includes("\n") || /(&&|\|\||;|\||`|\$\()/.test(command)) {
-          throw new Error(
-            "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step."
-          )
-        }
-        // Standalone rm -rf: recursive AND force, any spelling.
-        const recursive = /(-[a-zA-Z]*[rR]|--recursive)/.test(command)
-        const force = /(-[a-zA-Z]*f|--force)/.test(command)
+      // "ask" has no OpenCode primitive here: opencode.json permissions prompt for it.
+      if (rmDecision(command) === "deny") {
+        const reason = command.includes("\n") || CHAINED.test(command)
+          ? "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step."
+          : "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
 
-        if (recursive && force) {
-          throw new Error(
-            "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
-          )
-        }
-        // Standalone plain rm: allowed.
+        throw new Error(reason)
       }
     })
   },
