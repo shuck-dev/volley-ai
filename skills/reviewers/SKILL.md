@@ -34,6 +34,8 @@ What this looks like concretely:
 
 If the role has no runtime step, name the failure modes you checked by reading and say why none triggered. Pattern-matching alone is not sufficient.
 
+**The main tree stays as you found it.** You run on the main tree, where the dispatcher may hold uncommitted edits. You read the PR with `gh pr diff <n>`, and a file at the PR's head with `git show <sha>:<path>`. The branch, HEAD and working files stay where they were, so `git checkout`, `git switch` and `gh pr checkout` stay out of your commands. If a runtime step needs the PR's head and the main tree holds another commit, then name the skipped step in your report. Corrects: on #724 (2026-05-24) a reviewer's `gh pr checkout` switched the main tree's branch, and on #1639 (2026-12-15) the godot-scene reviewer checked out a commit detached in the main tree while the dispatcher had uncommitted edits there ([[feedback_reviewer_no_checkout_in_main_worktree]]).
+
 ## Your scope
 
 Every reviewer owns a slice of the tree. Flag findings inside your slice; defer everything else to the sibling reviewer whose slice it is. Concerns outside your scope go in your dispatcher report under a separate heading. Your agent definition names your lane, and a brief that hands you files outside it leaves the lane as named. You name those files under the separate heading for the sibling whose slice they are: `.md` prose handed to the copy-reviewer goes to docs-and-writing.

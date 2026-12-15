@@ -36,4 +36,6 @@ missed cases or being over under zealous etc".
 
 ## Noted once
 
-None yet. Each note names the minion, the kind and the lesson in one line.
+Each note names the minion, the kind and the lesson in one line.
+
+- Gru, author miss: a `const Array[PackedVector2Array]` from nested literals read back garbage in volley #1638, caught by a test. The quirk sits in [[project_godot_engine_patterns]].

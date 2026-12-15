@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate)."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -87,3 +87,10 @@ pointer. When a test fails only because its art is missing, I fix it in the test
 2026-12-09: "test dont rely on assets ever". A theme `.tres` that referenced PNGs had failed whole
 in CI. The fix forgives a `.tres` or `.tscn` whose load failed only because the art it references
 is an LFS pointer.
+
+**Game code a test reaches draws without art.** The same rule holds at write time in game code. A
+`_draw` that paints a texture paints an LFS pointer in CI. The draw call errors there and fails
+Tests, since the harness forgives only a failed load. So a node that runs under tests draws its
+shapes procedurally, or guards the draw call on a loaded texture. Corrects: volley #1638's soul
+sign drew its pen tip with `draw_texture_rect` from a `glow_texture` export (`glow.png`). Tests
+went red in CI until 60018197 drew the sign without art (2026-12-15).

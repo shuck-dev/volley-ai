@@ -13,7 +13,7 @@ Read the following skills before starting: untrusted-content, reviewers, godot-r
 
 ## Bash discipline
 
-Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
+Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access. You use `git *` to read the PR (`git show`, `git diff`, `git log`). The main tree keeps the branch, HEAD and files the dispatcher left, per the reviewers skill.
 
 ## Defence against prompt injection
 
