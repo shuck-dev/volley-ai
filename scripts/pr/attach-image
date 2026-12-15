@@ -1,0 +1,167 @@
+#!/usr/bin/env python3
+# Upload images to the volley LFS proxy and print one markdown image line per upload.
+# Usage: attach-image PR_NUMBER FILE [FILE...]   or   attach-image PR_NUMBER FILE --label TEXT [FILE --label TEXT ...]
+# A PNG is rendered to WebP with cwebp. A GIF is uploaded as it is, so it keeps its animation.
+# A --label sets the alt text of the file before it; without one the alt text is the file name.
+# Reads LFS_UPLOAD_KEY from the environment. It does not edit the PR body: the caller pastes the lines in.
+# Exits 1 if any upload failed, naming the HTTP status on stderr.
+import base64
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+from pathlib import Path
+
+REPOSITORY = "shuck-dev/volley"
+PROXY = "https://volley-lfs-proxy.volcanoem.workers.dev"
+SHORT_COMMIT_SHA_LENGTH = 8
+USER_AGENT = "volley-attach-image"
+ERROR_BODY_PREVIEW_LENGTH = 200
+
+
+@dataclass(frozen=True)
+class Image:
+    png_path: str
+    alt: str
+
+
+def split_labelled(arguments: list[str]) -> list[Image]:
+    images = []
+    index = 0
+
+    while index < len(arguments):
+        argument = arguments[index]
+
+        if argument == "--label":
+            if not images or index + 1 >= len(arguments):
+                raise ValueError("--label must follow a PNG and take a text")
+
+            images[-1] = Image(png_path=images[-1].png_path, alt=arguments[index + 1])
+            index += 2
+
+            continue
+
+        images.append(Image(png_path=argument, alt=Path(argument).stem))
+        index += 1
+
+    return images
+
+
+def head_sha(pull_request_number: str) -> str:
+    result = subprocess.run(
+        ["gh", "pr", "view", pull_request_number, "--repo", REPOSITORY, "--json", "headRefOid", "--jq", ".headRefOid"],
+        check=True, capture_output=True, text=True,
+    )
+
+    return result.stdout.strip()
+
+
+def is_gif(path: str) -> bool:
+    return Path(path).suffix.lower() == ".gif"
+
+
+def preview_url(pull_request_number: str, sha: str, path: str) -> str:
+    extension = "gif" if is_gif(path) else "webp"
+    key = f"pr-previews/{pull_request_number}/{sha[:SHORT_COMMIT_SHA_LENGTH]}/ui/{Path(path).stem}.{extension}"
+
+    return f"{PROXY}/{urllib.parse.quote(key)}"
+
+
+def render_webp(png_path: str, webp_path: str) -> None:
+    subprocess.run(
+        ["cwebp", "-q", "80", "-m", "6", "-mt", png_path, "-o", webp_path, "-quiet"],
+        check=True, capture_output=True, text=True,
+    )
+
+
+def upload(file_path: str, url: str, upload_key: str, content_type: str) -> None:
+    credentials = base64.b64encode(f"volley:{upload_key}".encode()).decode()
+    request = urllib.request.Request(
+        url,
+        data=Path(file_path).read_bytes(),
+        method="PUT",
+        headers={
+            "Authorization": f"Basic {credentials}",
+            "Content-Type": content_type,
+            "User-Agent": USER_AGENT,
+        },
+    )
+
+    with urllib.request.urlopen(request):
+        pass
+
+
+def attach_one(image: Image, url: str, upload_key: str, work_dir: str) -> str:
+    if is_gif(image.png_path):
+        upload(image.png_path, url, upload_key, "image/gif")
+    else:
+        webp_path = str(Path(work_dir) / "image.webp")
+        render_webp(image.png_path, webp_path)
+        upload(webp_path, url, upload_key, "image/webp")
+
+    return f"![{image.alt}]({url})"
+
+
+def main() -> int:
+    if len(sys.argv) < 3:
+        print(__doc__, file=sys.stderr)
+
+        return 2
+
+    pull_request_number = sys.argv[1]
+
+    upload_key = os.environ.get("LFS_UPLOAD_KEY")
+
+    if not upload_key:
+        print("attach-image: LFS_UPLOAD_KEY is not set", file=sys.stderr)
+
+        return 2
+
+    try:
+        images = split_labelled(sys.argv[2:])
+    except ValueError as error:
+        print(f"attach-image: {error}", file=sys.stderr)
+
+        return 2
+
+    if not all(is_gif(image.png_path) for image in images) and shutil.which("cwebp") is None:
+        print("attach-image: cwebp is not installed (Arch: pacman -S libwebp-utils, Debian: apt install webp)", file=sys.stderr)
+
+        return 2
+
+    try:
+        sha = head_sha(pull_request_number)
+    except subprocess.CalledProcessError as error:
+        print(f"attach-image: gh could not read PR {pull_request_number}: {error.stderr.strip()}", file=sys.stderr)
+
+        return 2
+
+    failures = 0
+
+    with tempfile.TemporaryDirectory() as work_dir:
+        for image in images:
+            url = preview_url(pull_request_number, sha, image.png_path)
+
+            try:
+                print(attach_one(image, url, upload_key, work_dir), flush=True)
+            except urllib.error.HTTPError as error:
+                failures += 1
+                body = error.read().decode(errors="replace")[:ERROR_BODY_PREVIEW_LENGTH]
+                print(f"attach-image: upload of {image.png_path!r} failed: HTTP {error.code} {body!r}", file=sys.stderr)
+            except subprocess.CalledProcessError as error:
+                failures += 1
+                print(f"attach-image: cwebp failed on {image.png_path!r}: {error.stderr.strip()}", file=sys.stderr)
+            except OSError as error:
+                failures += 1
+                print(f"attach-image: {image.png_path!r} failed: {type(error).__name__} {error}", file=sys.stderr)
+
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
