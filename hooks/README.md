@@ -37,11 +37,20 @@ the guard does not recognise, always allows.
   holds a recursive and a force flag denies like `rm -rf`. A commit message
   that mentions rm therefore prompts too, and one that says `rm -rf` is denied.
   These other deleters ask and never deny, and never pass silently: `git clean`
-  with any flags (a segment holding `-n` or `--dry-run` stays without a
-  decision), `rsync` with `--remove-source-files` or `--del`/`--delete*`,
-  `mv <anything> /dev/null`, and inline code that deletes (`os.remove`,
-  `os.unlink`, `os.rmdir`, `shutil.rmtree`, `.unlink(` or `.rmdir(` on a Path,
-  `fs.rm`, `fs.unlink`, `fs.rmSync`, `fs.unlinkSync`) anywhere in the text.
+  with any flags (a segment holding a dry-run `-n` or `--dry-run` stays without
+  a decision; the word after `-e` or `--exclude` is a pattern, so
+  `git clean -f -e -n` still asks), `rsync` with `--remove-source-files` or
+  `--del`/`--delete*`, `mv <anything> /dev/null`, and inline code that deletes
+  (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(`
+  or `.unlink(` call with or without `Sync`, and a bare `rmSync(`,
+  `rmdirSync(` or `unlinkSync(`) anywhere in the text, so `require('fs')` and
+  a destructured import are caught. `git clean`, `rsync` and `mv` read the
+  command with quoted content removed, so a commit message or a grep pattern
+  that names them is data and gets no decision. The one exception is a quoted
+  string that is a single bare word (`git "clean" -fd`, `"rsync" -a --delete`),
+  which keeps its text because a quoted command word still runs. `git clean`
+  also needs only git's own options (`-C dir`, `-c key=value`, `--flag`)
+  before it, so `git commit -m clean` is not one.
   Not covered: a deleter reached through an import alias or a script file.
   Every rm in the line must qualify to be allowed, and a quote, variable, brace
   or unknown flag in an rm falls back to the checks above. The hook raises the

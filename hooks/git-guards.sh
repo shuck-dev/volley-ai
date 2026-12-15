@@ -377,21 +377,58 @@ if echo "$command" | grep -qE "$deleter_word_pattern" || echo "$quote_free_comma
 fi
 
 # Other deleters only ask, never deny: git clean, rsync that removes files, a move into /dev/null, and inline code that deletes.
+# Inline code lives inside quotes, so it is read from the raw text.
+# The other three read command_words: quoted strings removed, except a quoted single bare word (git "clean", "rsync"), which keeps its text.
+# A commit message or a grep pattern is quoted data, so it never counts as a command.
 # plugins/git-guards.js otherDeleterNamed is the twin: change them together.
-inline_delete_pattern='(^|[^[:alnum:]_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree|fs\.(promises\.)?(rm|rmdir|unlink)(Sync)?)([^[:alnum:]_]|$)|\.(unlink|rmdir)[[:space:]]*\('
+inline_delete_pattern='(^|[^[:alnum:]_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree)([^[:alnum:]_]|$)|\.(rm|rmdir|unlink)(Sync)?[[:space:]]*\(|(^|[^[:alnum:]_.])(rm|rmdir|unlink)Sync[[:space:]]*\('
 rsync_word_pattern='(^|[^[:alnum:]_])rsync([^[:alnum:]_]|$)'
 rsync_delete_pattern='(^|[[:space:]])--(del|delete[a-z-]*|remove-(source|sent)-files)([=[:space:]]|$)'
 move_to_null_pattern='(^|[^[:alnum:]_])mv[[:space:]]+([^;&|]*[[:space:]])?/dev/null([^[:alnum:]_/.-]|$)'
-git_clean_pattern='(^|[^[:alnum:]_])git[[:space:]]+([^;&|]*[[:space:]])?clean([[:space:]]|$)'
-dry_run_pattern='(^|[[:space:]])(-[a-zA-Z]*n[a-zA-Z]*|--dry-run)([[:space:]]|$)'
+# Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
+git_clean_pattern='(^|[^[:alnum:]_])git[[:space:]]+(((-C|-c)[[:space:]]+[^[:space:]]+|--?[A-Za-z][A-Za-z-]*(=[^[:space:]]+)?)[[:space:]]+)*clean([[:space:]]|$)'
+command_words="$(printf '%s' "$command" | sed -E "s/\"([A-Za-z0-9_.\/=-]+)\"/\1/g; s/'([A-Za-z0-9_.\/=-]+)'/\1/g; s/'[^']*'//g; s/\"[^\"]*\"//g" | tr -d "\\\\")"
+
+# True when git clean's arguments hold a dry-run flag.
+# The word after -e or --exclude is a pattern, and the rest of a cluster after e is too, so a -n there is not a flag.
+args_have_dry_run() {
+  local word letter index skip=false
+  local -a words
+  read -ra words <<<"$1"
+
+  for word in "${words[@]}"; do
+    if $skip; then skip=false; continue; fi
+
+    case "$word" in
+      --dry-run) return 0 ;;
+      --exclude) skip=true ;;
+      --*) ;;
+      -*)
+        for ((index = 1; index < ${#word}; index++)); do
+          letter="${word:index:1}"
+          [ "$letter" != n ] || return 0
+
+          if [ "$letter" = e ]; then
+            [ $((index + 1)) -lt ${#word} ] || skip=true
+            break
+          fi
+        done
+        ;;
+    esac
+  done
+
+  return 1
+}
 
 # True when some git clean runs for real: a segment of the command holds git clean and no dry-run flag.
 git_clean_runs_for_real() {
-  local seg
+  local seg rest
 
   while IFS= read -r seg; do
-    if [[ "$seg" =~ $git_clean_pattern ]] && ! [[ "$seg" =~ $dry_run_pattern ]]; then return 0; fi
-  done < <(printf '%s\n' "$quote_free_command" | tr ';&|`()' '\n')
+    [[ "$seg" =~ $git_clean_pattern ]] || continue
+    rest="${seg#*"${BASH_REMATCH[0]}"}"
+    args_have_dry_run "$rest" || return 0
+  done < <(printf '%s\n' "$command_words" | tr ';&|`()' '\n')
 
   return 1
 }
@@ -401,10 +438,10 @@ other_deleter_named() {
 
   for text in "$command" "$quote_free_command"; do
     echo "$text" | grep -qE "$inline_delete_pattern" && return 0
-    echo "$text" | grep -qE "$move_to_null_pattern" && return 0
-
-    if echo "$text" | grep -qE "$rsync_word_pattern" && echo "$text" | grep -qE -- "$rsync_delete_pattern"; then return 0; fi
   done
+  echo "$command_words" | grep -qE "$move_to_null_pattern" && return 0
+
+  if echo "$command_words" | grep -qE "$rsync_word_pattern" && echo "$command_words" | grep -qE -- "$rsync_delete_pattern"; then return 0; fi
   git_clean_runs_for_real
 }
 

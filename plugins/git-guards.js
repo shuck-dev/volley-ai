@@ -77,22 +77,66 @@ const DELETER_WORD = /(^|[^A-Za-z0-9_])(rm|rmdir|unlink|shred)([^A-Za-z0-9_]|$)|
 const CHAINED = /(&&|\|\||;|\||`|\$\()/
 
 // Other deleters only ask, never deny: git clean, rsync that removes files, a move into /dev/null, and inline code that deletes.
+// Inline code lives inside quotes, so it is read from the raw text.
+// The other three read commandWords: quoted strings removed, except a quoted single bare word (git "clean", "rsync"), which keeps its text.
+// A commit message or a grep pattern is quoted data, so it never counts as a command.
 // hooks/git-guards.sh other_deleter_named is the twin: change them together.
-const INLINE_DELETE = /(^|[^A-Za-z0-9_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree|fs\.(promises\.)?(rm|rmdir|unlink)(Sync)?)([^A-Za-z0-9_]|$)|\.(unlink|rmdir)\s*\(/
+const INLINE_DELETE = /(^|[^A-Za-z0-9_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree)([^A-Za-z0-9_]|$)|\.(rm|rmdir|unlink)(Sync)?\s*\(|(^|[^A-Za-z0-9_.])(rm|rmdir|unlink)Sync\s*\(/
 const RSYNC_WORD = /(^|[^A-Za-z0-9_])rsync([^A-Za-z0-9_]|$)/
 const RSYNC_DELETE = /(^|\s)--(del|delete[a-z-]*|remove-(source|sent)-files)([=\s]|$)/
 const MOVE_TO_NULL = /(^|[^A-Za-z0-9_])mv\s+([^;&|]*\s)?\/dev\/null([^A-Za-z0-9_/.-]|$)/
-const GIT_CLEAN = /(^|[^A-Za-z0-9_])git\s+([^;&|]*\s)?clean(\s|$)/
-const DRY_RUN = /(^|\s)(-[a-zA-Z]*n[a-zA-Z]*|--dry-run)(\s|$)/
+// Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
+const GIT_CLEAN = /(^|[^A-Za-z0-9_])git\s+(((-C|-c)\s+\S+|--?[A-Za-z][A-Za-z-]*(=\S+)?)\s+)*clean(\s|$)/
 
-function otherDeleterNamed(command, quoteFree) {
-  for (const text of [command, quoteFree]) {
-    if (INLINE_DELETE.test(text) || MOVE_TO_NULL.test(text)) return true
-    if (RSYNC_WORD.test(text) && RSYNC_DELETE.test(text)) return true
+function removeQuotedContent(command) {
+  return command
+    .replace(/"([A-Za-z0-9_./\\=-]+)"/g, "$1")
+    .replace(/'([A-Za-z0-9_./\\=-]+)'/g, "$1")
+    .replace(/'[^']*'/g, "")
+    .replace(/"[^"]*"/g, "")
+    .replace(/\\/g, "")
+}
+
+// True when git clean's arguments hold a dry-run flag.
+// The word after -e or --exclude is a pattern, and the rest of a cluster after e is too, so a -n there is not a flag.
+function argsHaveDryRun(args) {
+  let skip = false
+
+  for (const word of args.trim().split(/\s+/)) {
+    if (skip) {
+      skip = false
+      continue
+    }
+    if (word === "--dry-run") return true
+    if (word === "--exclude") skip = true
+    if (word.startsWith("--") || !word.startsWith("-")) continue
+
+    for (let index = 1; index < word.length; index += 1) {
+      if (word[index] === "n") return true
+
+      if (word[index] === "e") {
+        if (index + 1 === word.length) skip = true
+        break
+      }
+    }
   }
 
+  return false
+}
+
+function otherDeleterNamed(command, quoteFree) {
+  if (INLINE_DELETE.test(command) || INLINE_DELETE.test(quoteFree)) return true
+  const words = removeQuotedContent(command)
+
+  if (MOVE_TO_NULL.test(words)) return true
+  if (RSYNC_WORD.test(words) && RSYNC_DELETE.test(words)) return true
+
   // A git clean runs for real when its segment holds no dry-run flag.
-  return quoteFree.split(/[;&|`()\n]/).some((seg) => GIT_CLEAN.test(seg) && !DRY_RUN.test(seg))
+  return words.split(/[;&|`()\n]/).some((seg) => {
+    const match = GIT_CLEAN.exec(seg)
+
+    return match !== null && !argsHaveDryRun(seg.slice(match.index + match[0].length))
+  })
 }
 
 // What the rm guard decides for a command: "allow" (zz scratch rm only), "ask", "deny" or "none" (no deleting command named).

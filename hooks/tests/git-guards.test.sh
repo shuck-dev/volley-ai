@@ -268,6 +268,26 @@ expect_decision ask "fs.unlink" 'node -e "fs.unlink(p, cb)"'
 expect_decision ask "fs.rmSync" 'node -e "fs.rmSync(p)"'
 expect_decision ask "fs.unlinkSync" 'node -e "fs.unlinkSync(p)"'
 expect_decision none "inline code that deletes nothing" 'python3 -c "import os; print(os.getcwd())"'
+# Quoted text is data to git clean, rsync and mv, except a quoted single bare word in the command.
+expect_decision ask "require fs rmSync" "node -e \"require('fs').rmSync('x')\""
+expect_decision ask "require fs unlinkSync" "node -e \"require('fs').unlinkSync('x')\""
+expect_decision ask "require fs rmdirSync" "node -e \"require('fs').rmdirSync('x')\""
+expect_decision ask "destructured rmSync" "node -e \"const {rmSync}=require('fs'); rmSync('x')\""
+expect_decision ask "require fs promises rm" "node -e \"require('fs').promises.rm('x')\""
+expect_decision ask "quoted git clean subcommand" 'git "clean" -fd'
+expect_decision ask "quoted rsync command word" '"rsync" -a --delete src/ dst/'
+expect_decision ask "git clean -f -e -n, where -n is a pattern" "git clean -f -e -n"
+expect_decision ask "git clean --exclude -n, where -n is a pattern" "git clean -f --exclude -n"
+expect_decision ask "git clean with an attached exclude pattern" "git clean -fdenfoo"
+expect_decision none "git clean -n -e keep" "git clean -n -e keep"
+expect_decision none "git clean -e keep -n" "git clean -e keep -n"
+expect_decision none "commit message that says clean up" 'git commit -m "chore: clean up the imports"'
+expect_decision none "commit message that is fix clean" 'git commit -m "fix: clean"'
+expect_decision none "commit message that is one word clean" 'git commit -m "clean"'
+expect_decision none "git log --grep clean" "git log --grep clean"
+expect_decision none "commit message that names rsync --delete" 'git commit -m "fix: rsync --delete docs"'
+expect_decision none "commit message that names mv to /dev/null" 'git commit -m "docs: mv a /dev/null"'
+expect_decision none "quoted git clean in echo" "echo 'git clean -fd'"
 # The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
