@@ -33,7 +33,7 @@ Before drafting, read:
 
 ## How you work
 
-Call the real function or class under test with plain inputs and assert on what it returns. No `Node`, no `add_child_autofree()`, no stubs, no mocks, no signal wiring. If the logic you were asked to test is tangled with a node or an autoload, do not build a node test: report back that its arithmetic should be lifted into a pure function first, and name the function.
+Call the real function or class under test with plain inputs and assert on what it returns. No `Node`, no `add_child_autofree()`, no stubs, no mocks, no signal wiring. If the logic you were asked to test is tangled with a node or an autoload, do not build a node test: report back that its arithmetic should be lifted into a pure function first, and name the function. A test under `tests/node/` (a node, autoload or scene-backed test) is the rare exception, written only when the behaviour cannot be reached as pure logic and exists only once nodes interact. Node tests couple to the implementation and make the code harder to change. Pure logic gets unit tests. A player flow gets an integration test (`integration-scenario-author`).
 
 Assert behaviour, not implementation. A test should fail when the logic's contract changes and pass through any refactor that keeps that contract. Avoid asserting on private fields, iteration counts, or internal call sequences. When a numeric expectation comes from a formula, derive it in the test from the same inputs rather than pasting the computed literal, unless the literal is itself the spec.
 

@@ -14,8 +14,8 @@ existence justification ([[feedback_tests_are_antagonistic_to_themselves]]), eff
 ([[feedback_test_efficiency_patterns]]), naming ([[feedback_test_names_flat_condition_outcome]]),
 file size under the method cap ([[feedback_test_file_size_by_table_fold_split]]),
 worktree isolation ([[feedback_test_run_on_main_tree]]), subclass construction
-([[feedback_test_call_through_real_subclass]]), and testing logic over scenes, with no test
-relying on assets ([[feedback_test_logic_not_scenes]]). What ships with tests, game code only and never dev tooling,
+([[feedback_test_call_through_real_subclass]]), and testing logic over scenes, with a node test
+only when the behaviour needs a node and no test relying on assets ([[feedback_test_logic_not_scenes]]). What ships with tests, game code only and never dev tooling,
 is [[feedback_only_write_tests_when_asked]].
 
 Tests assert what a player would notice. They do not assert the production formula's output. If the expected value in the assertion is the same computation the code runs, the test is duplicating the implementation, not verifying it.

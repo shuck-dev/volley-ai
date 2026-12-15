@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate)."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate)."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -27,10 +27,6 @@ made the fixture a second implementation to keep in sync with the first, and the
   put it in a tree, and click it.
 - Signal-wiring itself (does pressing X connect to Y) is wiring, not logic; per the `test` skill's
   existing "cut on sight: wiring / plumbing," it does not earn a test on its own.
-- When a test must touch the scene tree (the behaviour only exists once nodes interact, e.g. a
-  drag gesture crossing two screen-space Controls), treat that as a deliberate, rare exception,
-  not a template, and audit the fixture for exactly this kind of drift: does the fixture reach
-  the same state production reaches, or a shortcut state that happens to look similar.
 - If building the fixture requires more setup than the logic under test, that is the tell to
   stop and find the narrower unit to call directly instead.
 
@@ -52,6 +48,19 @@ reaches it. That integration-side requirement is tracked as Linear SH-577
 the existing `tests/integration/**` suite still uses direct calls today and has not yet been
 converted, SH-577 is that conversion. See [[feedback_only_write_tests_when_asked]] for the
 adjacent rule from the same session (don't write tests unprompted).
+
+**A node test is the rare exception, written only when the behaviour needs a node.** A test under
+`tests/node/` (a node, autoload or scene-backed test) couples to the implementation. It makes the
+code harder to change. Pure logic gets unit tests. A player flow gets an integration test. New
+coverage goes to one of those two. I write a node test only when the behaviour cannot be reached as
+pure logic and exists only once nodes interact, such as a split goop merging through a physics
+contact. Logic tangled with a node gets lifted into a pure function first. When I do write a node
+test, I audit its fixture for drift: does it reach the state production reaches, or a shortcut
+state that looks similar. A missing node test is never a review finding. When a reviewer asks
+for one, I answer with this rule. Josh, 2026-12-15, on PR #1632, which added `tests/node/ball/test_ball.gd` and
+`tests/node/upgrades/test_upgrade_manager.gd` and widened
+`tests/node/court/test_tier_reward_handler.gd`: "node tests should only be used when really needed
+we dont want to make impl harder".
 
 **Integration tests cover general player flows, so their count stays small.** An integration
 test drives one general flow the player runs (a rally, a drag, a purchase) through real input.
