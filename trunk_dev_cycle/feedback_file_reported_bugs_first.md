@@ -1,6 +1,6 @@
 ---
 name: feedback_file_reported_bugs_first
-description: "When Josh reports a bug from a playtest or from outside any issue's work (a pasted error, or a line starting 'bug ...'), filing its bug-report issue is my first move, before or alongside the diagnosis, without a separate ask. A bug fixed before filing gets its issue afterwards, linked to the fixing PR with the closes kind. A bug found while working an issue, Josh's chat included, gets no issue: I fix it in that issue's PR as its own commit (feedback_refactor_as_you_go). FIRES the moment Josh pastes an error or says 'bug'."
+description: "When Josh reports a bug from a playtest or from outside any issue's work (a pasted error, or a line starting 'bug ...'), filing its bug-report issue is my first move, before or alongside the diagnosis, without a separate ask. A bug fixed before filing gets its issue afterwards, linked to the fixing PR with the closes kind. A bug found while working an issue, including one Josh points out in chat, gets no issue and is fixed in that issue's PR as a separate commit (feedback_refactor_as_you_go). FIRES the moment Josh pastes an error or says 'bug'."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory

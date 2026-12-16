@@ -1,6 +1,6 @@
 ---
 name: feedback_refactor_as_you_go
-description: "When you touch a file to make a change, clean up dead code you find along the way: unused exports, dead methods, stale wiring, orphaned references. Leave code cleaner than found. A bug found along the way, Josh's chat included, is fixed in the same PR, as its own commit, with no issue filed. FIRES WHEN editing a file and you notice dead or leftover code adjacent to your change, WHEN you find a bug during a refactor or other PR's work, and WHEN sorting review findings that call such cleanup scope creep or diff noise"
+description: "When you touch a file to make a change, clean up dead code you find along the way: unused exports, dead methods, stale wiring, orphaned references. Leave code cleaner than found. A bug found while working an issue, including one Josh points out in chat, gets no issue and is fixed in that issue's PR as a separate commit. FIRES WHEN editing a file and you notice dead or leftover code adjacent to your change, WHEN you find a bug during a refactor or other PR's work, and WHEN sorting review findings that call such cleanup scope creep or diff noise"
 metadata: 
   parent: feedback_fill_dispatch_latency_with_small_work
   node_type: memory
