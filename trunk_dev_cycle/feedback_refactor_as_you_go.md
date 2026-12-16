@@ -1,6 +1,6 @@
 ---
 name: feedback_refactor_as_you_go
-description: "When you touch a file to make a change, clean up dead code you find along the way: unused exports, dead methods, stale wiring, orphaned references. Leave code cleaner than found. FIRES WHEN editing a file and you notice dead or leftover code adjacent to your change, and WHEN sorting review findings that call such cleanup scope creep or diff noise"
+description: "When you touch a file to make a change, clean up dead code you find along the way: unused exports, dead methods, stale wiring, orphaned references. Leave code cleaner than found. A bug found along the way is fixed in the same PR, as its own commit. FIRES WHEN editing a file and you notice dead or leftover code adjacent to your change, WHEN you find a bug during a refactor or other PR's work, and WHEN sorting review findings that call such cleanup scope creep or diff noise"
 metadata: 
   parent: feedback_fill_dispatch_latency_with_small_work
   node_type: memory
@@ -8,6 +8,8 @@ metadata:
 ---
 
 **A file I touch comes up to current standards in the same PR.** That includes style rules the tools do not enforce (a blank line before every `if`, method order), typos in comments, and naming, not only dead code. Not a question to ask Josh: touching the file is the trigger. Josh, 2026-11-29, when I asked whether to fix two old spacing slips in `player_paddle.gd` or leave them for a sweep: "if you are touching a file we go by continuos refactor rules." A sweep PR is for files the change does not otherwise touch ([[feedback_sweeps_get_their_own_pr]]). **It holds in review too:** a reviewer flagging that cleanup as "scope creep" or "diff noise" is wrong under this rule, so I reject the finding myself rather than bringing it to Josh as a question. Josh, 2026-11-30, when I asked about blank-line churn three reviewers flagged on #1283: "blank line is refactor as you go you should know that."
+
+**Refactor-as-you-go includes the bugs I pick up.** When I find a bug while doing a refactor or any other PR's work, I fix it in that same PR, as its own commit. Finding it is the trigger, as touching the file is above. I make the fix there and then, with no separate issue or PR and no choice put to Josh. Josh, 2026-12-16: "refactor as you go includes bugs picked up". Corrects: on #1646 (Ball Split) I traced a stale `scaled_speed` after a miss and proposed filing it as a separate bug with its own PR.
 
 **Clean up dead code in the files you're already touching.** When I edit a file, I scan for unused exports, dead methods, stale wiring, and orphaned references alongside my change and remove them in the same edit. The cost is a few lines; the payoff is code that stays sharp without accumulating follow-up issues.
 
