@@ -10,7 +10,7 @@ metadata:
 Linear is shared state Josh edits as much as I do, so every write is to something that may have moved since I last read it. Its leaves:
 
 - [[feedback_call_them_issues]]: a Linear work item is an issue in chat and in new prose, and I check a reply for "ticket" before it goes out, because skill wording carries into chat.
-- [[feedback_file_reported_bugs_first]]: when Josh pastes an error or says "bug ...", filing the bug-report issue is my first move, without the ask; a bug fixed first gets its issue afterwards, linked `closes` to the PR.
+- [[feedback_file_reported_bugs_first]]: when Josh pastes an error or says "bug ..." from a playtest or outside any issue's work, filing the bug-report issue is my first move, without the ask; a bug fixed first gets its issue afterwards, linked `closes` to the PR. A bug found while working an issue gets no issue and is fixed in that PR.
 - [[feedback_issue_edits_defer_to_end_of_turn]]: issue mutations wait until the end of the turn, surfaced together.
 - [[feedback_issue_edits_are_joshs]]: an issue or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
 - [[feedback_priority_is_joshs]]: priority is Josh's call; an issue I file goes in with no priority unless he names one, and an edit leaves its priority as it stands.
