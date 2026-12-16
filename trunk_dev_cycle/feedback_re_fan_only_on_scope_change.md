@@ -1,6 +1,6 @@
 ---
 name: Re-fan reviewers when scope materially changes, scoped to the changed diff
-description: "Dispatch specialist reviewers when an implementer's push introduces new architectural shape, new public surface, or new behaviour. Do NOT re-fan after mechanical fix pushes (comment compression, UID anchor, dropping unused enum value, lint nits, etc.). Triggers before every reviewer fan-out call on an existing PR."
+description: "Dispatch specialist reviewers in the same turn as a push that introduces new architectural shape, new public surface, or new behaviour. Do NOT re-fan after mechanical fix pushes (comment compression, UID anchor, dropping unused enum value, lint nits, etc.). Triggers before every reviewer fan-out call on an existing PR."
 metadata: 
   node_type: memory
   parent: feedback_re_battle
@@ -12,7 +12,9 @@ Reviewer fan-out is a real cost. Each Agent dispatch consumes a turn, the review
 
 ## When to re-fan
 
-After an implementer push that introduces material change:
+A push that introduces material change sends its reviewers out in the same turn as the push, not
+later. Corrects: on PR #1641 (2026-12-16) a behaviour-changing push left its reviewers for later.
+Material change is:
 
 - New module, class, public API surface, or signal.
 - New architectural shape (a refactor that moves responsibilities).

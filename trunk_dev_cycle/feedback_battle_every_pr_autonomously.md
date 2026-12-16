@@ -1,6 +1,6 @@
 ---
 name: feedback_battle_every_pr_autonomously
-description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. The bot APPROVE fires once the battle covers the head and the verifier returns ci_green and ac_satisfied. Josh's playtest is his own merge-time call and never gates it. FIRES WHEN a PR opens or gets new commits after a battle, and when a passed battle and verifier leave the verdict to fire."
+description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. The bot APPROVE fires once the battle covers the head and the verifier returns ci_green and ac_satisfied. Josh's playtest is his own merge-time call and never gates it. A push that changes behaviour on a PR under battle sends its reviewers out in the same turn. FIRES WHEN a PR opens or gets new commits after a battle, and when a passed battle and verifier leave the verdict to fire."
 metadata:
   node_type: memory
   parent: feedback_battle_nature
@@ -14,11 +14,14 @@ I run the full battle loop on every main PR, including the one in front of me ri
 the synthesis verdict via `bot-review.yml`. It is one standing loop I run the same way each
 time, not something I re-improvise or hand-hold per PR, and I do not pause between steps.
 
-**Push pulls the battle with it.** `gh pr create` and every `git push` to a PR branch fire the
-battle the same turn, as one motion. The non-firing shape: I report "pushed, PR #N" and stop,
+**Push pulls the battle with it.** `gh pr create` fires the battle the same turn, as one motion. A
+push that changes behaviour on a PR under battle sends its reviewers out in the same turn too, scoped
+to the range it adds ([[feedback_re_fan_only_on_scope_change]]). A mechanical push rides the prior
+verdict. The non-firing shape: I report "pushed, PR #N" and stop,
 because shipping FELT done; a pushed un-battled PR is this rule mid-failure. Cure is mechanical
 sequence (push -> scope reviewers -> fire), not remembering harder. (2026-06-09: missed twice in two
-turns with the rule fresh in context.) A change outside memory nodes, handoffs and letters pushed straight to main in
+turns with the rule fresh in context. 2026-12-16, on PR #1641: a behaviour-changing push left its
+reviewers for later.) A change outside memory nodes, handoffs and letters pushed straight to main in
 volley-ai or office is battled the same way, with no PR and no verdict ([[feedback_ai_repo_commits_to_main]]).
 
 Two constraints stay in force: scope the rebattle to the changed diff, re-firing only
@@ -32,6 +35,8 @@ verifier returns `ci_green` and `ac_satisfied`, I fire the bot APPROVE that turn
 his own merge-time call and never gates the verdict ([[feedback_playtesting_is_joshs]]). Josh,
 2026-12-12, on PR #1516: "approval is auto does not depend on me". Corrects: on #1516 I twice held
 the APPROVE back until Josh had tried the change in game, after the battle and the verifier had passed.
+On 2026-12-16 I held it again on PR #1641, and Josh asked "approve does not need playtest?". The tell
+is an approval held "for your playtest" ([[feedback_approve_means_verified]]).
 
 **Off-stream PRs get one reviewer, as standard.** Every PR that is not a main feature slice (a sweep, a chore, docs, config, a small fix, an editor re-save) gets exactly one reviewer: the single best path-matched reviewer for the diff, `code-quality` when nothing narrower fits. It runs read-only and reports findings to me; no full battle. Once it approves, I fire the bot review so the PR shows it was reviewed. Any fix on it goes through a minion ([[feedback_stay_in_the_dispatcher_seat]]). Main feature slices keep the full path-matched battle above. History: 2026-11-30 Josh split this, one `code-quality` reviewer for an off-main logic PR ("for off main prs that change logic i would add one general reviewer", after "1301 didnt get a review?") and none for boilerplate he reviewed as he merged ("the smaller boilerplate i just review and merge as i go", on #1285). Josh, 2026-12-05, folding both into one standard: "lets make the standard off stream work gets one reviewer".
 

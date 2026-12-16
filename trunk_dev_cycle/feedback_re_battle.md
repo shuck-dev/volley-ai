@@ -8,7 +8,7 @@ metadata:
   originSessionId: 07ac2119-f17c-4c89-bc04-1784125242cb
 ---
 
-When a battle runs a second time, and how wide. Re-battle when a push materially changes scope, and
+When a battle runs a second time, and how wide. Re-battle in the same turn as a push that materially changes scope, and
 scope the re-fan to the changed diff and the reviewers whose surface it touches
 ([[feedback_reviewer_churn_control]], [[feedback_re_fan_only_on_scope_change]]); a push that
 invalidates the prior round's synthesis verdict earns a fresh review
