@@ -10,6 +10,7 @@ const run = promisify(execFile)
 
 const REVIEWERS = new Set([
   "code-quality",
+  "architecture",
   "gdscript-conventions",
   "signals-lifecycle",
   "save-format-warden",

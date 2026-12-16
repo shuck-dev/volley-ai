@@ -54,7 +54,7 @@ PRs are squash-merged, so the PR title is the commit subject that lands. For eac
 
 ## Out of scope
 
-- Gameplay logic inside progression (code-quality handles that).
+- Gameplay logic inside progression (the `architecture` reviewer handles where logic lives).
 - Test coverage of the save path (test-coverage).
 - GDScript style (gdscript-conventions).
 - Player-facing strings in the same resources (copy-reviewer).

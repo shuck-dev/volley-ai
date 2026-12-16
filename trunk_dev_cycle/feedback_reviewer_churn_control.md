@@ -14,7 +14,7 @@ Reviewer dispatch happens at declared review moments, not on every push. A revie
 
 A big PR built across many turns is ONE review surface, not a series of independent PRs each owed its own battle. The core got a full multi-lens review; later increments do not each re-earn the whole machinery. Before dispatching reviewers on an increment, ask: does this change carry real risk the existing review did not cover? A doc-only rework, a rename, a mechanical follow-up, a 2dp clamp, a comment fix on a PR whose code is already approved usually needs NO reviewer round; spot-check it yourself and move on. Reserve a fresh battle for increments with genuine defect surface (new logic, signal/lifecycle change, save-format touch, a behaviour the prior review never saw). Josh 2026-06-02, after I ran five reviewers on the spine, three re-reviewers, a tiebreaker, test-coverage on the strip, and was about to fire two more on a doc rework of the same PR: "no review you should recognise churn, as this is a big one." The dispatcher's own spot-check is the gate for low-risk increments, not a reviewer fan-out. Related: [[feedback_dispatcher_focus_low_wip]].
 
-When a review moment arrives, the organiser computes `git diff <last-approved-sha>..<current-head>` and maps the changed files to reviewer scopes (each agent's `description` declares its scope). Only reviewers whose scope was touched re-run. A push that only touches tests skips `code-quality` and `gdscript-conventions` for the .gd production surface; only `test-coverage` runs.
+When a review moment arrives, the organiser computes `git diff <last-approved-sha>..<current-head>` and maps the changed files to reviewer scopes (each agent's `description` declares its scope). Only reviewers whose scope was touched re-run. A push that only touches tests skips `code-quality`, `architecture` and `gdscript-conventions` for the .gd production surface; only `test-coverage` runs.
 
 **Why:** before this rule, every push re-dispatched every reviewer against the full challenge diff. On a three-commit revision cycle addressing a single comment, four reviewers re-read the whole rack_display.gd four times and produced four redundant approvals. The labels churned and Josh's inbox bloated. Rule given by Josh 2026-04-23.
 
@@ -23,7 +23,7 @@ When a review moment arrives, the organiser computes `git diff <last-approved-sh
 1. On a push mid-review, let the strip happen. Don't re-dispatch. Narrate the push and wait.
 2. On an author "ready for re-review" report (from an agent's completion message, or from Josh explicitly), hydrate challenge state and read the last-approved SHA (from label events or reviewer comments).
 3. Diff `last-approved..HEAD`. Partition the changed file set by reviewer scope:
-   - `.gd` under `scripts/` → code-quality, gdscript-conventions
+   - `.gd` under `scripts/` → code-quality, architecture, gdscript-conventions
    - `.gd` under `tests/` → test-coverage
    - `.tscn` / `.tres` → godot-scene
    - `project.godot`, `**/*.import`, `export_presets.cfg` → asset-pipeline

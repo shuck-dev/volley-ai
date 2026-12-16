@@ -73,7 +73,7 @@ while IFS= read -r create; do
 done <<<"$creates"
 
 unreviewed="$(jq -Rnr --argjson creates "$resolved" '
-  def reviewers: ["code-quality", "gdscript-conventions", "signals-lifecycle",
+  def reviewers: ["code-quality", "architecture", "gdscript-conventions", "signals-lifecycle",
     "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
     "ci-and-workflows", "docs-and-writing", "copy-reviewer", "devils-advocate", "repetition-reviewer"];
 

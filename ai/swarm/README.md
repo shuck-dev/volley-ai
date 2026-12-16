@@ -23,12 +23,13 @@ Twelve roles, grouped by what they produce. The **impl pool** writes artefacts: 
 
 ### Reviewer pool
 
-Two new reviewers join the eight reactive ones that already ride PRs today.
+Three new reviewers join the eight reactive ones that already ride PRs today.
 
 | Role | Purpose | Trigger |
 |---|---|---|
 | [`save-format-warden`](../../.claude/agents/reviewers/save-format-warden.md) | Block silent breaks to persisted player data under the no-compat-shim rule, and enforce the breaking-change bang | `scripts/progression/**`, resource keys saves reference, `config/name`, `user://` paths, `scripts/core/settings.gd` |
 | [`devils-advocate`](../../.claude/agents/analysts/devils-advocate.md) | Steel-man the opposing side; stress-test before commit | Proposals, designs, architectural calls |
+| [`architecture`](../../.claude/agents/architecture.md) | Which class owns each responsibility, where logic lives, coupling, duplicated mechanisms, file and class shape; `code-quality` keeps the lines, statements and functions | `**/*.gd` |
 
 Existing reviewers, unchanged: `code-quality`, `gdscript-conventions`, `signals-lifecycle`, `test-coverage`, `godot-scene`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`.
 
@@ -198,6 +199,7 @@ flowchart TD
 ```mermaid
 flowchart LR
     GDProd["scripts/**/*.gd"] --> CodeQuality[code-quality]
+    GDProd --> Architecture[architecture]
     GDProd --> Conventions[gdscript-conventions]
     GDTest["tests/**/*.gd"] --> TestCoverage[test-coverage]
     Scenes["**/*.tscn, **/*.tres"] --> GodotScene[godot-scene]
