@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included; a feature edge case such as a throw onto the court from beside it gets none. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -51,7 +51,7 @@ adjacent rule from the same session (don't write tests unprompted).
 
 **A node test is the rare exception, written only when the behaviour needs a node.** A test under
 `tests/node/` (a node, autoload or scene-backed test) couples to the implementation. It makes the
-code harder to change. Pure logic gets unit tests. A player flow gets an integration test. New
+code harder to change. Pure logic gets unit tests. A critical path gets an integration test. New
 coverage goes to one of those two. I write a node test only when the behaviour cannot be reached as
 pure logic and exists only once nodes interact, such as a split goop merging through a physics
 contact. Logic tangled with a node gets lifted into a pure function first. When I do write a node
@@ -62,14 +62,21 @@ for one, I answer with this rule. Josh, 2026-12-15, on PR #1632, which added `te
 `tests/node/court/test_tier_reward_handler.gd`: "node tests should only be used when really needed
 we dont want to make impl harder".
 
-**Integration tests cover general player flows, so their count stays small.** An integration
-test drives one general flow the player runs (a rally, a drag, a purchase) through real input.
-A feature's edge cases (the Kit hidden at zero slots, balls past capacity) go in pure-logic unit
-tests when the logic lifts out, or ride on the general flow that already covers the feature.
-When a reviewer proposes an integration test for a feature edge case, I answer with the lift or
-with the flow that covers it. Josh, 2026-12-06, when a test-coverage reviewer suggested two Kit
-integration tests on #1373: "integration tests are for general flows only so it keeps them small
-number".
+**Integration tests cover critical paths only, so their count stays small.** A critical path is
+a general flow the player runs (a rally, a drag, a purchase), and an integration test drives one
+through real input. A feature's edge cases (the Kit hidden at zero slots, balls past capacity, a
+throw onto the court from beside it) go in pure-logic unit tests when the logic lifts out, or
+ride on the critical path that already covers the feature. The check fires whenever an
+integration test is written, by me as author as much as by a reviewer, in a bug fix as much as in
+a feature. Before I write one, I name the critical path it covers. If I can name only a feature's
+edge case, then I write no integration test. When a reviewer proposes one for an edge case, I
+answer with the lift or with the critical path that covers it. Josh, 2026-12-06, when a
+test-coverage reviewer suggested two Kit integration tests on #1373: "integration tests are for
+general flows only so it keeps them small number". Josh, 2026-12-16: "we test critical path in
+integration tests, the flick is not that". Corrects: on PR #1641 (thrown balls join the rally) I
+wrote and kept `test_throw_ball_onto_court_from_outside_it`, a hard mouse flick from beside the
+court, in a bug fix. The rule had fired only on a reviewer's proposal, and the player-action check
+below passed because a throw is a player action. The test came out in volley a31f06da.
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
