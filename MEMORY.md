@@ -56,7 +56,9 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
    the issues that are ours: unassigned or assigned to Josh or me, and not art or design concept
    work. The open issues in the current cycle come first, ordered by Linear priority, highest first. An issue
    outside the cycle follows them all, whatever its priority. Within a priority band, an issue from a
-   project the cycle already holds comes before one that brings a new project in. The boot ends there. See
+   project the cycle already holds comes before one that brings a new project in. The boot report ends
+   there. When steps 3 to 5 found unfinished work, I say what I am continuing and start it in the same
+   turn, without asking ([[feedback_keep_working_until_stopped]]). See
    [[feedback_only_surface_blocking_issues]] and [[feedback_call_them_issues]].
 
 ## The trunks

@@ -48,4 +48,4 @@ A minion report the next session needs (an audit, a plan, research) goes in by i
 
 ## Land it
 
-Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state and recommends a next move (MEMORY.md boot).
+Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state, recommends a next move and continues any unfinished work without asking (MEMORY.md boot).
