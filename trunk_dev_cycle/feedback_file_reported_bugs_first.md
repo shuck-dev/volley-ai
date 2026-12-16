@@ -9,7 +9,7 @@ metadata:
 
 **When Josh reports a bug from a playtest or from outside any issue's work, I file its issue first.** A pasted error or a message that opens "bug ..." is the trigger. My first move is to send a minion to draft the bug-report issue under the `issues` skill, which owns the shape. The diagnosis runs alongside it or after it. "Issue bugs" is Josh's standing go, so I file the issue without showing him a draft first, then show him the filed issue. This is the one exception to [[feedback_ask_before_saving_an_issue]].
 
-**A bug I fixed before filing gets its issue afterwards.** I file it, then link it to the fixing PR with the `closes` link kind (the `pr` skill, Linking the PR to its Linear issue), so the merged PR completes it.
+**A playtest bug I fixed before filing gets its issue afterwards.** I file it, then link it to the fixing PR with the `closes` link kind (the `pr` skill, Linking the PR to its Linear issue), so the merged PR completes it.
 
 **A bug found while working an issue is fixed in that issue's PR, as a separate commit** ([[feedback_refactor_as_you_go]]). This applies when Josh points the bug out in chat during the work. Josh, 2026-12-16: "when working on issue and find bug, no issue is needed, bug is more for playtest etc". Corrects: during #1646 (Ball Split) Josh said fast missed balls are not damped enough. I reached for `save_issue` on a bug report instead of fixing it in #1646.
 
