@@ -172,6 +172,15 @@ the guard does not recognise, always allows.
   argument pass. It passes a runner unpiped, redirected to a file (`> f 2>&1`), followed by `; echo exit=$?`,
   or with stdout redirected before the pipe. The `|&` operator is denied even then. Fails open on unparsable
   input. Tests: `hooks/tests/runner-pipe-guard.test.sh`.
+- **sleep-guard.sh** (`PreToolUse` / `Bash`, logic in `sleep-guard.py`): denies a Bash command that runs
+  `sleep`: bare, after `;`, `&&`, `||`, `|` or a newline, inside `$(...)`, backticks, a loop body or
+  `bash -c '...'`, and through `timeout`, `nohup`, `env` or an absolute path. Waiting on GitHub with a sleep
+  guesses at the delay; the deny names `scripts/pr/watch-ci.sh <pr> <sha>`, `scripts/pr/watch-merge.sh` and
+  `gh event listen`, run in the background. It loads runner-pipe-guard.py's scanner, so both guards split a
+  line the same way, and it reads only the command word: `grep sleep f`, `scratchpads/sleep/`, `sleeper`,
+  `--sleep 5` and a commit message mentioning sleep pass. It gates the Bash tool call only, so a script that
+  sleeps inside (`watch-ci.sh`) is unaffected. Fails open when python3 is missing or the input is
+  unparsable. Tests: `hooks/tests/sleep-guard.test.sh`.
 - **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__save_issue`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
