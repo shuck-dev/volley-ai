@@ -92,6 +92,15 @@ the guard does not recognise, always allows.
   `.gd` written through Bash passes ungated. Registered in the volley repo's
   `.claude/settings.json`. OpenCode mirror: `plugins/code-style-skill-gate.js`.
   Tests: `hooks/tests/code-style-skill-gate.test.sh`.
+- **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__save_issue`): a Read of
+  `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (no `id` in
+  the input; an `id` makes an update, which passes) is denied unless that stamp is under an hour old. The deny
+  names the file and its one-line rule, and it fires when the file is absent too. Each stamp is keyed on
+  `session_id` and `agent_id`. Registered in the volley repo's `.claude/settings.json`. Tests:
+  `hooks/tests/issue-rule-gate.test.sh`.
+- **reminder-window.sh**: the shared window for reminder hooks, sourced by `code-style-skill-gate.sh` and
+  `issue-rule-gate.sh`. One hour is the default for reminder hooks. Josh, 2026-12-17: "for reminder hooks 1h is
+  default". `pr-skill-gate.sh` and `memory-scan-gate.sh` keep their own 15 minutes: they gate a write, not a reminder.
 - **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A create piped through `| tail` leaves no URL, so the number falls

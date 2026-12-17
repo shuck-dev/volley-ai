@@ -4,6 +4,9 @@
 
 set -uo pipefail
 
+# shellcheck source=hooks/reminder-window.sh
+source "$(dirname "${BASH_SOURCE[0]}")/reminder-window.sh"
+
 input="$(cat)"
 tool_name="$(jq -r '.tool_name // empty' <<<"$input" 2>/dev/null)"
 session="$(jq -r '.session_id // "session"' <<<"$input" 2>/dev/null)"
@@ -44,7 +47,7 @@ case "$path" in
   *) allow ;;
 esac
 
-if [ -n "$(find "$stamp" -mmin -60 2>/dev/null)" ]; then
+if [ -n "$(find "$stamp" -mmin -"$reminder_window_minutes" 2>/dev/null)" ]; then
   allow
 fi
 
