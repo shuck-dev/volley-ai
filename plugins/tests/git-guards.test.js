@@ -128,7 +128,10 @@ const cases = [
   ["deny", "push :main deletes it", game, `git push origin :main`],
   ["deny", "push HEAD:heads/main", game, `git push origin HEAD:heads/main`],
   ["deny", "push HEAD:refs/heads/master", game, `git push origin HEAD:refs/heads/master`],
+  ["allow", "push HEAD:refs/heads/heads/main", game, `git push origin HEAD:refs/heads/heads/main`],
   ["allow", "push --all is a prompt in the shell hook and not a block here", game, `git push --all origin`],
+  ["allow", "push --branches is a prompt in the shell hook and not a block here", game, `git push --branches origin`],
+  ["allow", "push brace expansion is a prompt in the shell hook and not a block here", game, `git push origin {main,feature/1-x}`],
   ["allow", "push HEAD:main from volley-ai", ai, `git push origin HEAD:main`],
   ["allow", "push HEAD:feature branch", game, `git push origin HEAD:feature/1-x`],
   ["allow", "push HEAD:main-x", game, `git push origin HEAD:main-x`],
@@ -362,9 +365,11 @@ const rmCases = [
   ["none", "find -exec ls", "find . -exec ls {} \\;"],
   ["ask", "awk given a file named rm", "awk '{print}' rm"],
   ["none", "awk pattern that holds rm", "awk '/rm/' notes.txt"],
+  ["none", "gap: awk that calls system", "awk 'BEGIN{system(\"rm x\")}'"],
   ["none", "gap: sort --compress-program=rm", "sort --compress-program=rm a"],
   ["none", "gap: tar --to-command=rm", "tar --to-command=rm -xf a.tar"],
   ["none", "gap: rsync -e rm", "rsync -e rm a b"],
+  ["none", "gap: git -c alias that runs rm", "git -c alias.x='!rm -rf y' x"],
   ["none", "gap: alias for rm, then use", "alias r=rm; r -rf x"],
 ]
 

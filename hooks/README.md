@@ -81,7 +81,8 @@ the guard does not recognise, always allows.
   (`bash clean.sh`, `source ./clean.sh`, `./clean.sh`), an import alias, and a deleter reached from a heredoc
   body fed to an interpreter other than through the delete calls above. A deleter given as an option value
   is not read either: `sort --compress-program=rm`, `tar --to-command=rm`, `rsync -e rm a b`, and a git alias
-  (`git -c alias.x='!rm -rf y' x`). Each of these has a `gap:` row in the tests.
+  (`git -c alias.x='!rm -rf y' x`). The quoted-string, alias, script-file, option-value and awk
+  gaps have `gap:` rows in the shell tests.
   Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
   `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 

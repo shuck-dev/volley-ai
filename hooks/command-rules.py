@@ -3,6 +3,7 @@
 
 Reads the command on stdin and prints one JSON object:
   push_main      a `git push <remote> main|master` runs (the caller then decides by directory), unless --force or --delete
+  push_unsure    a push may reach main without naming it, such as --all, --mirror, a glob or a variable refspec
   rebase         a `git rebase` runs, other than --abort or --quit
   branch_names   the names of the branches a git command creates
   block          the reason a gh or git commit rule denies, or null
@@ -75,6 +76,36 @@ SHELL_KEYWORD_NAMES = "eval flock env timeout for while until select case functi
 DATA_COMMANDS = set(DATA_COMMAND_NAMES.split())
 PUSH_REMOTE_MAIN = {"main", "master"}
 PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--receive-pack", "--exec", "--repo"}
+PUSH_UNSURE_LONG_OPTIONS = {"--all", "--branches", "--mirror"}
+GIT_PUSH_LONG_OPTIONS = {
+    "--verbose",
+    "--quiet",
+    "--repo",
+    "--all",
+    "--branches",
+    "--mirror",
+    "--delete",
+    "--tags",
+    "--dry-run",
+    "--porcelain",
+    "--force",
+    "--force-with-lease",
+    "--force-if-includes",
+    "--recurse-submodules",
+    "--thin",
+    "--receive-pack",
+    "--exec",
+    "--set-upstream",
+    "--progress",
+    "--prune",
+    "--verify",
+    "--follow-tags",
+    "--signed",
+    "--atomic",
+    "--push-option",
+    "--ipv4",
+    "--ipv6",
+}
 GH_VALUE_OPTIONS = {"-R", "--repo"}
 API_WRITE_FLAGS = {"-f", "-F", "--field", "--raw-field", "--method"}
 COMMENT_ENDPOINT = re.compile(r"/(comments|reviews|replies)([/?]|$)")
@@ -288,7 +319,7 @@ def runs_of(scanner, text):
 
 
 def make_runs(scanner, raw, bodies=(), piped_in=False, fed_here=False):
-    """The run of one command, then the runs inside it: a `-c` script, and each command after find's -exec."""
+    """The run of one command, then each run inside it, a -c script or a find -exec command."""
     words = head_words(scanner, raw)
     script = shell_script_of(words)
     runs = [
@@ -526,7 +557,7 @@ def runs_git(run, subcommand):
 
 
 def pushes_to_main(runs):
-    """ "main" when a push sends a ref to main or master, "unsure" when it may, else an empty string."""
+    """Returns "main" when a push sends a ref to main or master, "unsure" when it may, else ""."""
     found = ""
 
     for run in runs:
@@ -550,20 +581,30 @@ def pushes_to_main(runs):
 
 
 def push_destination(refspec):
-    """The branch a push refspec writes: `HEAD:main`, `+main`, `refs/heads/main`, `heads/main` and `:main` all write main."""
+    """The branch a push refspec writes, taking the right of a colon and one heads prefix."""
     destination = refspec.lstrip("+").rsplit(":", 1)[-1]
 
-    for prefix in ("refs/heads/", "heads/"):
-        destination = destination.removeprefix(prefix)
+    if destination.startswith("refs/heads/"):
+        destination = destination.removeprefix("refs/heads/")
+    elif destination.startswith("heads/"):
+        destination = destination.removeprefix("heads/")
 
     return destination
 
 
-def push_verdict(args):
-    """What the arguments after `git push` send to main: "main", "unsure" (--all, --mirror, a glob or a variable), or "".
+def push_flag_is_unsure(word):
+    """Whether a long option pushes whole refs or is an unambiguous prefix of one that does."""
 
-    A force or a delete is left to the server, as it always was.
-    """
+    if not word.startswith("--") or word.startswith("--no-"):
+        return False
+
+    matches = [option for option in GIT_PUSH_LONG_OPTIONS if option.startswith(word)]
+
+    return len(matches) == 1 and matches[0] in PUSH_UNSURE_LONG_OPTIONS
+
+
+def push_verdict(args):
+    """Returns "main" when a push names main or master, "unsure" when it may, else ""."""
     positional = []
     unsure = False
     skip = False
@@ -575,7 +616,7 @@ def push_verdict(args):
             skip = True
         elif word == "--delete" or word.startswith("--force"):
             return ""
-        elif word in ("--all", "--mirror"):
+        elif push_flag_is_unsure(word):
             unsure = True
         elif not word.startswith("-"):
             positional.append(word)
@@ -584,7 +625,7 @@ def push_verdict(args):
         if push_destination(refspec) in PUSH_REMOTE_MAIN:
             return "main"
 
-        unsure = unsure or any(mark in refspec for mark in "*$`")
+        unsure = unsure or any(mark in refspec for mark in "*$`{}[]?")
 
     return "unsure" if unsure else ""
 

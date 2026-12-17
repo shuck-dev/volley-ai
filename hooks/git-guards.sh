@@ -231,8 +231,8 @@ is_volley_ai() {
   [ "$walk_outside" -eq 0 ] && [ "$walk_matched" -gt 0 ]
 }
 
-# command-rules.py parses the command the way a shell would and judges what runs, so a quoted string, a comment, a message or a pattern is data.
-# It prints JSON: push_main, rebase, branch_names, block (a reason or null) and delete (a decision and its reason).
+# command-rules.py judges the parsed command, so strings, comments, messages and patterns are data.
+# It prints JSON with push_main, push_unsure, rebase, branch_names, block and delete.
 # A script that fails answers nothing, and the command is allowed.
 # plugins/git-guards.js calls the same script: the rules live there once.
 rules="$(printf '%s' "$command" | python3 "$(dirname "${BASH_SOURCE[0]}")/command-rules.py" 2>/dev/null)" || allow
@@ -242,7 +242,7 @@ rule() { jq -r "$1" <<<"$rules"; }
 
 # block-direct-push-to-main on the game repo only, not volley-ai.
 # Each push is judged by the repo its own git runs in, which the walk reads.
-# A push that may reach main (--all, --mirror, a glob or a variable refspec) asks instead of denying, after the denies below have had their say.
+# A push that may reach main (--all, a glob or a variable refspec) asks after the denies below.
 push_ask=""
 
 if [ "$(rule .push_main)" = true ] || [ "$(rule '.push_unsure // false')" = true ]; then
