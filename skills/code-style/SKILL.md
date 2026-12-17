@@ -76,6 +76,16 @@ Josh, 2026-12-12: "no single letter vars". Corrects: a new unit test that named 
 row `p`, as the `test` skill's example taught, and hook code the same day that used `t`, `i`, `c`,
 `m`, `p` and `n`.
 
+## A calculation is named for the calculation
+
+I name code that calculates or predicts something for the calculation (prediction, estimate,
+plan), not for the thing it models. Its tests say what they predict. A reader never mistakes a
+model for the live object. This sharpens `CODE_STYLE.md` (Descriptive variable names) for classes,
+functions and tests. Josh, 2026-12-17, on PR #1649: "for the test flight it is not clear these are
+calculations not flights". Corrects: `BallFlight` and `test_flight_arrives_...` computed where a
+ball would arrive but read as a ball in flight, renamed `FlightPrediction` and
+`test_predicts_arrival_...` ([[feedback_full_words_no_abbreviations]]).
+
 ## British spelling, with -ise
 
 Our own names and comments use plain British spelling with -ise: `colour`, `centre`,

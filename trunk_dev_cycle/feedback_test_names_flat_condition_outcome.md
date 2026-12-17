@@ -22,6 +22,8 @@ I name a test by what it tests, and the kind of test decides the shape. Josh, 20
 - `test_a_bought_item_stands_in_a_freshly_loaded_court` ("freshly loaded court?") became `test_a_bought_item_is_in_the_court_when_it_loads`.
 - `test_the_starting_ball_waits_on_the_court_when_a_new_game_opens` ("balls dont wait") became `test_a_new_game_starts_with_the_old_ball_on_the_court`.
 
+A test of a calculation says what it predicts, so it never reads as the live object. Josh, 2026-12-17, on PR #1649: "for the test flight it is not clear these are calculations not flights". `test_flight_arrives_at_start_height_after_travel_time_when_flying_straight` became `test_predicts_arrival_at_start_height_after_travel_time_when_flying_straight` ([[feedback_full_words_no_abbreviations]]).
+
 ## Every name keeps only the words that carry meaning
 
 **I drop the connecting words.** Every test name, unit, node and integration alike, leaves out articles and other connecting words that carry no meaning ("the", "a", "an", "its"). Josh, 2026-12-13, on PR #1533's unit tests: "for tests contecting words can be killed like the a". `test_the_dog_takes_all_the_balls_it_can_carry_when_the_feeder_has_room_for_more` became `test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more`. "Its" drops too. Josh, later that day, shown `test_feeder_serves_its_loaded_ball_into_play` becoming `test_feeder_serves_loaded_ball_into_play` and seven more like it: "yeah drop". The older names above that keep their articles take the cut in a sweep.
