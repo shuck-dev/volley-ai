@@ -20,7 +20,7 @@ pre-commit:
       run: scripts/memory/test-lint-graph-edges.sh
     hook-tests:
       glob: "hooks/**"
-      run: for test in hooks/tests/*.test.sh; do "$test" || exit 1; done
+      run: printf '%s\n' hooks/tests/*.test.sh | xargs -P 4 -n 1 bash
     plugin-tests:
       glob: "plugins/**"
       run: node --test plugins/tests/
