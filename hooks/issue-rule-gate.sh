@@ -34,7 +34,7 @@ esac
 issue_id="$(jq -r '.tool_input.id // empty' <<<"$input" 2>/dev/null)"
 [ -n "$issue_id" ] && allow
 
-if [ -n "$(find "$stamp" -mmin -"$reminder_window_minutes" 2>/dev/null)" ]; then
+if stamp_is_fresh "$stamp"; then
   allow
 fi
 
