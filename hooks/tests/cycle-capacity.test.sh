@@ -8,12 +8,22 @@ trap 'rm -rf "$workdir"' EXIT
 passed=0
 failed=0
 
-# The fake curl answers by the query it is sent: the issue lookup, the cycle list or the issue list.
+# The fake curl answers by the query it is sent, and filters a project lookup the way Linear does.
 cat > "$workdir/curl" <<'STUB'
 #!/usr/bin/env bash
 [ -z "${STUB_FAIL:-}" ] || exit 22
 body="$*"
 case "$body" in
+  *RecentIssueMoves*) [ -z "${STUB_FAIL_RECENT:-}" ] || exit 22; cat "$STUB_RECENT" ;;
+  *ProjectByReference*) jq -c --slurpfile projects "$STUB_PROJECTS" '
+    def matches($project):
+      (has("name") and (.name.eqIgnoreCase | ascii_downcase) == ($project.name | ascii_downcase))
+      or (has("slugId") and .slugId.eq == $project.slugId)
+      or (has("customIdentifier") and (.customIdentifier.eqIgnoreCase | ascii_downcase) == (($project.customIdentifier // "") | ascii_downcase))
+      or (has("id") and .id.eq == $project.id);
+    .variables.filter.or as $clauses
+    | {data: {projects: {nodes: [$projects[0][] | . as $project | select($clauses | any(.[]; matches($project)))
+        | {id, name, priority}]}}}' <<<"${*: -1}" ;;
   *"issues(first"*) cat "$STUB_ISSUES" ;;
   *"issue(id"*) cat "$STUB_ISSUE" ;;
   *) cat "$STUB_CYCLES" ;;
@@ -24,7 +34,18 @@ chmod +x "$workdir/curl"
 export PATH="$workdir:$PATH"
 export LINEAR_API_KEY="test-key"
 export STUB_ISSUES="$workdir/issues.json" STUB_ISSUE="$workdir/issue.json" STUB_CYCLES="$workdir/cycles.json"
-unset STUB_FAIL
+export STUB_RECENT="$workdir/recent.json" STUB_PROJECTS="$workdir/projects.json"
+unset STUB_FAIL STUB_FAIL_RECENT
+
+jq -n '[
+  {id: "74ef042b-fe81-4445-9020-68721de2506b", name: "Automation", slugId: "bf4a74d1d300", priority: 2, customIdentifier: "P-SH-7"},
+  {id: "0f3c1d2e-5a6b-4c7d-8e9f-a0b1c2d3e4f5", name: "Core", slugId: "aa11bb22cc33", priority: 1},
+  {id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", name: "Pluck", slugId: "3d894846c76d", priority: 3},
+  {id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e", name: "Menus", slugId: "fffd5ed0f44d", priority: 4},
+  {id: "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f", name: "Timeout", slugId: "85da945d14ba", priority: 0},
+  {id: "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80", name: "Shipments", slugId: "a17e874635b6", priority: 4}
+]' > "$STUB_PROJECTS"
+jq -n '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: []}}}' > "$STUB_RECENT"
 
 # A past cycle that completed some count, with the given history ending in that count.
 past_cycle() { jq -n --argjson number "$1" --argjson completed "$2" \
@@ -207,6 +228,161 @@ expect "missing API key fails open" "" "$reason"
 expect "unknown cycle fails open" "" "$(run "$(new_issue 99)")"
 
 expect "other tool passes" "" "$(jq -n '{hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {command: "ls"}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')"
+
+menus='{"name": "Menus", "priority": 4}'
+shipments='{"name": "Shipments", "priority": 4}'
+automation='{"name": "Automation", "priority": 2}'
+timeout_project='{"name": "Timeout", "priority": 0}'
+moved_out_of_20='[{"from": "id-20", "to": "id-21", "ago": 10}]'
+
+# One recently changed issue with its current cycle id, its cycle changes and how long ago it was created.
+recent_issue() {
+  jq -n --arg id "$1" --argjson project "$2" --argjson cycle "$3" --argjson changes "$4" \
+    --arg type "${5:-unstarted}" --argjson created "${6:-600}" '
+    def ago: (now - . * 60 | floor) | strftime("%Y-%m-%dT%H:%M:%S.000Z");
+    {id: $id, identifier: $id, createdAt: ($created | ago), archivedAt: null, state: {name: "Ready", type: $type},
+     cycle: (if $cycle == null then null else {id: $cycle} end), project: $project,
+     history: {pageInfo: {hasNextPage: false},
+               nodes: ($changes | map({createdAt: (.ago | ago), fromCycleId: .from, toCycleId: .to}))}}'
+}
+
+stub_recent() {
+  jq -n --argjson nodes "$1" '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: $nodes}}}' > "$STUB_RECENT"
+}
+
+swap_in() { jq -n --arg project "$1" '{team: "Shuck", title: "t", cycle: "20", project: $project}'; }
+
+# Cycle 20 stands full at 23 issues, the given nodes among them.
+stub_full_cycle_twenty() {
+  local nodes
+  nodes="$(jq -c '. + [range(23 - length) | {cycle: {number: 20}, state: {name: "Done", type: "completed"}}]' <<<"$1")"
+  jq -n --argjson nodes "$nodes" '{data: {issues: {pageInfo: {hasNextPage: false, endCursor: null}, nodes: (
+    $nodes + [range(5) | {cycle: {number: 21}, state: {name: "Ready", type: "unstarted"}}]
+  )}}}' > "$STUB_ISSUES"
+}
+
+cycle_twenty_issue() {
+  jq -n --arg id "$1" --arg title "$2" --argjson project "$3" --argjson priority "$4" --arg type "${5:-unstarted}" \
+    '{identifier: $id, title: $title, priority: $priority, project: $project, cycle: {number: 20}, state: {name: "Ready", type: $type}}'
+}
+
+stub_issue_counts 20:23 21:5
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20")]"
+expect "a lower-priority project moved out lets a higher one in" "" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 null '"id-21"' "$moved_out_of_20")]"
+expect "a move out with no project lets any project in" "" "$(run "$(swap_in Menus)")"
+
+stub_recent "[$(recent_issue SH-1 "$timeout_project" '"id-21"' "$moved_out_of_20")]"
+expect "a project with no priority ranks below Low" "" "$(run "$(swap_in Menus)")"
+expect "a project with no priority ranks below High" "" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" null "$moved_out_of_20")]"
+expect "a move out to no cycle lets one in" "" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20")]"
+expect "an equal priority in another project does not qualify" "Cycle 20 is full" "$(run "$(swap_in Shipments)")"
+expect "the same project does not qualify" "Cycle 20 is full" "$(run "$(swap_in Menus)")"
+
+stub_recent "[$(recent_issue SH-1 "$automation" '"id-21"' "$moved_out_of_20")]"
+expect "a lower priority incoming project does not qualify" "Cycle 20 is full" "$(run "$(swap_in Menus)")"
+
+stub_recent "[$(recent_issue SH-1 null '"id-21"' "$moved_out_of_20")]"
+expect "an incoming issue with no project does not qualify" "Cycle 20 is full" "$(run '{"team": "Shuck", "title": "t", "cycle": "20"}')"
+expect "an incoming project cleared on the save does not qualify" "Cycle 20 is full" "$(stub_existing_issue 21 Automation; run '{"id": "SH-9", "cycle": "20", "project": null}')"
+
+stub_existing_issue 21 "Automation"
+expect "the project of the existing issue is the incoming project" "" "$(run '{"id": "SH-9", "cycle": "20"}')"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20")]"
+expect "the project given by name ignores case" "" "$(run "$(swap_in automation)")"
+expect "the project given by id" "" "$(run "$(swap_in 74ef042b-fe81-4445-9020-68721de2506b)")"
+expect "the project given by slug id" "" "$(run "$(swap_in bf4a74d1d300)")"
+expect "the project given by slug" "" "$(run "$(swap_in automation-bf4a74d1d300)")"
+expect "the project given by identifier" "" "$(run "$(swap_in P-SH-7)")"
+expect "an unknown project is denied with a note" "Cycle 20 is full" "$(run "$(swap_in Nonsense)")"
+expect "an unknown project leaves a note on stderr" "could not resolve the project Nonsense" "$(cat "$workdir/stderr")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$menus" '"id-20"' '[{"from": "id-22", "to": "id-20", "ago": 5}]' unstarted 300)]"
+expect "one move out lets only one issue in" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$menus" '"id-20"' '[]' unstarted 5)]"
+expect "an issue created in the cycle uses up the move out" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$shipments" '"id-22"' '[{"from": "id-20", "to": "id-22", "ago": 8}]')]"
+expect "two moves out let one issue in" "" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-20"' '[{"from": "id-20", "to": "id-21", "ago": 20}, {"from": "id-21", "to": "id-20", "ago": 10}]')]"
+expect "an issue moved out and back leaves no credit" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' '[{"from": null, "to": "id-20", "ago": 30}, {"from": "id-20", "to": "id-21", "ago": 10}]')]"
+expect "an issue that entered and left the cycle leaves no credit" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' '[{"from": "id-20", "to": "id-21", "ago": 90}]')]"
+expect "a move out before the window leaves no credit" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' '[{"from": "id-20", "to": "id-21", "ago": 90}, {"from": "id-21", "to": "id-20", "ago": 70}, {"from": "id-20", "to": "id-21", "ago": 10}]')]"
+expect "only the changes inside the window count" "" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20" completed)]"
+expect "a completed issue is not a move out" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20" canceled)]"
+expect "a canceled issue is not a move out" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20" | jq '.archivedAt = "2026-12-17T10:00:00.000Z"')]"
+expect "an archived issue is not a move out" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent "[$(recent_issue SH-9 "$menus" '"id-21"' "$moved_out_of_20")]"
+expect "the incoming issue itself is not the move out" "Cycle 20 is full" "$(stub_existing_issue 21 Automation; run '{"id": "sh-9", "cycle": "20"}')"
+
+stub_issue_counts 20:10 21:23
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-22"' '[{"from": "id-21", "to": "id-22", "ago": 10}]')]"
+expect "an earlier cycle with room still denies a swap" "Cycle 20 has room" "$(run '{"team": "Shuck", "title": "t", "cycle": "21", "project": "Automation"}')"
+
+stub_issue_counts 20:23 21:5
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20")]"
+export STUB_FAIL_RECENT=1
+reason="$(run "$(swap_in Automation)")"
+unset STUB_FAIL_RECENT
+expect "a failed move lookup denies the full cycle" "Cycle 20 is full" "$reason"
+expect "a failed move lookup leaves a note on stderr" "could not read the recent cycle moves" "$(cat "$workdir/stderr")"
+
+jq -n --argjson node "$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20")" \
+  '{data: {issues: {pageInfo: {hasNextPage: true}, nodes: [$node]}}}' > "$STUB_RECENT"
+expect "too many recent issues denies the full cycle" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+jq -n --argjson node "$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20" | jq '.history.pageInfo.hasNextPage = true')" \
+  '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: [$node]}}}' > "$STUB_RECENT"
+expect "a truncated history denies the full cycle" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
+
+stub_recent '[]'
+stub_issue_counts 20:18 21:5
+expect "a cycle with room needs no swap" "" "$(run "$(swap_in Automation)")"
+stub_issue_counts 20:23 21:5
+expect "an Open Source Release issue still takes no cycle" "Open Source Release" "$(run "$(swap_in "Open Source Release")")"
+
+nodes="[$(cycle_twenty_issue SH-11 "Tidy menus" "$menus" 2), $(cycle_twenty_issue SH-12 "Loose chore" null 3),
+  $(cycle_twenty_issue SH-13 "Sign work" "$timeout_project" 1), $(cycle_twenty_issue SH-14 "Sign polish" "$menus" 0),
+  $(cycle_twenty_issue SH-15 "Core work" '{"name": "Core", "priority": 1}' 1), $(cycle_twenty_issue SH-16 "Same band" "$automation" 4),
+  $(cycle_twenty_issue SH-17 "Started work" null 3 started), $(cycle_twenty_issue SH-18 "Pluck work" '{"name": "Pluck", "priority": 3}' 2),
+  $(cycle_twenty_issue SH-19 "Ship it" "$shipments" 4), $(cycle_twenty_issue SH-20 "Pack it" "$shipments" 3)]"
+stub_full_cycle_twenty "$nodes"
+reason="$(run "$(swap_in Automation)")"
+expect "the deny names the incoming project and its priority" "this issue's project, Automation, has High priority" "$reason"
+expect "the deny lists no project first, then no priority, then Low by lowest issue priority" \
+  'SH-12 "Loose chore", no project'$'\n''  SH-13 "Sign work", Timeout, no priority'$'\n''  SH-14 "Sign polish", Menus, Low priority'$'\n''  SH-19 "Ship it", Shipments, Low priority'$'\n''  SH-20' "$reason"
+expect_absent "the deny caps the list at five issues" "SH-11" "$reason"
+expect_absent "the deny cap drops the highest-ranked project last" "SH-18" "$reason"
+expect_absent "the deny leaves out an issue in the same band" "SH-16" "$reason"
+expect_absent "the deny leaves out a higher-priority project" "SH-15" "$reason"
+expect_absent "the deny leaves out a started issue" "SH-17" "$reason"
+expect "the deny keeps the running totals" "Cycle 20: 23 of 18.7, room for 0" "$reason"
+expect "the deny keeps the roll-forward advice" "Cycle 21 has room" "$reason"
+
+stub_full_cycle_twenty "[$(cycle_twenty_issue SH-15 "Core work" '{"name": "Core", "priority": 1}' 1)]"
+expect "the deny says when nothing can make way" "nothing can make way" "$(run "$(swap_in Automation)")"
+expect "the deny says an issue with no project cannot swap" "A swap needs this issue in a project" "$(run '{"team": "Shuck", "title": "t", "cycle": "20"}')"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

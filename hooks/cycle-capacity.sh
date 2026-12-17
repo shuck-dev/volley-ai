@@ -8,6 +8,12 @@
 # A cycle's issue count leaves out Duplicate, Canceled and Retired issues.
 # A cycle has room when its count is below capacity, so 18 issues against 18.7 leaves room for one.
 #
+# A full future cycle still takes a swap: a higher-priority project in, a lower one or none out.
+# A move out of that cycle in the last 60 minutes lets one issue in, read from Linear's IssueHistory.
+# Moves in subtract from the moves out, so an issue moved out and back, or a second swap, earns nothing.
+# Linear project priority is 1 Urgent to 4 Low, and 0 for none, which ranks below Low.
+# When only the swap lookup fails, the full cycle is denied as before, with a note on stderr.
+# A full cycle's deny names the incoming project's priority and up to 5 issues that could make way.
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
 # The current cycle takes a started issue and a breaking bug.
 # A spike, labelled spike on the issue or in labels or addLabels, skips the earlier-cycle check.
@@ -29,6 +35,8 @@ CAPACITY_WINDOW=3
 MINIMUM_COMPLETED_COUNT=3
 NO_CYCLE_PROJECT="Open Source Release"
 EXCLUDED_STATE_NAMES='["Duplicate","Canceled","Retired"]'
+SWAP_WINDOW_MINUTES=60
+SWAP_ADVICE_LIMIT=5
 
 ISSUE_QUERY='query($id: String!) { issue(id: $id) { team { key } cycle { number } project { name } labels { nodes { name } } } }'
 CYCLES_QUERY='
@@ -46,9 +54,56 @@ ISSUES_QUERY='
     query($team: String!, $numbers: [Float!], $after: String) {
       issues(first: 250, after: $after, filter: {team: {key: {eq: $team}}, cycle: {number: {in: $numbers}}}) {
         pageInfo { hasNextPage endCursor }
-        nodes { cycle { number } state { name type } }
+        nodes { identifier title priority cycle { number } project { name priority } state { name type } }
       }
     }'
+PROJECT_QUERY='query ProjectByReference($filter: ProjectFilter!) { projects(first: 5, filter: $filter) { nodes { id name priority } } }'
+RECENT_QUERY='
+  query RecentIssueMoves($team: String!, $since: DateTimeOrDuration!) {
+    issues(first: 100, filter: {team: {key: {eq: $team}}, updatedAt: {gt: $since}}) {
+      pageInfo { hasNextPage }
+      nodes {
+        id identifier createdAt archivedAt state { name type } cycle { id } project { name priority }
+        history(first: 50) { pageInfo { hasNextPage } nodes { createdAt fromCycleId toCycleId } }
+      }
+    }
+  }'
+
+# Linear ranks a project priority 1 Urgent to 4 Low, and 0 for none, which counts below Low.
+PRIORITY_DEFS='
+  def weight: if . == null or . == 0 then 5 else . end;
+  def priority_label: {"1": "Urgent", "2": "High", "3": "Medium", "4": "Low"}[tostring] // "no";
+'
+COUNTED_DEF='def counted: (.state.type != "canceled") and ((.state.name | IN($excluded[])) | not);'
+SWAP_DEFS="$PRIORITY_DEFS"'
+  def can_make_way: .project == null or (.project.priority | weight) > $incoming_weight;
+'
+
+# Prints the swap credit for the target cycle: qualifying issues moved out, less every issue moved in.
+# An issue counts as in the cycle at the window start when its first change in the window leaves it.
+SWAP_BALANCE_FILTER="$SWAP_DEFS$COUNTED_DEF"'
+  def left_for_good: (.state.type | IN("completed", "canceled")) or (.state.name | IN($excluded[])) or .archivedAt != null;
+  def changes: [.history.nodes[] | select(.createdAt >= $since and (.fromCycleId != null or .toCycleId != null))] | sort_by(.createdAt);
+  def was_in_target:
+    if .createdAt >= $since then false
+    elif (changes | length) == 0 then .cycle.id == $target
+    else changes[0].fromCycleId == $target end;
+
+  if .issues.pageInfo.hasNextPage then error("too many recently changed issues") else . end
+  | if any(.issues.nodes[]; .history.pageInfo.hasNextPage and ((.history.nodes | last // {} | .createdAt // "") >= $since))
+      then error("an issue history is longer than one page") else . end
+  | [ .issues.nodes[]
+      | select((.id == $self) or (((.identifier // "") | ascii_downcase) == $self) | not)
+      | {issue: ., was: was_in_target, now: (.cycle.id == $target)} ]
+  | ([ .[] | select(.was and (.now | not) and (.issue | left_for_good | not) and (.issue | can_make_way)) ] | length)
+    - ([ .[] | select(.now and (.was | not) and (.issue | counted)) ] | length)'
+
+# Lists the issues of the full cycle that a higher-priority project could swap out, worst first.
+SWAP_CANDIDATES_FILTER="$SWAP_DEFS"'
+  map(select((.state.type | IN("backlog", "unstarted", "triage")) and can_make_way))
+  | sort_by([(.project != null), -(.project.priority | weight), -(.priority | weight)])
+  | .[:$limit][]
+  | "  \(.identifier) \"\(.title)\", " + (if .project == null then "no project" else "\(.project.name), \(.project.priority | priority_label) priority" end)'
 
 input="$(cat)"
 running_totals=""
@@ -92,6 +147,7 @@ requested_cycle="$(jq -r '.tool_input.cycle // empty | tostring' <<<"$input")"
 issue_id="$(jq -r '.tool_input.id // empty' <<<"$input")"
 team="$(jq -r '.tool_input.team // empty' <<<"$input")"
 project="$(jq -r '.tool_input.project // empty' <<<"$input")"
+project_cleared="$(jq -r '(.tool_input | has("project")) and .tool_input.project == null' <<<"$input")"
 current_cycle_number=""
 is_spike="$(jq -r '[.tool_input.labels[]?, .tool_input.addLabels[]?] | any(ascii_downcase == "spike")' <<<"$input")"
 
@@ -145,15 +201,19 @@ upcoming_numbers="$(jq -c '[ .[] | select(.isFuture or .isActive) | .number ] | 
 
 # Issue count per candidate cycle, paged, with Duplicate, Canceled and Retired issues left out.
 issue_counts='{}'
+target_issues='[]'
 cursor='null'
 
 while :; do
   page="$(graphql "$ISSUES_QUERY" "$(jq -n --arg team "$team_key" --argjson numbers "$upcoming_numbers" --argjson after "$cursor" \
       '{team: $team, numbers: $numbers, after: $after}')")" || fail_open "could not read the issues of the upcoming cycles"
-  issue_counts="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" '
-    reduce ($page.issues.nodes[] | select((.state.type != "canceled") and ((.state.name | IN($excluded[])) | not))) as $issue
+  issue_counts="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" "$COUNTED_DEF"'
+    reduce ($page.issues.nodes[] | select(counted)) as $issue
       (.; .[$issue.cycle.number | tostring] += 1)
   ' <<<"$issue_counts")"
+  target_issues="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" --argjson target "$target_number" "$COUNTED_DEF"'
+    . + [$page.issues.nodes[] | select(.cycle.number == $target and counted)]
+  ' <<<"$target_issues")"
   [ "$(jq -r '.issues.pageInfo.hasNextPage' <<<"$page")" = "true" ] || break
   cursor="$(jq -c '.issues.pageInfo.endCursor' <<<"$page")"
 done
@@ -198,6 +258,72 @@ fi
 
 has_room "$target_number" && allow
 
+# Resolves a project given as a name, id, slug or identifier and prints its id, name and priority.
+project_by_reference() {
+  local filter data
+
+  filter="$(jq -n --arg reference "$1" '
+    {or: ([{name: {eqIgnoreCase: $reference}},
+           {slugId: {eq: ($reference | split("-") | last)}},
+           {customIdentifier: {eqIgnoreCase: $reference}}]
+          + (if $reference | test("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$") then [{id: {eq: $reference}}] else [] end))}
+  ')" || return 1
+  data="$(graphql "$PROJECT_QUERY" "$(jq -n --argjson filter "$filter" '{filter: $filter}')")" || return 1
+  jq -ce '.projects.nodes | unique_by(.id) | if length == 1 then .[0] else error("no single project matches") end' <<<"$data"
+}
+
+# Prints how many more issues moved into the target cycle recently than moved out to make way.
+swap_balance() {
+  local since data
+
+  since="$(date -u -d "$SWAP_WINDOW_MINUTES minutes ago" +%Y-%m-%dT%H:%M:%S.000Z)" || return 1
+  data="$(graphql "$RECENT_QUERY" "$(jq -n --arg team "$team_key" --arg since "$since" '{team: $team, since: $since}')")" || return 1
+  jq -r --arg since "$since" --arg target "$(jq -r '.id' <<<"$target")" --arg self "${issue_id,,}" \
+    --argjson incoming_weight "$incoming_weight" --argjson excluded "$EXCLUDED_STATE_NAMES" "$SWAP_BALANCE_FILTER" <<<"$data"
+}
+
+# Prints the swap guidance appended to the deny of a full cycle.
+swap_advice() {
+  local candidates=""
+
+  [ -z "$incoming_weight" ] || candidates="$(jq -r --argjson incoming_weight "$incoming_weight" --argjson limit "$SWAP_ADVICE_LIMIT" \
+    "$SWAP_CANDIDATES_FILTER" <<<"$target_issues")"
+
+  if [ -z "$incoming_project" ]; then
+    echo "A swap needs this issue in a project that outranks the one it replaces, and it has none."
+  elif [ -z "$incoming_weight" ]; then
+    return 0
+  elif [ -z "$candidates" ]; then
+    echo "No issue in cycle $target_number sits in a lower-priority project or none, so nothing can make way for this one."
+  else
+    echo "A swap can make room: this issue's project, $incoming_name, has $incoming_label priority."
+    echo "Move one of these out of cycle $target_number, within $SWAP_WINDOW_MINUTES minutes, and each move out lets one issue in:"
+    echo "$candidates"
+  fi
+}
+
+incoming_project="$project"
+[ "$project_cleared" != "true" ] || incoming_project=""
+incoming_weight=""
+
+if [ -n "$incoming_project" ]; then
+  if incoming_info="$(project_by_reference "$incoming_project")"; then
+    incoming_name="$(jq -r '.name' <<<"$incoming_info")"
+    incoming_label="$(jq -r "$PRIORITY_DEFS"'.priority | priority_label' <<<"$incoming_info")"
+    incoming_weight="$(jq -r "$PRIORITY_DEFS"'.priority | weight' <<<"$incoming_info")"
+  else
+    echo "cycle-capacity: could not resolve the project $incoming_project; denying the full cycle without a swap" >&2
+  fi
+fi
+
+if [ -n "$incoming_weight" ]; then
+  if swap_credit="$(swap_balance)"; then
+    [ "$swap_credit" -gt 0 ] && allow
+  else
+    echo "cycle-capacity: could not read the recent cycle moves; denying the full cycle without a swap" >&2
+  fi
+fi
+
 target_count="$(count_of "$target_number")"
 roll_forward="$(jq -r '.[]' <<<"$candidate_numbers" | while read -r number; do
   [ "$number" -gt "$target_number" ] && has_room "$number" && { echo "$number"; break; }
@@ -208,4 +334,5 @@ if [ -n "$roll_forward" ]; then
 else
   advice="No later cycle has room; file it in the Vault with no cycle."
 fi
-deny "Cycle $target_number is full: $target_count issues against a capacity of $(printf '%.1f' "$capacity"). $advice"
+swap_guidance="$(swap_advice)"
+deny "Cycle $target_number is full: $target_count issues against a capacity of $(printf '%.1f' "$capacity"). $advice${swap_guidance:+$'\n'$swap_guidance}"
