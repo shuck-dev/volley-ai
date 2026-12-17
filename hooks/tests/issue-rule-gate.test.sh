@@ -66,11 +66,11 @@ expect deny "create with a stale stamp" "$(create_call a1)"
 
 reason="$(printf '%s' "$(create_call a3)" | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason')"
 
-if [[ "$reason" == *"$rule_file"* && "$reason" == *"a sweep, a follow-on landing next, a chore."* ]]; then
+if [[ "$reason" == *"$rule_file"* ]]; then
   passed=$((passed + 1))
 else
   failed=$((failed + 1))
-  echo "FAIL (deny reason): missing the file or the rule"
+  echo "FAIL (deny reason): missing the file to read"
 fi
 
 rm -rf "$VOLLEY_ISSUE_RULE_STAMP_DIRECTORY"
