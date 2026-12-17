@@ -181,6 +181,9 @@ the guard does not recognise, always allows.
   `--sleep 5` and a commit message mentioning sleep pass. It gates the Bash tool call only, so a script that
   sleeps inside (`watch-ci.sh`) is unaffected. Fails open when python3 is missing or the input is
   unparsable. Tests: `hooks/tests/sleep-guard.test.sh`.
+  It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
+  a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
+  `sleep N`.
 - **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__save_issue`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
