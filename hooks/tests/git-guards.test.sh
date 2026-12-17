@@ -644,6 +644,67 @@ expect_in allow "push --force-with-lease to main" "$game" "git push --force-with
 expect_in allow "push to main with --delete" "$game" "git push origin main --delete"
 expect_in allow "refspec named in an echo" "$game" "echo git push origin HEAD:main"
 
+# Each command after find's -exec runs like a top-level command, so a shell string in it is read.
+expect_decision deny "find -exec sh -c with rm -rf" 'find . -exec sh -c "rm -rf x" \;'
+expect_decision deny "find -exec bash -c with rm -rf and a plus" 'find . -exec bash -c "rm -rf {}" +'
+expect_decision ask "find -exec sh -c with rm" 'find . -exec sh -c "rm x" \;'
+expect_decision ask "find -exec bash -c with find -delete" 'find . -exec bash -c "find . -delete" +'
+expect_decision ask "find -exec sh -c with a harmless string is still a shell string" 'find . -exec sh -c "ls" \;'
+expect_decision none "find -exec ls" 'find . -exec ls {} \;'
+expect_decision none "find -exec sh of a script file" 'find . -exec sh ./check.sh {} \;'
+
+expect_decision_in() {
+  local want="$1" label="$2" working_directory="$3" command="$4" got
+  got="$(jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+
+  if [ "$got" = "$want" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted $want, got $got"
+  fi
+}
+
+# A push that names a heads/ ref writes the branch.
+# A push that may reach main asks in the game repo, and not in volley-ai.
+expect_decision_in deny "push HEAD:heads/main" "$game" "git push origin HEAD:heads/main"
+expect_decision_in deny "push heads/master" "$game" "git push origin heads/master"
+expect_decision_in deny "push HEAD:refs/heads/master" "$game" "git push origin HEAD:refs/heads/master"
+expect_decision_in deny "push a variable source to main" "$game" 'git push origin $BR:main'
+expect_decision_in none "push to refs/main is not the branch main" "$game" "git push origin HEAD:refs/main"
+expect_decision_in none "push to a tag" "$game" "git push origin HEAD:refs/tags/v1"
+expect_decision_in ask "push --all" "$game" "git push --all origin"
+expect_decision_in ask "push --mirror" "$game" "git push --mirror origin"
+expect_decision_in ask "push a glob refspec" "$game" "git push origin 'refs/heads/*:refs/heads/*'"
+expect_decision_in ask "push a glob source" "$game" "git push origin 'feature/*'"
+expect_decision_in ask "push a variable branch" "$game" 'git push origin $BR'
+expect_decision_in ask "push a quoted variable branch" "$game" 'git push origin "$BR"'
+expect_decision_in ask "push a command substitution branch" "$game" 'git push origin "$(git branch --show-current)"'
+expect_decision_in ask "push a variable destination" "$game" 'git push origin HEAD:$BR'
+expect_decision_in ask "push a backtick branch" "$game" 'git push origin `git branch --show-current`'
+expect_decision_in none "push --all in volley-ai" "$ai" "git push --all origin"
+expect_decision_in none "push a variable branch in volley-ai" "$ai" 'git push origin "$BR"'
+expect_decision_in none "forced push --all is left to the server" "$game" "git push --force --all origin"
+expect_decision_in none "push --delete of a glob is left to the server" "$game" "git push origin --delete 'feature/*'"
+expect_decision_in none "push a plain feature branch" "$game" "git push origin feature/1-x"
+expect_decision_in deny "rm -rf outranks an unsure push" "$game" 'git push --all origin; rm -rf build'
+
+# awk and sed are not data commands, so a bare rm word given to them asks.
+# The script text is not read.
+expect_decision ask "awk given a file named rm" "awk '{print}' rm"
+expect_decision ask "sed given a file named rm" "sed -n 1p rm"
+expect_decision none "awk pattern that holds rm" "awk '/rm/' notes.txt"
+expect_decision none "sed expression that holds rm" "sed 's/rm/x/' notes.txt"
+expect_decision none "awk print" "awk '{print}' notes.txt"
+expect_decision none "sed in place" "sed -i s/a/b/ notes.txt"
+expect_decision none "gap: awk that calls system" "awk 'BEGIN{system(\"rm x\")}'"
+# Gaps, on purpose: a program that is handed rm as an option value, an alias, or a git alias is not read.
+expect_decision none "gap: sort --compress-program=rm" "sort --compress-program=rm a"
+expect_decision none "gap: tar --to-command=rm" "tar --to-command=rm -xf a.tar"
+expect_decision none "gap: rsync -e rm" "rsync -e rm a b"
+expect_decision none "gap: git -c alias that runs rm" "git -c alias.x='!rm -rf y' x"
+expect_decision none "gap: alias for rm, then use" "alias r=rm; r -rf x"
+
 # A guard that gets no answer from command-rules.py allows: no python, a script that fails, and output that is not the expected JSON.
 failopen="$clone_root/failopen"
 mkdir -p "$failopen/hooks" "$failopen/bin"

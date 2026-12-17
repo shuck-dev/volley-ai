@@ -126,6 +126,9 @@ const cases = [
   ["deny", "push HEAD:refs/heads/main", game, `git push origin HEAD:refs/heads/main`],
   ["deny", "push --set-upstream origin main", game, `git push --set-upstream origin main`],
   ["deny", "push :main deletes it", game, `git push origin :main`],
+  ["deny", "push HEAD:heads/main", game, `git push origin HEAD:heads/main`],
+  ["deny", "push HEAD:refs/heads/master", game, `git push origin HEAD:refs/heads/master`],
+  ["allow", "push --all is a prompt in the shell hook and not a block here", game, `git push --all origin`],
   ["allow", "push HEAD:main from volley-ai", ai, `git push origin HEAD:main`],
   ["allow", "push HEAD:feature branch", game, `git push origin HEAD:feature/1-x`],
   ["allow", "push HEAD:main-x", game, `git push origin HEAD:main-x`],
@@ -353,6 +356,16 @@ const rmCases = [
   ["ask", "node exec rm", "node -e \"exec('rm x')\""],
   ["none", "python os.system of ls", "python3 -c \"import os; os.system('ls')\""],
   ["none", "python print of rm", "python3 -c \"print('rm')\""],
+  ["deny", "find -exec sh -c with rm -rf", 'find . -exec sh -c "rm -rf x" \\;'],
+  ["deny", "find -exec bash -c with rm -rf and a plus", 'find . -exec bash -c "rm -rf {}" +'],
+  ["ask", "find -exec bash -c with find -delete", 'find . -exec bash -c "find . -delete" +'],
+  ["none", "find -exec ls", "find . -exec ls {} \\;"],
+  ["ask", "awk given a file named rm", "awk '{print}' rm"],
+  ["none", "awk pattern that holds rm", "awk '/rm/' notes.txt"],
+  ["none", "gap: sort --compress-program=rm", "sort --compress-program=rm a"],
+  ["none", "gap: tar --to-command=rm", "tar --to-command=rm -xf a.tar"],
+  ["none", "gap: rsync -e rm", "rsync -e rm a b"],
+  ["none", "gap: alias for rm, then use", "alias r=rm; r -rf x"],
 ]
 
 describe("git-guards rm decision", () => {
