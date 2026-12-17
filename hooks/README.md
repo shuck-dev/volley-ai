@@ -124,16 +124,16 @@ the guard does not recognise, always allows.
   blanked before matching. Reports one line per action as `additionalContext`;
   never blocks. OpenCode mirror: `plugins/approve-cleanup.js`. Tests:
   `hooks/tests/approve-cleanup.test.sh`.
-- **limit-cause-reminder.sh** (`PostToolUse` and `PostToolUseFailure` / `Bash`): when a command's output shows a
-  tripped limit or a failed check, injects `additionalContext` that names
+- **limit-cause-reminder.sh** (`PostToolUseFailure` / `Bash`): when a failed command's output shows a tripped
+  limit or a failed check, injects `additionalContext` that names
   `trunk_dev_cycle/feedback_a_tripped_limit_names_its_cause.md` and asks for the cause, and for whether a greater
-  problem sits under it, before the minimal fix. It matches a gdlint `(max-returns)`, `(max-file-lines)`,
-  `(max-public-methods)`, `(function-arguments-number)` or `(max-line-length)`, a cap hook's "is N chars; the cap
-  is", a whole `watch-ci.sh` line ending `=failure` or `=timed_out`, and a lefthook failed step (`🥊 name` at the
-  start of a line, since the banner of every run, passing ones too, also carries the glyph). `=success` lines and
-  `✔️` steps stay quiet. Both events are registered because a nonzero exit reaches `PostToolUseFailure`, with the
-  output in `error`, and gdlint, lefthook and `watch-ci.sh` all exit nonzero on a trip. Never blocks. Registered in
-  the volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
+  problem sits under it, before the minimal fix. It reads only the failure event's `error`, because a nonzero exit
+  reaches `PostToolUseFailure` and never `PostToolUse`. It matches a gdlint `(max-returns)`, `(max-file-lines)`,
+  `(max-public-methods)`, `(function-arguments-number)` or `(max-line-length)`, a whole `watch-ci.sh` line ending
+  `=failure` or `=timed_out`, and a lefthook failed step (`🥊 name` at the start of a line, since the banner of every
+  run also carries the glyph). A failing command matching none stays quiet. The cap hooks' "is N chars; the cap is"
+  is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
+  volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
