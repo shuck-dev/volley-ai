@@ -548,5 +548,135 @@ expect allow "commit -n after a later command" "git commit -s -m x && ls -n"
 # shellcheck disable=SC2016
 expect_decision deny "zz rm beside a subshell rm" 'rm /tmp/zz_a $(rm /tmp/b)'
 
+# The command builtin runs its command unless a flag before the command is a lookup (-v, -V, or a cluster holding one).
+expect_decision deny "command rm -rfv, where -rfv belongs to rm" "command rm -rfv build"
+expect_decision deny "command rm -rf with -v after the target" "command rm -rf build -v"
+expect_decision deny "command rm -rf with --verbose after the target" "command rm -rf build --verbose"
+expect_decision deny "command -p rm -rf" "command -p rm -rf build"
+expect_decision deny "command -- rm -rf" "command -- rm -rf build"
+expect_decision ask "command rm" "command rm foo"
+expect_decision none "command -V rm is a lookup" "command -V rm"
+expect_decision none "command -pv rm is a lookup" "command -pv rm"
+expect_decision none "command -v rm is a lookup" "command -v rm"
+# A wrapper the scanner does not know hides the command behind it.
+expect_decision deny "busybox rm -rf" "busybox rm -rf build"
+expect_decision deny "setsid rm -rf" "setsid rm -rf build"
+expect_decision deny "ionice rm -rf" "ionice rm -rf build"
+expect_decision deny "ionice with a class and rm -rf" "ionice -c 3 rm -rf build"
+expect_decision deny "time -p rm -rf" "time -p rm -rf build"
+expect_decision deny "time with a format and rm -rf" "/usr/bin/time -f %e rm -rf build"
+expect_decision deny "flock rm -rf" "flock -x /tmp/lock rm -rf build"
+expect_decision deny "flock -c string with rm -rf" "flock -c 'rm -rf build' /tmp/lock"
+expect_decision deny "watch -n rm -rf" "watch -n 5 rm -rf build"
+expect_decision ask "setsid rm" "setsid rm foo"
+expect_decision ask "ionice rm" "ionice rm foo"
+expect_decision ask "time -p rm" "time -p rm foo"
+expect_decision ask "watch rm" "watch rm foo"
+expect_decision none "setsid ls" "setsid ls"
+expect_decision none "ionice ls" "ionice -c 3 ls"
+expect_decision none "time -p ls" "time -p ls"
+# A command that is not modelled and is given rm as a word may run it, so it asks.
+# A data command is not one.
+expect_decision ask "ssh runs rm" "ssh host rm -rf x"
+expect_decision ask "docker exec runs rm" "docker exec box rm x"
+expect_decision ask "unknown tool given rm" "mytool rm"
+expect_decision ask "unknown tool given rm by path" "mytool /bin/rm x"
+expect_decision ask "unknown tool given unlink" "mytool unlink x"
+expect_decision none "man rm" "man rm"
+expect_decision none "ls rm" "ls rm"
+expect_decision none "which rm" "which rm"
+expect_decision none "type rm" "type rm"
+expect_decision none "echo rm" "echo rm"
+expect_decision none "printf rm" "printf rm"
+expect_decision none "cat rm" "cat rm"
+expect_decision none "file rm" "file /bin/rm"
+expect_decision none "stat rm" "stat rm"
+expect_decision none "grep rm" "grep rm notes.txt"
+expect_decision none "rg rm" "rg rm hooks"
+expect_decision none "git rm of a tracked file" "git rm notes.txt"
+expect_decision none "unknown tool given another word" "mytool run x"
+# Gaps, on purpose: a deleter in a string handed to another program, or in an alias, is not read.
+expect_decision none "gap: ssh with a quoted command string" "ssh host 'rm -rf x'"
+expect_decision none "gap: alias that holds an rm" "alias wipe='rm -rf'"
+expect_decision none "gap: a script file that deletes" "bash clean.sh"
+expect_decision none "gap: a sourced script that deletes" "source ./clean.sh"
+expect_decision none "gap: a dotted script that deletes" ". ./clean.sh"
+expect_decision none "gap: a script run by path" "./clean.sh"
+expect_decision none "gap: a python script file" "python3 clean.py"
+# Inline code that starts a program or calls perl's unlink asks when it names a deleter.
+expect_decision ask "perl unlink" "perl -e 'unlink \$f'"
+expect_decision ask "perl system rm" "perl -e 'system(\"rm x\")'"
+expect_decision ask "python os.system rm" "python3 -c \"import os; os.system('rm x')\""
+expect_decision ask "python os.popen rm" "python3 -c \"import os; os.popen('rm x')\""
+expect_decision ask "python subprocess.run rm" "python3 -c \"import subprocess; subprocess.run(['rm', 'x'])\""
+expect_decision ask "python subprocess.call shell rm" "python3 -c \"import subprocess; subprocess.call('rm x', shell=True)\""
+expect_decision ask "node execSync rm" "node -e \"require('child_process').execSync('rm x')\""
+expect_decision ask "node exec rm" "node -e \"exec('rm x')\""
+expect_decision ask "node spawnSync rm" "node -e \"require('child_process').spawnSync('rm', ['x'])\""
+expect_decision ask "python heredoc subprocess rm" $'python3 - <<\'PY\'\nimport subprocess\nsubprocess.run(["rm", "x"])\nPY'
+expect_decision none "python os.system of ls" "python3 -c \"import os; os.system('ls')\""
+expect_decision none "python print of rm" "python3 -c \"print('rm')\""
+expect_decision none "python subprocess of git" "python3 -c \"import subprocess; subprocess.run(['git', 'status'])\""
+expect_decision none "perl print" "perl -e 'print 1'"
+expect_decision none "node execSync of ls" "node -e \"require('child_process').execSync('ls')\""
+# A push to main in any refspec spelling is a push to main, from the game repo.
+expect_in deny "push HEAD:main" "$game" "git push origin HEAD:main"
+expect_in deny "push x:main" "$game" "git push origin x:main"
+expect_in deny "push +main" "$game" "git push origin +main"
+expect_in deny "push +HEAD:main" "$game" "git push origin +HEAD:main"
+expect_in deny "push refs/heads/main" "$game" "git push origin refs/heads/main"
+expect_in deny "push HEAD:refs/heads/main" "$game" "git push origin HEAD:refs/heads/main"
+expect_in deny "push --set-upstream origin main" "$game" "git push --set-upstream origin main"
+expect_in deny "push -u origin master" "$game" "git push -u origin master"
+expect_in deny "push :main deletes it" "$game" "git push origin :main"
+expect_in deny "push with a push option before the remote" "$game" "git push -o ci.skip origin main"
+expect_in deny "feature push then HEAD:main" "$game" "git push origin feature/1-x && git push origin HEAD:main"
+expect_in allow "push HEAD:main from volley-ai" "$ai" "git push origin HEAD:main"
+expect_in allow "push x:main from volley-ai" "$ai" "git push origin x:main"
+expect_in allow "push --set-upstream origin main from volley-ai" "$ai" "git push --set-upstream origin main"
+expect_in allow "push HEAD:feature branch" "$game" "git push origin HEAD:feature/1-x"
+expect_in allow "push HEAD:main-x" "$game" "git push origin HEAD:main-x"
+expect_in allow "push a feature branch" "$game" "git push -u origin feature/1-x"
+expect_in allow "push to a remote named main" "$game" "git push main feature/1-x"
+expect_in allow "bare push" "$game" "git push"
+expect_in allow "forced push to main is left to the server" "$game" "git push --force origin HEAD:main"
+expect_in allow "push --force-with-lease to main" "$game" "git push --force-with-lease origin main"
+expect_in allow "push to main with --delete" "$game" "git push origin main --delete"
+expect_in allow "refspec named in an echo" "$game" "echo git push origin HEAD:main"
+
+# A guard that gets no answer from command-rules.py allows: no python, a script that fails, and output that is not the expected JSON.
+failopen="$clone_root/failopen"
+mkdir -p "$failopen/hooks" "$failopen/bin"
+cp "$(dirname "$hook")/git-guards.sh" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
+real_rules="$(dirname "$hook")/command-rules.py"
+
+for tool in env bash jq cat dirname sed grep tr wc git head; do
+  ln -s "$(command -v "$tool")" "$failopen/bin/$tool"
+done
+
+expect_failopen() {
+  local want="$1" label="$2" path="$3" script="$4" got
+
+  if [ -f "$script" ]; then cp "$script" "$failopen/hooks/command-rules.py"; else printf '%s\n' "$script" >"$failopen/hooks/command-rules.py"; fi
+  got="$(jq -n '{tool_name: "Bash", tool_input: {command: "rm -rf build"}}' | PATH="$path" "$failopen/hooks/git-guards.sh" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+
+  if [ "$got" = "$want" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted $want, got $got"
+  fi
+}
+
+expect_failopen deny "control: the real script denies rm -rf" "$PATH" "$real_rules"
+expect_failopen none "python3 is not on the PATH" "$failopen/bin" "$real_rules"
+expect_failopen none "script exits non-zero" "$PATH" "import sys; sys.exit(3)"
+expect_failopen none "script raises" "$PATH" "raise RuntimeError('boom')"
+expect_failopen none "script prints garbage" "$PATH" "print('not json')"
+expect_failopen none "script prints nothing" "$PATH" "pass"
+expect_failopen none "script prints an empty object" "$PATH" "print('{}')"
+expect_failopen none "script prints null" "$PATH" "print('null')"
+expect_failopen none "script prints a verdict missing delete" "$PATH" "print('{\"push_main\": false, \"rebase\": false, \"branch_names\": []}')"
+
 echo "git-guards hook:$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

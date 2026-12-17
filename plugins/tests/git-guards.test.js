@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, rmSync } from "node:fs"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, it } from "node:test"
@@ -119,6 +119,20 @@ const cases = [
   ["allow", "cd volley-ai, cd into a subdirectory, push", game, `cd ${ai} && cd hooks && git push origin main`],
   ["allow", "-C volley-ai status then push in volley-ai", ai, `git -C ${ai} status; git push origin main`],
   ["allow", "function name in a commit message is data", ai, `git commit -m 'f() fix'; git push origin main`],
+  ["deny", "push HEAD:main", game, `git push origin HEAD:main`],
+  ["deny", "push x:main", game, `git push origin x:main`],
+  ["deny", "push +main", game, `git push origin +main`],
+  ["deny", "push refs/heads/main", game, `git push origin refs/heads/main`],
+  ["deny", "push HEAD:refs/heads/main", game, `git push origin HEAD:refs/heads/main`],
+  ["deny", "push --set-upstream origin main", game, `git push --set-upstream origin main`],
+  ["deny", "push :main deletes it", game, `git push origin :main`],
+  ["allow", "push HEAD:main from volley-ai", ai, `git push origin HEAD:main`],
+  ["allow", "push HEAD:feature branch", game, `git push origin HEAD:feature/1-x`],
+  ["allow", "push HEAD:main-x", game, `git push origin HEAD:main-x`],
+  ["allow", "bare push", game, `git push`],
+  ["allow", "forced push to main is left to the server", game, `git push --force origin HEAD:main`],
+  ["allow", "push to main with --delete", game, `git push origin main --delete`],
+  ["allow", "refspec named in an echo", game, `echo git push origin HEAD:main`],
 ]
 
 describe("git-guards push to main", () => {
@@ -313,6 +327,32 @@ const rmCases = [
   ["none", "source of a file", "source x"],
   ["none", "a here-string to cat", "cat <<< \"bash\""],
   ["none", "a heredoc to cat", "cat <<EOF\nbash\nEOF"],
+  ["deny", "command rm -rfv, where -rfv belongs to rm", "command rm -rfv build"],
+  ["deny", "command rm -rf with -v after the target", "command rm -rf build -v"],
+  ["deny", "command -p rm -rf", "command -p rm -rf build"],
+  ["none", "command -V rm is a lookup", "command -V rm"],
+  ["none", "command -pv rm is a lookup", "command -pv rm"],
+  ["deny", "busybox rm -rf", "busybox rm -rf build"],
+  ["deny", "setsid rm -rf", "setsid rm -rf build"],
+  ["deny", "ionice rm -rf", "ionice rm -rf build"],
+  ["deny", "time -p rm -rf", "time -p rm -rf build"],
+  ["deny", "flock rm -rf", "flock -x /tmp/lock rm -rf build"],
+  ["deny", "watch -n rm -rf", "watch -n 5 rm -rf build"],
+  ["ask", "ssh runs rm", "ssh host rm -rf x"],
+  ["ask", "unknown tool given rm", "mytool rm"],
+  ["none", "man rm", "man rm"],
+  ["none", "ls rm", "ls rm"],
+  ["none", "git rm of a tracked file", "git rm notes.txt"],
+  ["none", "gap: ssh with a quoted command string", "ssh host 'rm -rf x'"],
+  ["none", "gap: a script file that deletes", "bash clean.sh"],
+  ["none", "gap: a sourced script that deletes", "source ./clean.sh"],
+  ["ask", "perl unlink", "perl -e 'unlink $f'"],
+  ["ask", "python os.system rm", "python3 -c \"import os; os.system('rm x')\""],
+  ["ask", "python subprocess.run rm", "python3 -c \"import subprocess; subprocess.run(['rm', 'x'])\""],
+  ["ask", "node execSync rm", "node -e \"require('child_process').execSync('rm x')\""],
+  ["ask", "node exec rm", "node -e \"exec('rm x')\""],
+  ["none", "python os.system of ls", "python3 -c \"import os; os.system('ls')\""],
+  ["none", "python print of rm", "python3 -c \"print('rm')\""],
 ]
 
 describe("git-guards rm decision", () => {
@@ -321,6 +361,48 @@ describe("git-guards rm decision", () => {
       assert.equal(deleteDecision(command), want)
     })
   }
+})
+
+// A guard that gets no answer from command-rules.py allows: no python, a script that fails, and output that is not the expected JSON.
+describe("git-guards fails open", () => {
+  const scripts = mkdtempSync(join(tmpdir(), "git-guards-rules-"))
+  after(() => rmSync(scripts, { recursive: true, force: true }))
+
+  const broken = [
+    ["exits non-zero", "import sys; sys.exit(3)"],
+    ["raises", "raise RuntimeError('boom')"],
+    ["prints garbage", "print('not json')"],
+    ["prints nothing", "pass"],
+    ["prints null", "print('null')"],
+    ["prints an empty object", "print('{}')"],
+  ]
+
+  for (const [label, source] of broken) {
+    it(`allows when the script ${label}`, () => {
+      const script = join(scripts, `${label.replaceAll(" ", "-")}.py`)
+      writeFileSync(script, `${source}\n`)
+
+      assert.equal(deleteDecision("rm -rf build", script), "none")
+      assert.equal(pushToGameMain("git push origin main", game, script), false)
+    })
+  }
+
+  it("allows when python3 is not on the PATH", () => {
+    const saved = process.env.PATH
+    process.env.PATH = scripts
+
+    try {
+      assert.equal(deleteDecision("rm -rf build"), "none")
+      assert.equal(pushToGameMain("git push origin main", game), false)
+    } finally {
+      process.env.PATH = saved
+    }
+  })
+
+  it("control: the real script denies", () => {
+    assert.equal(deleteDecision("rm -rf build"), "deny")
+    assert.equal(pushToGameMain("git push origin main", game), true)
+  })
 })
 
 describe("git-guards plugin hook", async () => {
