@@ -64,6 +64,13 @@ expect deny "main agent has its own stamp" "$main_create"
 touch -d '90 minutes ago' "$VOLLEY_ISSUE_RULE_STAMP_DIRECTORY/s1.a1.stamp"
 expect deny "create with a stale stamp" "$(create_call a1)"
 
+expect allow "reading the rule node as a4" "$(read_call "$rule_file" a4)"
+touch -d '30 minutes ago' "$VOLLEY_ISSUE_RULE_STAMP_DIRECTORY/s1.a4.stamp"
+expect allow "create with a 30 minute old stamp" "$(create_call a4)"
+
+other_session_create='{"tool_name":"mcp__linear__save_issue","session_id":"s2","agent_id":"a4","tool_input":{"title":"x"}}'
+expect deny "another session needs its own read" "$other_session_create"
+
 reason="$(printf '%s' "$(create_call a3)" | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason')"
 
 if [[ "$reason" == *"$rule_file"* ]]; then

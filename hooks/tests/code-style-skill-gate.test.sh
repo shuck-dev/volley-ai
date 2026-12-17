@@ -70,6 +70,12 @@ expect deny "other subagent still denied" "$(edit_call scripts/ball.gd a2)"
 touch -d '90 minutes ago' "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.stamp"
 expect deny "gd edit with a stale stamp" "$(main_edit scripts/ball.gd)"
 
+touch -d '30 minutes ago' "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.stamp"
+expect allow "gd edit with a 30 minute old stamp" "$(main_edit scripts/ball.gd)"
+
+other_session_edit='{"tool_name":"Edit","session_id":"s2","tool_input":{"file_path":"scripts/ball.gd"}}'
+expect deny "another session needs its own load" "$other_session_edit"
+
 rm -rf "$VOLLEY_CODE_STYLE_STAMP_DIRECTORY"
 echo "code-style-skill-gate hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
