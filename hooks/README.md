@@ -206,6 +206,16 @@ the guard does not recognise, always allows.
   capacity means the count is below capacity, so 18 issues against 18.7 leaves room for one. A spike,
   labelled `spike` on the issue or in `labels` or `addLabels`, skips the earlier-cycle check: its
   one-cycle lookahead stays judgement, not enforced.
+  A save into a full future cycle passes as a swap when an issue moved out of that cycle in the last 60
+  minutes to make way: the incoming project must have a strictly higher Linear project priority than the
+  outgoing issue's project (1 Urgent to 4 Low, 0 none ranking below Low), or the outgoing issue has no
+  project. The incoming project is the save's `project` (a name, id, slug or identifier) or the existing
+  issue's. Each move out lets one issue in: the hook reads the recent `IssueHistory` cycle changes from
+  Linear and subtracts every issue that entered the cycle in the window, so an issue moved out and back
+  leaves no credit, and a completed, canceled or archived issue is no move out. A failed move lookup
+  denies, with a note on stderr, and the earlier-cycle-with-room deny still applies. The deny of a full
+  cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
+  first, then the lowest project priority, then the lowest issue priority.
   Every deny ends with a running total of each upcoming cycle, current through last, one line each
   ("Cycle 20: 17 of 18.7, room for 2"; room for N counts the issues that still fit under capacity). The same
   script also runs on `PostToolUse` / `mcp__linear__save_issue` and reports those totals as
