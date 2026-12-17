@@ -1,5 +1,10 @@
 #!/usr/bin/env bash
+# Most commands under test hold a $ or a backtick that must reach the hook unexpanded.
+# shellcheck disable=SC2016
 set -uo pipefail
+
+# A commit run from a worktree leaves git's own variables set, and they would answer the hook's rev-parse for the wrong repo.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.sh"
 passed=0
@@ -199,15 +204,18 @@ expect_decision deny "rm -rf of a zz dir" "rm -rf /tmp/zz_dir"
 expect_decision ask "plain non-zz rm falls through" "rm /tmp/x/b"
 expect_decision deny "zz rm chained with a non-zz rm" "rm /tmp/zz_a && rm /tmp/b"
 expect_decision ask "quoted non-zz target" 'rm "/tmp/b" /tmp/zz_a'
-expect_decision ask "quoted zz target is not vouched for" 'rm "/tmp/zz_a"'
+expect_decision allow "quoted zz target is the same word once parsed" 'rm "/tmp/zz_a"'
+expect_decision ask "zz target with a space in it is not vouched for" 'rm "/tmp/zz a"'
+expect_decision ask "zz target from a variable is not vouched for" 'rm "$d/zz_a"'
+expect_decision ask "zz rm with a redirect is not vouched for" "rm /tmp/zz_a > /tmp/out"
 expect_decision ask "abbreviated recursive flag" "rm --recur /tmp/zz_a"
 expect_decision ask "bracket glob that only looks like zz" "rm /tmp/zz_a /tmp/b[zz]"
 expect_decision ask "non-zz single rm" "rm notes.txt"
 expect_decision ask "mixed zz and non-zz targets" "rm /tmp/zz_a /tmp/notes.txt"
 expect_decision deny "chained rm" "ls && rm notes.txt"
 expect_decision deny "rm -rf" "rm -rf build"
-expect_decision ask "rm only inside single quotes" "git commit -s -m 'docs: rm guard asks'"
-expect_decision ask "rm only inside double quotes" 'echo "rm notes.txt"'
+expect_decision none "rm only inside single quotes of a commit message" "git commit -s -m 'docs: rm guard asks'"
+expect_decision none "rm only inside double quotes of an echo" 'echo "rm notes.txt"'
 expect_decision none "no rm at all" "ls /tmp"
 # A deleting command named anywhere in the raw text asks, so a commit message that says rm prompts too.
 expect_decision ask "double-quoted rm" '"rm" foo'
@@ -319,7 +327,7 @@ expect_decision ask "here-string to bash" 'bash <<< "ls"'
 expect_decision ask "here-string to sh without a space" 'sh<<<"ls"'
 expect_decision ask "heredoc to bash" $'bash <<EOF\nls\nEOF'
 expect_decision ask "heredoc to bash -s with a quoted marker" $'bash -s <<\'EOF\'\nls\nEOF'
-expect_decision deny "pipe into bash after a quoted rm -rf" "echo 'rm -rf x' | bash"
+expect_decision ask "pipe into bash after a quoted rm -rf is a string fed to a shell" "echo 'rm -rf x' | bash"
 expect_decision none "quoted text that says pipe to bash" 'echo "x | bash"'
 expect_decision none "pipe into grep" "cat x | grep bash"
 expect_decision none "pipe into shasum" "cat x | shasum"
@@ -328,6 +336,213 @@ expect_decision none "bash ./.ci/run_gut.sh" "bash ./.ci/run_gut.sh"
 expect_decision none "source of a file" "source x"
 expect_decision none "a here-string to cat" 'cat <<< "bash"'
 expect_decision none "a heredoc to cat" $'cat <<EOF\nbash\nEOF'
+# The delete rule judges what runs: a real command word, or inline interpreter code that calls a delete function.
+# Josh, 2026-12-17: a grep for these words and a Python heredoc that edits a test file prompted though they delete nothing.
+expect_decision none "grep pattern naming every deleter word" "grep -n \"dev/null\\|inline code\\|deletes\\|open(\\|'w'\\|unlink\\|remove\\|rmtree\" git-guards.sh"
+expect_decision none "python heredoc that edits a test file and opens it for writing" $'python3 - <<\'PY\'\np = "t.sh"\ntext = open(p).read()\ntext = text.replace("A", \'expect allow "x" "command -v sleep >/dev/null && echo yes"\')\nwith open(p, \'w\') as handle:\n    handle.write(text)\nPY'
+expect_decision none "python -c that opens a file for writing" "python3 -c \"open('f', 'w').write('x')\""
+expect_decision none "stdout to /dev/null" "ls >/dev/null"
+expect_decision none "stdout to /dev/null with spaces" "ls > /dev/null"
+expect_decision none "stderr to /dev/null" "ls 2>/dev/null"
+expect_decision none "both to /dev/null with &>" "ls &>/dev/null"
+expect_decision none "both to /dev/null with 2>&1" "ls >/dev/null 2>&1"
+expect_decision none "mv with stderr to /dev/null" "mv a b 2>/dev/null"
+expect_decision none "command -v with a /dev/null redirect" "command -v sleep >/dev/null && echo yes"
+expect_decision none "quoted /dev/null in an echo" 'echo "mv a /dev/null"'
+expect_decision none "echo of git clean" "echo git clean -fd"
+expect_decision none "echo of rsync --delete" "echo rsync -a --delete a b"
+expect_decision none "echo of os.remove" "echo 'os.remove(p)'"
+expect_decision none "printf of shutil.rmtree" "printf '%s' 'shutil.rmtree(p)'"
+expect_decision none "rg for git clean" 'rg "git clean -fd" docs'
+expect_decision none "rg for rsync --delete" "rg -n 'rsync.*--delete' hooks"
+expect_decision none "grep for mv onto /dev/null" 'grep -rn "mv .* /dev/null" hooks'
+expect_decision none "grep for os.remove" 'grep -n "os.remove\|shutil.rmtree" hooks/git-guards.sh'
+expect_decision none "rg for rm words" 'rg "rm -rf|rmdir|unlink|shred" hooks'
+expect_decision none "egrep for rm words" 'egrep "rm|rmdir" notes.txt'
+expect_decision none "git grep for unlink" "git grep -n unlink"
+expect_decision none "grep then another search in a pipe" 'grep -n unlink f | head -3'
+expect_decision none "grep for unlink after a git command" 'git status; grep -n unlink f'
+expect_decision none "commit message that names os.remove" 'git commit -m "fix: os.remove call"'
+expect_decision none "commit message that names git clean -fd" 'git commit -m "docs: git clean -fd asks"'
+expect_decision none "heredoc fed to cat that names every form" $'cat <<EOF\ngit clean -fd\nrsync -a --delete a b\nmv a /dev/null\nos.remove(p)\nshutil.rmtree(p)\nEOF'
+expect_decision none "heredoc fed to cat into a file" $'cat > notes.txt <<\'EOF\'\nmv a /dev/null\nshutil.rmtree(p)\nEOF'
+expect_decision none "heredoc commit message that names git clean" $'git commit -s -F - <<\'EOF\'\ndocs: git clean -fd and os.remove ask\nEOF'
+expect_decision none "python of a script file" "python3 cleanup.py"
+expect_decision none "comment that names git clean" "ls # git clean -fd"
+expect_decision ask "git clean after &&" "cd /tmp/x && git clean -fdx"
+expect_decision ask "git clean after a semicolon" "ls; git clean -f"
+expect_decision ask "git clean behind sudo" "sudo git clean -fd"
+expect_decision ask "git clean behind env" "env FOO=1 git clean -fd"
+expect_decision ask "git clean in a command substitution" "echo \$(git clean -fd)"
+expect_decision ask "git clean after a pipe" "ls | git clean -f"
+expect_decision ask "git clean with a -c config" "git -c core.x=y clean -fd"
+expect_decision ask "git clean with a redirect" "git clean -fd >/dev/null"
+expect_decision ask "rsync --delete-before" "rsync -a --delete-before src/ dst/"
+expect_decision ask "rsync --delete-excluded" "rsync -a --delete-excluded src/ dst/"
+expect_decision ask "rsync --remove-sent-files" "rsync -a --remove-sent-files src/ dst/"
+expect_decision ask "rsync --delete after &&" "mkdir d && rsync -a --delete src/ d/"
+expect_decision ask "rsync --delete behind sudo" "sudo rsync -a --delete src/ dst/"
+expect_decision ask "rsync --delete with a redirect" "rsync -a --delete src/ dst/ >/dev/null 2>&1"
+expect_decision ask "mv into /dev/null after &&" "ls && mv f /dev/null"
+expect_decision ask "mv into /dev/null after a semicolon" "ls; mv f /dev/null"
+expect_decision ask "mv into /dev/null behind sudo" "sudo mv f /dev/null"
+expect_decision ask "mv into /dev/null in a command substitution" "echo \$(mv f /dev/null)"
+expect_decision ask "mv into /dev/null with a redirect" "mv f /dev/null 2>/dev/null"
+expect_decision ask "python -c os.remove" "python3 -c \"import os; os.remove('x')\""
+expect_decision ask "python -c shutil.rmtree" "python3 -c \"import shutil; shutil.rmtree('d')\""
+expect_decision ask "python -c os.remove after &&" "ls && python3 -c \"import os; os.remove('x')\""
+expect_decision ask "python -c os.remove behind sudo" "sudo python3 -c \"import os; os.remove('x')\""
+expect_decision ask "python -c os.remove in a command substitution" "echo \$(python3 -c \"import os; os.remove('x')\")"
+expect_decision ask "python -c os.remove with a redirect" "python3 -c \"import os; os.remove('x')\" >/dev/null"
+expect_decision ask "python heredoc shutil.rmtree" $'python3 - <<\'PY\'\nimport shutil\nshutil.rmtree("d")\nPY'
+expect_decision ask "python heredoc os.unlink after a cd" $'cd /tmp/x && python3 <<EOF\nimport os\nos.unlink("f")\nEOF'
+expect_decision ask "python heredoc that deletes beside open for writing" $'python3 - <<\'PY\'\nimport os\nopen("f", "w").write("x")\nos.remove("g")\nPY'
+expect_decision ask "node heredoc rmSync" $'node <<EOF\nrequire("fs").rmSync("x")\nEOF'
+# A search or an echo is data, but an rm that really runs beside it still counts.
+expect_decision deny "grep that pipes into xargs rm" "grep -ln x f | xargs rm"
+expect_decision deny "grep then a chained rm" "grep -n unlink f && rm notes.txt"
+expect_decision none "echo of unlink is data" 'echo "unlink f"'
+expect_decision none "printf of rm is data" "printf '%s' 'rm -rf x'"
+expect_decision none "commit message that says rm -rf" "git commit -m 'docs: rm -rf is denied'"
+expect_decision none "commit message from a heredoc that says rm" $'git commit -s -F - <<\'EOF\'\ndocs: skips the rm rule\nEOF'
+expect_decision none "commit message with rm in a compound line" "git add a && git commit -s -m 'fix: rm guard' && git push"
+expect_decision none "grep -rn for rm -rf in a pipe" 'grep -rn "rm -rf" hooks | head -3'
+expect_decision none "cat heredoc that says rm and rm -rf" $'cat <<EOF\nrm -rf x\nunlink y\nEOF'
+expect_decision none "comment that says rm -rf" "ls # rm -rf x"
+expect_decision none "ls with a quoted rm in an argument" "ls 'rm'"
+expect_decision deny "a quoted command word that is rm after a grep" "grep -n x f; 'rm' foo"
+# The rm shapes a shell reads as rm after removing quotes and backslashes.
+expect_decision ask "single-quoted rm command word" "'rm' foo"
+expect_decision ask "double-quoted rm command word" '"rm" foo'
+expect_decision ask "backslash rm command word" '\rm foo'
+expect_decision ask "rm split by empty double quotes" 'r""m foo'
+expect_decision ask "rm split by a backslash" 'r\m foo'
+expect_decision deny "quoted rm -rf" "'rm' -rf foo"
+expect_decision deny "backslash rm -rf" '\rm -rf foo'
+expect_decision deny "split rm -rf" "r''m -rf foo"
+expect_decision deny "quoted rm chained" "ls; 'rm' foo"
+expect_decision ask "rm behind env" "env FOO=1 rm foo"
+expect_decision ask "rm behind env -u" "env -u HOME rm foo"
+expect_decision ask "rm behind nice" "nice -n 5 rm foo"
+expect_decision ask "rm behind timeout" "timeout 5 rm foo"
+expect_decision ask "rm behind nohup" "nohup rm foo"
+expect_decision ask "rm behind xargs with a flag value" "xargs -n 1 rm"
+expect_decision ask "rm behind xargs -I" "xargs -I {} rm {}"
+expect_decision deny "rm -rf behind sudo" "sudo rm -rf foo"
+expect_decision deny "rm -rf behind env" "env X=1 rm -rf foo"
+expect_decision deny "rm after a command substitution" 'echo $(rm foo)'
+expect_decision deny "rm in backticks" 'echo `rm foo`'
+expect_decision deny "rm in a subshell" "(rm foo); ls"
+expect_decision deny "rm in a brace group" "{ rm foo; ls; }"
+expect_decision deny "rm after ||" "ls || rm foo"
+expect_decision ask "rm in a sh -c string" "sh -c 'rm foo'"
+expect_decision deny "rm -rf in a nested sh -c" "bash -c \"sh -c 'rm -rf x'\""
+expect_decision deny "rm in a bash -c string after a command" "ls && bash -c 'rm foo'"
+expect_decision ask "find -exec rm" "find . -name x -exec rm {} ;"
+expect_decision ask "find -exec rm with an escaped semicolon" 'find . -name x -exec rm {} \;'
+expect_decision deny "find -exec rm -rf" 'find . -exec rm -rf {} +'
+expect_decision none "command -v rm only looks the command up" "command -v rm"
+expect_decision none "which rm is data" "which rm"
+# A command word that cannot be known before it runs asks, and so does a command that does not parse.
+expect_decision ask "variable as the command word" '$RM foo'
+expect_decision ask "braced variable as the command word" '${RM} foo'
+expect_decision ask "quoted variable as the command word" '"$RM" foo'
+expect_decision ask "command substitution as the command word" '$(echo rm) foo'
+expect_decision ask "backtick substitution as the command word" '`echo rm` foo'
+expect_decision ask "variable behind sudo" 'sudo $RM foo'
+expect_decision ask "variable behind env" 'env X=1 $RM foo'
+expect_decision ask "eval of a variable" 'eval "$cmd"'
+expect_decision ask "unclosed single quote" "echo 'x"
+expect_decision ask "unclosed double quote" 'echo "x'
+expect_decision none "variable only as an argument" 'echo $HOME'
+expect_decision none "variable only in a quoted message" 'git commit -m "$msg"'
+expect_decision none "assignment from a variable" 'x=$HOME'
+# Rules with no case until now, each both ways.
+expect deny "git rebase" "git rebase main"
+expect deny "git rebase -i" "git rebase -i HEAD~3"
+expect deny "git rebase after another command" "git fetch && git rebase origin/main"
+expect allow "git rebase --abort" "git rebase --abort"
+expect allow "git rebase --quit" "git rebase --quit"
+expect allow "git rebase named in no command" "git log --oneline -3"
+expect_in deny "branch with a Linear id" "$game" "git checkout -b feature/sh-12-thing"
+expect_in deny "branch with a Linear id by switch -c" "$game" "git switch -c sh-12-thing"
+expect_in deny "branch with a Linear id by worktree add -b" "$game" "git worktree add -b sh-9-x ../wt"
+expect_in deny "feature branch with no issue number" "$game" "git checkout -b feature/drop-targets"
+expect_in deny "feature branch with a number but no slug" "$game" "git checkout -b feature/1075"
+expect_in allow "feature branch with issue number and slug" "$game" "git checkout -b feature/1075-drop-targets"
+expect_in allow "feature branch with two numbers and a slug" "$game" "git checkout -b feature/1075-1076-drop-targets"
+expect_in allow "non-feature branch name" "$game" "git checkout -b fix-typo"
+expect_in allow "checkout of an existing branch" "$game" "git checkout feature/thing"
+expect_in allow "Linear-id branch inside volley-ai" "$ai" "git checkout -b sh-12-thing"
+expect deny "gh pr close" "gh pr close 12"
+expect deny "gh pr close after another command" "ls && gh pr close 12 --delete-branch"
+expect allow "gh pr list closed" "gh pr list --state closed"
+expect allow "gh pr view" "gh pr view 12"
+expect deny "gh pr comment" "gh pr comment 12 --body hi"
+expect deny "gh issue comment" "gh issue comment 12 --body hi"
+expect deny "gh pr review" "gh pr review 12 --approve"
+expect allow "gh pr view with comments" "gh pr view 12 --comments"
+expect deny "gh api POST to comments" "gh api -X POST repos/o/r/issues/12/comments -f body=hi"
+expect deny "gh api field to reviews" "gh api repos/o/r/pulls/12/reviews -f body=hi"
+expect deny "gh api PATCH to a comment" "gh api -X PATCH repos/o/r/pulls/comments/5 -f body=hi"
+expect deny "gh api replies" "gh api repos/o/r/pulls/12/comments/5/replies -f body=hi"
+expect allow "gh api GET of comments" "gh api repos/o/r/pulls/12/comments"
+expect allow "gh api POST to another endpoint" "gh api -X POST repos/o/r/issues -f title=x"
+# Every rule reads real command words, so the same text as data passes and an obfuscated spelling of the command is caught.
+expect_in allow "push to main named in an echo" "$game" "echo git push origin main"
+expect_in allow "push to main named in a commit message" "$game" "git commit -m 'docs: git push origin main is blocked'"
+expect_in allow "push to main named in a grep pattern" "$game" "grep -rn 'git push origin main' docs"
+expect_in allow "push to main named in a cat heredoc" "$game" $'cat <<EOF\ngit push origin main\nEOF'
+expect_in deny "quoted git in a push to main" "$game" "'git' push origin main"
+expect_in deny "quoted push word in a push to main" "$game" "git 'push' origin 'main'"
+expect_in deny "push to main behind sudo" "$game" "sudo git push origin main"
+expect_in deny "push to main in a command substitution" "$game" 'echo $(git push origin main)'
+expect_in deny "push to master" "$game" "git push origin master"
+expect_in deny "push to main in a bash -c string" "$game" "bash -c 'git push origin main'"
+expect_in allow "push --force is left to the server rule" "$game" "git push --force origin main"
+expect_in allow "push to a feature branch" "$game" "git push origin feature/1-x"
+expect_in allow "push of a branch named main-x" "$game" "git push origin main-x"
+expect allow "rebase named in an echo" "echo git rebase main"
+expect allow "rebase named in a commit message" "git commit -m 'docs: never git rebase'"
+expect allow "rebase named in a grep pattern" "grep -rn 'git rebase' docs"
+expect allow "rebase named in a cat heredoc" $'cat <<EOF\ngit rebase main\nEOF'
+expect deny "quoted git rebase" "'git' rebase main"
+expect deny "git rebase behind -C" "git -C /tmp/x rebase main"
+expect deny "git rebase in a command substitution" 'echo $(git rebase main)'
+expect deny "git rebase in a bash -c string" "bash -c 'git rebase main'"
+expect allow "git rebase --abort with -C" "git -C /tmp/x rebase --abort"
+expect_in allow "branch creation named in an echo" "$game" "echo git checkout -b sh-12-x"
+expect_in allow "branch creation named in a commit message" "$game" "git commit -m 'docs: git checkout -b sh-12-x is blocked'"
+expect_in allow "branch creation named in a grep pattern" "$game" "grep -rn 'git switch -c sh-1' docs"
+expect_in deny "quoted branch name with a Linear id" "$game" "git checkout -b 'sh-12-x'"
+expect_in deny "branch with a Linear id behind -C" "$game" "git -C /tmp/x checkout -b sh-12-x"
+expect_in deny "branch with an uppercase Linear id" "$game" "git checkout -b SH-12-x"
+expect_in deny "git branch of a name with a Linear id" "$game" "git branch sh-12-x"
+expect_in allow "git branch -d of a feature branch" "$game" "git branch -d feature/1-x"
+expect allow "gh pr close named in an echo" "echo gh pr close 12"
+expect allow "gh pr close named in a commit message" "git commit -m 'docs: gh pr close is blocked'"
+expect allow "gh pr close named in a grep pattern" "grep -rn 'gh pr close' docs"
+expect deny "quoted gh pr close" "'gh' 'pr' close 12"
+expect deny "gh pr close behind -R" "gh -R o/r pr close 12"
+expect deny "gh pr close in a command substitution" 'echo $(gh pr close 12)'
+expect allow "gh pr comment named in an echo" "echo gh pr comment 12"
+expect allow "gh pr review named in a commit message" "git commit -m 'docs: gh pr review is blocked'"
+expect deny "quoted gh pr comment" "gh pr 'comment' 12 -b hi"
+expect deny "gh pr comment behind -R" "gh -R o/r pr comment 12 -b hi"
+expect allow "gh api comments named in an echo" "echo gh api -X POST repos/o/r/issues/1/comments -f body=x"
+expect allow "gh api comments named in a commit message" "git commit -m 'docs: gh api -f body=x repos/o/r/issues/1/comments is blocked'"
+expect deny "gh api -XPOST attached to comments" "gh api -XPOST repos/o/r/issues/1/comments"
+expect deny "gh api --field to comments" "gh api repos/o/r/issues/1/comments --field body=x"
+expect deny "gh api quoted endpoint to comments" "gh api -f body=x 'repos/o/r/issues/1/comments'"
+expect allow "commit -n named in an echo" "echo git commit -n"
+expect allow "commit --no-verify named in a commit message" "git commit -s -m 'docs: git commit --no-verify is blocked'"
+expect allow "commit -m with a value that is -n" "git commit -s -m -n"
+expect allow "commit -am with a message" "git commit -s -am 'fix: x'"
+expect deny "commit -sn" "git commit -sn -m x"
+expect deny "commit -n behind -C" "git -C /tmp/x commit -n -m x"
+expect deny "quoted commit --no-verify" "git 'commit' '--no-verify' -m x"
+expect deny "commit --no-verify in a bash -c string" "bash -c 'git commit --no-verify -m x'"
+expect allow "commit -n after a later command" "git commit -s -m x && ls -n"
 # The rm cases above run in plugins/tests/git-guards.test.js as well: change them together.
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016

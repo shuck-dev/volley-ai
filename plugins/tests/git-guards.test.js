@@ -5,7 +5,10 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, it } from "node:test"
 
-import plugin, { pushToGameMain, rmDecision } from "../git-guards.js"
+import plugin, { deleteDecision, pushToGameMain } from "../git-guards.js"
+
+// A commit run from a worktree leaves git's own variables set, and they would answer the guard's rev-parse for the wrong repo.
+for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete process.env[name]
 
 const ai = "/home/josh/gamedev/volley-ai"
 const game = "/home/josh/gamedev/volley"
@@ -145,7 +148,10 @@ const rmCases = [
   ["ask", "non-zz single rm", "rm notes.txt"],
   ["ask", "rm -f of files whose names contain -r", "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"],
   ["ask", "quoted non-zz target", 'rm "/tmp/b" /tmp/zz_a'],
-  ["ask", "quoted zz target is not vouched for", 'rm "/tmp/zz_a"'],
+  ["allow", "quoted zz target is the same word once parsed", 'rm "/tmp/zz_a"'],
+  ["ask", "zz target with a space in it is not vouched for", 'rm "/tmp/zz a"'],
+  ["ask", "zz target from a variable is not vouched for", 'rm "$d/zz_a"'],
+  ["ask", "zz rm with a redirect is not vouched for", "rm /tmp/zz_a > /tmp/out"],
   ["ask", "abbreviated recursive flag", "rm --recur /tmp/zz_a"],
   ["ask", "bracket glob that only looks like zz", "rm /tmp/zz_a /tmp/b[zz]"],
   ["deny", "chained rm", "ls && rm notes.txt"],
@@ -158,9 +164,45 @@ const rmCases = [
   ["deny", "rm -rf of a zz dir", "rm -rf /tmp/zz_dir"],
   ["deny", "zz rm chained with a non-zz rm", "rm /tmp/zz_a && rm /tmp/b"],
   ["deny", "zz rm beside a subshell rm", "rm /tmp/zz_a $(rm /tmp/b)"],
-  ["ask", "rm only inside single quotes", "git commit -s -m 'docs: rm guard asks'"],
-  ["ask", "rm only inside double quotes", 'echo "rm notes.txt"'],
-  ["ask", "rm in a quoted commit message", "git add a b && git commit -m 'hooks: rm guard reads flags as whole words' && git push"],
+  ["none", "rm only inside single quotes of a commit message", "git commit -s -m 'docs: rm guard asks'"],
+  ["none", "rm only inside double quotes of an echo", 'echo "rm notes.txt"'],
+  ["none", "rm in a quoted commit message", "git add a b && git commit -m 'hooks: rm guard reads flags as whole words' && git push"],
+  ["none", "echo of unlink is data", 'echo "unlink f"'],
+  ["none", "printf of rm is data", "printf '%s' 'rm -rf x'"],
+  ["none", "commit message that says rm -rf", "git commit -m 'docs: rm -rf is denied'"],
+  ["none", "cat heredoc that says rm and rm -rf", "cat <<EOF\nrm -rf x\nunlink y\nEOF"],
+  ["none", "comment that says rm -rf", "ls # rm -rf x"],
+  ["none", "grep for rm words", "grep -n \"unlink|rmtree|remove\" f"],
+  ["none", "stdout to /dev/null", "ls >/dev/null"],
+  ["none", "stderr to /dev/null", "ls 2>/dev/null"],
+  ["none", "both to /dev/null", "ls &>/dev/null"],
+  ["none", "python opening a file for writing", "python3 -c \"open('f', 'w').write('x')\""],
+  ["ask", "single-quoted rm command word", "'rm' foo"],
+  ["ask", "backslash rm command word", "\\rm foo"],
+  ["ask", "rm split by empty double quotes", 'r""m foo'],
+  ["deny", "split rm -rf", "r''m -rf foo"],
+  ["deny", "rm -rf behind sudo", "sudo rm -rf foo"],
+  ["ask", "rm behind env", "env FOO=1 rm foo"],
+  ["ask", "rm behind xargs with a flag value", "xargs -n 1 rm"],
+  ["deny", "rm in a command substitution", "echo $(rm foo)"],
+  ["deny", "rm in backticks", "echo `rm foo`"],
+  ["deny", "rm after ||", "ls || rm foo"],
+  ["deny", "rm -rf in a nested sh -c", "bash -c \"sh -c 'rm -rf x'\""],
+  ["ask", "find -exec rm", "find . -name x -exec rm {} \\;"],
+  ["ask", "variable as the command word", "$RM foo"],
+  ["ask", "quoted variable as the command word", '"$RM" foo'],
+  ["ask", "command substitution as the command word", "$(echo rm) foo"],
+  ["ask", "variable behind sudo", "sudo $RM foo"],
+  ["ask", "unclosed single quote", "echo 'x"],
+  ["none", "variable only as an argument", "echo $HOME"],
+  ["ask", "git clean after &&", "cd /tmp/x && git clean -fdx"],
+  ["ask", "git clean behind sudo", "sudo git clean -fd"],
+  ["ask", "mv into /dev/null after &&", "ls && mv f /dev/null"],
+  ["ask", "python heredoc shutil.rmtree", "python3 - <<'PY'\nimport shutil\nshutil.rmtree('d')\nPY"],
+  ["none", "python heredoc that only opens a file for writing", "python3 - <<'PY'\nopen('f', 'w').write('x')\nPY"],
+  ["none", "echo of git clean", "echo git clean -fd"],
+  ["none", "rg for rsync --delete", "rg -n 'rsync.*--delete' hooks"],
+  ["none", "mv with stderr to /dev/null", "mv a b 2>/dev/null"],
   ["none", "no rm at all", "ls /tmp"],
   ["ask", "double-quoted rm", "\"rm\" foo"],
   ["ask", "single-quoted rm", "'rm' foo"],
@@ -262,7 +304,7 @@ const rmCases = [
   ["ask", "here-string to sh without a space", "sh<<<\"ls\""],
   ["ask", "heredoc to bash", "bash <<EOF\nls\nEOF"],
   ["ask", "heredoc to bash -s with a quoted marker", "bash -s <<'EOF'\nls\nEOF"],
-  ["deny", "pipe into bash after a quoted rm -rf", "echo 'rm -rf x' | bash"],
+  ["ask", "pipe into bash after a quoted rm -rf is a string fed to a shell", "echo 'rm -rf x' | bash"],
   ["none", "quoted text that says pipe to bash", "echo \"x | bash\""],
   ["none", "pipe into grep", "cat x | grep bash"],
   ["none", "pipe into shasum", "cat x | shasum"],
@@ -276,7 +318,7 @@ const rmCases = [
 describe("git-guards rm decision", () => {
   for (const [want, label, command] of rmCases) {
     it(`${want}s ${label}`, () => {
-      assert.equal(rmDecision(command), want)
+      assert.equal(deleteDecision(command), want)
     })
   }
 })

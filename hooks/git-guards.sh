@@ -52,7 +52,7 @@ hook_working_directory="$(jq -r '.cwd // empty' <<<"$input")"
 
 volley_ai_toplevel=/home/josh/gamedev/volley-ai
 push_to_main_pattern='git[[:space:]]+([^;&|]*[[:space:]])?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$|[;&|<>)"'"'"'])|xargs[[:space:]]+([^;&|]*[[:space:]])?git[[:space:]]+([^;&|]*[[:space:]])?push'
-branch_create_pattern='git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
+branch_create_pattern='git[[:space:]]+([^;&|]*[[:space:]])?(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
 
 # A command starting with one of these is run by something the walk cannot follow.
 untracked_first_words=' { } if then else elif fi while until do done for case esac ! time command builtin exec eval sh bash zsh dash env xargs popd sudo nohup coproc select function export source . alias declare typeset readonly local '
@@ -225,233 +225,65 @@ walk_commands() {
   walk_consume
 }
 
-# Every git of the branch-creating kind runs in volley-ai (vacuously, when there is none).
+# Every git of the branch-creating kind runs in volley-ai, and the walk found one (a creation it cannot find is not vouched for).
 is_volley_ai() {
   walk_commands "$branch_create_pattern"
-  [ "$walk_outside" -eq 0 ]
+  [ "$walk_outside" -eq 0 ] && [ "$walk_matched" -gt 0 ]
 }
 
+# command-rules.py parses the command the way a shell would and judges what runs, so a quoted string, a comment, a message or a pattern is data.
+# It prints JSON: push_main, rebase, branch_names, block (a reason or null) and delete (a decision and its reason).
+# A script that fails answers nothing, and the command is allowed.
+# plugins/git-guards.js calls the same script: the rules live there once.
+rules="$(printf '%s' "$command" | python3 "$(dirname "${BASH_SOURCE[0]}")/command-rules.py" 2>/dev/null)" || allow
+rule() { jq -r "$1" <<<"$rules"; }
+
 # block-direct-push-to-main on the game repo only, not volley-ai.
-if echo "$command" | grep -qE "$push_to_main_pattern"; then
+# Each push is judged by the repo its own git runs in, which the walk reads.
+if [ "$(rule .push_main)" = true ]; then
   walk_commands "$push_to_main_pattern"
 
-  # A gate match the walk found no push for (an unbalanced quote) is not vouched for.
-  if { [ "$walk_outside" -gt 0 ] || [ "$walk_matched" -eq 0 ]; } && ! echo "$command" | grep -qE -- '--force|--delete'; then
+  # A push the walk did not find (an unbalanced quote) is not vouched for.
+  if [ "$walk_outside" -gt 0 ] || [ "$walk_matched" -eq 0 ]; then
     deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
   fi
 fi
 
 # never-rebase: git rebase is denied outright.
-# --abort/--quit are the escape hatch out of a rebase in progress, so those are allowed.
-if echo "$command" | grep -qE 'git[[:space:]]+rebase([[:space:]]|$)'; then
-  if ! echo "$command" | grep -qE -- '--abort|--quit'; then
-    deny "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
-  fi
+# --abort/--quit are the escape hatch out of a rebase in progress, so command-rules.py leaves those out.
+if [ "$(rule .rebase)" = true ]; then
+  deny "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
 fi
 
 # branch-name guard: a Linear id (sh-N) leaks a private id onto a public surface.
 # volley-ai pushes to main and has no branch convention, so exempt it.
-if ! is_volley_ai; then
-  newbranch="$(echo "$command" | grep -oE 'git[[:space:]]+(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+' | grep -oE '[^[:space:]]+$' || true)"
-
-  if [ -n "$newbranch" ]; then
-    if echo "$newbranch" | grep -qiE 'sh-[0-9]'; then
+if [ "$(rule '.branch_names | length')" -gt 0 ] && ! is_volley_ai; then
+  while IFS= read -r newbranch; do
+    if [[ "${newbranch,,}" =~ sh-[0-9] ]]; then
       deny "Branch name carries a Linear id (sh-N). The issue number on a branch is the GitHub number, no sh-/gh- prefix: feature/<number>-slug. Rename before creating."
     fi
 
-    if echo "$newbranch" | grep -qE '^feature/' && ! echo "$newbranch" | grep -qE '^feature/[0-9]+(-[0-9]+)*-'; then
+    if [[ "$newbranch" == feature/* ]] && ! [[ "$newbranch" =~ ^feature/[0-9]+(-[0-9]+)*- ]]; then
       deny "feature/ branch must be feature/<github-issue-number>-slug (e.g. feature/1075-drop-targets). Fix the name before creating."
     fi
-  fi
+  done < <(rule '.branch_names[]')
 fi
 
-# pr-close guard: closing a challenge is Josh's call, not the swarm's.
-if echo "$command" | grep -qE 'gh[[:space:]]+pr[[:space:]]+close([[:space:]]|$)'; then
-  deny "gh pr close is blocked. Josh closes and merges challenges. If a PR should be superseded, tell Josh and let him close it."
-fi
+# gh pr close, PR and issue comments and reviews, comment endpoints of gh api, and git commit --no-verify or -n.
+block_reason="$(rule '.block // empty')"
+[ -z "$block_reason" ] || deny "$block_reason"
 
-# no-verify guard: pre-commit hooks must run. --no-verify and -n are blocked.
-# The scan stops at a semicolon, ampersand or pipe, so a later command's own -n (grep -n) is not the commit's.
-if echo "$command" | grep -qE 'git[[:space:]]+commit[^;&|]*--no-verify' \
-  || echo "$command" | grep -qE 'git[[:space:]]+commit[^;&|]*[[:space:]]-n([[:space:]]|$)'; then
-  deny "git commit --no-verify is blocked. Pre-commit hooks (gdlint, gdformat, gut) must run. Fix the failures instead of bypassing them."
-fi
-
-# gh-comment guard: the swarm reports to the dispatcher and posts nothing on the PR.
-# The API write paths are blocked as well as the porcelain.
-if echo "$command" | grep -qE 'gh[[:space:]]+(pr|issue)[[:space:]]+comment([[:space:]]|$)' \
-  || echo "$command" | grep -qE 'gh[[:space:]]+pr[[:space:]]+review([[:space:]]|$)'; then
-  deny "Posting PR/issue comments is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
-fi
-
-if echo "$command" | grep -qE 'gh[[:space:]]+api([[:space:]]|$)' \
-  && echo "$command" | grep -qE -- '-X[[:space:]]*(POST|PATCH)|-(-method|f|-field|F|-raw-field)([[:space:]]|=)' \
-  && echo "$command" | grep -qE '/(comments|reviews|replies)([[:space:]/?"'\'']|$)'; then
-  deny "Posting to a comments/reviews/replies endpoint via gh api is blocked. Comments and reviews are for humans; report findings to Josh in chat instead."
-fi
-
-# zz-scratch rm: Claude names every scratch file it will not commit with zz, and may delete those freely.
-rm_token='(^|[[:space:]&|;`($\\/])rm([[:space:]]|$)'
-
-# One command segment is a plain rm of zz-named files: no recursion, every target's basename holds zz.
-# Anything the parse cannot vouch for (quotes, variables, braces, unknown flags) is not a zz rm.
-zz_rm_segment() {
-  local seg="$1" word base targets=0 past_opts=false
-  local -a words
-  local LC_ALL=C
-  [[ "$seg" =~ ^[A-Za-z0-9_./*?~=+,@:%[:space:]-]*$ ]] || return 1
-  read -ra words <<<"$seg"
-  [ "${words[0]:-}" = rm ] || return 1
-
-  for word in "${words[@]:1}"; do
-    if ! $past_opts; then
-      case "$word" in
-        --) past_opts=true; continue ;;
-        --force|--verbose) continue ;;
-        -*) [[ "$word" =~ ^-[fviI]+$ ]] || return 1; continue ;;
-      esac
-    fi
-    base="${word##*/}"
-    [[ "$base" == *zz* ]] || return 1
-    targets=$((targets + 1))
-  done
-  [ "$targets" -gt 0 ]
-}
-
-# Exit 0: every segment is a zz rm. Exit 2: every rm is a zz rm but another command shares the line.
-# Exit 1: no rm, or some rm is not a zz rm (the checks below decide).
-zz_rm_check() {
-  local seg found=false mixed=false
-
-  while IFS= read -r seg; do
-    [[ "$seg" =~ ^[[:space:]]*$ ]] && continue
-
-    if [[ "$seg" =~ ^[[:space:]]*rm([[:space:]]|$) ]] \
-      || printf '%s' "$seg" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" | grep -qE "$rm_token"; then
-      zz_rm_segment "$seg" || return 1
-      found=true
-    else
-      mixed=true
-    fi
-  done < <(printf '%s\n' "$command" | tr ';&|`()' '\n')
-  $found || return 1
-  $mixed && return 2
-
-  return 0
-}
-
-zz_status=0
-zz_rm_check || zz_status=$?
-# Allow only when nothing but zz rm runs.
+# The delete rules: rm, the other deleters, and a command word that cannot be known before it runs.
+# Allow is the zz scratch rm alone.
 # A mixed line asks, so the prompt comes from this hook and no settings ask rule is needed.
-[ "$zz_status" -eq 0 ] && allow_explicit "rm of zz-named scratch files only (no recursion): allowed without a prompt."
-[ "$zz_status" -eq 2 ] && ask "rm of zz-named scratch files shares the line with another command: confirm the whole line."
+# The denies are a chained rm and rm -rf. Everything else that deletes only asks.
+delete_decision="$(rule .delete.decision)"
+delete_reason="$(rule .delete.reason)"
 
-# rm-permission-reason: an unquoted rm token decides the chained-rm deny, since quoted strings are data there.
-# Whether any deleting command is named at all is read from the raw text, so a quote or backslash cannot hide it.
-# A deleter is a word: rm, rmdir, unlink, shred or find's -delete, so rmdir and a commit message that says rm ask too.
-deleter_word_pattern='(^|[^[:alnum:]_])(rm|rmdir|unlink|shred)([^[:alnum:]_]|$)|(^|[^[:alnum:]_-])-delete([^[:alnum:]_-]|$)'
-unquoted_command="$(printf '%s' "$command" | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g")"
-quote_free_command="$(printf '%s' "$command" | tr -d "'\"\\\\")"
-
-if echo "$command" | grep -qE "$deleter_word_pattern" || echo "$quote_free_command" | grep -qE "$deleter_word_pattern"; then
-  # Chained/piped: a separator, subshell, or newline alongside an unquoted rm.
-  if echo "$unquoted_command" | grep -qE "$rm_token" \
-    && { [[ "$command" == *$'\n'* ]] || echo "$command" | grep -qE '(&&|\|\||;|\||`|\$\()'; }; then
-    deny "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step."
-  fi
-
-  # Recursive AND force, any spelling, read with the quotes removed so a quoted rm or a -c string counts.
-  recursive=false
-  force=false
-  # A flag starts its own word, so a dash inside a filename (volley-pr-skill) is not one.
-  echo "$quote_free_command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)([[:space:]]|$)' && recursive=true
-  echo "$quote_free_command" | grep -qE -- '(^|[[:space:]])(-[a-zA-Z]*f[a-zA-Z]*|--force)([[:space:]]|$)' && force=true
-
-  if $recursive && $force; then
-    deny "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh."
-  fi
-
-  # Any other deleter, with the denies above not firing, is not a zz scratch rm: Josh confirms it.
-  ask "A deleting command (rm, rmdir, unlink, shred, find -delete) that is not a plain zz-named scratch rm: confirm what it deletes."
-fi
-
-# Other deleters only ask, never deny: git clean, rsync that removes files, a move into /dev/null, and inline code that deletes.
-# Inline code lives inside quotes, so it is read from the raw text.
-# The other three read command_words: quoted strings removed, except a quoted single bare word (git "clean", "rsync"), which keeps its text.
-# A commit message or a grep pattern is quoted data, so it never counts as a command.
-# plugins/git-guards.js otherDeleterNamed is the twin: change them together.
-inline_delete_pattern='(^|[^[:alnum:]_])(os\.(remove|unlink|rmdir|removedirs)|shutil\.rmtree)([^[:alnum:]_]|$)|\.(rm|rmdir|unlink)(Sync)?[[:space:]]*\(|(^|[^[:alnum:]_.])(rm|rmdir|unlink)Sync[[:space:]]*\('
-rsync_word_pattern='(^|[^[:alnum:]_])rsync([^[:alnum:]_]|$)'
-rsync_delete_pattern='(^|[[:space:]])--(del|delete[a-z-]*|remove-(source|sent)-files)([=[:space:]]|$)'
-move_to_null_pattern='(^|[^[:alnum:]_])mv[[:space:]]+([^;&|]*[[:space:]])?/dev/null([^[:alnum:]_/.-]|$)'
-# bash, sh, zsh or dash with -c (also clustered, as in -lc) runs a string, and so does eval.
-# So does a pipe into a shell (optionally behind sudo), and a here-string or heredoc fed to one.
-nested_shell_pattern='(^|[^[:alnum:]_])(bash|sh|zsh|dash)[[:space:]]+([^;&|]*[[:space:]])?-[a-zA-Z]*c[a-zA-Z]*([[:space:]]|$)|(^|[^[:alnum:]_])eval([^[:alnum:]_]|$)|(^|[^|])\|[[:space:]]*(sudo[[:space:]]+([^;&|]*[[:space:]])?)?([^[:space:];&|]*/)?(bash|sh|zsh|dash)([^[:alnum:]_./-]|$)|(^|[^[:alnum:]_])(bash|sh|zsh|dash)([[:space:]][^;&|<]*)?<<'
-# Between git and clean only git's own options may stand: -C dir, -c key=value, or a --flag.
-git_clean_pattern='(^|[^[:alnum:]_])git[[:space:]]+(((-C|-c)[[:space:]]+[^[:space:]]+|--?[A-Za-z][A-Za-z-]*(=[^[:space:]]+)?)[[:space:]]+)*clean([[:space:]]|$)'
-command_words="$(printf '%s' "$command" | sed -E "s/\"([A-Za-z0-9_.\/=-]+)\"/\1/g; s/'([A-Za-z0-9_.\/=-]+)'/\1/g; s/'[^']*'//g; s/\"[^\"]*\"//g" | tr -d "\\\\")"
-
-# True when git clean's arguments hold a dry-run flag.
-# The word after -e or --exclude is a pattern, and the rest of a cluster after e is too, so a -n there is not a flag.
-args_have_dry_run() {
-  local word letter index skip=false
-  local -a words
-  read -ra words <<<"$1"
-
-  for word in "${words[@]}"; do
-    if $skip; then skip=false; continue; fi
-
-    case "$word" in
-      --dry-run) return 0 ;;
-      --exclude) skip=true ;;
-      --*) ;;
-      -*)
-        for ((index = 1; index < ${#word}; index++)); do
-          letter="${word:index:1}"
-          [ "$letter" != n ] || return 0
-
-          if [ "$letter" = e ]; then
-            [ $((index + 1)) -lt ${#word} ] || skip=true
-            break
-          fi
-        done
-        ;;
-    esac
-  done
-
-  return 1
-}
-
-# True when some git clean runs for real: a segment of the command holds git clean and no dry-run flag.
-git_clean_runs_for_real() {
-  local seg rest
-
-  while IFS= read -r seg; do
-    [[ "$seg" =~ $git_clean_pattern ]] || continue
-    rest="${seg#*"${BASH_REMATCH[0]}"}"
-    args_have_dry_run "$rest" || return 0
-  done < <(printf '%s\n' "$command_words" | tr ';&|`()' '\n')
-
-  return 1
-}
-
-other_deleter_named() {
-  local text
-
-  for text in "$command" "$quote_free_command"; do
-    echo "$text" | grep -qE "$inline_delete_pattern" && return 0
-  done
-  echo "$command_words" | grep -qE "$move_to_null_pattern" && return 0
-  # A nested shell string is code the checks above cannot read, whatever quotes hold it, so it asks.
-  echo "$command_words" | grep -qE "$nested_shell_pattern" && return 0
-
-  if echo "$command_words" | grep -qE "$rsync_word_pattern" && echo "$command_words" | grep -qE -- "$rsync_delete_pattern"; then return 0; fi
-  git_clean_runs_for_real
-}
-
-if other_deleter_named; then
-  ask "git clean, rsync that removes files, a move into /dev/null, or inline code that deletes: confirm what it deletes."
-fi
+case "$delete_decision" in
+  allow) allow_explicit "$delete_reason" ;;
+  ask) ask "$delete_reason" ;;
+  deny) deny "$delete_reason" ;;
+esac
 
 allow

@@ -18,60 +18,56 @@ the guard does not recognise, always allows.
 
 ## Files
 
-- **git-guards.sh** (`PreToolUse` / `Bash`) — direct push to main/master on the
-  game repo (not `volley-ai`, not `--force`/`--delete`; each push is judged by the
-  repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order; it fails closed, so an
-  unresolved directory or a construct it cannot follow counts as outside); `rm` chained with
-  other commands via a separator/subshell/newline; standalone `rm -rf`
-  (recursive AND force, any spelling). An `rm` is non-recursive with every
-  target's basename holding `zz` (the name for scratch files Claude will not
-  commit) qualifies: a line made only of such rm segments is allowed with no
-  prompt. Any other rm the hook sees gets `permissionDecision: "ask"` with a
-  short reason: a non-zz rm, a zz rm mixed with a non-zz target, or zz rm
-  segments sharing the line with another command (the chained-rm deny does not
-  fire for that last case). The denies keep precedence: chained rm and `rm -rf`
-  deny, never ask. The hook fails closed on any deleting command it cannot vouch for: a line
-  whose raw text, quotes and backslashes included, names `rm`, `rmdir`, `unlink`,
-  `shred` or find's `-delete` as a word asks (`"rm" foo`, `bash -c "rm foo"`,
-  `rm${IFS}foo`, `xargs rm`, `r''m foo`). A quoted rm or `-c` string that also
-  holds a recursive and a force flag denies like `rm -rf`. A commit message
-  that mentions rm therefore prompts too, and one that says `rm -rf` is denied.
-  These other deleters ask and never deny, and never pass silently: `git clean`
-  with any flags (a segment holding a dry-run `-n` or `--dry-run` stays without
-  a decision; the word after `-e` or `--exclude` is a pattern, so
-  `git clean -f -e -n` still asks), `rsync` with `--remove-source-files` or
-  `--del`/`--delete*`, `mv <anything> /dev/null`, and inline code that deletes
-  (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(`
-  or `.unlink(` call with or without `Sync`, and a bare `rmSync(`,
-  `rmdirSync(` or `unlinkSync(`) anywhere in the text, so `require('fs')` and
-  a destructured import are caught. `git clean`, `rsync` and `mv` read the
-  command with quoted content removed, so a commit message or a grep pattern
-  that names them is data and gets no decision. The one exception is a quoted
-  string that is a single bare word (`git "clean" -fd`, `"rsync" -a --delete`),
-  which keeps its text because a quoted command word still runs. `git clean`
-  also needs only git's own options (`-C dir`, `-c key=value`, `--flag`)
-  before it, so `git commit -m clean` is not one.
-  A nested shell string asks whatever it holds: `bash`, `sh`, `zsh` or `dash`
-  with `-c` (clustered flags such as `-lc` count) and `eval`, read from the
-  command with quoted content removed, so `echo "bash -c"` and `bash script.sh`
-  stay silent. A deny inside still wins (`bash -c 'rm -rf x'` denies).
-  A script fed to a shell asks the same way: a pipe into `bash`, `sh`, `zsh` or
-  `dash` (with flags, behind `sudo`, or by path: `| bash -s`, `| sudo bash`), a
-  here-string (`bash <<< "..."`) and a heredoc (`bash <<EOF`). The text is read
-  with quoted content removed, so `echo "x | bash"` stays silent, and so do
-  `bash script.sh`, `bash ./.ci/run_gut.sh`, `source x` and a fallback after
-  `||`. A plain `bash < file` redirect is not covered.
-  Not covered: a deleter reached through an import alias or a script file.
-  Every rm in the line must qualify to be allowed, and a quote, variable, brace
-  or unknown flag in an rm falls back to the checks above. The hook raises the
-  prompt itself, so the user settings need no `Bash(rm:*)` ask rule (and an ask
-  rule there would override the hook's zz allow, so it must not exist). `git commit` with `--no-verify` or `-n`,
-  read only up to the next `;`, `&` or `|` so a later `grep -n` does not count.
-  Also denied: `git rebase` (`--abort`/`--quit` pass), a new branch with a Linear
-  id or a malformed `feature/` name, `gh pr close`, and posting PR or issue
-  comments and reviews.
+- **git-guards.sh** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
+  the parsed command, never the raw text. `command-rules.py` splits the line with
+  `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
+  heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `xargs`, and `bash -c` strings)
+  and prints a JSON verdict that `git-guards.sh` and `plugins/git-guards.js` both read, so the
+  rules live once. A quoted string, a comment, a commit message (`-m`, `-F`), a grep or rg pattern,
+  echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
+  `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
+  first, so `'rm' foo`, `\rm foo`, `r''m foo` and `"rm" foo` are still rm.
+  Fails open when `command-rules.py` errors. Fails closed, with an ask, where the command word
+  cannot be known before it runs: a variable or expansion as the command word (`$RM foo`,
+  `${RM:-rm} foo`), `eval`, and a command that does not parse (an unclosed quote).
+  - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
+    parsed `git push [-u] <remote> main|master` (also `xargs ... git push`) is the gate. Each push
+    is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
+    in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
+    closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
+    guard below uses the same walk to find where a branch is created.
+  - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
+    groups) and an `rm` with a recursive and a force flag in any spelling deny. An `rm` that is
+    non-recursive, has no redirect and has every target's basename holding `zz` (the name for scratch
+    files Claude will not commit) qualifies: a line made only of such rm commands is allowed with no
+    prompt, and a zz rm sharing the line with another command asks. Any other rm, `rmdir`,
+    `unlink`, `shred` and `find -delete` or `find -exec rm` ask. The hook raises the prompt itself,
+    so the user settings need no `Bash(rm:*)` ask rule (and an ask rule there would override the
+    hook's zz allow, so it must not exist). A commit message that says rm no longer prompts.
+  - **Other deleters** ask and never deny: `git clean` with any flags (a dry-run `-n` or
+    `--dry-run` stays without a decision; the word after `-e` or `--exclude` is a pattern, so
+    `git clean -f -e -n` still asks), `rsync` with `--remove-source-files` or `--del`/`--delete*`,
+    `mv <anything> /dev/null` (a `>/dev/null` redirect is not an argument), and inline code that
+    deletes. Inline code is the `-c` or `-e` string, or the heredoc body, of an interpreter
+    (`python`, `node`, `deno`, `bun`, `ruby`, `perl`), and only a delete call counts
+    (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(` or `.unlink(` call
+    with or without `Sync`, a bare `rmSync(`, `rmdirSync(` or `unlinkSync(`): `open(p, 'w')` does not.
+  - **A shell run from a string** asks whatever it holds: `bash`, `sh`, `zsh` or `dash` with `-c`
+    (clustered flags such as `-lc` count), a pipe into one (with flags, behind `sudo`, or by path),
+    a here-string or a heredoc fed to one. A deny inside still wins (`bash -c 'rm -rf x'` denies).
+    `bash script.sh`, `source x` and a fallback after `||` stay silent. A string piped into a shell
+    asks even when it says `rm -rf`: the text is data until a shell runs it, so it cannot deny.
+  - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
+    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
+    exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
+    `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
+    and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
+    `-m` or `-F` does not).
+  Not covered: a deleter reached through an import alias, a script file, or a command run from a
+  string by `source`. A heredoc body fed to an interpreter counts only through its delete calls,
+  so `subprocess.run(["rm", ...])` in a heredoc is not caught.
   Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
-  `hooks/tests/git-guards.test.sh`.
+  `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 
   Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
   A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` all pass the gate, and so does any command with `--force` or `--delete` anywhere in it (`git push --force origin main`, `git push origin main --delete`).
