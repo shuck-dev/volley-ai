@@ -7,8 +7,8 @@ import { after, describe, it } from "node:test"
 
 import plugin, { deleteDecision, pushToGameMain } from "../git-guards.js"
 
-// A commit run from a worktree leaves git's own variables set, and they would answer the guard's rev-parse for the wrong repo.
-for (const name of ["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]) delete process.env[name]
+// A commit hook leaves git variables set that would point the scratch repositories at this one.
+for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"]) delete process.env[name]
 
 const ai = "/home/josh/gamedev/volley-ai"
 const game = "/home/josh/gamedev/volley"

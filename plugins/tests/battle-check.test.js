@@ -5,6 +5,9 @@ import { execFileSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
+// A commit hook leaves git variables set that would point the scratch repositories at this one.
+for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"]) delete process.env[name]
+
 const work = mkdtempSync(join(tmpdir(), "battle-check-"))
 mkdirSync(join(work, "bin"))
 writeFileSync(

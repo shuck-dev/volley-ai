@@ -3,8 +3,8 @@
 # shellcheck disable=SC2016
 set -uo pipefail
 
-# A commit run from a worktree leaves git's own variables set, and they would answer the hook's rev-parse for the wrong repo.
-unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+# A commit hook leaves git variables set that would point the scratch repositories at this one.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.sh"
 passed=0
