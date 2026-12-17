@@ -97,6 +97,8 @@ class Builder:
 
 
 class Scanner:
+    builder_class = Builder
+
     def __init__(self, text):
         self.text = text
         self.position = 0
@@ -107,7 +109,7 @@ class Scanner:
 
     def scan(self, closer=None):
         """Reads commands until the closing parenthesis of a substitution, or the end of the text."""
-        builder = Builder(self.heredoc_delimiters)
+        builder = self.builder_class(self.heredoc_delimiters)
         group_starts = []
 
         while self.position < len(self.text):

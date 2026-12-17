@@ -58,11 +58,25 @@ the guard does not recognise, always allows.
     (`python`, `node`, `deno`, `bun`, `ruby`, `perl`), and only a delete call counts
     (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(` or `.unlink(` call
     with or without `Sync`, a bare `rmSync(`, `rmdirSync(` or `unlinkSync(`): `open(p, 'w')` does not.
-  - **A shell run from a string** asks whatever it holds: `bash`, `sh`, `zsh` or `dash` with `-c`
-    (clustered flags such as `-lc` count), a pipe into one (with flags, behind `sudo`, or by path),
-    a here-string or a heredoc fed to one. A deny inside still wins (`bash -c 'rm -rf x'` denies).
-    `bash script.sh`, `source x` and a fallback after `||` stay silent. A string piped into a shell
-    asks even when it says `rm -rf`: the text is data until a shell runs it, so it cannot deny.
+  - **A shell run from a string** is judged by the commands inside it. A `-c` string the guard can read in
+    full (`bash`, `sh`, `zsh` or `dash`, clustered flags such as `-lc`, options before the string, behind
+    `env`, `sudo`, `timeout` or `flock`, in `find -exec`) gets no prompt of its own, and the runs inside it
+    ask or deny as they would at the top level (`bash -c 'rm -rf x'` denies). Positional parameters in the
+    string (`$1`, `$@`) are filled from the operands after it, so `sh -c '"$@"' _ rm x` asks. A string that
+    mentions a positional parameter and also runs `shift`, runs `set` with operands, or defines a function
+    asks, because the operands no longer mean what they were given as, and so does an operand the outer
+    shell expands. `ksh`, `fish`, `csh` and the like are read like `sh`.
+    A `.`, `source` or shell file operand that is standard input (`/dev/stdin`, `/dev/fd/0`,
+    `/proc/self/fd/0`) or a process substitution asks, and so does a shell that reads redirected input.
+    A string asks when it is not known before it runs: `-c` with no string, an expansion the outer shell
+    makes (`"$CMD"`, `"ls $X"`, `$(...)`, backticks, an unquoted `$X`, `$'...'`, a glob or tilde), an
+    option the guard does not know, `-s` beside `-c`, or an `xargs` or `find -exec` placeholder inside the
+    string (`xargs -I{} sh -c '{}'`). A `$` inside single quotes is the inner shell's, so `sh -c 'ls "$1"' _ x`
+    is read. A pipe into `xargs` feeds `xargs`, so `ls | xargs -n 1 bash` stays silent, while `xargs sh -c`
+    with no string asks. A pipe into a shell with no `-c` string (`curl x | sh`, `cat x | sudo bash`), a
+    here-string or heredoc fed to a shell, and `eval` ask. A string piped into a shell asks even when it
+    says `rm -rf`: the text is data until a shell runs it, so it cannot deny. `bash script.sh`, `source x`
+    and a fallback after `||` stay silent.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
     `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
     exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
