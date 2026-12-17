@@ -7,7 +7,7 @@ metadata:
   parent: feedback_test_behaviour
 ---
 
-gdlint's `max-public-methods: 20` is the guard on test file size. When a test file nears it, I treat that as the signal the file or the code under it wants reshaping, and I keep every case a single behaviour in a flat file. I shrink it in this order:
+gdlint's `max-public-methods: 20` is the guard on test file size. When a test file nears it, I treat that as the signal the file or the code under it wants reshaping ([[feedback_a_tripped_limit_names_its_cause]]), and I keep every case a single behaviour in a flat file. I shrink it in this order:
 
 1. **Table the cases that are one rule over a table of inputs.** They become one parameterized test built with GUT's `ParameterFactory.named_parameters`, so each row, named `row`, reads by column name (`row.time_to_contact`). A row may carry a short trailing comment naming the case it proves (`["ball", "ball_1x", false],  # digits followed by a letter`), since a row has no name of its own and the comment is its name (the `code-comments` skill, Tests follow the same rule).
 2. **Fold functions that are only ever called together into one**, and fold their tests with them.

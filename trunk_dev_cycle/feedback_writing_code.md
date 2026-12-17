@@ -9,6 +9,7 @@ metadata:
 
 Habits that fire while I write, not after. The rules themselves live in the code-style and code-comments skills, and they hold in volley-ai's scripts, hooks and plugins as in volley. These leaves are about applying them in the moment. Its leaves:
 
+- [[feedback_a_tripped_limit_names_its_cause]]: when a limit trips (a lint cap, a length cap, a check failing in CI but not locally), I name its cause and any greater problem under it, and fix that now or point it at an issue, rather than squeezing under the limit.
 - [[feedback_err_on_more_space]]: when spacing code, err on more blank lines.
 - [[feedback_comment_check_fires_at_write_time]]: check the comment rule as each comment is written.
 - [[feedback_edit_config_as_text]]: change a checked-in config by editing its text, never by re-serialising it.

@@ -11,6 +11,8 @@ metadata:
 
 **Refactor-as-you-go includes the bugs I find.** When a refactor or any other PR's work turns up a bug, I fix it in that PR, as a separate commit. The trigger is the discovery, as touching a file is the trigger for its cleanup. The fix lands there and then, in the same PR, and a design call stays Josh's. I file no issue for it, whether I found the bug or Josh pointed it out in chat during the work ([[feedback_when_work_earns_an_issue]]). Filing an issue first is for a bug from a playtest or from outside any issue's work ([[feedback_file_reported_bugs_first]]). Josh, 2026-12-16: "refactor as you go includes bugs picked up", and later that day: "when working on issue and find bug, no issue is needed, bug is more for playtest etc". Corrects: on #1646 (Ball Split) I traced a stale `scaled_speed` after a miss and proposed filing it as a separate bug with its own PR. Then Josh said fast missed balls are not damped enough. I reached for `save_issue` on a bug report instead of fixing it in #1646.
 
+**A tripped limit is a trigger too.** When a lint cap, a length cap or a CI-only check trips, the cause under it is in scope like a bug I find: I fix it in the PR when it is in reach ([[feedback_a_tripped_limit_names_its_cause]]).
+
 **Clean up dead code in the files you're already touching.** When I edit a file, I scan for unused exports, dead methods, stale wiring, and orphaned references alongside my change and remove them in the same edit. The cost is a few lines; the payoff is code that stays sharp without accumulating follow-up issues.
 
 What to clean while I'm there:

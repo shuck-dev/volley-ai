@@ -90,6 +90,8 @@ For scripts you create or rename in this session, instantiate via `load("res://p
 
 After every `.gd` change, run `validate(target=file, detail="brief")` and the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks). Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
 
+When a lint cap trips (`max-returns`, `max-file-lines`, `max-public-methods`) or a check fails in CI but passed locally, name what caused it and whether a greater problem sits under it before the minimal fix, per the `code-style` skill (A tripped limit names a cause). Fix that problem in the same PR when it is in reach; otherwise name it in your report for an issue. A helper added only to get under a cap, or a file packed to the line cap, is the symptom fix. When a reviewer suggested splitting the code that tripped, re-weigh that suggestion first.
+
 After every scene change, run `save_scene` once for the batch, then `spatial_audit(detail="brief")` if 3D content moved. Resolve criticals and warnings before pushing.
 
 For multi-file refactors, baseline `validate(target="project")` before the first edit, change, re-validate, then `check_errors(scope="project")` and `signal_map(find="orphans")` to catch fallout the file-scoped pass missed.

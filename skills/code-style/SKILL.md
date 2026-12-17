@@ -31,6 +31,23 @@ until this skill has loaded in the last hour. The dispatcher loads it with the
 Skill tool. A subagent stamps the gate by reading this file with Read. Each agent
 loads it for itself, so a dispatcher's load does not open the gate for a minion.
 
+## A tripped limit names a cause
+
+A limit tripping is a signal about a cause. The limits are a gdlint cap
+(`max-returns`, `max-file-lines`, `max-public-methods`), a length cap on an
+issue or a comment, and a check that fails in CI but passed locally. Before the
+minimal fix, I name what caused the trip and whether a greater problem sits
+under it. When that problem is in reach, I fix it in the same PR. When it is
+out of reach, I point it at an issue for later. Squeezing under the limit is the
+symptom fix: a helper added only to drop a return count, a file packed to the
+line cap. When a reviewer suggested splitting that code and I declined, I
+re-weigh the suggestion first. Josh, 2026-12-17: "make sure when you hit a limit
+that you dont just fix it but think about what caused it and whether there is a
+greater problem that could be fixed now or later". Corrects: on PR #1649 a
+helper got `predict_path_arrival` under `max-returns` when the cause was a
+60-line, 9-parameter, two-mode function a reviewer had flagged for a split
+([[feedback_a_tripped_limit_names_its_cause]]).
+
 ## Assert setup arguments, not exports
 
 `tests/smoke/test_scene_wiring.gd` checks every exported node or resource
