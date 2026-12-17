@@ -39,6 +39,8 @@ done
 echo "--- CI watch lines"
 expect "check failure" "$rule" "$(failure_payload $'sha=abc1234\nlint=success\ngut=failure\nmergeable=MERGEABLE' | run)"
 expect "check name with spaces" "$rule" "$(failure_payload $'Test / GUT suite=failure' | run)"
+expect "cancelled check" "$rule" "$(failure_payload $'gut=cancelled' | run)"
+expect "startup failure check" "$rule" "$(failure_payload $'gut=startup_failure' | run)"
 expect "timed out check" "$rule" "$(failure_payload $'gut=timed_out' | run)"
 expect "failing run with only green checks" "" "$(failure_payload $'sha=abc1234\nlint=success\ngut=success\nmergeable=CONFLICTING' | run)"
 expect "skipped and neutral checks" "" "$(failure_payload $'docs=skipped\nlabel=neutral' | run)"

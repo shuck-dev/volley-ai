@@ -9,8 +9,8 @@ RULE_FILE="/home/josh/gamedev/volley-ai/trunk_dev_cycle/feedback_a_tripped_limit
 # A gdlint code names its rule in parentheses.
 GDLINT_RULE_PATTERN='\((max-returns|max-file-lines|max-public-methods|function-arguments-number|max-line-length)\)'
 
-# A watch-ci.sh line is `<check>=<conclusion>`, so only a whole line ending in a bad conclusion counts.
-CI_FAILURE_PATTERN='^[^=]+=(failure|timed_out)$'
+# A watch-ci.sh line is `<check>=<conclusion>`, and it exits nonzero on every conclusion but success, neutral and skipped.
+CI_FAILURE_PATTERN='^[^=]+=(failure|timed_out|cancelled|action_required|startup_failure|stale)$'
 
 # Lefthook prints a failed step as `🥊 name` at the start of a line, while its banner puts the same glyph after a box border.
 LEFTHOOK_FAILURE_PATTERN='^🥊 [^ ]'
