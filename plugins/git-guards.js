@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
 
 const VOLLEY_AI_TOPLEVEL = "/home/josh/gamedev/volley-ai"
-const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push\s+(?:-u\s+)?\S*\s+(?:main|master)(?:\s|$|[;&|<>)"'])|xargs\s+(?:[^;&|]*\s)?git\s+(?:[^;&|]*\s)?push/
+const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push(?:\s|$)|xargs\s+(?:[^;&|]*\s)?git\s+(?:[^;&|]*\s)?push/
 
 // A command starting with one of these is run by something the walk cannot follow.
 const UNTRACKED_FIRST_WORDS = new Set(
@@ -26,10 +26,10 @@ const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git
 // A script that fails answers nothing, and the command is allowed.
 const RULES_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "command-rules.py")
 
-function commandRules(command) {
-  const result = spawnSync("python3", [RULES_SCRIPT], { input: command, encoding: "utf8" })
+export function commandRules(command, script = RULES_SCRIPT) {
+  const result = spawnSync("python3", [script], { input: command, encoding: "utf8" })
 
-  if (result.status !== 0) return null
+  if (result.status !== 0 || !result.stdout) return null
 
   try {
     return JSON.parse(result.stdout)
@@ -40,12 +40,12 @@ function commandRules(command) {
 
 // What the delete rules decide for a command: "allow" (zz scratch file removal only), "ask", "deny" or "none", with the reason.
 // OpenCode has no return-an-ask primitive, so the plugin acts on "deny" alone and leaves "ask" to opencode.json permissions.
-export function deleteVerdict(command) {
-  return commandRules(command)?.delete ?? { decision: "none", reason: "" }
+export function deleteVerdict(command, script = RULES_SCRIPT) {
+  return commandRules(command, script)?.delete ?? { decision: "none", reason: "" }
 }
 
-export function deleteDecision(command) {
-  return deleteVerdict(command).decision
+export function deleteDecision(command, script = RULES_SCRIPT) {
+  return deleteVerdict(command, script).decision
 }
 
 // The first path word of a cd, pushd or git -C argument list, quotes removed.
@@ -203,8 +203,8 @@ export function walkCommands(command, pattern, workingDirectory) {
 }
 
 // A push to main or master that runs outside volley-ai, by the repo each git targets.
-export function pushToGameMain(command, workingDirectory) {
-  if (!commandRules(command)?.push_main) return false
+export function pushToGameMain(command, workingDirectory, script = RULES_SCRIPT) {
+  if (!commandRules(command, script)?.push_main) return false
 
   const { matched, outside } = walkCommands(command, PUSH_TO_MAIN, workingDirectory)
 

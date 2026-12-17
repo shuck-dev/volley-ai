@@ -31,6 +31,13 @@ INLINE_DELETE = re.compile(
     r"|\.(rm|rmdir|unlink)(Sync)?\s*\("
     r"|(^|[^\w.])(rm|rmdir|unlink)Sync\s*\("
 )
+# Inline code that starts a program is read for a deleter named in it: os.system("rm x"), execSync("rm x").
+INLINE_SHELL_OUT = re.compile(
+    r"(^|[^\w])(os\.(system|popen|exec\w*|spawn\w*)|subprocess\.\w+|execSync|execFileSync|execFile|exec"
+    r"|spawnSync|spawn|system|popen|Open3\.\w+)\s*\("
+)
+DELETER_WORD = re.compile(r"(^|[^\w])(rm|rmdir|unlink|shred)([^\w]|$)")
+PERL_UNLINK = re.compile(r"(^|[^\w])unlink\b")
 RSYNC_DELETE = re.compile(r"--(del|delete[a-z-]*|remove-(source|sent)-files)(=.*)?")
 GIT_OPTION = re.compile(r"--?[A-Za-z][A-Za-z-]*(=\S+)?")
 INTERPRETER = re.compile(r"(python[0-9.]*|node(js)?|deno|bun|ruby|perl)")
@@ -45,9 +52,29 @@ LAUNCHER_VALUE_FLAGS = {
     "poetry": set(),
 }
 ENV_VALUE_FLAGS = {"-u", "-C", "-S", "--chdir", "--unset"}
+# Wrappers beyond the scanner's: each runs the command that follows its own flags.
+EXTRA_WRAPPER_VALUE_FLAGS = {
+    "setsid": set(),
+    "ionice": {"-c", "-n", "-p", "-P", "-u"},
+    "busybox": set(),
+    "watch": {"-n", "--interval", "-d"},
+    "time": {"-f", "-o", "--format", "--output"},
+}
+FLOCK_VALUE_FLAGS = {"-w", "--timeout", "-E", "--conflict-exit-code"}
 DELETER_NAMES = {"rmdir", "unlink", "shred"}
-SHELLS = {"bash", "sh", "zsh", "dash"}
+DELETER_COMMANDS = DELETER_NAMES | {"rm"}
+# A command word that is not modelled above and not one of these may run its arguments, so a later rm word asks.
+DATA_COMMAND_NAMES = """
+man ls echo printf grep egrep fgrep rg ag ack ugrep zgrep cat which type whereis file stat less more
+head tail wc diff cmp sort uniq tr sed awk tee test [ true false cd pushd popd mkdir touch cp ln chmod
+chown apropos info help read set export unset alias source . basename dirname realpath readlink du df
+ps kill jq yq tree find xxd hexdump sha256sum md5sum shasum date sleep wait exit return codespell
+ruff shellcheck lefthook gh git rsync mv curl wget
+"""
+SHELL_KEYWORD_NAMES = "eval flock env timeout for while until select case function coproc do done fi esac in"
+DATA_COMMANDS = set(DATA_COMMAND_NAMES.split())
 PUSH_REMOTE_MAIN = {"main", "master"}
+PUSH_VALUE_OPTIONS = {"-o", "--push-option", "--receive-pack", "--exec", "--repo"}
 GH_VALUE_OPTIONS = {"-R", "--repo"}
 API_WRITE_FLAGS = {"-f", "-F", "--field", "--raw-field", "--method"}
 COMMENT_ENDPOINT = re.compile(r"/(comments|reviews|replies)([/?]|$)")
@@ -61,6 +88,7 @@ MESSAGES = {
     "chained": "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step.",
     "recursive_force": "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh.",
     "deleter": "A deleting command (rm, rmdir, unlink, shred, find -delete) that is not a plain zz-named scratch rm: confirm what it deletes.",
+    "hidden_deleter": "A command this guard does not recognise is given rm, rmdir, unlink or shred as an argument, so it may run it: confirm what it deletes.",
     "other_deleter": "git clean, rsync that removes files, a move into /dev/null, inline code that deletes, or a shell run from a string: confirm what it deletes.",
     "dynamic": "A command word is a variable, an expansion or eval, or the command does not parse, so what it runs is not known before it runs: confirm what it deletes.",
     "zz_only": "rm of zz-named scratch files only (no recursion): allowed without a prompt.",
@@ -85,6 +113,23 @@ def load_scanner():
     spec.loader.exec_module(module)
 
     return module
+
+
+# The scanner is loaded once, so the helpers shared with the other guards read as plain names here.
+SCANNER = load_scanner()
+SHELLS = SCANNER.SHELLS
+KNOWN_COMMANDS = (
+    DATA_COMMANDS
+    | DELETER_COMMANDS
+    | SHELLS
+    | set(LAUNCHER_VALUE_FLAGS)
+    | set(EXTRA_WRAPPER_VALUE_FLAGS)
+    | set(SCANNER.WRAPPERS)
+    | set(SHELL_KEYWORD_NAMES.split())
+)
+name_of = SCANNER.name_of
+is_command_query = SCANNER.is_command_query
+shell_script_of = SCANNER.shell_script_of
 
 
 def make_reader(scanner):
@@ -162,15 +207,13 @@ def parse(scanner, text):
     return reader.commands, unclosed
 
 
-def name_of(words):
-    return words[0].rsplit("/", 1)[-1] if words else ""
+def flock_command(words):
+    """The command flock runs: after its flags and the lock file, or the string given to -c."""
 
+    if "-c" in words[1:-1]:
+        return ["sh", "-c", words[words.index("-c") + 1]]
 
-def is_command_query(words):
-    """`command -v x` looks a command up and runs nothing."""
-    flags = [word for word in words[1:] if word.startswith("-")]
-
-    return name_of(words) == "command" and any("v" in flag.lower() for flag in flags)
+    return SCANNER.strip_flags(words[1:], FLOCK_VALUE_FLAGS)[1:]
 
 
 def head_words(scanner, words):
@@ -180,7 +223,11 @@ def head_words(scanner, words):
         head = words[0]
         name = name_of(words)
 
-        if scanner.ASSIGNMENT.match(head) or head in scanner.RESERVED_WORDS:
+        if name in EXTRA_WRAPPER_VALUE_FLAGS:
+            words = scanner.strip_flags(words[1:], EXTRA_WRAPPER_VALUE_FLAGS[name])
+        elif name == "flock":
+            words = flock_command(words)
+        elif scanner.ASSIGNMENT.match(head) or head in scanner.RESERVED_WORDS:
             words = words[1:]
         elif is_command_query(words):
             return []
@@ -197,22 +244,6 @@ def head_words(scanner, words):
             break
 
     return words
-
-
-def shell_script_of(words):
-    """The `-c` string of a shell command, else None. A shell given a script file runs no string."""
-
-    if name_of(words) not in SHELLS:
-        return None
-
-    for index, word in enumerate(words[1:], start=1):
-        if not word.startswith("-"):
-            return None
-
-        if "c" in word[1:] and not word.startswith("--"):
-            return words[index + 1] if index + 1 < len(words) else ""
-
-    return None
 
 
 def find_exec_commands(words):
@@ -232,8 +263,8 @@ def find_exec_commands(words):
     return commands + ([current] if current else [])
 
 
-def runs_of(scanner, text, top_level=True):
-    """Every command that runs, in order, through substitutions, `bash -c` strings and find -exec."""
+def runs_of(scanner, text):
+    """Every command that runs, in order, through substitutions, `bash -c` strings and find -exec, and whether a quote is open."""
     commands, unclosed = parse(scanner, text)
     runs = []
     previous = None
@@ -256,14 +287,14 @@ def runs_of(scanner, text, top_level=True):
         runs.append(run)
 
         if script is not None:
-            inner, inner_unclosed = runs_of(scanner, script, top_level=False)
+            inner, inner_unclosed = runs_of(scanner, script)
             runs.extend(inner)
             unclosed = unclosed or inner_unclosed
 
         for sub in find_exec_commands(words) if name_of(words) == "find" else []:
             runs.append(Run(raw=sub, words=head_words(scanner, sub)))
 
-    return (runs, unclosed) if not top_level else (runs, unclosed, commands)
+    return runs, unclosed
 
 
 def git_args(words):
@@ -404,9 +435,31 @@ def is_other_deleter(run):
         return run.shell_script or run.piped_in or run.fed_here
 
     if INTERPRETER.fullmatch(name):
-        return INLINE_DELETE.search("\n".join(words[1:] + run.bodies)) is not None
+        return inline_deletes(name, "\n".join(words[1:] + run.bodies))
 
     return False
+
+
+def inline_deletes(interpreter, code):
+    """Inline code that calls a delete function, or starts a program that names a deleter, or is perl's unlink."""
+
+    if INLINE_DELETE.search(code):
+        return True
+
+    if INLINE_SHELL_OUT.search(code) and DELETER_WORD.search(code):
+        return True
+
+    return interpreter == "perl" and PERL_UNLINK.search(code) is not None
+
+
+def hides_deleter(run):
+    """A command this guard does not model, given rm, rmdir, unlink or shred as a word, may run it, as `ssh host rm x` does."""
+    name = name_of(run.words)
+
+    if not name or name in KNOWN_COMMANDS or INTERPRETER.fullmatch(name):
+        return False
+
+    return any(SCANNER.base_name(word) in DELETER_COMMANDS for word in run.words[1:])
 
 
 def is_unknowable(run):
@@ -438,6 +491,9 @@ def delete_verdict(runs, top_commands, unclosed):
     if any(is_deleter(run) for run in runs):
         return "ask", MESSAGES["deleter"]
 
+    if any(hides_deleter(run) for run in runs):
+        return "ask", MESSAGES["hidden_deleter"]
+
     if unclosed or any(is_unknowable(run) for run in runs):
         return "ask", MESSAGES["dynamic"]
 
@@ -464,14 +520,37 @@ def pushes_to_main(runs):
         if not runs_git(run, "push"):
             continue
 
-        rest = git_args(run.words[1:])[1:]
-        forced = any(word == "--delete" or word.startswith("--force") for word in rest)
-        rest = rest[1:] if rest[:1] == ["-u"] else rest
-
-        if not forced and len(rest) >= 2 and rest[1] in PUSH_REMOTE_MAIN:
+        if push_targets_main(git_args(run.words[1:])[1:]):
             return True
 
     return False
+
+
+def push_destination(refspec):
+    """The branch a push refspec writes: `HEAD:main`, `+main`, `refs/heads/main` and `:main` all write main."""
+    destination = refspec.lstrip("+").rsplit(":", 1)[-1]
+
+    return destination.removeprefix("refs/heads/")
+
+
+def push_targets_main(args):
+    """Whether the arguments after `git push` send a ref to main or master, unless the push is a force or a delete."""
+    positional = []
+    skip = False
+
+    for word in args:
+        if skip:
+            skip = False
+        elif word in PUSH_VALUE_OPTIONS:
+            skip = True
+        elif word == "--delete" or word.startswith("--force"):
+            return False
+        elif not word.startswith("-"):
+            positional.append(word)
+
+    return any(
+        push_destination(refspec) in PUSH_REMOTE_MAIN for refspec in positional[1:]
+    )
 
 
 def rebases(runs):
@@ -578,8 +657,9 @@ def block_reason(runs):
 
 
 def judge(text):
-    scanner = load_scanner()
-    runs, unclosed, top_commands = runs_of(scanner, text)
+    scanner = SCANNER
+    runs, unclosed = runs_of(scanner, text)
+    top_commands, _ = parse(scanner, text)
 
     if unclosed:
         loose, _ = parse(scanner, text.replace("'", " ").replace('"', " "))

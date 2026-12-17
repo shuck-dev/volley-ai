@@ -51,7 +51,7 @@ hook_working_directory="$(jq -r '.cwd // empty' <<<"$input")"
 [ -n "$command" ] || allow
 
 volley_ai_toplevel=/home/josh/gamedev/volley-ai
-push_to_main_pattern='git[[:space:]]+([^;&|]*[[:space:]])?push[[:space:]]+(-u[[:space:]]+)?[^[:space:]]*[[:space:]]+(main|master)([[:space:]]|$|[;&|<>)"'"'"'])|xargs[[:space:]]+([^;&|]*[[:space:]])?git[[:space:]]+([^;&|]*[[:space:]])?push'
+push_to_main_pattern='git[[:space:]]+([^;&|]*[[:space:]])?push([[:space:]]|$)|xargs[[:space:]]+([^;&|]*[[:space:]])?git[[:space:]]+([^;&|]*[[:space:]])?push'
 branch_create_pattern='git[[:space:]]+([^;&|]*[[:space:]])?(checkout[[:space:]]+-b|switch[[:space:]]+-c|branch|worktree[[:space:]]+add[[:space:]]+-b)[[:space:]]+[^[:space:]]+'
 
 # A command starting with one of these is run by something the walk cannot follow.
@@ -236,6 +236,8 @@ is_volley_ai() {
 # A script that fails answers nothing, and the command is allowed.
 # plugins/git-guards.js calls the same script: the rules live there once.
 rules="$(printf '%s' "$command" | python3 "$(dirname "${BASH_SOURCE[0]}")/command-rules.py" 2>/dev/null)" || allow
+# An answer that is not the expected JSON is no answer either.
+jq -e 'has("push_main") and has("rebase") and has("branch_names") and (.delete | has("decision"))' <<<"$rules" >/dev/null 2>&1 || allow
 rule() { jq -r "$1" <<<"$rules"; }
 
 # block-direct-push-to-main on the game repo only, not volley-ai.

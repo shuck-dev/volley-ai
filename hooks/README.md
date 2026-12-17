@@ -21,7 +21,8 @@ the guard does not recognise, always allows.
 - **git-guards.sh** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
   the parsed command, never the raw text. `command-rules.py` splits the line with
   `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
-  heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `xargs`, and `bash -c` strings)
+  heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `time`, `setsid`, `ionice`, `busybox`,
+  `flock`, `watch`, `command`, `xargs`, and `bash -c` strings)
   and prints a JSON verdict that `git-guards.sh` and `plugins/git-guards.js` both read, so the
   rules live once. A quoted string, a comment, a commit message (`-m`, `-F`), a grep or rg pattern,
   echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
@@ -31,7 +32,9 @@ the guard does not recognise, always allows.
   cannot be known before it runs: a variable or expansion as the command word (`$RM foo`,
   `${RM:-rm} foo`), `eval`, and a command that does not parse (an unclosed quote).
   - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
-    parsed `git push [-u] <remote> main|master` (also `xargs ... git push`) is the gate. Each push
+    parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
+    (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `:main`, behind `-u`, `--set-upstream`
+    or `-o <option>`), and so is `xargs ... git push`. Each push
     is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
     in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
@@ -63,14 +66,22 @@ the guard does not recognise, always allows.
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
-  Not covered: a deleter reached through an import alias, a script file, or a command run from a
-  string by `source`. A heredoc body fed to an interpreter counts only through its delete calls,
-  so `subprocess.run(["rm", ...])` in a heredoc is not caught.
+  A command this guard does not model, given `rm`, `rmdir`, `unlink` or `shred` as a bare word, asks
+  (`ssh host rm -rf x`, `docker exec box rm x`), unless it is a known data command (`man`, `ls`, `echo`,
+  `grep`, `which`, `cat` and the like, listed in `command-rules.py`): `man rm` and `ls rm` stay silent.
+  Inline code asks when it starts a program that names a deleter (`os.system('rm x')`,
+  `subprocess.run(['rm', 'x'])`, `execSync('rm x')`) and for perl's `unlink`.
+  Not covered, on purpose: a deleter inside a string handed to another program (`ssh host 'rm -rf x'`),
+  an alias that holds one, a script file that deletes (`bash clean.sh`, `source ./clean.sh`,
+  `./clean.sh`), an import alias, and a deleter reached from a heredoc body fed to an interpreter
+  other than through the delete calls above.
   Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
   `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 
-  Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
-  A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` all pass the gate, and so does any command with `--force` or `--delete` anywhere in it (`git push --force origin main`, `git push origin main --delete`).
+  Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`
+  pass the gate (`git push --force origin main`, `git push origin main --delete`).
+  The directory walk (`git-guards.sh` `walk_commands`, `plugins/git-guards.js` `walkCommands`) is the one part
+  that still reads raw command text, one segment at a time, to place each push and branch creation.
   GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading
   the `pr` skill stamps the time, and `gh pr create`, or `gh pr edit` setting a
