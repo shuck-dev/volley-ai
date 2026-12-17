@@ -81,6 +81,10 @@ POSITIONAL = r"\$(?:\d|\{\d+\}|[@*]|\{[@*]\})"
 POSITIONAL_REFERENCE = re.compile(rf'"({POSITIONAL})"|(?<!\\)({POSITIONAL})')
 POSITIONAL_SAFE_WORD = re.compile(r"[A-Za-z0-9_./*?~=+,@:%{}-]*")
 UNKNOWN_VALUE = "$unknown"
+POSITIONAL_MENTION = re.compile(r"\$\{?[0-9@*#]")
+FUNCTION_DEFINITION = re.compile(r"(^|[\s;&|(){}])(function\s|[A-Za-z_][\w.:-]*\s*\(\s*\))")
+STANDARD_INPUT_PATH = re.compile(r"/dev/stdin|/dev/fd/0+|/proc/(self|thread-self|\d+)/fd/0+|-")
+SOURCE_COMMANDS = {".", "source"}
 # Wrappers beyond the scanner's: each runs the command that follows its own flags.
 EXTRA_WRAPPER_VALUE_FLAGS = {
     "setsid": set(),
@@ -191,7 +195,8 @@ def load_scanner():
 
 # The scanner is loaded once, so the helpers shared with the other guards read as plain names here.
 SCANNER = load_scanner()
-SHELLS = SCANNER.SHELLS
+# Shells the scanner does not list are read the same way, so a string given to one is still judged.
+SHELLS = SCANNER.SHELLS | {"ksh", "mksh", "ash", "fish", "csh", "tcsh", "rbash"}
 KNOWN_COMMANDS = (
     DATA_COMMANDS
     | DELETER_COMMANDS
@@ -233,6 +238,7 @@ def make_reader(scanner):
             super().__init__(source)
             self.line_start = 0
             self.fed_here = False
+            self.input_redirected = False
             self.redirected = False
             self.unclosed = False
 
@@ -263,6 +269,10 @@ def make_reader(scanner):
         def scan_redirect(self, builder):
             self.redirected = True
             self.fed_here = self.fed_here or self.text.startswith("<<", self.position)
+            self.input_redirected = self.input_redirected or (
+                self.text.startswith("<", self.position)
+                and not self.text.startswith("<<", self.position)
+            )
             super().scan_redirect(builder)
 
         def finish(self, builder, operator):
@@ -272,8 +282,10 @@ def make_reader(scanner):
 
             if len(self.commands) > before:
                 self.commands[-1].fed_here = self.fed_here
+                self.commands[-1].input_redirected = self.input_redirected
                 self.commands[-1].redirected = self.redirected or stdout_redirected
                 self.fed_here = False
+                self.input_redirected = False
                 self.redirected = False
 
         def skip_heredoc_bodies(self):
@@ -433,7 +445,7 @@ def find_exec_commands(words):
     return commands + ([current] if current else [])
 
 
-def runs_of(scanner, text, piped_in=False, fed_here=False):
+def runs_of(scanner, text, piped_in=False, fed_here=False, redirected_in=False):
     """Every command that runs, in order, through substitutions, `bash -c` strings and find -exec, and whether a quote is open."""
     commands, unclosed = parse(scanner, text)
     runs = []
@@ -451,6 +463,7 @@ def runs_of(scanner, text, piped_in=False, fed_here=False):
             bodies=getattr(command, "heredoc_bodies", []),
             piped_in=piped,
             fed_here=fed_here or getattr(command, "fed_here", False),
+            redirected_in=redirected_in or getattr(command, "input_redirected", False),
         )
         runs.extend(made)
         unclosed = unclosed or made_unclosed
@@ -518,7 +531,42 @@ def read_shell_option(call, option):
     return values
 
 
-def readable_script(call, shell_name, placeholders, appended):
+def sets_positionals(scanner, script):
+    """Whether a script shifts or sets its positional parameters, or defines a function that has its own."""
+
+    if FUNCTION_DEFINITION.search(script):
+        return True
+
+    for command in parse(scanner, script)[0]:
+        words = head_words(scanner, command.words)
+
+        while name_of(words) == "builtin":
+            words = head_words(scanner, words[1:])
+
+        if name_of(words) == "shift" or (
+            name_of(words) == "set" and has_set_operands(words[1:])
+        ):
+            return True
+
+    return False
+
+
+def has_set_operands(arguments):
+    """Whether the arguments of `set` hold more than options, so they replace the positional parameters."""
+    skip = False
+
+    for argument in arguments:
+        if skip:
+            skip = False
+        elif argument == "--" or argument[:1] not in ("-", "+"):
+            return True
+        elif not argument.startswith("--") and argument.endswith("o"):
+            skip = True
+
+    return False
+
+
+def readable_script(scanner, call, shell_name, placeholders, appended):
     """The script a -c string runs, or None when it is not known before the command runs, `appended` when xargs adds items."""
     script = call.string
     unknown = (
@@ -529,10 +577,18 @@ def readable_script(call, shell_name, placeholders, appended):
         or any(placeholder in script for placeholder in placeholders)
     )
 
-    if unknown:
+    if unknown or (POSITIONAL_MENTION.search(script) and sets_positionals(scanner, script)):
         return None
 
-    positionals = call.operands or ([] if appended else [shell_name])
+    operands = list(call.operands)
+    expanded = [isinstance(operand, ExpandedWord) for operand in operands]
+
+    if any(expanded):
+        first = expanded.index(True)
+        operands[first:] = [UNKNOWN_VALUE] * len(operands[first:])
+        appended = True
+
+    positionals = operands or ([] if appended else [shell_name])
 
     return fill_positionals(script, positionals, placeholders, appended)
 
@@ -580,7 +636,13 @@ def known_text(value, placeholders):
 
 
 def make_runs(
-    scanner, raw, bodies=(), piped_in=False, fed_here=False, placeholders=()
+    scanner,
+    raw,
+    bodies=(),
+    piped_in=False,
+    fed_here=False,
+    placeholders=(),
+    redirected_in=False,
 ):
     """The run of one command, then each run inside it, a -c script or a find -exec command."""
     words, launched = strip_wrappers(scanner, raw)
@@ -595,7 +657,9 @@ def make_runs(
 
     if call is not None and call.has_string_option:
         appended = "xargs" in launched and not launched["xargs"]
-        script = readable_script(call, name_of(words), placeholders, appended)
+        script = readable_script(
+            scanner, call, name_of(words), placeholders, appended
+        )
         scanned = call.string if script is None else script
 
     runs = [
@@ -609,6 +673,7 @@ def make_runs(
             and (
                 fed_here
                 or (piped_in and not call.has_string_option)
+                or (redirected_in and call.reads_standard_input)
                 or (call.has_string_option and script is None)
             ),
         )
@@ -616,7 +681,9 @@ def make_runs(
     unclosed = False
 
     if scanned is not None:
-        inner, unclosed = runs_of(scanner, scanned, piped_in, fed_here)
+        inner, unclosed = runs_of(
+            scanner, scanned, piped_in, fed_here, redirected_in
+        )
         runs.extend(inner)
 
     for sub in find_exec_commands(words) if name_of(words) == "find" else []:
@@ -626,6 +693,7 @@ def make_runs(
             piped_in=piped_in,
             fed_here=fed_here,
             placeholders=placeholders + ("{}",),
+            redirected_in=redirected_in,
         )
         runs.extend(inner)
         unclosed = unclosed or inner_unclosed
@@ -752,6 +820,31 @@ def is_deleter(run):
     )
 
 
+def runs_standard_input_as_code(run):
+    """A `.`, `source` or shell file operand that is standard input or a substitution, whose text no guard judged."""
+    words = run.words
+
+    while name_of(words) == "builtin":
+        words = words[1:]
+
+    name = name_of(words)
+    call = shell_call(words)
+
+    if name in SOURCE_COMMANDS:
+        operands = words[1:]
+    elif call is not None and not call.has_string_option:
+        operands = call.operands
+    else:
+        return False
+
+    operand = operands[0] if operands else ""
+    is_substitution = isinstance(operand, ExpandedWord) and "$()" in operand
+
+    path = re.sub("^/+", "/", os.path.normpath(operand)) if operand else ""
+
+    return is_substitution or STANDARD_INPUT_PATH.fullmatch(path) is not None
+
+
 def is_other_deleter(run):
     words = run.words
     name = name_of(words)
@@ -766,6 +859,9 @@ def is_other_deleter(run):
 
     if name == "mv":
         return "/dev/null" in words[1:]
+
+    if runs_standard_input_as_code(run):
+        return True
 
     if name in SHELLS:
         return run.shell_unreadable
