@@ -62,7 +62,12 @@ the guard does not recognise, always allows.
     full (`bash`, `sh`, `zsh` or `dash`, clustered flags such as `-lc`, options before the string, behind
     `env`, `sudo`, `timeout` or `flock`, in `find -exec`) gets no prompt of its own, and the runs inside it
     ask or deny as they would at the top level (`bash -c 'rm -rf x'` denies). Positional parameters in the
-    string (`$1`, `$@`) are filled from the operands after it, so `sh -c '"$@"' _ rm x` asks.
+    string (`$1`, `$@`) are filled from the operands after it, so `sh -c '"$@"' _ rm x` asks. A string that
+    mentions a positional parameter and also runs `shift`, runs `set` with operands, or defines a function
+    asks, because the operands no longer mean what they were given as, and so does an operand the outer
+    shell expands. `ksh`, `fish`, `csh` and the like are read like `sh`.
+    A `.`, `source` or shell file operand that is standard input (`/dev/stdin`, `/dev/fd/0`,
+    `/proc/self/fd/0`) or a process substitution asks, and so does a shell that reads redirected input.
     A string asks when it is not known before it runs: `-c` with no string, an expansion the outer shell
     makes (`"$CMD"`, `"ls $X"`, `$(...)`, backticks, an unquoted `$X`, `$'...'`, a glob or tilde), an
     option the guard does not know, `-s` beside `-c`, or an `xargs` or `find -exec` placeholder inside the
