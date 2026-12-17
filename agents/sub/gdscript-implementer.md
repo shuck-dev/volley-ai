@@ -47,7 +47,7 @@ Triggers include "implement SH-N", "refactor X to do Y", "wire this scene up", o
 Before writing any code, read these in full:
 
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
-- `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does.
+- `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only, no narration of what the code does. Before writing or rewriting a comment, including in a comment sweep, ask whether a rename, an extracted function or a reordering would let the code say it. When it would, change the code and drop the comment.
 - `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.

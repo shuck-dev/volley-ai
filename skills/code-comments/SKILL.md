@@ -43,6 +43,8 @@ A `named_parameters` row has no name of its own, so its comment is its name. A r
 
 ## Let the code carry it instead of commenting
 
+Before I write or rewrite a comment that explains what code does or why it looks odd, I ask whether a rename, an extracted function or a reordering would make the code say it. When it would, I change the code and drop the comment. A comment rewrite that leaves the confusing code in place is a crutch. A comment sweep asks the same of each comment it meets: could the code carry this? On PR #1648 a sweep rewrote `# A sprite already on ready_flying (loaded mid-air) never emits the signal.` in `scripts/components/hover_bob.gd` to `# A sprite loaded already on ready_flying starts its bob here, as the signal fires on a change.`, above a direct call to `_on_animation_changed()` in `_ready`. The fix was code: rename the handler `_match_animation` and drop the comment. Connecting it and calling it in `_ready` then reads naturally. Josh, 2026-12-17: "for code comments sometimes making the code clearer is the better option, comments can be a crutch". Corrects: a comment reworded over code that a rename would have made clear.
+
 - **What the code does** is the identifiers' job; a `#` restating the line below is the line restated.
 - **Why it exists, who calls it, what task it is for** lives in the PR and the issue, not the code; it rots the moment a caller changes.
 - **Grouping a file into sections** (`# === Public API ===`, `# --- group ---`) means the file wants splitting, or the names want to do the grouping.
