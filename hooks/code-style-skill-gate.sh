@@ -51,10 +51,10 @@ if [ -n "$(find "$stamp" -mmin -"$reminder_window_minutes" 2>/dev/null)" ]; then
   allow
 fi
 
-jq -n '{
+jq -n --arg minutes "$reminder_window_minutes" '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: "Writing a .gd or .tscn file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last hour."
+    permissionDecisionReason: ("Writing a .gd or .tscn file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last " + $minutes + " minutes.")
   }
 }'

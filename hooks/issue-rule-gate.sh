@@ -38,10 +38,10 @@ if [ -n "$(find "$stamp" -mmin -"$reminder_window_minutes" 2>/dev/null)" ]; then
   allow
 fi
 
-jq -n --arg rule_file "$rule_file" '{
+jq -n --arg rule_file "$rule_file" --arg minutes "$reminder_window_minutes" '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: ("Creating a Linear issue: read " + $rule_file + " first, then retry. The rule: An issue holds work that waits. Work done now, inside or beside the current work, gets none: a bug found mid-issue, a prefactor, a sweep, a follow-on landing next, a chore. The read must fall within the last hour.")
+    permissionDecisionReason: ("Creating a Linear issue: read " + $rule_file + " first, then retry. The rule: An issue holds work that waits. Work done now, inside or beside the current work, gets none: a bug found mid-issue, a prefactor, a sweep, a follow-on landing next, a chore. The read must fall within the last " + $minutes + " minutes.")
   }
 }'
