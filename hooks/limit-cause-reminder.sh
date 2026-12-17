@@ -7,7 +7,7 @@ set -uo pipefail
 RULE_FILE="/home/josh/gamedev/volley-ai/trunk_dev_cycle/feedback_a_tripped_limit_names_its_cause.md"
 
 # A gdlint code names its rule in parentheses.
-LINT_PATTERN='\((max-returns|max-file-lines|max-public-methods|function-arguments-number|max-line-length)\)'
+GDLINT_RULE_PATTERN='\((max-returns|max-file-lines|max-public-methods|function-arguments-number|max-line-length)\)'
 
 # A watch-ci.sh line is `<check>=<conclusion>`, so only a whole line ending in a bad conclusion counts.
 CI_FAILURE_PATTERN='^[^=]+=(failure|timed_out)$'
@@ -26,7 +26,7 @@ output="$(jq -r '.error // empty | strings' <<<"$input" 2>/dev/null)"
 
 [ -n "$output" ] || quiet
 
-grep -qE -e "$LINT_PATTERN" -e "$CI_FAILURE_PATTERN" -e "$LEFTHOOK_FAILURE_PATTERN" <<<"$output" || quiet
+grep -qE -e "$GDLINT_RULE_PATTERN" -e "$CI_FAILURE_PATTERN" -e "$LEFTHOOK_FAILURE_PATTERN" <<<"$output" || quiet
 
 jq -n --arg rule "$RULE_FILE" '{
   hookSpecificOutput: {
