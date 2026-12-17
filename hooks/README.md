@@ -33,8 +33,11 @@ the guard does not recognise, always allows.
   `${RM:-rm} foo`), `eval`, and a command that does not parse (an unclosed quote).
   - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
-    (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `:main`, behind `-u`, `--set-upstream`
-    or `-o <option>`), and so is `xargs ... git push`. Each push
+    (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks in
+    the game repo and passes in volley-ai: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
+    variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
+    leaves those to its permissions. Each push
     is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
     in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
@@ -69,12 +72,16 @@ the guard does not recognise, always allows.
   A command this guard does not model, given `rm`, `rmdir`, `unlink` or `shred` as a bare word, asks
   (`ssh host rm -rf x`, `docker exec box rm x`), unless it is a known data command (`man`, `ls`, `echo`,
   `grep`, `which`, `cat` and the like, listed in `command-rules.py`): `man rm` and `ls rm` stay silent.
+  `awk` and `sed` are not on that list, so `awk '{print}' rm` asks, which is a false positive for a file named rm.
+  The command after `find -exec` is read like a top-level command, so `find . -exec sh -c "rm -rf x" \;` denies.
   Inline code asks when it starts a program that names a deleter (`os.system('rm x')`,
   `subprocess.run(['rm', 'x'])`, `execSync('rm x')`) and for perl's `unlink`.
-  Not covered, on purpose: a deleter inside a string handed to another program (`ssh host 'rm -rf x'`),
-  an alias that holds one, a script file that deletes (`bash clean.sh`, `source ./clean.sh`,
-  `./clean.sh`), an import alias, and a deleter reached from a heredoc body fed to an interpreter
-  other than through the delete calls above.
+  Not covered, on purpose: a deleter inside a string handed to another program (`ssh host 'rm -rf x'`,
+  `awk 'BEGIN{system("rm x")}'`), an alias that holds one (`alias r=rm; r -rf x`), a script file that deletes
+  (`bash clean.sh`, `source ./clean.sh`, `./clean.sh`), an import alias, and a deleter reached from a heredoc
+  body fed to an interpreter other than through the delete calls above. A deleter given as an option value
+  is not read either: `sort --compress-program=rm`, `tar --to-command=rm`, `rsync -e rm a b`, and a git alias
+  (`git -c alias.x='!rm -rf y' x`). Each of these has a `gap:` row in the tests.
   Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
   `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 

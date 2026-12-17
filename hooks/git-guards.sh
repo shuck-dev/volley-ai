@@ -242,12 +242,19 @@ rule() { jq -r "$1" <<<"$rules"; }
 
 # block-direct-push-to-main on the game repo only, not volley-ai.
 # Each push is judged by the repo its own git runs in, which the walk reads.
-if [ "$(rule .push_main)" = true ]; then
+# A push that may reach main (--all, --mirror, a glob or a variable refspec) asks instead of denying, after the denies below have had their say.
+push_ask=""
+
+if [ "$(rule .push_main)" = true ] || [ "$(rule '.push_unsure // false')" = true ]; then
   walk_commands "$push_to_main_pattern"
 
   # A push the walk did not find (an unbalanced quote) is not vouched for.
   if [ "$walk_outside" -gt 0 ] || [ "$walk_matched" -eq 0 ]; then
-    deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
+    if [ "$(rule .push_main)" = true ]; then
+      deny "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
+    fi
+
+    push_ask="This push may reach main/master on the game repo (--all, --mirror, a glob or a variable refspec): confirm the branch it pushes."
   fi
 fi
 
@@ -282,10 +289,12 @@ block_reason="$(rule '.block // empty')"
 delete_decision="$(rule .delete.decision)"
 delete_reason="$(rule .delete.reason)"
 
+[ "$delete_decision" != deny ] || deny "$delete_reason"
+[ -z "$push_ask" ] || ask "$push_ask"
+
 case "$delete_decision" in
   allow) allow_explicit "$delete_reason" ;;
   ask) ask "$delete_reason" ;;
-  deny) deny "$delete_reason" ;;
 esac
 
 allow

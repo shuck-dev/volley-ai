@@ -66,7 +66,7 @@ DELETER_COMMANDS = DELETER_NAMES | {"rm"}
 # A command word that is not modelled above and not one of these may run its arguments, so a later rm word asks.
 DATA_COMMAND_NAMES = """
 man ls echo printf grep egrep fgrep rg ag ack ugrep zgrep cat which type whereis file stat less more
-head tail wc diff cmp sort uniq tr sed awk tee test [ true false cd pushd popd mkdir touch cp ln chmod
+head tail wc diff cmp sort uniq tr tee test [ true false cd pushd popd mkdir touch cp ln chmod
 chown apropos info help read set export unset alias source . basename dirname realpath readlink du df
 ps kill jq yq tree find xxd hexdump sha256sum md5sum shasum date sleep wait exit return codespell
 ruff shellcheck lefthook gh git rsync mv curl wget
@@ -270,29 +270,47 @@ def runs_of(scanner, text):
     previous = None
 
     for command in commands:
-        words = head_words(scanner, command.words)
         piped_in = previous is not None and (
             previous.operator in scanner.PIPES or previous.group_piped
         )
         previous = command
-        script = shell_script_of(words)
-        run = Run(
-            raw=command.words,
-            words=words,
+        made, made_unclosed = make_runs(
+            scanner,
+            command.words,
             bodies=getattr(command, "heredoc_bodies", []),
             piped_in=piped_in,
             fed_here=getattr(command, "fed_here", False),
+        )
+        runs.extend(made)
+        unclosed = unclosed or made_unclosed
+
+    return runs, unclosed
+
+
+def make_runs(scanner, raw, bodies=(), piped_in=False, fed_here=False):
+    """The run of one command, then the runs inside it: a `-c` script, and each command after find's -exec."""
+    words = head_words(scanner, raw)
+    script = shell_script_of(words)
+    runs = [
+        Run(
+            raw=raw,
+            words=words,
+            bodies=list(bodies),
+            piped_in=piped_in,
+            fed_here=fed_here,
             shell_script=script is not None,
         )
-        runs.append(run)
+    ]
+    unclosed = False
 
-        if script is not None:
-            inner, inner_unclosed = runs_of(scanner, script)
-            runs.extend(inner)
-            unclosed = unclosed or inner_unclosed
+    if script is not None:
+        inner, unclosed = runs_of(scanner, script)
+        runs.extend(inner)
 
-        for sub in find_exec_commands(words) if name_of(words) == "find" else []:
-            runs.append(Run(raw=sub, words=head_words(scanner, sub)))
+    for sub in find_exec_commands(words) if name_of(words) == "find" else []:
+        inner, inner_unclosed = make_runs(scanner, sub)
+        runs.extend(inner)
+        unclosed = unclosed or inner_unclosed
 
     return runs, unclosed
 
@@ -508,34 +526,46 @@ def runs_git(run, subcommand):
 
 
 def pushes_to_main(runs):
+    """ "main" when a push sends a ref to main or master, "unsure" when it may, else an empty string."""
+    found = ""
+
     for run in runs:
-        raw_names = [word.rsplit("/", 1)[-1] for word in run.raw]
+        raw_names = [SCANNER.base_name(word) for word in run.raw]
 
         if "xargs" in raw_names:
             after = run.raw[raw_names.index("xargs") + 1 :]
 
             if "git" in after and "push" in after:
-                return True
+                return "main"
 
-        if not runs_git(run, "push"):
-            continue
+        if runs_git(run, "push"):
+            verdict = push_verdict(git_args(run.words[1:])[1:])
 
-        if push_targets_main(git_args(run.words[1:])[1:]):
-            return True
+            if verdict == "main":
+                return "main"
 
-    return False
+            found = found or verdict
+
+    return found
 
 
 def push_destination(refspec):
-    """The branch a push refspec writes: `HEAD:main`, `+main`, `refs/heads/main` and `:main` all write main."""
+    """The branch a push refspec writes: `HEAD:main`, `+main`, `refs/heads/main`, `heads/main` and `:main` all write main."""
     destination = refspec.lstrip("+").rsplit(":", 1)[-1]
 
-    return destination.removeprefix("refs/heads/")
+    for prefix in ("refs/heads/", "heads/"):
+        destination = destination.removeprefix(prefix)
+
+    return destination
 
 
-def push_targets_main(args):
-    """Whether the arguments after `git push` send a ref to main or master, unless the push is a force or a delete."""
+def push_verdict(args):
+    """What the arguments after `git push` send to main: "main", "unsure" (--all, --mirror, a glob or a variable), or "".
+
+    A force or a delete is left to the server, as it always was.
+    """
     positional = []
+    unsure = False
     skip = False
 
     for word in args:
@@ -544,13 +574,19 @@ def push_targets_main(args):
         elif word in PUSH_VALUE_OPTIONS:
             skip = True
         elif word == "--delete" or word.startswith("--force"):
-            return False
+            return ""
+        elif word in ("--all", "--mirror"):
+            unsure = True
         elif not word.startswith("-"):
             positional.append(word)
 
-    return any(
-        push_destination(refspec) in PUSH_REMOTE_MAIN for refspec in positional[1:]
-    )
+    for refspec in positional[1:]:
+        if push_destination(refspec) in PUSH_REMOTE_MAIN:
+            return "main"
+
+        unsure = unsure or any(mark in refspec for mark in "*$`")
+
+    return "unsure" if unsure else ""
 
 
 def rebases(runs):
@@ -669,9 +705,11 @@ def judge(text):
         ]
 
     decision, reason = delete_verdict(runs, top_commands, unclosed)
+    push = pushes_to_main(runs)
 
     return {
-        "push_main": pushes_to_main(runs),
+        "push_main": push == "main",
+        "push_unsure": push == "unsure",
         "rebase": rebases(runs),
         "branch_names": branch_names(runs),
         "block": block_reason(runs),
