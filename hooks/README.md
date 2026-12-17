@@ -130,7 +130,7 @@ the guard does not recognise, always allows.
   problem sits under it, before the minimal fix. It reads only the failure event's `error`, because a nonzero exit
   reaches `PostToolUseFailure` and never `PostToolUse`. It matches a gdlint `(max-returns)`, `(max-file-lines)`,
   `(max-public-methods)`, `(function-arguments-number)` or `(max-line-length)`, a whole `watch-ci.sh` line ending
-  `=failure` or `=timed_out`, and a lefthook failed step (`🥊 name` at the start of a line, since the banner of every
+  `=failure`, `=timed_out`, `=cancelled`, `=action_required`, `=startup_failure` or `=stale` (every conclusion it exits nonzero on), and a lefthook failed step (`🥊 name` at the start of a line, since the banner of every
   run also carries the glyph). A failing command matching none stays quiet. The cap hooks' "is N chars; the cap is"
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
