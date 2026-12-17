@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { availableParallelism, tmpdir } from "node:os"
+import { cpus, tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, before, describe, it } from "node:test"
 import { Worker } from "node:worker_threads"
@@ -23,7 +23,7 @@ const workerSource = `
 `
 
 async function runCasesInWorkers(kind, entries) {
-  const workerCount = Math.max(1, Math.min(availableParallelism(), entries.length, 8))
+  const workerCount = Math.max(1, Math.min(cpus().length, entries.length, 8))
   const chunks = Array.from({ length: workerCount }, () => [])
 
   entries.forEach((entry, index) => chunks[index % workerCount].push({ index, ...entry }))
@@ -417,6 +417,7 @@ const rmCases = [
   ["deny", "find -exec sh -c with rm -rf", 'find . -exec sh -c "rm -rf x" \\;'],
   ["deny", "find -exec bash -c with rm -rf and a plus", 'find . -exec bash -c "rm -rf {}" +'],
   ["ask", "find -exec bash -c with find -delete", 'find . -exec bash -c "find . -delete" +'],
+  ["deny", "rm inside an extglob substitution", "shopt -s extglob\necho @($(rm -rf build))"],
   ["none", "find -exec ls", "find . -exec ls {} \\;"],
   ["ask", "awk given a file named rm", "awk '{print}' rm"],
   ["none", "awk pattern that holds rm", "awk '/rm/' notes.txt"],

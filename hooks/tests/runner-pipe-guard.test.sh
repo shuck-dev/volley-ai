@@ -55,6 +55,7 @@ expect deny "stdout dup of stderr pipe" 'scripts/pr/watch-ci.sh 1577 abc 2>&1 | 
 expect deny "after a length expansion" 'echo ${#x} && scripts/pr/watch-ci.sh 1 a | tail'
 expect deny "after arithmetic expansion" 'echo $((1+2)) && scripts/pr/watch-ci.sh 1 a | tail'
 expect deny "after an unrelated heredoc" $'cat > f <<EOF\na | b\nEOF\nscripts/pr/watch-ci.sh 1 a | tail'
+expect deny "runner piped inside an extglob substitution" $'shopt -s extglob\necho @($(.ci/run_gut.sh | tail))'
 expect deny "timeout with a signal flag" 'timeout -s KILL 60 scripts/pr/watch-ci.sh 1 a | tail'
 expect allow "make is not a runner" 'make test | tail'
 

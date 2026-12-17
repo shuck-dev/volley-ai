@@ -209,22 +209,46 @@ class Scanner:
         return text
 
     def scan_extglob(self):
-        """Scans an extglob pattern such as `@(main)` into one literal word."""
+        """Scans an extglob pattern such as `@(main)` into one word, still reading what runs inside it."""
         depth = 0
         text = ""
 
         while self.position < len(self.text):
             char = self.text[self.position]
-            text += char
-            self.position += 1
+            following = self.text[self.position + 1 : self.position + 2]
 
-            if char == "(":
-                depth += 1
-            elif char == ")":
-                depth -= 1
+            if char == "\\":
+                if following != "\n":
+                    text += following
 
-            if depth == 0:
-                break
+                self.position += 2
+            elif char == "'":
+                end = self.text.find("'", self.position + 1)
+                end = len(self.text) if end < 0 else end
+                text += self.text[self.position + 1 : end]
+                self.position = end + 1
+            elif char == '"':
+                self.position += 1
+                text += self.scan_double_quoted()
+            elif char == "$" and following == "(":
+                text += self.scan_substitution()
+            elif char == "$" and following == "{":
+                text += self.skip_braces()
+            elif char in "<>" and following == "(":
+                text += self.scan_substitution()
+            elif char == "`":
+                text += self.scan_backticks()
+            else:
+                text += char
+                self.position += 1
+
+                if char == "(":
+                    depth += 1
+                elif char == ")":
+                    depth -= 1
+
+                if depth == 0:
+                    break
 
         return text
 

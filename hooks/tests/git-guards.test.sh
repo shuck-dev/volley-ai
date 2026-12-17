@@ -10,6 +10,11 @@ hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.sh"
 results="$(mktemp)"
 max_jobs="$(nproc 2>/dev/null || echo 4)"
 [ "$max_jobs" -le 16 ] || max_jobs=16
+
+if [ "${BASH_VERSINFO[0]:-0}" -lt 4 ] || { [ "${BASH_VERSINFO[0]:-0}" -eq 4 ] && [ "${BASH_VERSINFO[1]:-0}" -lt 3 ]; }; then
+  max_jobs=1
+fi
+
 running=0
 
 record() {
@@ -27,7 +32,7 @@ spawn_case() {
   running=$((running + 1))
 
   if [ "$running" -ge "$max_jobs" ]; then
-    wait -n
+    if [ "$max_jobs" -eq 1 ]; then wait; else wait -n; fi
     running=$((running - 1))
   fi
 }
@@ -703,6 +708,8 @@ expect_decision_in ask "push a brace expansion refspec" "$game" "git push origin
 expect_decision_in ask "push a bracket glob refspec" "$game" "git push origin [m]ain"
 expect_decision_in ask "push an extglob refspec" "$game" "git push origin @(main)"
 expect_decision_in none "push --a is ambiguous" "$game" "git push --a origin feature/1-x"
+expect_decision deny "rm inside an extglob substitution" $'shopt -s extglob\necho @($(rm -rf build))'
+expect_decision_in deny "push inside an extglob substitution" "$game" $'shopt -s extglob\necho @($(git push origin main))'
 expect_decision_in ask "push a glob refspec" "$game" "git push origin 'refs/heads/*:refs/heads/*'"
 expect_decision_in ask "push a glob source" "$game" "git push origin 'feature/*'"
 expect_decision_in ask "push a variable branch" "$game" 'git push origin $BR'
