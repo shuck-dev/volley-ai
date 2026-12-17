@@ -7,39 +7,57 @@ set -uo pipefail
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.sh"
-passed=0
-failed=0
+results="$(mktemp)"
+max_jobs="$(nproc 2>/dev/null || echo 4)"
+[ "$max_jobs" -le 16 ] || max_jobs=16
+running=0
 
-expect() {
-  local want="$1" label="$2" command="$3"
-  local got=allow
+record() {
+  local want="$1" label="$2" got="$3"
+
+  if [ "$got" = "$want" ]; then
+    echo ok >>"$results"
+  else
+    echo "FAIL ($label): wanted $want, got $got" >>"$results"
+  fi
+}
+
+spawn_case() {
+  "$@" &
+  running=$((running + 1))
+
+  if [ "$running" -ge "$max_jobs" ]; then
+    wait -n
+    running=$((running - 1))
+  fi
+}
+
+run_deny() {
+  local want="$1" label="$2" command="$3" got=allow
 
   if jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
 
-  if [ "$got" = "$want" ]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1))
-    echo "FAIL ($label): wanted $want, got $got"
-  fi
+  record "$want" "$label" "$got"
 }
 
-expect_in() {
-  local want="$1" label="$2" working_directory="$3" command="$4"
-  local got=allow
+run_deny_in() {
+  local want="$1" label="$2" working_directory="$3" command="$4" got=allow
 
   if jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
     got=deny
   fi
 
-  if [ "$got" = "$want" ]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1))
-    echo "FAIL ($label): wanted $want, got $got"
-  fi
+  record "$want" "$label" "$got"
+}
+
+expect() {
+  spawn_case run_deny "$1" "$2" "$3"
+}
+
+expect_in() {
+  spawn_case run_deny_in "$1" "$2" "$3" "$4"
 }
 
 ai=/home/josh/gamedev/volley-ai
@@ -58,7 +76,7 @@ expect_in deny "git -C volley push main from cwd volley-ai" "$ai" "git -C $game 
 gamedev=/home/josh/gamedev
 # A clone of volley that carries the volley-ai name is not volley-ai.
 clone_root="$(mktemp -d)"
-trap 'rm -rf "$clone_root"' EXIT
+trap 'rm -rf "$clone_root" "$results"' EXIT
 clone="$clone_root/volley-ai"
 git init -q "$clone"
 expect_in allow "cd volley-ai; push main from cwd volley" "$game" "cd $ai; git push origin main"
@@ -176,16 +194,15 @@ expect allow "rm as a word inside a quoted commit message" "git add a b && git c
 expect deny "rm chained after another command" "ls && rm notes.txt"
 expect deny "rm chained before another command" "rm notes.txt; ls"
 
-expect_decision() {
+run_decision() {
   local want="$1" label="$2" command="$3" got
   got="$(jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
 
-  if [ "$got" = "$want" ]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1))
-    echo "FAIL ($label): wanted $want, got $got"
-  fi
+  record "$want" "$label" "$got"
+}
+
+expect_decision() {
+  spawn_case run_decision "$1" "$2" "$3"
 }
 
 expect_decision allow "zz rm standalone" "rm /tmp/x/zz_a.txt"
@@ -653,16 +670,15 @@ expect_decision ask "find -exec sh -c with a harmless string is still a shell st
 expect_decision none "find -exec ls" 'find . -exec ls {} \;'
 expect_decision none "find -exec sh of a script file" 'find . -exec sh ./check.sh {} \;'
 
-expect_decision_in() {
+run_decision_in() {
   local want="$1" label="$2" working_directory="$3" command="$4" got
   got="$(jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
 
-  if [ "$got" = "$want" ]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1))
-    echo "FAIL ($label): wanted $want, got $got"
-  fi
+  record "$want" "$label" "$got"
+}
+
+expect_decision_in() {
+  spawn_case run_decision_in "$1" "$2" "$3" "$4"
 }
 
 # A push that names a heads/ ref writes the branch.
@@ -685,6 +701,8 @@ expect_decision_in none "push --atomic is not unsure" "$game" "git push --atomic
 expect_decision_in none "push --no-all is not unsure" "$game" "git push --no-all origin feature/1-x"
 expect_decision_in ask "push a brace expansion refspec" "$game" "git push origin {main,feature/1-x}"
 expect_decision_in ask "push a bracket glob refspec" "$game" "git push origin [m]ain"
+expect_decision_in ask "push an extglob refspec" "$game" "git push origin @(main)"
+expect_decision_in none "push --a is ambiguous" "$game" "git push --a origin feature/1-x"
 expect_decision_in ask "push a glob refspec" "$game" "git push origin 'refs/heads/*:refs/heads/*'"
 expect_decision_in ask "push a glob source" "$game" "git push origin 'feature/*'"
 expect_decision_in ask "push a variable branch" "$game" 'git push origin $BR'
@@ -716,6 +734,8 @@ expect_decision none "gap: git -c alias that runs rm" "git -c alias.x='!rm -rf y
 expect_decision none "gap: alias for rm, then use" "alias r=rm; r -rf x"
 
 # A guard that gets no answer from command-rules.py allows: no python, a script that fails, and output that is not the expected JSON.
+wait
+running=0
 failopen="$clone_root/failopen"
 mkdir -p "$failopen/hooks" "$failopen/bin"
 cp "$(dirname "$hook")/git-guards.sh" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
@@ -731,12 +751,7 @@ expect_failopen() {
   if [ -f "$script" ]; then cp "$script" "$failopen/hooks/command-rules.py"; else printf '%s\n' "$script" >"$failopen/hooks/command-rules.py"; fi
   got="$(jq -n '{tool_name: "Bash", tool_input: {command: "rm -rf build"}}' | PATH="$path" "$failopen/hooks/git-guards.sh" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
 
-  if [ "$got" = "$want" ]; then
-    passed=$((passed + 1))
-  else
-    failed=$((failed + 1))
-    echo "FAIL ($label): wanted $want, got $got"
-  fi
+  record "$want" "$label" "$got"
 }
 
 expect_failopen deny "control: the real script denies rm -rf" "$PATH" "$real_rules"
@@ -749,5 +764,8 @@ expect_failopen none "script prints an empty object" "$PATH" "print('{}')"
 expect_failopen none "script prints null" "$PATH" "print('null')"
 expect_failopen none "script prints a verdict missing delete" "$PATH" "print('{\"push_main\": false, \"rebase\": false, \"branch_names\": []}')"
 
+passed="$(grep -c '^ok$' "$results" || true)"
+failed="$(grep -c '^FAIL' "$results" || true)"
+grep '^FAIL' "$results" || true
 echo "git-guards hook:$passed passed, $failed failed"
 [ "$failed" -eq 0 ]

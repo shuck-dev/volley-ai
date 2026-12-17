@@ -3,7 +3,7 @@
 
 Reads the command on stdin and prints one JSON object:
   push_main      a `git push <remote> main|master` runs (the caller then decides by directory), unless --force or --delete
-  push_unsure    a push may reach main without naming it, such as --all, --mirror, a glob or a variable refspec
+  push_unsure    a push that may reach main, as with --all, a glob or a variable refspec
   rebase         a `git rebase` runs, other than --abort or --quit
   branch_names   the names of the branches a git command creates
   block          the reason a gh or git commit rule denies, or null
@@ -625,7 +625,7 @@ def push_verdict(args):
         if push_destination(refspec) in PUSH_REMOTE_MAIN:
             return "main"
 
-        unsure = unsure or any(mark in refspec for mark in "*$`{}[]?")
+        unsure = unsure or any(mark in refspec for mark in "*$`{}[]?()")
 
     return "unsure" if unsure else ""
 

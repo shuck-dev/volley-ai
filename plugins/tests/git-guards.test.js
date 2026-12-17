@@ -1,11 +1,53 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { availableParallelism, tmpdir } from "node:os"
 import { join } from "node:path"
-import { after, describe, it } from "node:test"
+import { after, before, describe, it } from "node:test"
+import { Worker } from "node:worker_threads"
 
 import plugin, { deleteDecision, pushToGameMain } from "../git-guards.js"
+
+const pluginUrl = new URL("../git-guards.js", import.meta.url).href
+const workerSource = `
+  const { parentPort, workerData } = require("node:worker_threads")
+  import(workerData.pluginUrl).then((module) => {
+    const results = workerData.rows.map((row) => {
+      if (workerData.kind === "delete") return [row.index, module.deleteDecision(row.command)]
+      return [row.index, module.pushToGameMain(row.command, row.workingDirectory) ? "deny" : "allow"]
+    })
+    parentPort.postMessage(results)
+  }).catch((error) => {
+    parentPort.postMessage({ error: String(error) })
+  })
+`
+
+async function runCasesInWorkers(kind, entries) {
+  const workerCount = Math.max(1, Math.min(availableParallelism(), entries.length, 8))
+  const chunks = Array.from({ length: workerCount }, () => [])
+
+  entries.forEach((entry, index) => chunks[index % workerCount].push({ index, ...entry }))
+
+  const outcomes = new Array(entries.length)
+
+  await Promise.all(chunks.filter((chunk) => chunk.length > 0).map((chunk) => new Promise((resolve, reject) => {
+    const worker = new Worker(workerSource, { eval: true, workerData: { pluginUrl, kind, rows: chunk } })
+
+    worker.once("message", (results) => {
+      if (results.error) {
+        reject(new Error(results.error))
+        return
+      }
+
+      for (const [index, outcome] of results) outcomes[index] = outcome
+
+      resolve()
+    })
+    worker.once("error", reject)
+  })))
+
+  return outcomes
+}
 
 // A commit hook leaves git variables set that would point the scratch repositories at this one.
 for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"]) delete process.env[name]
@@ -132,6 +174,8 @@ const cases = [
   ["allow", "push --all is a prompt in the shell hook and not a block here", game, `git push --all origin`],
   ["allow", "push --branches is a prompt in the shell hook and not a block here", game, `git push --branches origin`],
   ["allow", "push brace expansion is a prompt in the shell hook and not a block here", game, `git push origin {main,feature/1-x}`],
+  ["allow", "push an extglob refspec is a prompt in the shell hook and not a block here", game, `git push origin @(main)`],
+  ["allow", "push --a is ambiguous", game, `git push --a origin feature/1-x`],
   ["allow", "push HEAD:main from volley-ai", ai, `git push origin HEAD:main`],
   ["allow", "push HEAD:feature branch", game, `git push origin HEAD:feature/1-x`],
   ["allow", "push HEAD:main-x", game, `git push origin HEAD:main-x`],
@@ -142,9 +186,20 @@ const cases = [
 ]
 
 describe("git-guards push to main", () => {
-  for (const [want, label, workingDirectory, command] of cases) {
+  const outcomes = new Array(cases.length)
+
+  before(async () => {
+    const results = await runCasesInWorkers(
+      "push",
+      cases.map(([, , workingDirectory, command]) => ({ command, workingDirectory })),
+    )
+
+    results.forEach((result, index) => { outcomes[index] = result })
+  })
+
+  for (const [index, [want, label]] of cases.entries()) {
     it(`${want}s ${label}`, () => {
-      assert.equal(pushToGameMain(command, workingDirectory) ? "deny" : "allow", want)
+      assert.equal(outcomes[index], want)
     })
   }
 })
@@ -374,9 +429,17 @@ const rmCases = [
 ]
 
 describe("git-guards rm decision", () => {
-  for (const [want, label, command] of rmCases) {
+  const outcomes = new Array(rmCases.length)
+
+  before(async () => {
+    const results = await runCasesInWorkers("delete", rmCases.map(([, , command]) => ({ command })))
+
+    results.forEach((result, index) => { outcomes[index] = result })
+  })
+
+  for (const [index, [want, label]] of rmCases.entries()) {
     it(`${want}s ${label}`, () => {
-      assert.equal(deleteDecision(command), want)
+      assert.equal(outcomes[index], want)
     })
   }
 })

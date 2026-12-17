@@ -160,6 +160,8 @@ class Scanner:
                 operator = {"|": "||", "&": "|&"}.get(following, "|")
                 self.finish(builder, operator)
                 self.position += len(operator)
+            elif char == "(" and builder.buffer and builder.buffer[-1] in "@+?!*":
+                builder.add_text(self.scan_extglob())
             elif char == "(":
                 self.finish(builder, ";")
                 group_starts.append(len(self.commands))
@@ -203,6 +205,26 @@ class Scanner:
             else:
                 text += char
                 self.position += 1
+
+        return text
+
+    def scan_extglob(self):
+        """Scans an extglob pattern such as `@(main)` into one literal word."""
+        depth = 0
+        text = ""
+
+        while self.position < len(self.text):
+            char = self.text[self.position]
+            text += char
+            self.position += 1
+
+            if char == "(":
+                depth += 1
+            elif char == ")":
+                depth -= 1
+
+            if depth == 0:
+                break
 
         return text
 
