@@ -39,3 +39,7 @@ missed cases or being over under zealous etc".
 Each note names the minion, the kind and the lesson in one line.
 
 - Gru, author miss: a `const Array[PackedVector2Array]` from nested literals read back garbage in volley #1638, caught by a test. The quirk sits in [[project_godot_engine_patterns]].
+- infra-implementer, author miss: a message that states a shared setting's value reads it from that setting. The issue-rule gate's deny text hard-coded "within the last hour" (volley-ai 31f1910, fixed a3da2de). It falls under the definition's "One source of truth for a value" line, which a second occurrence sharpens.
+- infra-implementer, author miss: a hook that reminds of a rule names the rule's file and leaves its text there. A copied summary drifts, and a test pinning the copy guards the drift (31f1910, fixed 3d4e8fc). Also under "One source of truth for a value".
+- infra-implementer, author miss: a second gate moves the scaffolding it shares with the first (stamp keys, the freshness check) into the shared helper. The issue-rule gate copied it beside the helper it had just created (31f1910, fixed 2615934 and 998d08f). Also under "One source of truth for a value".
+- infra-implementer, author miss: a gate's tests pin the discriminating cases, here a stamp inside the window but not fresh and a stamp from a second session id (31f1910, fixed 103dab1).
