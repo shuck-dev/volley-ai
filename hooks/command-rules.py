@@ -671,9 +671,7 @@ def make_runs(
             fed_here=fed_here,
             shell_unreadable=call is not None
             and (
-                fed_here
-                or (piped_in and not call.has_string_option)
-                or (redirected_in and call.reads_standard_input)
+                ((fed_here or piped_in or redirected_in) and call.reads_standard_input)
                 or (call.has_string_option and script is None)
             ),
         )
