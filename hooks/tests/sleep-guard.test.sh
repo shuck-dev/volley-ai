@@ -51,10 +51,29 @@ expect deny "time prefix" 'time sleep 1'
 expect deny "command wrapper runs sleep" 'command sleep 5'
 expect deny "duration suffix" 'sleep 1m'
 expect deny "sleep infinity" 'sleep infinity'
+expect deny "sudo wrapper" 'sudo sleep 5'
+expect deny "sudo with a flag value" 'sudo -u root sleep 5'
+expect deny "command -p still runs sleep" 'command -p sleep 5'
+expect deny "command -- still runs sleep" 'command -- sleep 5'
+expect deny "sleep after a command -v lookup, chained with ;" 'command -v sleep; sleep 5'
+expect deny "sleep after a command -v lookup, chained with &&" 'command -v sleep && sleep 5'
+expect deny "sleep after a command -v lookup, piped" 'command -v sleep | sleep 5'
+expect deny "sleep substituted into a lookup" 'command -v sleep $(sleep 5)'
+expect deny "bash -c lookup then sleep" "bash -c 'command -v sleep; sleep 1'"
+expect deny "a -v after the command name is not a lookup" 'command sleep 5 -v'
+expect deny "a --verbose after the command name is not a lookup" 'command sleep 5 --verbose'
+expect deny "command -p with a later -v" 'command -p sleep 5 -v'
+expect deny "command --version is not a lookup" 'command --version sleep 5'
 
 expect allow "command -v lookup" 'command -v sleep'
 expect allow "command -V lookup" 'command -V sleep'
 expect allow "command -v lookup in a chain" 'command -v sleep >/dev/null && echo yes'
+expect allow "command -v with a double dash" 'command -v -- sleep'
+expect allow "command -pv lookup" 'command -pv sleep'
+expect allow "command -v with an assignment prefix" 'x=1 command -v sleep'
+expect allow "command -v inside bash -c" "bash -c 'command -v sleep'"
+expect allow "which lookup" 'which sleep'
+expect allow "type lookup" 'type sleep'
 expect allow "path ending in /sleep" 'ls /home/x/sleep'
 expect allow "directory named sleep" 'ls scratchpads/sleep/'
 expect allow "path argument" 'cat scratchpads/sleep/notes.md'
@@ -76,6 +95,14 @@ expect allow "watch-ci" 'scripts/pr/watch-ci.sh 1654 abc123'
 expect allow "gh event listen" 'gh event listen --repo a/b'
 expect allow "empty command" ''
 expect allow "unbalanced quote fails open" "echo 'unterminated sleep 5"
+
+# Known gaps, listed in hooks/README.md. Flip a row to deny when the guard learns the form.
+expect allow "gap: setsid wrapper" 'setsid sleep 5'
+expect allow "gap: xargs" 'echo 5 | xargs sleep'
+expect allow "gap: eval" 'eval "sleep 5"'
+expect allow "gap: piped into bash" 'echo sleep 5 | bash'
+expect allow "gap: here-string into bash" 'bash <<< "sleep 5"'
+expect allow "gap: python time.sleep" 'python3 -c "import time; time.sleep(5)"'
 
 not_bash="$(jq -n '{tool_name: "Read", tool_input: {command: "sleep 5"}}' | "$hook")"
 if [ "$not_bash" = '{}' ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (non-Bash tool): got $not_bash"; fi

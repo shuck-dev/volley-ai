@@ -35,9 +35,17 @@ def is_command_query(scanner, words):
 
     for index, word in enumerate(words):
         if word.rsplit("/", 1)[-1] == "command":
-            flags = [flag for flag in words[index + 1 :] if flag.startswith("-")]
+            flags = []
 
-            return any("v" in flag.lower() for flag in flags)
+            for flag in words[index + 1 :]:
+                if flag == "--" or not flag.startswith("-"):
+                    break
+
+                flags.append(flag)
+
+            return any(
+                not flag.startswith("--") and "v" in flag.lower() for flag in flags
+            )
 
         if not (
             scanner.ASSIGNMENT.match(word)
