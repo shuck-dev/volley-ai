@@ -14,7 +14,7 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_comment_check_fires_at_write_time]]: check the comment rule as each comment is written.
 - [[feedback_edit_config_as_text]]: change a checked-in config by editing its text, never by re-serialising it.
 - [[feedback_full_words_no_abbreviations]]: names use full words, no abbreviations, single letters included, and a calculation is named for the calculation, not the thing it models.
-- [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat.
+- [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat. A guard catches the important, recognisable cases and leans soft.
 - [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
 - [[feedback_scripts_read_once]]: I write every script so someone new to it can read it once and say what it does, and every script review asks that question.
 - [[feedback_run_checks_through_lefthook]]: I run the repo's checks through the standard lefthook hooks, which carry the real globs and exclusions, never a `.ci/` script with my own file list.

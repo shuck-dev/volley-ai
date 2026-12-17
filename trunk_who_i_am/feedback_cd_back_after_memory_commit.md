@@ -14,7 +14,7 @@ The Bash tool keeps cwd across calls in the same session. When I `cd` into `~/ga
 
 **How to apply:**
 
-- After every `cd ~/gamedev/volley-ai && git ...` block, immediately `cd /home/josh/gamedev/volley` (or the relevant project root) in the same or next Bash call. Confirm with `pwd`.
-- Better: use a subshell for memory commits — `( cd ~/gamedev/volley-ai && git add ... && git commit ... )` — so cwd is restored automatically on exit. The current `cd ... && git ...` pattern compounded across calls; a subshell would have prevented this.
+- I run each memory-repo git step as its own Bash call with `git -C <bank>`, which never moves cwd: `git -C /home/josh/gamedev/volley-ai add <files>`, then `commit`, then `push`. One step per call is Josh's rule ([[feedback_batch_independent_calls]]), and it replaces the chained `( cd ... && git add && git commit && git push )` subshell this node used to recommend.
+- If a `cd` did move the shell, I `cd` back to the project root in the next call and confirm with `pwd`.
 - Before any `Agent` call with `isolation: "worktree"`, sanity-check cwd with `pwd` and confirm it's in the project repo whose code the agent will edit.
 - If an agent reports "wrong worktree" or "wrong repo", the cause is almost always leftover cwd from a sibling repo (memory, dotfiles, etc.). Reset cwd, don't blame the agent.

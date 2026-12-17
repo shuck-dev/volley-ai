@@ -24,4 +24,4 @@ The corpus is a typed graph; [[feedback_rule_reconciliation]] is the greater pri
 
 ## Repo discipline
 
-Its own git repo: commit promptly, same turn, in a subshell; the index is `Edit`-ed, never `Write`-overwritten ([[feedback_memory_commits]]). Uncommitted memory dies with the session.
+Its own git repo: commit promptly, same turn, one `git -C` step per call; the index is `Edit`-ed, never `Write`-overwritten ([[feedback_memory_commits]]). Uncommitted memory dies with the session.
