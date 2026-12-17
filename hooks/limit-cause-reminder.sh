@@ -26,13 +26,7 @@ output="$(jq -r '.error // empty | strings' <<<"$input" 2>/dev/null)"
 
 [ -n "$output" ] || quiet
 
-matches=false
-
-if grep -qE -e "$LINT_PATTERN" -e "$CI_FAILURE_PATTERN" -e "$LEFTHOOK_FAILURE_PATTERN" <<<"$output"; then
-  matches=true
-fi
-
-[ "$matches" = "true" ] || quiet
+grep -qE -e "$LINT_PATTERN" -e "$CI_FAILURE_PATTERN" -e "$LEFTHOOK_FAILURE_PATTERN" <<<"$output" || quiet
 
 jq -n --arg rule "$RULE_FILE" '{
   hookSpecificOutput: {
