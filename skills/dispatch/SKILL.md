@@ -41,6 +41,11 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   done. A SendMessage mid-run can push the minion's current call into the
   background, so it is my cue to check on return
   ([[feedback_minion_exits_at_report]]).
+- **A minion splits a command that prompts.** When a minion's command draws a
+  permission prompt, or would be hard to read in one, I brief it to send small
+  separate commands, one step or query per call. A script file hides the command
+  from the person approving it and makes nothing safer
+  ([[feedback_batch_independent_calls]]).
 - **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
   `background: true`: a single reviewer or verifier still runs in the background
   ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
