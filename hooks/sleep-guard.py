@@ -11,7 +11,9 @@ import json
 import os
 import sys
 
-SCANNER_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "runner-pipe-guard.py")
+SCANNER_PATH = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "runner-pipe-guard.py"
+)
 
 MESSAGE = (
     "Do not wait with sleep. Run the watcher in the background instead: "
@@ -28,8 +30,30 @@ def load_scanner():
     return module
 
 
+def is_command_query(scanner, words):
+    """True for `command -v sleep` and `command -V sleep`, which look a command up and run nothing."""
+
+    for index, word in enumerate(words):
+        if word.rsplit("/", 1)[-1] == "command":
+            flags = [flag for flag in words[index + 1 :] if flag.startswith("-")]
+
+            return any("v" in flag.lower() for flag in flags)
+
+        if not (
+            scanner.ASSIGNMENT.match(word)
+            or word in scanner.RESERVED_WORDS
+            or word.rsplit("/", 1)[-1] in scanner.WRAPPERS
+        ):
+            return False
+
+    return False
+
+
 def runs_sleep(scanner, text):
     for command in scanner.parse(text):
+        if is_command_query(scanner, command.words):
+            continue
+
         words, script = scanner.resolve(command.words)
 
         if words and words[0].rsplit("/", 1)[-1] == "sleep":
@@ -45,7 +69,10 @@ def main():
     try:
         payload = json.load(sys.stdin)
         command = (payload.get("tool_input") or {}).get("command") or ""
-        denied = payload.get("tool_name") == "Bash" and runs_sleep(load_scanner(), command)
+        denied = payload.get("tool_name") == "Bash" and runs_sleep(
+            load_scanner(), command
+        )
+    # Fails open so a parser bug never blocks a command.
     except Exception:  # noqa: BLE001
         denied = False
 

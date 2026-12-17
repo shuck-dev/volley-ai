@@ -48,9 +48,13 @@ expect deny "nohup wrapper" 'nohup sleep 30'
 expect deny "bash -c" "bash -c 'sleep 5'"
 expect deny "bash -c loop" "bash -c 'while true; do sleep 1; done'"
 expect deny "time prefix" 'time sleep 1'
+expect deny "command wrapper runs sleep" 'command sleep 5'
 expect deny "duration suffix" 'sleep 1m'
 expect deny "sleep infinity" 'sleep infinity'
 
+expect allow "command -v lookup" 'command -v sleep'
+expect allow "command -V lookup" 'command -V sleep'
+expect allow "command -v lookup in a chain" 'command -v sleep >/dev/null && echo yes'
 expect allow "path ending in /sleep" 'ls /home/x/sleep'
 expect allow "directory named sleep" 'ls scratchpads/sleep/'
 expect allow "path argument" 'cat scratchpads/sleep/notes.md'
