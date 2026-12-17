@@ -328,6 +328,11 @@ expect_decision none "zsh -ec" 'zsh -ec "ls"'
 expect_decision none "dash -c" "dash -c 'ls'"
 expect_decision none "eval of a string" 'eval "ls"'
 expect_decision none "eval of a variable" "eval cmd"
+expect_decision deny "eval of a string holding rm -rf" 'eval "rm -rf x"'
+expect_decision ask "eval of a string holding rm" 'eval "rm x"'
+expect_decision ask "eval of a string holding git clean" "eval 'git clean -fd'"
+expect_decision ask "eval of words that join into rm" "eval rm x"
+expect_decision none "eval of an expansion stays unread" 'eval "$CMD"'
 expect_decision none "bash -c by path" '/bin/bash -c "ls"'
 expect_decision deny "bash -c holding a quoted rm -rf" "bash -c 'rm -rf x'"
 expect_decision none "bash of a script file" "bash script.sh"

@@ -29,7 +29,7 @@ the guard does not recognise, always allows.
   `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
   first, so `'rm' foo`, `\rm foo`, `r''m foo` and `"rm" foo` are still rm.
   Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
-  expansion as the command word (`$RM foo`), `eval`, a command that does not parse. The guard is soft on
+  expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
   purpose, so it catches the clear cases and leaves the rest.
   - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
@@ -61,7 +61,8 @@ the guard does not recognise, always allows.
   - **A shell run from a string** is judged by the commands inside it, so `bash -c 'rm -rf x'` denies and
     `sh -c 'git clean -fd'` asks, and a harmless string gets no prompt. The real string is found past
     options (`-lc`, `-o NAME`, `-x`), behind `env`, `sudo`, `timeout` or `flock`, in `find -exec`
-    and after `xargs` options. `ksh`, `fish` and `csh` are read like `sh`. Positional parameters
+    and after `xargs` options. The arguments of `eval` are joined with spaces and read the same way
+    (`eval "rm -rf x"` denies, `eval "$CMD"` is let through). `ksh`, `fish` and `csh` are read like `sh`. Positional parameters
     in the string (`$1`, `$@`) are filled from plain operands after it, so `sh -c '"$@"' _ rm x` asks. A
     string the guard cannot read in full (an outer expansion, a placeholder, `shift` or `set`, a missing
     string) is read as far as it goes and never asks for being unreadable. Text piped, here-stringed or

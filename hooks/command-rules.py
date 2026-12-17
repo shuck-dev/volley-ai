@@ -423,6 +423,8 @@ def make_runs(scanner, raw, bodies=(), piped_in=False, fed_here=False):
 
     if call is not None and call.string is not None:
         script = fill_positionals(call.string, call, name_of(words))
+    elif name_of(words) == "eval":
+        script = " ".join(words[1:])
 
     runs = [
         Run(
