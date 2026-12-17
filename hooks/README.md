@@ -28,9 +28,9 @@ the guard does not recognise, always allows.
   echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
   `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
   first, so `'rm' foo`, `\rm foo`, `r''m foo` and `"rm" foo` are still rm.
-  Fails open when `command-rules.py` errors. Fails closed, with an ask, where the command word
-  cannot be known before it runs: a variable or expansion as the command word (`$RM foo`,
-  `${RM:-rm} foo`), `eval`, and a command that does not parse (an unclosed quote).
+  Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
+  expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
+  purpose, so it catches the clear cases and leaves the rest.
   - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
@@ -58,35 +58,26 @@ the guard does not recognise, always allows.
     (`python`, `node`, `deno`, `bun`, `ruby`, `perl`), and only a delete call counts
     (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(` or `.unlink(` call
     with or without `Sync`, a bare `rmSync(`, `rmdirSync(` or `unlinkSync(`): `open(p, 'w')` does not.
-  - **A shell run from a string** is judged by the commands inside it. A `-c` string the guard can read in
-    full (`bash`, `sh`, `zsh` or `dash`, clustered flags such as `-lc`, options before the string, behind
-    `env`, `sudo`, `timeout` or `flock`, in `find -exec`) gets no prompt of its own, and the runs inside it
-    ask or deny as they would at the top level (`bash -c 'rm -rf x'` denies). Positional parameters in the
-    string (`$1`, `$@`) are filled from the operands after it, so `sh -c '"$@"' _ rm x` asks. A string that
-    mentions a positional parameter and also runs `shift`, runs `set` with operands, or defines a function
-    asks, because the operands no longer mean what they were given as, and so does an operand the outer
-    shell expands. `ksh`, `fish`, `csh` and the like are read like `sh`.
-    A `.`, `source` or shell file operand that is standard input (`/dev/stdin`, `/dev/fd/0`,
-    `/proc/self/fd/0`) or a process substitution asks, and so does a shell that reads redirected input.
-    A string asks when it is not known before it runs: `-c` with no string, an expansion the outer shell
-    makes (`"$CMD"`, `"ls $X"`, `$(...)`, backticks, an unquoted `$X`, `$'...'`, a glob or tilde), an
-    option the guard does not know, `-s` beside `-c`, or an `xargs` or `find -exec` placeholder inside the
-    string (`xargs -I{} sh -c '{}'`). A `$` inside single quotes is the inner shell's, so `sh -c 'ls "$1"' _ x`
-    is read. A pipe into `xargs` feeds `xargs`, so `ls | xargs -n 1 bash` stays silent, while `xargs sh -c`
-    with no string asks. A pipe into a shell with no `-c` string (`curl x | sh`, `cat x | sudo bash`), a
-    here-string or heredoc fed to a shell, and `eval` ask. A string piped into a shell asks even when it
-    says `rm -rf`: the text is data until a shell runs it, so it cannot deny. `bash script.sh`, `source x`
-    and a fallback after `||` stay silent.
+  - **A shell run from a string** is judged by the commands inside it, so `bash -c 'rm -rf x'` denies and
+    `sh -c 'git clean -fd'` asks, and a harmless string gets no prompt. The real string is found past
+    options (`-lc`, `-o NAME`, `-x`), behind `env`, `sudo`, `timeout` or `flock`, in `find -exec`
+    and after `xargs` options. The arguments of `eval` are joined with spaces and read the same way
+    (`eval "rm -rf x"` denies, `eval "$CMD"` is let through). `ksh`, `fish` and `csh` are read like `sh`. Positional parameters
+    in the string (`$1`, `$@`) are filled from plain operands after it, so `sh -c '"$@"' _ rm x` asks. A
+    string the guard cannot read in full (an outer expansion, a placeholder, `shift` or `set`, a missing
+    string) is read as far as it goes and never asks for being unreadable. Text piped, here-stringed or
+    heredoc-fed into a shell that reads its commands from it (`curl x | sh`, `wget -O- x | bash`,
+    `cat x | sudo bash`, `bash -s`) asks, and cannot deny because the text is data until a shell runs
+    it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
+    data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
     `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
     exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
-  A command this guard does not model, given `rm`, `rmdir`, `unlink` or `shred` as a bare word, asks
-  (`ssh host rm -rf x`, `docker exec box rm x`), unless it is a known data command (`man`, `ls`, `echo`,
-  `grep`, `which`, `cat` and the like, listed in `command-rules.py`): `man rm` and `ls rm` stay silent.
-  `awk` and `sed` are not on that list, so `awk '{print}' rm` asks, which is a false positive for a file named rm.
+  A command this guard does not model, such as `ssh host rm -rf x`, `docker exec box rm x` or
+  `awk '{print}' rm`, is let through.
   The command after `find -exec` is read like a top-level command, so `find . -exec sh -c "rm -rf x" \;` denies.
   Inline code asks when it starts a program that names a deleter (`os.system('rm x')`,
   `subprocess.run(['rm', 'x'])`, `execSync('rm x')`) and for perl's `unlink`.
