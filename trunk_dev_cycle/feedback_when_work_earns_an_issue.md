@@ -2,7 +2,7 @@
 name: feedback_when_work_earns_an_issue
 description: "The decision whether work gets a Linear issue. An issue holds work that waits. Work done now, inside or beside the current work, gets none. An issue: a feature, tune or design work planned for later, a bug from a playtest or reported outside any issue's work, a spike or concept, a follow-up I will not do now. No issue: a bug found while working an issue, a prefactor, a sweep, refactor-as-you-go cleanup, a follow-on Josh asks to land next, a chore that is not a sweep, a volley-ai or office change. FIRES when I think 'this needs an issue', reach for save_issue without an id, or claim a chore or sweep."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

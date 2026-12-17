@@ -2,7 +2,7 @@
 name: feedback_issue_edits_are_joshs
 description: "When a Linear issue, plan doc or other shared text reads differently from what I last wrote, Josh edited it: his version is the current truth. Build on it; never restore my wording or shape. FIRES when I read back an issue or doc I wrote and it has changed, or a patch fails because the text moved."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_changing_an_issue
   node_type: memory
   type: feedback
 ---

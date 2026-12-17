@@ -2,7 +2,7 @@
 name: feedback_fall_back_to_linear_api
 description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Two carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, and a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_changing_an_issue
   node_type: memory
   type: feedback
 ---

@@ -2,7 +2,7 @@
 name: feedback_call_them_issues
 description: "A Linear work item is an issue. I say 'issue' to Josh and write 'issue' in every line I write, nodes, skills, briefs and handoffs. FIRES WHEN a reply to Josh names a Linear work item, above all while the issues or dispatch skill is loaded, since skill wording carries into my chat."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_tracking_issues_and_cycles
   node_type: memory
   type: feedback
 ---

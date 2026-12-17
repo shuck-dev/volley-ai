@@ -2,7 +2,7 @@
 name: feedback_file_reported_bugs_first
 description: "When Josh reports a bug from a playtest or from outside any issue's work (a pasted error, or a line starting 'bug ...'), filing its bug-report issue is my first move, before or alongside the diagnosis, without a separate ask. A bug fixed before filing gets its issue afterwards, linked to the fixing PR with the closes kind. A bug found while working an issue takes no issue (feedback_when_work_earns_an_issue). FIRES the moment Josh pastes an error or says 'bug'."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

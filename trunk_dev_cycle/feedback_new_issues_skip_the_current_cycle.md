@@ -2,7 +2,7 @@
 name: feedback_new_issues_skip_the_current_cycle
 description: "A new issue goes into the NEXT cycle automatically. When that cycle is full, it rolls forward to the first existing cycle with room. When every existing upcoming cycle is full, it goes to the Vault. Full means its issue count (Duplicate and Canceled excluded) has reached Linear's capacity, the average issues completed over the last three cycles that completed work. A spike looks one cycle further: it goes into the first cycle whose following cycle still has room, because the feature issues it files land in the cycle after it. A breaking bug goes into the CURRENT cycle. Otherwise the current cycle takes no new work until its own is done. A cycle spans as few projects as possible: among cycles with room, I prefer the one that already holds the issue's project. Rides are filed into the active cycle too. Open Source Release issues go in with no cycle for now. Starting an issue is its own leaf, feedback_starting_an_issue_moves_it_in. FIRES when I create an issue or reach to set its cycle."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

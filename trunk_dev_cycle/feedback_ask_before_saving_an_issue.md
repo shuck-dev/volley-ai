@@ -2,7 +2,7 @@
 name: feedback_ask_before_saving_an_issue
 description: "Creating a Linear issue is Josh's go, and the save_issue permission prompt is the ask. A minion drafts the issue, I review it and show it in chat, then call save_issue directly; Josh approves or rejects at the tool prompt, with no separate should-I-save question in chat. A bug Josh reports from a playtest or from outside any issue's work is the standing exception, filed first without the ask (feedback_file_reported_bugs_first). Which work earns an issue at all is feedback_when_work_earns_an_issue. FIRES when I reach for save_issue without an id or think 'this needs an issue'."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

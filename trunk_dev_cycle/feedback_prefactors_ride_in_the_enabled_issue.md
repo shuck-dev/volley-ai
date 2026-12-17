@@ -2,7 +2,7 @@
 name: feedback_prefactors_ride_in_the_enabled_issue
 description: "A prefactor gets no Linear issue of its own. Its work rides inside the issue of the work it enables, as an acceptance criterion there: no separate issue, no separate cycle slot. FIRES when I scope a prefactor, or reach to file an issue for groundwork another issue needs."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

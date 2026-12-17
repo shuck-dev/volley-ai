@@ -4,7 +4,7 @@ description: "A plan a Linear issue will carry (a refactor plan, an implementati
 metadata:
   node_type: memory
   type: feedback
-  parent: feedback_working_in_linear
+  parent: feedback_changing_an_issue
 ---
 
 **I write a plan that a Linear issue will carry as a Linear document, and I attach it to that issue.** A refactor plan, an implementation plan and a design survey's recommendation are all such plans. The issue body stays short and links to the document (`issues` skill, Links over restatement). When a minion without Write hands back such a plan, I write the Linear document from its report on return. The volley-ai scratchpads keep only minion reports with no issue to attach to ([[feedback_minion_reports_saved_to_scratchpads]]).

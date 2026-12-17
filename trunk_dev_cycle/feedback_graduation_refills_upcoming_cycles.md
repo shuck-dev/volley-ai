@@ -2,7 +2,7 @@
 name: feedback_graduation_refills_upcoming_cycles
 description: "Graduation: when an upcoming cycle (any cycle after the current one) has room under its capacity, I refill it by moving issues forward from the cycle after it. The last upcoming cycle refills from the Vault. The cascade repeats down the line. The current cycle is never refilled this way. Within the source, the highest Linear priority graduates first, then the oldest. Graduation changes only the cycle, so Josh's priority calls stay as they are. FIRES when the cycle-capacity hook output after a save shows an upcoming cycle with room, e.g. after I move an issue out of a cycle."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_tracking_issues_and_cycles
   node_type: memory
   type: feedback
 ---

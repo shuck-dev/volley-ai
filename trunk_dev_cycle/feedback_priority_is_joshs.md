@@ -2,7 +2,7 @@
 name: feedback_priority_is_joshs
 description: "A Linear issue's priority is Josh's call. An issue I file goes in with no priority unless Josh names one. When I edit an issue, I leave its priority as it stands. FIRES when I draft an issue, call save_issue, or reach for an issue's priority field."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---

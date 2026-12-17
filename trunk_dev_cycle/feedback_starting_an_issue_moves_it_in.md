@@ -2,7 +2,7 @@
 name: feedback_starting_an_issue_moves_it_in
 description: "Starting an issue moves it in, in the same beat as the go: status to Dispatched (the Shuck team's started state) AND into the CURRENT cycle, read live with list_cycles type=current, never taken from a handoff. FIRES on the go to start an issue, before any recon."
 metadata:
-  parent: feedback_working_in_linear
+  parent: feedback_tracking_issues_and_cycles
   node_type: memory
   type: feedback
 ---

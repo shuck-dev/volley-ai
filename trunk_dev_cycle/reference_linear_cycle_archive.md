@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: reference
   originSessionId: 6e68bffd-7c3f-4cda-81d4-9afc186a3d07
-  parent: feedback_working_in_linear
+  parent: feedback_tracking_issues_and_cycles
 ---
 
 When I archive a Linear cycle, I treat it as something only Josh can undo, by hand in the UI. I cannot restore it myself.
