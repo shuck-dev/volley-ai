@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-**I place every new issue in a cycle as I create it.**
+**I place every new issue in a cycle as I create it.** Whether the work gets an issue at all is [[feedback_when_work_earns_an_issue]].
 
 - **Default: the next cycle.** A follow-up, a slice, a non-breaking bug goes straight into the next cycle.
 - **A full next cycle rolls the issue forward.** When the next cycle is full, I file the issue into the first existing cycle after it that sits under capacity. When every existing upcoming cycle is full, the issue goes to the Vault. Josh, 2026-12-13, when I put SH-716 in the Vault with cycle 20 full: "what about 21?", then "y" to rolling forward to the first cycle with room, and "vault still applies if no cycles left".
