@@ -13,7 +13,18 @@ from dataclasses import dataclass, field
 
 RUNNER_PATH = re.compile(r"(^|/)(watch-ci\.sh|watch-merge\.sh)$|(^|/)\.ci/.*\.(sh|py)$")
 ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
-RESERVED_WORDS = {"if", "then", "elif", "else", "while", "until", "do", "!", "{", "time"}
+RESERVED_WORDS = {
+    "if",
+    "then",
+    "elif",
+    "else",
+    "while",
+    "until",
+    "do",
+    "!",
+    "{",
+    "time",
+}
 WRAPPERS = {
     "nohup": set(),
     "command": set(),
@@ -242,7 +253,9 @@ class Scanner:
         return "`"
 
     def scan_redirect(self, builder):
-        descriptor = builder.buffer if builder.has_word and builder.buffer.isdigit() else None
+        descriptor = (
+            builder.buffer if builder.has_word and builder.buffer.isdigit() else None
+        )
 
         if descriptor is None:
             builder.end_word()
@@ -270,7 +283,9 @@ class Scanner:
         self.position += self.text.startswith("|", self.position)
         duplicates = self.text.startswith("&", self.position)
         self.position += duplicates
-        builder.start_redirect("stdout" if descriptor in (None, "1") else "other", duplicates)
+        builder.start_redirect(
+            "stdout" if descriptor in (None, "1") else "other", duplicates
+        )
 
     def skip_heredoc_bodies(self):
         for delimiter in self.heredoc_delimiters:
@@ -290,7 +305,11 @@ class Scanner:
         builder.end_word()
 
         if builder.words == ["}"]:
-            self.mark_group(self.brace_starts.pop() if self.brace_starts else None, builder, operator)
+            self.mark_group(
+                self.brace_starts.pop() if self.brace_starts else None,
+                builder,
+                operator,
+            )
             builder.words = []
             builder.stdout_redirected = False
 
@@ -306,7 +325,9 @@ class Scanner:
         if builder.words[0] == "{":
             self.brace_starts.append(len(self.commands))
 
-        self.commands.append(Command(builder.words, builder.stdout_redirected, operator or ""))
+        self.commands.append(
+            Command(builder.words, builder.stdout_redirected, operator or "")
+        )
         builder.words = []
         builder.stdout_redirected = False
 
@@ -325,6 +346,57 @@ def parse(text):
     scanner.scan()
 
     return scanner.commands
+
+
+def base_name(word):
+    return word.rsplit("/", 1)[-1]
+
+
+def name_of(words):
+    """The command name of a word list, without its directory, or an empty string."""
+
+    return base_name(words[0]) if words else ""
+
+
+def is_command_query(words):
+    """True for `command -v x` and `command -V x`, which look a command up and run nothing.
+
+    Only the flags before the first non-flag word count, and `--` ends them, so `command rm -rfv x` runs rm.
+    A short cluster such as `-pv` is a lookup when it holds v or V.
+    """
+
+    for index, word in enumerate(words):
+        if base_name(word) == "command":
+            flags = []
+
+            for flag in words[index + 1 :]:
+                if flag == "--" or not flag.startswith("-"):
+                    break
+
+                flags.append(flag)
+
+            return any(
+                not flag.startswith("--") and "v" in flag.lower() for flag in flags
+            )
+
+        if not (
+            ASSIGNMENT.match(word)
+            or word in RESERVED_WORDS
+            or base_name(word) in WRAPPERS
+        ):
+            return False
+
+    return False
+
+
+def shell_script_of(words):
+    """The `-c` string of a shell command, else None. A shell given a script file runs no string."""
+    name = name_of(words)
+
+    if name not in SHELLS:
+        return None
+
+    return interpreter_target(name, words[1:])[1]
 
 
 def strip_flags(words, flags_with_value=()):

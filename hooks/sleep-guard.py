@@ -30,41 +30,14 @@ def load_scanner():
     return module
 
 
-def is_command_query(scanner, words):
-    """True for `command -v sleep` and `command -V sleep`, which look a command up and run nothing."""
-
-    for index, word in enumerate(words):
-        if word.rsplit("/", 1)[-1] == "command":
-            flags = []
-
-            for flag in words[index + 1 :]:
-                if flag == "--" or not flag.startswith("-"):
-                    break
-
-                flags.append(flag)
-
-            return any(
-                not flag.startswith("--") and "v" in flag.lower() for flag in flags
-            )
-
-        if not (
-            scanner.ASSIGNMENT.match(word)
-            or word in scanner.RESERVED_WORDS
-            or word.rsplit("/", 1)[-1] in scanner.WRAPPERS
-        ):
-            return False
-
-    return False
-
-
 def runs_sleep(scanner, text):
     for command in scanner.parse(text):
-        if is_command_query(scanner, command.words):
+        if scanner.is_command_query(command.words):
             continue
 
         words, script = scanner.resolve(command.words)
 
-        if words and words[0].rsplit("/", 1)[-1] == "sleep":
+        if scanner.name_of(words) == "sleep":
             return True
 
         if script is not None and runs_sleep(scanner, script):
