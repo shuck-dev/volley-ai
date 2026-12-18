@@ -96,6 +96,23 @@ calculations not flights". Corrects: `BallFlight` and `test_flight_arrives_...` 
 ball would arrive but read as a ball in flight, renamed `FlightPrediction` and
 `test_predicts_arrival_...` ([[feedback_full_words_no_abbreviations]]).
 
+## Maths reads through named parts
+
+In GDScript and shaders alike, I write maths so that a reader sees each part by name. I read
+data packed into a container (a transform, a matrix, a colour) through named accessors, such as
+`flight_start(flight)` rather than `flight[0].xy`. One place then knows the layout. Each term of
+a formula gets a name for what it is, such as `start_weight`, `drift_weight` and `catcher_weight`
+for a Bezier's control-point weights, rather than an anonymous product. Where I merged or
+simplified terms, a comment states it: "Both middle control points are the drift point, so their
+weights 3r²p and 3rp² combine into 3rp."
+
+This sharpens `CODE_STYLE.md` (Descriptive variable names) for the parts of a calculation. Josh,
+2026-12-18, on PR #1663: "remember that rule". Corrects: the first `flight_point` in
+`assets/shaders/soul_mote_flight.gdshaderinc` returned `rest * rest * rest * flight[0].xy + 3.0 *
+rest * progress * flight[1].xy + progress * progress * progress * catcher_position`. It was
+correct but left the reader to rediscover the packing, the weights and the merged middle term
+([[feedback_full_words_no_abbreviations]]).
+
 ## British spelling, with -ise
 
 Our own names and comments use plain British spelling with -ise: `colour`, `centre`,
