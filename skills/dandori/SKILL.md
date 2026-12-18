@@ -23,7 +23,10 @@ The substance, not a checklist to march:
   `Explore` to find each unit's actual fix surface (file + function) and map where
   units overlap. Ground the slices in current state, not in what an issue body
   implies. Two units that share a file are caught here, cheaply, not after they
-  collide.
+  collide. When a unit adds a new node subsystem (an effect, drawer or widget
+  with its own children or sub-resources), its recon names the subsystem's scene
+  home under `scenes/` along with its fix surface
+  ([[feedback_subsystems_get_their_own_scene]]).
 
 - **Name the art.** When a unit needs art, VFX, animation or a UI look, I
   gather references and agree one with Josh before anything is built, and carry
