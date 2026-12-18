@@ -41,6 +41,10 @@ expect allow "clean commit message" "$(bash_call "git commit -s -m 'art: crop th
 expect allow "hyphenated words in a commit" "$(bash_call "git commit -m 'single-screen garden'")"
 expect allow "arrow in markdown" "$(write_call notes.md "load -> save")"
 expect allow "spaced hyphen in code" "$(write_call tool.gd "var x = a - b")"
+expect allow "shader subtraction in a gdshaderinc" "$(write_call soul_mote_flight.gdshaderinc "float t = (now - flight[3].x) * rate;")"
+expect allow "shader subtraction in a gdshader" "$(write_call soul_mote.gdshader "float k = 1.0 - progress;")"
+expect allow "shader extension in capitals" "$(write_call SOUL.GDSHADERINC "float t = (now - start) * rate;")"
+expect deny "prose connector in a markdown file" "$(write_call notes.md "the soul flies - then lands")"
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
 expect allow "spaced hyphen inside an inline code span" "$(write_call notes.md 'bans the pattern `word - word` in prose')"

@@ -26,7 +26,7 @@ EM=$'\xe2\x80\x94' # U+2014
 
 is_code_file() {
   case "${1,,}" in
-    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini|*.css) return 0 ;;
+    *.gd|*.tscn|*.tres|*.cfg|*.json|*.yml|*.yaml|*.sh|*.gdshader|*.gdshaderinc|*.uid|*.py|*.js|*.ts|*.awk|*.toml|*.ini|*.css) return 0 ;;
     *) return 1 ;;
   esac
 }
