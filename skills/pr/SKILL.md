@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Before opening a follow-on PR, diff each touched file against main and read every removed line. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, also published as a pull request artifact, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Before opening a follow-on PR, diff each touched file against main and read every removed line. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -27,6 +27,14 @@ Moved the drag tests onto real mouse input through `Input`, as a player's mouse 
 ```
 
 When a PR changes anything the player sees in the UI, its body carries at least one image of the change. I capture it with the layout capture tool (`scripts/dev/capture/capture.sh` in volley, under Xvfb, `--out build/layout-capture/<branch>`) and crop to the changed area. When the change animates (a transition, a number writing on, a shake), the image is a GIF of the motion: `--frames N --frame-seconds S` writes `animation.gif`. `/home/josh/gamedev/volley-ai/scripts/pr/attach-image <pr> <png or gif>...` uploads each file to the volley LFS proxy under `pr-previews/<pr>/<sha8>/ui/` and prints a markdown image line, which I put in the body with `gh pr edit <n> --body-file <file>`. When a later push changes the look, I capture, attach and replace the image again. The image is for Josh reading the PR, and it sits beside his playtest rather than replacing it ([[feedback_visual_work_starts_from_reference]]). Josh, 2026-12-15: "new rule, when making a ui change put an image in the pr", then "for animations you could do a gif".
+
+Each UI image or GIF also goes on the PR as a GitHub pull request artifact, besides the inline image in the body. I write a short markdown report that references each file by name. Then I publish it with the `github/gh-pr-artifact` extension, a public-preview feature, with one `--attach` per file:
+
+```
+gh pr-artifact publish <pr url> --name "<name>" --body-file report.md --attach "<file>#<alt text>"
+```
+
+Josh, 2026-12-18, on PR #1663: "put both gifs on pr, try the new github artifact thing". Corrects: #1669's GIFs, attached only inline through `attach-image`, which drew Josh's "did you add in artefacts?".
 
 The deeper rationale (rejected alternatives, full reasoning) goes in the committed doc or the code, not the body. Detail flows to the most durable surface: commit subject, then body, then doc/code. When a PR ships a design or spike doc, the body points at it. Test each sentence: explaining the change (keep) or relitigating the decision (cut, it belongs in the doc)?
 
