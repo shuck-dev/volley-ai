@@ -56,6 +56,16 @@ So an `@export` takes no `assert(node != null)`. Asserts belong on `setup()`
 arguments, which nothing else checks. `BEST_PRACTICES.md` (No singleton groups,
 Every export is a scene wire) is the source.
 
+## An object derives its own state
+
+When an object's fields follow from its inputs, I give it an `_init` that
+takes the inputs and derives the rest. I build it whole in one `.new()` call.
+Setting fields one by one after `.new()` leaves a reader to cross-check each
+assignment by eye. The `code-quality` reviewer flags it (Construction and
+derived state). Corrects: `JoinEase` in `court_drop_target.gd` on PR #1641, and
+the soul `Mote` on PR #1663 (2026-12-18), each filled field by field after
+`.new()`.
+
 ## Full words, no abbreviations
 
 Spell every word out, in identifiers and in prose. `paddle_velocity`, not `pdl_vel`;
