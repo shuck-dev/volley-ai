@@ -212,7 +212,14 @@ the guard does not recognise, always allows.
   capacity means the count is below capacity, so 18 issues against 18.7 leaves room for one. A spike,
   labelled `spike` on the issue or in `labels` or `addLabels`, skips the earlier-cycle check: its
   one-cycle lookahead stays judgement, not enforced.
-  A save into a full future cycle passes as a swap when an issue moved out of that cycle in the last 60
+  Each future cycle aims for about 70% project issues and 30% no-project issues. A no-project issue is
+  denied a future cycle with room once that cycle holds its no-project cap of counted issues: 30% of
+  capacity, rounded, so 6 at a capacity of 18.7. Project issues are not capped. An issue with no project, or
+  whose project the save clears to null, counts as no-project. For a no-project issue, the earlier-cycle
+  check and the roll-forward advice skip a cycle at its no-project cap.
+  Every deny ends with a running total of each upcoming cycle, current through last, one line each
+  ("Cycle 20: 17 of 18.7, room for 2, no project 5 of 6"; room for N counts the issues that still fit
+  under capacity). A save into a full future cycle passes as a swap when an issue moved out of that cycle in the last 60
   minutes to make way: the incoming project must have a strictly higher Linear project priority than the
   outgoing issue's project (1 Urgent to 4 Low, 0 none ranking below Low), or the outgoing issue has no
   project. The incoming project is the save's `project` (a name, id, slug or identifier) or the existing
@@ -222,20 +229,20 @@ the guard does not recognise, always allows.
   denies, with a note on stderr, and the earlier-cycle-with-room deny still applies. The deny of a full
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
-  Every deny ends with a running total of each upcoming cycle, current through last, one line each
-  ("Cycle 20: 17 of 18.7, room for 2"; room for N counts the issues that still fit under capacity). The same
+  The same
   script also runs on `PostToolUse` / `mcp__linear__save_issue` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
   reach the model on an allowed save too. After the totals it adds a graduation reminder: one line per future
   cycle with room ("Cycle 21 has room for 2: graduate issues into it from cycle 22."), with the Vault as the
-  source for the last cycle and the current cycle left out. A save that clears a cycle sets none, so it
+  source for the last cycle and the current cycle left out. Its no-project line says a no-project issue
+  graduates only while the cycle holds fewer than the cap. A save that clears a cycle sets none, so it
   prints no totals. Capacity is the mean of the last `completedScopeHistory` value over the last three cycles that
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
   cycle, a past cycle, and the cycle the issue already sits in pass. An issue in the Open Source Release
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
-  The project-spread preference of the rule stays judgment, not enforced. Tests, with
-  `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
+  The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
+  enforced. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
   `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__save_issue` `PostToolUse` matcher.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural

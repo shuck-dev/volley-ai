@@ -12,6 +12,7 @@ metadata:
 - **The source is the next cycle down.** When cycle 21 has room for 2, I move two issues forward from cycle 22 into it. The last upcoming cycle refills from the Vault. A Vault issue that graduates also moves to Ready, the state for work planned for a cycle (`docs/lane-semantics.md`).
 - **The cascade repeats down the line.** Each issue I move forward opens room in its source cycle. I refill that cycle from the one after it, and so on until the last cycle refills from the Vault. I start with the earliest cycle with room.
 - **Within the source, the highest Linear priority graduates first, then the oldest.**
+- **A no-project issue graduates only while the cycle holds fewer than its no-project cap**, 30% of capacity rounded (6 at 18.7). That cap is the 70/30 split in [[feedback_new_issues_skip_the_current_cycle]].
 - **The current cycle is never refilled this way.** It takes a started issue or a breaking bug, as [[feedback_new_issues_skip_the_current_cycle]] sets out.
 - **Graduation changes only the cycle.** Each issue keeps the priority Josh gave it ([[feedback_priority_is_joshs]]).
 - **The cycle-capacity hook's output is the trigger.** After every save that sets a cycle, the hook prints each upcoming cycle's total ("Cycle 21: 17 of 18.7, room for 2"). It then names each upcoming cycle with room and its source ("Cycle 21 has room for 2: graduate issues into it from cycle 22."). When that line appears, I graduate. Moving an issue out of a cycle into a later one is the usual cause.

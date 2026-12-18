@@ -64,16 +64,19 @@ jq -n --argjson cycles "$(jq -n \
   '{data: {teams: {nodes: [{key: "SH", cycles: {nodes: $cycles}}]}}}' > "$STUB_CYCLES"
 
 # Writes the issue list: a count of live issues for each given cycle, plus one Duplicate and one Canceled in each.
+# A spec is cycle:count, or cycle:count:no_project when that many of the live issues have no project.
+# The excluded issues have no project, so they would push a cycle over its no-project cap if they counted.
 stub_issue_counts() {
-  local nodes='[]' spec number count
+  local nodes='[]' spec number count no_project
 
   for spec in "$@"; do
-    number="${spec%%:*}"
-    count="${spec##*:}"
-    nodes="$(jq -c --argjson number "$number" --argjson count "$count" '
-      . + [range($count) | {cycle: {number: $number}, state: {name: "Ready", type: "unstarted"}}]
-        + [{cycle: {number: $number}, state: {name: "Duplicate", type: "canceled"}},
-           {cycle: {number: $number}, state: {name: "Canceled", type: "canceled"}}]' <<<"$nodes")"
+    IFS=: read -r number count no_project <<<"$spec"
+    nodes="$(jq -c --argjson number "$number" --argjson count "$count" --argjson no_project "${no_project:-0}" '
+      . + [range($count) | {cycle: {number: $number}, state: {name: "Ready", type: "unstarted"},
+             project: (if . < $no_project then null else {name: "Core", priority: 1} end)}]
+        + [{cycle: {number: $number}, state: {name: "Duplicate", type: "canceled"}, project: null},
+           {cycle: {number: $number}, state: {name: "Canceled", type: "canceled"}, project: null},
+           {cycle: {number: $number}, state: {name: "Retired", type: "unstarted"}, project: null}]' <<<"$nodes")"
   done
   jq -n --argjson nodes "$nodes" '{data: {issues: {pageInfo: {hasNextPage: false, endCursor: null}, nodes: $nodes}}}' > "$STUB_ISSUES"
 }
@@ -383,6 +386,35 @@ expect "the deny keeps the roll-forward advice" "Cycle 21 has room" "$reason"
 stub_full_cycle_twenty "[$(cycle_twenty_issue SH-15 "Core work" '{"name": "Core", "priority": 1}' 1)]"
 expect "the deny says when nothing can make way" "nothing can make way" "$(run "$(swap_in Automation)")"
 expect "the deny says an issue with no project cannot swap" "A swap needs this issue in a project" "$(run '{"team": "Shuck", "title": "t", "cycle": "20"}')"
+
+# The no-project cap: 30% of a capacity of 18.67 rounds to 6 no-project issues per future cycle.
+stub_issue_counts 20:10:5 21:5
+expect "a sixth no-project issue fits a cycle with room" "" "$(run "$(new_issue 20)")"
+
+stub_issue_counts 20:10:6 21:5
+reason="$(run "$(new_issue 20)")"
+expect "a seventh no-project issue is denied" "Cycle 20 has reached its no-project cap: 6 no-project issues against a cap of 6, 30% of a capacity of 18.7" "$reason"
+expect "the no-project deny names the split" "70% project issues and 30% no-project issues" "$reason"
+expect "the no-project deny names the next cycle with room" "Cycle 21 has room (5 issues); file it there." "$reason"
+expect "the no-project deny keeps the running totals" "Cycle 20: 10 of 18.7, room for 9, no project 6 of 6" "$reason"
+expect "a project issue fits when the no-project cap is reached" "" "$(run '{"team": "Shuck", "title": "t", "cycle": "20", "project": "Automation"}')"
+
+stub_existing_issue 21 "Automation"
+expect "a project cleared on the save counts as no-project" "no-project cap" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
+stub_existing_issue 21 ""
+expect "an existing no-project issue moving in counts" "no-project cap" "$(run '{"id": "SH-9", "cycle": "20"}')"
+stub_existing_issue 20 ""
+expect "a no-project issue staying in its cycle is allowed" "" "$(run '{"id": "SH-9", "cycle": "20"}')"
+
+stub_issue_counts 20:10:5 21:5
+expect "duplicate, canceled and retired issues do not count toward the cap" "" "$(run "$(new_issue 20)")"
+
+stub_issue_counts 19:10:10 20:10:6 21:5
+expect "the current cycle takes a no-project issue past the cap" "" "$(run "$(new_issue 19)")"
+
+expect "a no-project issue skips an earlier cycle at its cap" "" "$(run "$(new_issue 21)")"
+stub_issue_counts 20:10:6 21:10:6 22:3
+expect "the no-project roll-forward skips a cycle at its cap" "Cycle 22 has room (3 issues)" "$(run "$(new_issue 20)")"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -16,10 +16,16 @@
 # A full cycle's deny names the incoming project's priority and up to 5 issues that could make way.
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
 # The current cycle takes a started issue and a breaking bug.
+# Each future cycle aims for about 70% project issues and 30% no-project issues.
+# A no-project issue is denied a future cycle with room once that cycle holds its no-project cap of counted issues.
+# The cap is 30% of capacity, rounded, so 6 at a capacity of 18.7.
+# Project issues are not capped by it.
+# An issue with no project, or whose project the save clears to null, is a no-project issue.
+# For a no-project issue, the earlier-cycle check and the roll-forward advice skip a cycle at its no-project cap.
 # A spike, labelled spike on the issue or in labels or addLabels, skips the earlier-cycle check.
 # It looks one cycle further than the default, and that placement is left to judgement.
 # An issue in the Open Source Release project takes no cycle at all, so that is denied.
-# Every deny ends with a running total of each upcoming cycle, current through last, as "Cycle 20: 17 of 18.7, room for 2".
+# Every deny ends with a running total of each upcoming cycle, current through last, as "Cycle 20: 17 of 18.7, room for 2, no project 5 of 6".
 # Room for N counts the issues that still fit while the count stays under capacity.
 # The same script runs on PostToolUse and then reports those totals as additionalContext, counting the issue just saved.
 # After the totals, it names each future cycle with room and the source that refills it: the next cycle, or the Vault after the last.
@@ -37,6 +43,7 @@ NO_CYCLE_PROJECT="Open Source Release"
 EXCLUDED_STATE_NAMES='["Duplicate","Canceled","Retired"]'
 SWAP_WINDOW_MINUTES=60
 SWAP_ADVICE_LIMIT=5
+NO_PROJECT_SHARE=0.3
 
 ISSUE_QUERY='query($id: String!) { issue(id: $id) { team { key } cycle { number } project { name } labels { nodes { name } } } }'
 CYCLES_QUERY='
@@ -161,6 +168,9 @@ if [ -n "$issue_id" ]; then
   [ "$(jq -r '[.issue.labels.nodes[]?.name] | any(ascii_downcase == "spike")' <<<"$issue_data")" = "true" ] && is_spike=true
 fi
 
+incoming_project="$project"
+[ "$project_cleared" != "true" ] || incoming_project=""
+
 if [ "$event" = "PreToolUse" ] && [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
   deny "An issue in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
 fi
@@ -195,12 +205,14 @@ capacity="$(jq -r --argjson window "$CAPACITY_WINDOW" --argjson minimum "$MINIMU
   | if length == 0 then empty else (map(.completed) | add) / length end
 ' <<<"$cycles")"
 [ -n "$capacity" ] || fail_open "no past cycle completed any work to measure capacity from"
+no_project_cap="$(jq -n --argjson capacity "$capacity" --argjson share "$NO_PROJECT_SHARE" '$capacity * $share | round')"
 
 candidate_numbers="$(jq -c '[ .[] | select(.isFuture) | .number ] | sort' <<<"$cycles")"
 upcoming_numbers="$(jq -c '[ .[] | select(.isFuture or .isActive) | .number ] | sort' <<<"$cycles")"
 
 # Issue count per candidate cycle, paged, with Duplicate, Canceled and Retired issues left out.
 issue_counts='{}'
+no_project_counts='{}'
 target_issues='[]'
 cursor='null'
 
@@ -211,6 +223,10 @@ while :; do
     reduce ($page.issues.nodes[] | select(counted)) as $issue
       (.; .[$issue.cycle.number | tostring] += 1)
   ' <<<"$issue_counts")"
+  no_project_counts="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" "$COUNTED_DEF"'
+    reduce ($page.issues.nodes[] | select(counted and .project == null)) as $issue
+      (.; .[$issue.cycle.number | tostring] += 1)
+  ' <<<"$no_project_counts")"
   target_issues="$(jq -c --argjson page "$page" --argjson excluded "$EXCLUDED_STATE_NAMES" --argjson target "$target_number" "$COUNTED_DEF"'
     . + [$page.issues.nodes[] | select(.cycle.number == $target and counted)]
   ' <<<"$target_issues")"
@@ -220,11 +236,18 @@ done
 
 count_of() { jq -r --arg number "$1" '.[$number] // 0' <<<"$issue_counts"; }
 has_room() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '$count < $capacity' | grep -q true; }
+no_project_count_of() { jq -r --arg number "$1" '.[$number] // 0' <<<"$no_project_counts"; }
+# A project issue fits any cycle with room.
+# A no-project issue also needs the cycle under its no-project cap.
+takes_issue() {
+  has_room "$1" || return 1
+  [ -n "$incoming_project" ] || [ "$(no_project_count_of "$1")" -lt "$no_project_cap" ]
+}
 room_of() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '[($capacity | ceil) - $count, 0] | max'; }
 
 # One line per upcoming cycle: its count against capacity and how many more issues fit under it.
 running_totals="$(jq -r '.[]' <<<"$upcoming_numbers" | while read -r number; do
-  echo "Cycle $number: $(count_of "$number") of $(jq -n --argjson capacity "$capacity" '$capacity * 10 | round / 10'), room for $(room_of "$number")"
+  echo "Cycle $number: $(count_of "$number") of $(jq -n --argjson capacity "$capacity" '$capacity * 10 | round / 10'), room for $(room_of "$number"), no project $(no_project_count_of "$number") of $no_project_cap"
 done)"
 
 if [ "$event" = "PostToolUse" ]; then
@@ -234,7 +257,7 @@ if [ "$event" = "PostToolUse" ]; then
       has_room "$number" || continue
       echo "Cycle $number has room for $(room_of "$number"): graduate issues into it from ${source:+cycle }${source:-the Vault}."
     done)"
-  [ -z "$graduation" ] || graduation=$'\n'"Graduation: refill each upcoming cycle with room from the one after it, highest priority first, then oldest. The current cycle is never refilled. Priority stays as Josh set it."$'\n'"$graduation"
+  [ -z "$graduation" ] || graduation=$'\n'"Graduation: refill each upcoming cycle with room from the one after it, highest priority first, then oldest. A no-project issue graduates only while the cycle holds fewer than $no_project_cap no-project issues. The current cycle is never refilled. Priority stays as Josh set it."$'\n'"$graduation"
 
   jq -n --arg totals "$running_totals$graduation" '{
     hookSpecificOutput: {
@@ -248,7 +271,7 @@ fi
 
 if [ "$is_spike" != "true" ]; then
   earlier_with_room="$(jq -r --argjson target "$target_number" '.[] | select(. < $target)' <<<"$candidate_numbers" | while read -r number; do
-    has_room "$number" && { echo "$number"; break; }
+    takes_issue "$number" && { echo "$number"; break; }
   done)"
 
   if [ -n "$earlier_with_room" ]; then
@@ -256,7 +279,25 @@ if [ "$is_spike" != "true" ]; then
   fi
 fi
 
-has_room "$target_number" && allow
+# Prints where a denied issue goes instead: the first later cycle that takes it, or the Vault.
+roll_forward_advice() {
+  local roll_forward
+
+  roll_forward="$(jq -r '.[]' <<<"$candidate_numbers" | while read -r number; do
+    [ "$number" -gt "$target_number" ] && takes_issue "$number" && { echo "$number"; break; }
+  done)"
+
+  if [ -n "$roll_forward" ]; then
+    echo "Cycle $roll_forward has room ($(count_of "$roll_forward") issues); file it there."
+  else
+    echo "No later cycle has room; file it in the Vault with no cycle."
+  fi
+}
+
+if has_room "$target_number"; then
+  takes_issue "$target_number" && allow
+  deny "Cycle $target_number has reached its no-project cap: $(no_project_count_of "$target_number") no-project issues against a cap of $no_project_cap, 30% of a capacity of $(printf '%.1f' "$capacity"). Each cycle aims for 70% project issues and 30% no-project issues. $(roll_forward_advice)"
+fi
 
 # Resolves a project given as a name, id, slug or identifier and prints its id, name and priority.
 project_by_reference() {
@@ -302,8 +343,6 @@ swap_advice() {
   fi
 }
 
-incoming_project="$project"
-[ "$project_cleared" != "true" ] || incoming_project=""
 incoming_weight=""
 
 if [ -n "$incoming_project" ]; then
@@ -325,14 +364,6 @@ if [ -n "$incoming_weight" ]; then
 fi
 
 target_count="$(count_of "$target_number")"
-roll_forward="$(jq -r '.[]' <<<"$candidate_numbers" | while read -r number; do
-  [ "$number" -gt "$target_number" ] && has_room "$number" && { echo "$number"; break; }
-done)"
-
-if [ -n "$roll_forward" ]; then
-  advice="Cycle $roll_forward has room ($(count_of "$roll_forward") issues); file it there."
-else
-  advice="No later cycle has room; file it in the Vault with no cycle."
-fi
+advice="$(roll_forward_advice)"
 swap_guidance="$(swap_advice)"
 deny "Cycle $target_number is full: $target_count issues against a capacity of $(printf '%.1f' "$capacity"). $advice${swap_guidance:+$'\n'$swap_guidance}"
