@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Before opening a follow-on PR, diff each touched file against main and read every removed line. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -64,6 +64,8 @@ This link and a bulk move Josh asked me to script (`scripts/linear/close_release
 ## Branching from main
 
 Every PR branches from `main`. Work that builds on an open PR waits in the plan, and starts from `main` once that PR has merged. This holds for feature slices, refactors and sweeps alike ([[feedback_feature_pr_decomposition]]). Why: on 2026-12-06 I stacked SH-84's folder PRs by base branch, then linked them as a `gh stack` (#1426) that wanted rebases once I merged `main` into its bottom branch, so I unstacked it. Corrects: a PR based on another open PR's branch, which needs rebases once `main` merges into the bottom of the stack.
+
+A follow-on PR carries every line its base PR merged. Before I open it, I diff each file it touches against `origin/main` (`git fetch origin && git diff origin/main -- <paths>`). I read every removed line and check that I meant it to go. An edit made over a copy from before the base PR's last commits rolls those commits back with no conflict to show it. Corrects: volley PR #1668's first commit, written over a `soul_mote_field.gd` that predated the base PR's last commits (2026-12-18). It rolled back main's triangle-strip trail, the "single precision" wording and a hoisted allocation. Only code-quality caught it, by asking why the trail primitive changed.
 
 ## Keeping the PR mergeable
 
