@@ -38,7 +38,7 @@ missed cases or being over under zealous etc".
 
 Each note names the minion, the kind and the lesson in one line.
 
-- Gru, author miss: a `const Array[PackedVector2Array]` from nested literals read back garbage in volley #1638, caught by a test. The quirk sits in [[project_godot_engine_patterns]].
+- Gru, author miss: a `const Array[PackedVector2Array]` from nested literals read back garbage in volley #1638, caught by a test. The quirk sits in [[project_gdscript_idioms]].
 - Gru, author miss: every new `@export` carries a `##` docstring, its inspector tooltip. Volley PR #1663 shipped texture and scale exports without one, which gdscript-conventions caught (2026-12-18). `CODE_STYLE.md` (Comments) holds the rule.
 - Gru, author miss: the scene root wires a runtime reference once. Volley PR #1663's handler copied the court's soul catcher into the mote field on every burst, which architecture caught (2026-12-18).
 - Gru, author miss: a guard on a missing injected reference settles the state it holds, here paying out the motes and stopping, and asserts only the never-wired case. Volley PR #1663's guard returned silently and stranded the motes, which gdscript-conventions and signals-lifecycle caught (2026-12-18).

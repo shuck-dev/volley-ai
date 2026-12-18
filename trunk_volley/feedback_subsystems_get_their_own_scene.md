@@ -4,7 +4,7 @@ description: "A node that brings its own children, materials or sub-resources, a
 metadata:
   node_type: memory
   type: feedback
-  parent: project_godot_engine_patterns
+  parent: project_scene_authoring
 ---
 
 **I author a node subsystem as its own scene, and its host instances it.** When a node brings its own children, materials or sub-resources, and it could serve more than one host, I give it a `.tscn` of its own under the matching `scenes/` folder: `scenes/effects/`, `scenes/hud/`, `scenes/entities/` and so on. Effects, drawers and widgets are such subsystems.

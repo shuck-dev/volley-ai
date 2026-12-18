@@ -4,7 +4,7 @@ description: "Volley renders with Compatibility (gl_compatibility) because the W
 metadata:
   node_type: memory
   type: project
-  parent: project_godot_engine_patterns
+  parent: project_rendering
   originSessionId: 898cbb1c-1543-44be-9d87-49a9c76de869
 ---
 

@@ -4,7 +4,7 @@ description: "A node authored in a scene has its resting transform (position, an
 metadata:
   node_type: memory
   type: feedback
-  parent: project_godot_engine_patterns
+  parent: project_scene_authoring
   verified: 2026-12-13
 ---
 

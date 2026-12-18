@@ -2,7 +2,7 @@
 name: reference_godot_engine_source
 description: "The Godot 4.7.2 engine source (/home/josh/gamedev/godot, tag 4.7.2-stable, matching the editor build) and docs (/home/josh/gamedev/godot-docs, branch 4.7) are local, an offline searchable reference for me and minions. Read them to ground engine behaviour; Context7 is the fallback. The godot-reference skill carries the how. An engine bump waits until every committed addon (GUT, gdfxr) supports the new version. FIRES WHEN I am about to state how a Godot node, signal, physics rule or coordinate space behaves, or about to move Volley to a new Godot version."
 metadata:
-  parent: project_godot_engine_patterns
+  parent: project_toolchain
   node_type: memory
   type: reference
 ---

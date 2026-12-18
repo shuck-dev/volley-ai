@@ -2,7 +2,7 @@
 name: feedback_editor_resaves_over_switched_branch
 description: "Godot's editor writes two kinds of change into a tracked scene or resource, and I sort each before acting on it. A stale save carries another branch's content into the checked-out branch (a dropped node, a reset value, an old UID), and I restore the branch's version. A normalisation is the editor rewriting the current file its own way (dropping a property at its default, stamping a unique_id, reordering), and I commit it in its own editor re-save PR, because the editor writes it again on the next save. A silent save writes the editor's in-memory copy over my edit on disk, so Josh keeps save on focus loss and save before running off and picks Reload from disk. Focusing the editor rescans and imports new or changed files and saves nothing, so a scene or theme that changed on disk came from a save. FIRES WHEN git status shows an editor-written .tscn, .tres or project.godot change, and when Josh playtests a branch, or reports a bug from a playtest, after a branch switch in the main tree, and when an edit of mine to a scene Josh has open reverts."
 metadata:
-  parent: project_godot_engine_patterns
+  parent: project_toolchain
   node_type: memory
   type: feedback
 ---

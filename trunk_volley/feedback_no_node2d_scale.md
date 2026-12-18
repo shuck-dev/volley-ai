@@ -4,7 +4,7 @@ description: "To make a subtree or a collision shape fit its space, I resize the
 metadata:
   node_type: memory
   type: feedback
-  parent: project_godot_engine_patterns
+  parent: project_scene_authoring
   verified: 2026-12-09
 ---
 

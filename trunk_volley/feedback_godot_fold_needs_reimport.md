@@ -4,7 +4,7 @@ description: "After bringing Godot work from another worktree onto a branch (mer
 metadata:
   node_type: memory
   type: feedback
-  parent: project_godot_engine_patterns
+  parent: project_toolchain
   verified: 2026-12-10
 ---
 

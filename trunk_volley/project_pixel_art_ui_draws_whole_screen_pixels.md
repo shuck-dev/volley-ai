@@ -2,7 +2,7 @@
 name: project_pixel_art_ui_draws_whole_screen_pixels
 description: "Anything drawn from a pixel grid, where each source pixel is part of the design, renders at an integer number of screen pixels per source pixel, with its origin snapped to a whole screen pixel. Both are recomputed from the viewport's final transform whenever the viewport size changes. Everything else may land on sub-pixels and is antialiased: vector shapes (draw_circle, draw_arc, draw_line), text and painted art. `scripts/hud/segment_display.gd` is the worked example of the pixel grid, and the feeder's dial inset of the antialiased case. FIRES when building or reviewing anything drawn, to decide which case it is."
 metadata:
-  parent: project_godot_engine_patterns
+  parent: project_rendering
   node_type: memory
   type: project
 ---

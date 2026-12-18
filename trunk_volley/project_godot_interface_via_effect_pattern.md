@@ -4,7 +4,7 @@ description: "Volley's interface-contract idiom is the EFFECT SYSTEM: a base dec
 metadata:
   node_type: memory
   type: project
-  parent: project_godot_engine_patterns
+  parent: project_gdscript_idioms
   originSessionId: e473c2e1-e0c5-42cf-be21-266863354c95
 ---
 

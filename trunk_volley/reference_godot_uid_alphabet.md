@@ -2,7 +2,7 @@
 name: reference_godot_uid_alphabet
 description: "A Godot UID uses the 34-character alphabet a to y and 0 to 8, and its value fits a signed 64-bit int (13 characters at most, up to uid://d4n4ub6itg400), per core/io/resource_uid.cpp:51-53. I generate a hand-written UID by encoding a random 62-bit int in that alphabet. The code-style skill carries the rule and the godot-scene reviewer checks it. FIRES WHEN I am about to write a uid:// into a .tscn, .tres or .uid file by hand."
 metadata:
-  parent: project_godot_engine_patterns
+  parent: project_scene_authoring
   node_type: memory
   type: reference
 ---
