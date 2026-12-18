@@ -53,13 +53,19 @@ main_edit() {
 
 expect deny "gd edit with no skill loaded" "$(main_edit scripts/ball.gd)"
 expect deny "tscn write with no skill loaded" "$(write_call scenes/court.tscn a1)"
+expect deny "gdshader edit with no skill loaded" "$(main_edit shaders/ball.gdshader)"
+expect deny "gdshaderinc write with no skill loaded" "$(write_call shaders/common.gdshaderinc a1)"
 expect allow "tres edit passes" "$(main_edit resources/ball.tres)"
 expect allow "md edit passes" "$(main_edit BEST_PRACTICES.md)"
+expect allow "md write passes" "$(write_call docs/shaders.md a1)"
 expect allow "another skill does not stamp" "$(skill_call commits)"
 expect deny "still denied after another skill" "$(main_edit scripts/ball.gd)"
 
 expect allow "loading the code-style skill" "$(skill_call code-style)"
 expect allow "gd edit after loading the skill" "$(main_edit scripts/ball.gd)"
+expect allow "gdshader edit after loading the skill" "$(main_edit shaders/ball.gdshader)"
+expect allow "gdshaderinc write after loading the skill" "$(write_call shaders/common.gdshaderinc main)"
+expect allow "md edit after loading the skill" "$(main_edit BEST_PRACTICES.md)"
 expect deny "a subagent needs its own load" "$(edit_call scripts/ball.gd a1)"
 
 expect allow "subagent reads the skill file" "$(read_call /home/josh/gamedev/volley/.claude/skills/code-style/SKILL.md a1)"

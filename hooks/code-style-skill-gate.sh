@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keeps the code-style skill fresh at the moment a .gd or .tscn file is written.
+# Keeps the code-style skill fresh at the moment a .gd, .tscn, .gdshader or .gdshaderinc file is written.
 # A Read of the skill's file stamps too: a subagent has no Skill tool.
 
 set -uo pipefail
@@ -43,7 +43,7 @@ esac
 path="$(jq -r '.tool_input.file_path // empty' <<<"$input" 2>/dev/null)"
 
 case "$path" in
-  *.gd|*.tscn) ;;
+  *.gd|*.tscn|*.gdshader|*.gdshaderinc) ;;
   *) allow ;;
 esac
 
@@ -55,6 +55,6 @@ jq -n --arg minutes "$reminder_window_minutes" '{
   hookSpecificOutput: {
     hookEventName: "PreToolUse",
     permissionDecision: "deny",
-    permissionDecisionReason: ("Writing a .gd or .tscn file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last " + $minutes + " minutes.")
+    permissionDecisionReason: ("Writing a .gd, .tscn, .gdshader or .gdshaderinc file: load the code-style skill first (Skill tool, skill \"code-style\", or Read /home/josh/gamedev/volley-ai/skills/code-style/SKILL.md in a subagent), read the BEST_PRACTICES.md and CODE_STYLE.md it points to, then retry. A copy read earlier in the session does not count; the skill must load within the last " + $minutes + " minutes.")
   }
 }'
