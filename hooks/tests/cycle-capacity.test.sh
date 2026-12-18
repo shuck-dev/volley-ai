@@ -179,6 +179,10 @@ stub_existing_issue null "Open Source Release"
 expect "open source release issue denied a cycle" "Open Source Release" "$(run '{"id": "SH-9", "cycle": "21"}')"
 expect "open source release on create denied a cycle" "Open Source Release" "$(run '{"team": "Shuck", "title": "t", "project": "Open Source Release", "cycle": "21"}')"
 
+stub_issue_counts 20:10:5 21:5
+stub_existing_issue null "Open Source Release"
+expect "clearing open source release lets the issue into a cycle" "" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
+
 expect "no cycle argument allowed" "" "$(run '{"id": "SH-9", "state": "Done"}')"
 expect "cycle cleared allowed" "" "$(run '{"id": "SH-9", "cycle": null}')"
 
@@ -405,6 +409,18 @@ stub_existing_issue 21 ""
 expect "an existing no-project issue moving in counts" "no-project cap" "$(run '{"id": "SH-9", "cycle": "20"}')"
 stub_existing_issue 20 ""
 expect "a no-project issue staying in its cycle is allowed" "" "$(run '{"id": "SH-9", "cycle": "20"}')"
+
+stub_issue_counts 20:10:5 21:5
+stub_existing_issue 20 "Automation"
+expect "clearing a project in its cycle fits under the cap" "" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
+
+stub_issue_counts 20:20:5 21:5
+stub_existing_issue 20 "Automation"
+expect "clearing a project in a full cycle still fits under the cap" "" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
+
+stub_issue_counts 20:10:6 21:5
+stub_existing_issue 20 "Automation"
+expect "clearing a project in its cycle is denied at the cap" "no-project cap" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
 
 stub_issue_counts 20:10:5 21:5
 expect "duplicate, canceled and retired issues do not count toward the cap" "" "$(run "$(new_issue 20)")"

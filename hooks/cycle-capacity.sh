@@ -15,6 +15,7 @@
 # When only the swap lookup fails, the full cycle is denied as before, with a note on stderr.
 # A full cycle's deny names the incoming project's priority and up to 5 issues that could make way.
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
+# A same-cycle save that clears the issue's project is still checked against the no-project cap.
 # The current cycle takes a started issue and a breaking bug.
 # Each future cycle aims for about 70% project issues and 30% no-project issues.
 # A no-project issue is denied a future cycle with room once that cycle holds its no-project cap of counted issues.
@@ -156,6 +157,7 @@ team="$(jq -r '.tool_input.team // empty' <<<"$input")"
 project="$(jq -r '.tool_input.project // empty' <<<"$input")"
 project_cleared="$(jq -r '(.tool_input | has("project")) and .tool_input.project == null' <<<"$input")"
 current_cycle_number=""
+existing_has_project=""
 is_spike="$(jq -r '[.tool_input.labels[]?, .tool_input.addLabels[]?] | any(ascii_downcase == "spike")' <<<"$input")"
 
 if [ -n "$issue_id" ]; then
@@ -165,13 +167,14 @@ if [ -n "$issue_id" ]; then
   team="${team:-$(jq -r '.issue.team.key // empty' <<<"$issue_data")}"
   project="${project:-$(jq -r '.issue.project.name // empty' <<<"$issue_data")}"
   current_cycle_number="$(jq -r '.issue.cycle.number // empty' <<<"$issue_data")"
+  existing_has_project="$(jq -r '.issue.project != null' <<<"$issue_data")"
   [ "$(jq -r '[.issue.labels.nodes[]?.name] | any(ascii_downcase == "spike")' <<<"$issue_data")" = "true" ] && is_spike=true
 fi
 
 incoming_project="$project"
 [ "$project_cleared" != "true" ] || incoming_project=""
 
-if [ "$event" = "PreToolUse" ] && [ "${project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
+if [ "$event" = "PreToolUse" ] && [ "${incoming_project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
   deny "An issue in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
 fi
 
@@ -192,8 +195,14 @@ target="$(jq -c --arg requested "$requested_cycle" '
 
 target_number="$(jq -r '.number' <<<"$target")"
 
+clearing_project_in_cycle=""
+
 if [ "$event" = "PreToolUse" ]; then
-  [ "$target_number" != "$current_cycle_number" ] || allow
+  if [ "$target_number" = "$current_cycle_number" ] && [ "$project_cleared" = "true" ] && [ "$existing_has_project" = "true" ]; then
+    clearing_project_in_cycle="true"
+  elif [ "$target_number" = "$current_cycle_number" ]; then
+    allow
+  fi
   [ "$(jq -r '.isFuture' <<<"$target")" = "true" ] || allow
 fi
 
@@ -245,6 +254,25 @@ takes_issue() {
 }
 room_of() { jq -n --argjson count "$(count_of "$1")" --argjson capacity "$capacity" '[($capacity | ceil) - $count, 0] | max'; }
 
+# Prints where a denied issue goes instead: the first later cycle that takes it, or the Vault.
+roll_forward_advice() {
+  local roll_forward
+
+  roll_forward="$(jq -r '.[]' <<<"$candidate_numbers" | while read -r number; do
+    [ "$number" -gt "$target_number" ] && takes_issue "$number" && { echo "$number"; break; }
+  done)"
+
+  if [ -n "$roll_forward" ]; then
+    echo "Cycle $roll_forward has room ($(count_of "$roll_forward") issues); file it there."
+  else
+    echo "No later cycle has room; file it in the Vault with no cycle."
+  fi
+}
+
+no_project_cap_reason() {
+  echo "Cycle $target_number has reached its no-project cap: $(no_project_count_of "$target_number") no-project issues against a cap of $no_project_cap, 30% of a capacity of $(printf '%.1f' "$capacity"). Each cycle aims for 70% project issues and 30% no-project issues. $(roll_forward_advice)"
+}
+
 # One line per upcoming cycle: its count against capacity and how many more issues fit under it.
 running_totals="$(jq -r '.[]' <<<"$upcoming_numbers" | while read -r number; do
   echo "Cycle $number: $(count_of "$number") of $(jq -n --argjson capacity "$capacity" '$capacity * 10 | round / 10'), room for $(room_of "$number"), no project $(no_project_count_of "$number") of $no_project_cap"
@@ -269,6 +297,11 @@ if [ "$event" = "PostToolUse" ]; then
   exit 0
 fi
 
+if [ "$clearing_project_in_cycle" = "true" ]; then
+  [ "$(no_project_count_of "$target_number")" -lt "$no_project_cap" ] && allow
+  deny "$(no_project_cap_reason)"
+fi
+
 if [ "$is_spike" != "true" ]; then
   earlier_with_room="$(jq -r --argjson target "$target_number" '.[] | select(. < $target)' <<<"$candidate_numbers" | while read -r number; do
     takes_issue "$number" && { echo "$number"; break; }
@@ -279,24 +312,9 @@ if [ "$is_spike" != "true" ]; then
   fi
 fi
 
-# Prints where a denied issue goes instead: the first later cycle that takes it, or the Vault.
-roll_forward_advice() {
-  local roll_forward
-
-  roll_forward="$(jq -r '.[]' <<<"$candidate_numbers" | while read -r number; do
-    [ "$number" -gt "$target_number" ] && takes_issue "$number" && { echo "$number"; break; }
-  done)"
-
-  if [ -n "$roll_forward" ]; then
-    echo "Cycle $roll_forward has room ($(count_of "$roll_forward") issues); file it there."
-  else
-    echo "No later cycle has room; file it in the Vault with no cycle."
-  fi
-}
-
 if has_room "$target_number"; then
   takes_issue "$target_number" && allow
-  deny "Cycle $target_number has reached its no-project cap: $(no_project_count_of "$target_number") no-project issues against a cap of $no_project_cap, 30% of a capacity of $(printf '%.1f' "$capacity"). Each cycle aims for 70% project issues and 30% no-project issues. $(roll_forward_advice)"
+  deny "$(no_project_cap_reason)"
 fi
 
 # Resolves a project given as a name, id, slug or identifier and prints its id, name and priority.
