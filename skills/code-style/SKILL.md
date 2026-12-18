@@ -26,10 +26,11 @@ different repos so its fine to copy the ci".
 
 This skill covers what those files do not, and reinforces the one rule agents break most.
 
-The `code-style-skill-gate` hook holds every Edit or Write of a `.gd`, `.tscn`, `.gdshader` or `.gdshaderinc`
-file until this skill has loaded in the last hour. The dispatcher loads it with the
-Skill tool. A subagent stamps the gate by reading this file with Read. Each agent
-loads it for itself, so a dispatcher's load does not open the gate for a minion.
+The `code-style-skill-gate` hook holds every Edit or Write of a `.gd`, `.tscn`,
+`.gdshader` or `.gdshaderinc` file until this skill has loaded in the last hour. The
+dispatcher loads it with the Skill tool. A subagent stamps the gate by reading this
+file with Read. Each agent loads it for itself, so a dispatcher's load does not open
+the gate for a minion.
 
 ## A tripped limit names a cause
 
