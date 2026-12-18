@@ -56,6 +56,8 @@ expect deny "tscn write with no skill loaded" "$(write_call scenes/court.tscn a1
 expect deny "gdshader edit with no skill loaded" "$(main_edit shaders/ball.gdshader)"
 expect deny "gdshaderinc write with no skill loaded" "$(write_call shaders/common.gdshaderinc a1)"
 expect allow "tres edit passes" "$(main_edit resources/ball.tres)"
+expect allow "gdshaderx near-miss edit passes" "$(main_edit shaders/ball.gdshaderx)"
+expect allow "gdshader uid sidecar edit passes" "$(main_edit shaders/ball.gdshader.uid)"
 expect allow "md edit passes" "$(main_edit BEST_PRACTICES.md)"
 expect allow "md write passes" "$(write_call docs/shaders.md a1)"
 expect allow "another skill does not stamp" "$(skill_call commits)"
