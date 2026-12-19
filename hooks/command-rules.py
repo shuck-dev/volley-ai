@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Judges a Bash command by what it runs, for git-guards.sh and plugins/git-guards.js.
+"""Judges a Bash command by what it runs, for git-guards.py and plugins/git-guards.js.
 
 Reads the command on stdin and prints one JSON object:
   push_main      a `git push <remote> main|master` runs (the caller then decides by directory), unless --force or --delete

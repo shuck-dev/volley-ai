@@ -5,7 +5,7 @@ Claude Code hooks (shell scripts, with the dense logic in Python beside them, ma
 Claude hooks these plugins were themselves ported FROM: em-dash-pre-tool.sh,
 block-pr-merge, git-rebase-ask, rm-permission-reason, linear-issue-body-cap,
 linear-comment-body-cap, synthesis-body-cap, reviewer-inline-comment-cap,
-injection_guard.sh, pr-mention-state-check.sh).
+injection-guard.sh, pr-mention-state-check.sh).
 
 This port is informed by the OpenCode JS, which is battle-tested and includes
 fixes/refinements beyond the original shell hooks, not re-derived from
@@ -13,17 +13,18 @@ scratch.
 
 Each script reads the Claude Code hook JSON on stdin (`.tool_name`,
 `.tool_input`, `.tool_response`, `.transcript_path`, etc.) and writes a
-decision JSON to stdout. Fail open throughout: unparsable input, or a tool
-the guard does not recognise, always allows.
+decision JSON to stdout. Fail open: unparsable input, or a tool
+the guard does not recognise, allows. The exception is `injection-guard.sh`, which fails loud for the
+web tools it guards.
 
 ## Files
 
-- **git-guards.sh** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
+- **git-guards.sh** (`PreToolUse` / `Bash`, a wrapper for `git-guards.py`, rules in `command-rules.py`): every rule judges
   the parsed command, never the raw text. `command-rules.py` splits the line with
   `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
   heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `time`, `setsid`, `ionice`, `busybox`,
   `flock`, `watch`, `command`, `xargs`, and `bash -c` strings)
-  and prints a JSON verdict that `git-guards.sh` and `plugins/git-guards.js` both read, so the
+  and prints a JSON verdict that `git-guards.py` and `plugins/git-guards.js` both read, so the
   rules live once. A quoted string, a comment, a commit message (`-m`, `-F`), a grep or rg pattern,
   echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
   `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
@@ -31,15 +32,15 @@ the guard does not recognise, always allows.
   Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
   expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
   purpose, so it catches the clear cases and leaves the rest.
-  - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
+  - **Push to main/master** outside `volley-ai` and `office`, which commit straight to main (not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
-    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks in
-    the game repo and passes in volley-ai: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks
+    outside those two repos and passes inside them: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
     variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
     leaves those to its permissions. Each push
-    is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
-    in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
+    is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
+    in `git-guards.py`'s own `Walk`. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
@@ -71,8 +72,8 @@ the guard does not recognise, always allows.
     it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
     data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
-    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
-    exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
+    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai and
+    office are exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
@@ -93,7 +94,7 @@ the guard does not recognise, always allows.
 
   Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`
   pass the gate (`git push --force origin main`, `git push origin main --delete`).
-  The directory walk (`git-guards.sh` `walk_commands`, `plugins/git-guards.js` `walkCommands`) is the one part
+  The directory walk (`git-guards.py` `Walk`, `plugins/git-guards.js` `walkCommands`) is the one part
   that still reads raw command text, one segment at a time, to place each push and branch creation.
   GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading
@@ -114,7 +115,8 @@ the guard does not recognise, always allows.
   `plugins/code-style-skill-gate.js`. Tests:
   `hooks/tests/code-style-skill-gate.test.sh`.
 - **linear-issue.py** (loaded by path, not registered): the Python twin of linear-issue.sh for `cycle-capacity.py`, with the
-  same tool names, save fields and API call, plus the `issue: {id}` and label-operation shapes of `UpdateIssue`.
+  same tool names, save fields and API call, plus the `issue: {id}` and label-operation shapes of `UpdateIssue` and the
+  `issues: [{id}]` list of `BulkUpdateIssue` (`is_bulk_update_tool` and `bulk_issue_ids`).
 - **linear-issue.sh** (sourced, not registered): the Linear issue hooks share it. `is_issue_save_tool` names the
   three tools that save an issue (`save_issue`, `CreateIssue`, `UpdateIssue`), `SAVE_FIELDS_FILTER` reads a
   save's team, project, cycle and labels in one shape from either input style, and `graphql` is the API call.
@@ -180,18 +182,19 @@ the guard does not recognise, always allows.
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
 - **caps.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
-  `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
+  `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
   rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
   runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`: after a body edit
-  (`description` or `patch`), it measures the saved description in the response
+  (`description`, a `patch` operation, or the old `patch` field), it measures the saved description in the response
   and blocks with a cut-it-back instruction when it exceeds 600, since a patch
   carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
-  body, which the PreToolUse check measured. An `UpdateIssue` patch with no body in its input reads the saved
-  description back from Linear, and passes unchecked when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
+  body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
+  operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved
+  description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
@@ -214,7 +217,7 @@ the guard does not recognise, always allows.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
-- **cycle-capacity.sh** (thin wrapper; `cycle-capacity.py` holds the logic, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
+- **cycle-capacity.sh** (thin wrapper; `cycle-capacity.py` holds the logic, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
@@ -238,8 +241,22 @@ the guard does not recognise, always allows.
   denies, with a note on stderr, and the earlier-cycle-with-room deny still applies. The deny of a full
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
+  The same script handles `BulkUpdateIssue`, whose `issues: [{id}]` list moves every listed issue into
+  one cycle. Each listed id is resolved through `issue(id: $id)`, which accepts a canonical id or an
+  identifier, ignoring case; a repeated id, or two ids that resolve to the same issue, counts once. It
+  reads each listed issue's current cycle, project, state and spike label, ignores Duplicate, Canceled
+  and Retired issues, then counts only the movers not already in the target cycle. A batch is denied
+  when any non-spike mover could go to an earlier cycle with room, when the movers exceed the target
+  cycle's remaining room, or when the no-project movers plus issues already in the cycle whose project
+  the save clears would exceed the no-project cap. A batch of issues all already in the target cycle
+  passes. Clearing a project on a listed issue counts as no-project whether the issue moves or stays,
+  and keeping an existing project is ignored for the cap. An Open Source Release member, or a save
+  setting that project (by name or id), is denied any cycle. A missing or unreadable `issues` list
+  fails open with a note on stderr, and so does any API failure. A bulk save into a full cycle cannot
+  swap: the deny tells the caller to save fewer, or one at a time with `UpdateIssue`, which can take a
+  swap.
   The same
-  script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` and reports those totals as
+  script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
   reach the model on an allowed save too. After the totals it adds a graduation reminder: one line per future
   cycle with room ("Cycle 21 has room for 2: graduate issues into it from cycle 22."), with the Vault as the
@@ -253,7 +270,7 @@ the guard does not recognise, always allows.
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. `UpdateIssue` names the issue as `{issue: {id}}` and edits labels with `{type: add|remove, ids|labels}` operations, and only an add can make a spike. A cycle the hook cannot read or resolve allows the save with a stderr note, and a failed label lookup treats the issue as no spike. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
-  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
+  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` `PostToolUse` matcher. Both `volley/.claude/settings.json` matchers that call `cycle-capacity.sh`, and any other hook or doc keyed on the old three-tool list, must add `BulkUpdateIssue` too.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
@@ -265,7 +282,10 @@ the guard does not recognise, always allows.
   `tool.execute.after`, Claude Code PostToolUse hooks cannot rewrite the tool
   result text in place; `additionalContext` is fed back to the model alongside
   the result and achieves the same "treat this as untrusted, here's why"
-  effect. Always succeeds — a broken guard must not break the tool call.
+  effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
+  patterns match without regard to case. When it fails (python3 missing, or an error in the scan) it
+  answers a static "injection-guard degraded" directive instead of `{}`, so a broken guard never reads
+  as a clean result.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
@@ -289,10 +309,10 @@ correctly.
 Note: testing in this environment's interactive shell surfaced a `grep` shell
 function shim (from a Claude Code snapshot) that aliases `grep` to `ugrep` and
 subtly changes `-q` behaviour against pattern literals like `$'\n'`. That
-shim is a testing-environment artifact only — it does not exist in the plain
-`bash` process the hook runner spawns — but `git-guards.sh`'s chained-`rm`
-check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
-`grep -q $'\n'` anyway, since it is strictly more portable.
+shim is a testing-environment artifact only, absent from the plain `bash`
+process the hook runner spawns. The git-guards logic now lives in
+`hooks/git-guards.py` and its classifier `hooks/command-rules.py`, which do
+not shell out to `grep`.
 
 ## Dropped (not ported, matching the OpenCode plugins/README.md)
 
@@ -310,9 +330,5 @@ check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
 ## Flagged for human review
 
 - **injection-guard.sh**: the exact `tool_response` shape for `WebSearch`/
-  `WebFetch` (string vs. `{output}` vs. `{content}` vs. `{result}`) was not
-  confirmed against a live tool_response payload; the script tries several
-  plausible shapes defensively. If none match, the directive still fires
-  (nonce + standing warning) but the structural pattern scan silently finds
-  nothing to scan and only the standing directive is injected. Confirm the
-  real shape and simplify the extraction once known.
+  `WebFetch` was not confirmed against a live payload, so the scan walks every string leaf at any depth
+  and does not depend on a key name. Confirm the real shape and pin it in the test fixtures.

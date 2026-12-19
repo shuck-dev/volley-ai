@@ -66,6 +66,7 @@ expect_in() {
 }
 
 ai=/home/josh/gamedev/volley-ai
+office=/home/josh/gamedev/office
 game=/home/josh/gamedev/volley
 worktree=/home/josh/gamedev/volley-worktrees/saving-tests
 
@@ -82,10 +83,12 @@ gamedev=/home/josh/gamedev
 # A clone of volley that carries the volley-ai name is not volley-ai.
 clone_root="$(mktemp -d)"
 ai_worktree="$clone_root/ai-worktree"
+office_worktree="$clone_root/office-worktree"
 game_worktree="$clone_root/game-worktree"
 cleanup() {
   git -C "$ai" worktree remove --force "$ai_worktree" 2>/dev/null
   git -C "$game" worktree remove --force "$game_worktree" 2>/dev/null
+  git -C "$office" worktree remove --force "$office_worktree" 2>/dev/null
   rm -rf "$clone_root" "$results"
 }
 trap cleanup EXIT
@@ -94,6 +97,12 @@ git init -q "$clone"
 # A linked worktree is judged by the repo it belongs to, whatever its own path.
 git -C "$ai" worktree add -q --detach "$ai_worktree" HEAD
 git -C "$game" worktree add -q --detach "$game_worktree" HEAD
+git -C "$office" worktree add -q --detach "$office_worktree" HEAD
+expect_in allow "push main from cwd office" "$office" "git push origin main"
+expect_in allow "git -C office push main from cwd volley" "$game" "git -C $office push origin main"
+expect_in allow "cd office then push main from cwd volley" "$game" "cd $office && git push origin main"
+expect_in allow "push main from an office worktree" "$office_worktree" "git push origin HEAD:main"
+expect_in deny "git -C volley push main from cwd office" "$office" "git -C $game push origin main"
 expect_in allow "push main from a volley-ai worktree" "$ai_worktree" "git push origin HEAD:main"
 expect_in allow "git -C a volley-ai worktree push main from cwd volley" "$game" "git -C $ai_worktree push origin main"
 expect_in deny "push main from a volley worktree" "$game_worktree" "git push origin HEAD:main"
@@ -147,6 +156,9 @@ expect_in deny "backtick cd target" "$ai" "cd \`echo $game\` && git push origin 
 expect_in deny "command substitution cd target" "$ai" "cd \$(echo $game) && git push origin main"
 expect_in deny "command substitution -C target" "$ai" "git -C \"\$(git rev-parse --show-toplevel)\" push origin main"
 expect_in deny "variable in a cd target" "$game" "cd \"\$HOME/gamedev/volley-ai\" && git push origin main"
+expect_in allow "commit with a quoted heredoc, then push in volley-ai" "$ai" $'git commit -m "$(cat <<\'EOF\'\nmsg\nEOF\n)" && git push origin main'
+expect_in deny "commit with a quoted heredoc, then push in volley" "$game" $'git commit -m "$(cat <<\'EOF\'\nmsg\nEOF\n)" && git push origin main'
+expect_in deny "an unquoted heredoc before the push is not followed" "$ai" $'cat <<EOF\nmsg\nEOF\ngit push origin main'
 expect_in deny "cd into volley in a heredoc body is not data" "$ai" "cat <<EOF"$'\n'"cd $game"$'\n'"EOF"$'\n'"git push origin main"
 expect_in deny "cd volley-ai in a heredoc body does not move the push" "$game" "cat <<EOF"$'\n'"cd $ai"$'\n'"EOF"$'\n'"git push origin main"
 expect_in deny "cd target from a variable" "$ai" "d=$game; cd \$d && git push origin main"
@@ -948,6 +960,27 @@ expect_failopen none "script prints nothing" "$PATH" "pass"
 expect_failopen none "script prints an empty object" "$PATH" "print('{}')"
 expect_failopen none "script prints null" "$PATH" "print('null')"
 expect_failopen none "script prints a verdict missing delete" "$PATH" "print('{\"push_main\": false, \"rebase\": false, \"branch_names\": []}')"
+
+# A git that cannot run leaves the push unjudged, and an unjudged push is outside volley-ai.
+no_git="$clone_root/no-git"
+mkdir -p "$no_git"
+
+for tool in env bash dirname python3; do
+  ln -s "$(command -v "$tool")" "$no_git/$tool"
+done
+
+expect_with_path() {
+  local want="$1" label="$2" path="$3" got=allow
+
+  if jq -n --arg cwd "$ai" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: "git push origin main"}}' | PATH="$path" "$hook" | grep -q '"deny"'; then
+    got=deny
+  fi
+
+  record "$want" "$label" "$got"
+}
+
+expect_with_path allow "control: push main from cwd volley-ai with git on the PATH" "$PATH"
+expect_with_path deny "git is not on the PATH" "$no_git"
 
 passed="$(grep -c '^ok$' "$results" || true)"
 failed="$(grep -c '^FAIL' "$results" || true)"
