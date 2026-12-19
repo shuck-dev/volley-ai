@@ -1,12 +1,5 @@
 #!/usr/bin/env python3
-"""Bans U+2014 and the spaced-hyphen connector on prose surfaces.
-
-Bash is scanned only when it writes prose (a commit, `gh pr create/edit`, a redirect into a text file),
-since a search pattern may contain a dash.
-Edit and Write scan their text, and the Linear tools scan their body, description, title and content.
-Code is not prose: code files, inline code spans, fenced blocks, html script and style blocks,
-and heredocs fed to an interpreter are checked for the em dash only.
-"""
+"""Bans U+2014 and the spaced-hyphen prose connector; hooks/README.md lists the surfaces."""
 
 import json
 import re
@@ -63,7 +56,7 @@ WRITES_FILE = re.compile(
 
 
 class Deny(Exception):
-    """Raised with the reason a scan found a banned dash."""
+    pass
 
 
 def any_line(pattern, text):
