@@ -49,6 +49,18 @@ expect() {
   fi
 }
 
+expect_empty_object() {
+  local label="$1" output
+  output="$(jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test"}' | "$hook" 2>&1)"
+
+  if [ "$output" = "{}" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted {} and nothing else, got: $output"
+  fi
+}
+
 fresh() {
   : > "$transcript"
   find "$VOLLEY_BATTLE_STAMPS" -type f -delete 2>/dev/null
@@ -237,6 +249,14 @@ expect block "summary naming the PR does not count when the message names anothe
 
 fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Please look again" false "Review #1694"
 expect block "summary alone does not count"
+
+fresh; create "fix: one" 1694
+printf '%s\n' '{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Bash", "id": 7, "input": {"command": ["gh", "pr", "create"]}}]}}' >> "$transcript"
+expect_empty_object "a malformed row fails open"
+
+fresh; create "fix: one" 1694
+printf '%s\n' '{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "code-quality", "prompt": 5}}]}}' >> "$transcript"
+expect_empty_object "a reviewer row with a non-text brief fails open"
 
 printf 'not json\n' > "$transcript"
 expect allow "unparsable transcript"

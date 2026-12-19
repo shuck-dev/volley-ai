@@ -303,7 +303,7 @@ def claim_stamps(stamps_directory, session_id, numbers):
     return pending
 
 
-def main():
+def decide():
     try:
         hook_input = json.load(sys.stdin)
     except ValueError:
@@ -340,6 +340,14 @@ def main():
         "decision": "block",
         "reason": BLOCK_REASON.format(pending="".join(f" #{number}" for number in pending)),
     }))
+
+
+def main():
+    try:
+        decide()
+    # Fails open so a malformed row or a parser bug never blocks a stop.
+    except Exception:  # noqa: BLE001
+        print("{}")
 
 
 if __name__ == "__main__":
