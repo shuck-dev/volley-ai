@@ -113,6 +113,8 @@ the guard does not recognise, always allows.
   Registered in the volley repo's `.claude/settings.json`. OpenCode mirror:
   `plugins/code-style-skill-gate.js`. Tests:
   `hooks/tests/code-style-skill-gate.test.sh`.
+- **linear-issue.py** (loaded by path, not registered): the Python twin of linear-issue.sh for `cycle-capacity.py`, with the
+  same tool names, save fields and API call, plus the `issue: {id}` and label-operation shapes of `UpdateIssue`.
 - **linear-issue.sh** (sourced, not registered): the Linear issue hooks share it. `is_issue_save_tool` names the
   three tools that save an issue (`save_issue`, `CreateIssue`, `UpdateIssue`), `SAVE_FIELDS_FILTER` reads a
   save's team, project, cycle and labels in one shape from either input style, and `graphql` is the API call.
@@ -213,7 +215,7 @@ the guard does not recognise, always allows.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
-- **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
+- **cycle-capacity.sh** (thin wrapper; `cycle-capacity.py` holds the logic, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
@@ -251,12 +253,13 @@ the guard does not recognise, always allows.
   issue in a future cycle is checked against the no-project cap. An issue in the Open Source Release
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
-  enforced. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
+  enforced. `UpdateIssue` names the issue as `{issue: {id}}` and edits labels with `{type: add|remove, ids|labels}` operations, and only an add can make a spike. A cycle the hook cannot read or resolve allows the save with a stderr note, and a failed label lookup treats the issue as no spike. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
   `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
-- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
+- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`, logic in `injection-guard.py`, tests in
+  `hooks/tests/injection-guard.test.sh`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
   `hookSpecificOutput.additionalContext`. Unlike the OpenCode

@@ -1,7 +1,7 @@
 ---
 name: infra-implementer
 description: Repo and pipeline plumbing that ends with a pushed branch and a drafted PR title and body for the dispatcher to open. Use when the dispatcher needs a Bash-equipped author for non-game infrastructure, CI workflows, lefthook and .claude/hooks, .gitattributes/.gitignore/.lfsconfig, Makefile, project.godot/export_presets.cfg config, wrangler/Worker projects, and the check scripts in root ci/ plus scripts/memory/. Distinct from gdscript-implementer (game .gd and scenes) and test-author (GUT tests); reach for those when the work is game code or tests.
-tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch, mcp__linear__get_issue, mcp__linear__list_issues, mcp__linear__list_cycles, mcp__linear__save_issue
+tools: Read, Write, Edit, Grep, Glob, Bash, WebFetch, WebSearch, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListCycles, mcp__linear__CreateIssue, mcp__linear__UpdateIssue
 model: sonnet
 ---
 

@@ -21,7 +21,7 @@ STUB
 chmod +x "$work/gh"
 
 run() {
-  FIXTURE="$1" SHA="$sha" PATH="$work:$PATH" WATCH_TIMEOUT=5 "$script" 1706 "$sha" 2>&1
+  FIXTURE="$1" SHA="$sha" PATH="$work:$PATH" WATCH_TIMEOUT="${WATCH_TIMEOUT:-5}" "$script" 1706 "$sha" 2>&1
 }
 
 check() {
@@ -77,6 +77,15 @@ check "a failure fails, skipped passes" 1 "DCO=skipped
 lint=failure
 sha=$sha
 mergeable=MERGEABLE (CLEAN)" "$work/failure.json"
+
+# An older finished failure beside a newer pending run: the watch keeps waiting, so it times out and never passes early.
+cat >"$work/pending-newer.json" <<'J'
+{"check_runs":[
+{"id":1,"name":"lint","status":"completed","conclusion":"failure"},
+{"id":2,"name":"lint","status":"in_progress","conclusion":null}
+]}
+J
+WATCH_TIMEOUT=2 check "a newer pending run keeps the watch waiting" 8 "timed out after 2s with 1 of 1 checks pending" "$work/pending-newer.json"
 
 echo "passed=$passed failed=$failed"
 [ "$failed" -eq 0 ]

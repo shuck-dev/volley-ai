@@ -27,7 +27,7 @@ permission:
   webfetch: deny
   websearch: deny
   task: deny
-  # linear tools (Claude allowlist): mcp__linear__get_issue, mcp__linear__list_comments, mcp__linear__get_document, mcp__linear__list_documents
+  # linear tools (Claude allowlist): mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListDocuments, mcp__linear__ListCycles
 skills:
 - untrusted-content
 ---

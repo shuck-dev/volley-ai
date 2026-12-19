@@ -1,7 +1,7 @@
 ---
 name: test-coverage
 description: Check that new or changed pure logic ships with its tests (a normal, an edge and an exceptional case) and that the assertions test behaviour, not implementation. Use when a **/*.gd diff has no matching tests/unit/** change.
-tools: Read, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_comments, mcp__linear__get_document, mcp__linear__list_documents
+tools: Read, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListDocuments, mcp__linear__ListCycles
 model: sonnet
 ---
 

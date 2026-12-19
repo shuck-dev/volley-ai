@@ -14,7 +14,7 @@ permission:
   websearch: deny
   task: deny
 # godotiq tools (Claude allowlist): godotiq_ping, godotiq_project_summary, godotiq_file_context, godotiq_scene_map, godotiq_scene_tree, godotiq_node_ops, godotiq_build_scene, godotiq_save_scene, godotiq_placement, godotiq_validate, godotiq_check_errors, godotiq_signal_map, godotiq_impact_check, godotiq_dependency_graph, godotiq_script_ops, godotiq_file_ops, godotiq_spatial_audit, godotiq_asset_registry, godotiq_suggest_scale, godotiq_animation_info, godotiq_animation_audit, godotiq_editor_context, godotiq_undo_history, godotiq_explore
-# linear tools (Claude allowlist): get_issue, list_issues, list_cycles, save_issue
+# linear tools (Claude allowlist): RetrieveEntities, ListIssues, ListCycles, CreateIssue, UpdateIssue
 skills:
 - untrusted-content
 - godot-reference
