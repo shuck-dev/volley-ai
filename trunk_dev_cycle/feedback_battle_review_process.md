@@ -56,7 +56,7 @@ Its branches and leaves:
    meets its issue's AC. A bug found later that means the PR cannot meet its AC is
    unfinished work that folds into the same PR.
 
-5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, under 400 chars, and it never names reviewers, agents or the swarm.
+5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, under 400 chars, and it never names reviewers, agents or the swarm. I fire it, and run the merge watch, from the volley main tree, because the approve-cleanup hook removes the PR's worktree (the `battle` skill, step 5).
 
 6. **Push and move on.** CI runs itself. Act only on failure. The decision is Josh's: he
    merges if he agrees. No auto-merge.
