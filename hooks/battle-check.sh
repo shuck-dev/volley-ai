@@ -77,19 +77,34 @@ unreviewed="$(jq -Rnr --argjson creates "$resolved" '
     "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
     "ci-and-workflows", "docs-and-writing", "copy-reviewer", "devils-advocate", "repetition-reviewer"];
 
+  def flat: if type == "array" then map(.text? // "") | join("\n") else tostring end;
+
   [inputs | fromjson? | select(.isSidechain != true)] as $rows
   | [$rows | to_entries[] | select(.value.type == "assistant") | .key as $at
       | .value.message.content | arrays | .[] | select(.type == "tool_use")
-      | {at: $at, name, input}] as $uses
+      | {at: $at, id, name, input}] as $uses
+  | [$rows[] | select(.type == "user") | .message.content | arrays | .[]
+      | select(.type == "tool_result")
+      | {id: .tool_use_id, out: (.content | flat)}] as $results
+  # A reviewer started by the Agent tool, addressable by its agent id, its name or its type.
+  | [$uses[] | select(.name == "Agent" and (.input.subagent_type as $type | reviewers | index($type) != null))
+      | . as $use
+      | ([$results[] | select(.id == $use.id) | .out | capture("agentId: (?<agent>[A-Za-z0-9]+)") | .agent] + [$use.input.name // empty, $use.input.subagent_type])[]
+    ] as $reviewer_targets
+  # What each dispatch said: the brief of a new reviewer, or a message resumed into a known one.
+  | [$uses[]
+      | select(
+          (.name == "Agent" and (.input.subagent_type as $type | reviewers | index($type) != null))
+          or (.name == "SendMessage" and (.input.to | strings | . as $to | $reviewer_targets | index($to) != null)))
+      | {at, brief: (((.input.description // .input.summary // "") + " " + (.input.prompt // (.input.message | strings) // "")))}
+    ] as $dispatches
   | $creates[] | . as $create
   | ($create.branch | gsub("(?<c>[^A-Za-z0-9_])"; "\\\(.c)")) as $escaped
   | select(
-      any($uses[];
-        .name == "Agent"
-        and (.input.subagent_type as $type | reviewers | index($type) != null)
-        and (((.input.description // "") + " " + (.input.prompt // "")) as $brief
-          | (.at >= $create.at and ($brief | test("(^|[^0-9])" + $create.number + "([^0-9]|$)")))
-            or ($escaped != "" and ($brief | test("(^|[^A-Za-z0-9._/-])" + $escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))")))))
+      any($dispatches[];
+        .brief as $brief
+        | (.at >= $create.at and ($brief | test("(^|[^0-9])" + $create.number + "([^0-9]|$)")))
+          or ($escaped != "" and ($brief | test("(^|[^A-Za-z0-9._/-])" + $escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))"))))
       | not)
   | $create.number
 ' "$transcript_path" 2>/dev/null | sort -u)"

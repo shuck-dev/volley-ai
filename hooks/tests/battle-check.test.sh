@@ -67,6 +67,21 @@ agent() {
     '{type: "assistant", isSidechain: $side, message: {content: [{type: "tool_use", name: "Agent", id: "agent", input: {subagent_type: $type, description: "x", prompt: $prompt}}]}}' >> "$transcript"
 }
 
+# A reviewer launched by the Agent tool, with the launch result that carries its agent id.
+launch() {
+  local type="$1" agent_id="$2" name="${3:-}"
+  jq -nc --arg type "$type" --arg id "launch$agent_id" --arg name "$name" \
+    '{type: "assistant", message: {content: [{type: "tool_use", name: "Agent", id: $id, input: ({subagent_type: $type, description: "x", prompt: "Review the diff"} + (if $name == "" then {} else {name: $name} end))}]}}' >> "$transcript"
+  jq -nc --arg id "launch$agent_id" --arg text "Async agent launched successfully.\nagentId: $agent_id (internal ID)" \
+    '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: [{type: "text", text: $text}]}]}}' >> "$transcript"
+}
+
+# A message resumed into a running agent.
+send() {
+  jq -nc --arg to "$1" --arg message "$2" --argjson side "${3:-false}" \
+    '{type: "assistant", isSidechain: $side, message: {content: [{type: "tool_use", name: "SendMessage", id: "send", input: {to: $to, summary: "y", message: $message}}]}}' >> "$transcript"
+}
+
 user_says() {
   jq -nc --arg text "$1" '{type: "user", message: {content: $text}}' >> "$transcript"
 }
@@ -168,6 +183,45 @@ expect allow "no --head: reviewer naming the session branch"
 
 fresh; agent code-quality "Review feature/1-xy"; create "chore: tidy" 21
 expect block "no --head: reviewer naming a longer session branch"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review #1694"
+expect allow "reviewer resumed by agent id naming the PR"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review PR 1694"
+expect allow "reviewer resumed naming PR 1694"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Correction: the PR is #1694, not main"
+expect allow "correction message naming the PR"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3 cq; send cq "Review #1694"
+expect allow "reviewer resumed by its name"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send code-quality "Review #1694"
+expect allow "reviewer resumed by its type"
+
+fresh; launch code-quality a1b2c3; create "fix: one" 1694; send a1b2c3 "Review #1694"
+expect allow "reviewer launched before the create, resumed after it"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review #1695"
+expect block "resumed reviewer naming another PR"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review #16940"
+expect block "resumed reviewer naming a longer number"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send zzzz "Review #1694"
+expect block "message to an agent that is not a known reviewer"
+
+fresh; create "fix: one" 1694; launch general-purpose a1b2c3; send a1b2c3 "Review #1694"
+expect block "message to a launched agent that is not a reviewer"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review #1694" true
+expect block "a minion's own message does not count"
+
+fresh; send a1b2c3 "Review #1694"; create "fix: one" 1694
+expect block "message to an unknown agent before the create"
+
+fresh; launch code-quality a1b2c3; send a1b2c3 "Review #1694"; create "fix: one" 1694
+expect block "message naming the PR before it opened"
 
 printf 'not json\n' > "$transcript"
 expect allow "unparsable transcript"
