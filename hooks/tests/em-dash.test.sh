@@ -131,5 +131,18 @@ expect allow "script block inside an html edit" "$(edit_call page.html '<script>
 expect allow "calc subtraction in a css file" "$(write_call style.css '.a { width: calc(100% - 8px); }')"
 expect deny "em dash in a css file" "$(write_call style.css "/* a ${em} b */")"
 
+linear_call() {
+  jq -n --arg tool "$1" --arg field "$2" --arg text "$3" '{tool_name: $tool, tool_input: {($field): $text}}'
+}
+
+for field in body description title content; do
+  expect deny "spaced hyphen in a linear $field" "$(linear_call mcp__linear__save_issue "$field" "the wall - it floats")"
+  expect deny "em dash in a linear $field" "$(linear_call mcp__linear__save_comment "$field" "the wall ${em} it floats")"
+done
+expect allow "clean linear body" "$(linear_call mcp__linear__save_issue body "the wall floats")"
+expect allow "hyphenated words in a linear title" "$(linear_call mcp__linear__save_issue title "single-screen garden")"
+expect deny "spaced hyphen in a linear tool outside save_" "$(linear_call mcp__linear__UpdateIssue description "the wall - it floats")"
+expect allow "other mcp tool is not scanned" "$(linear_call mcp__github__create_issue body "the wall - it floats")"
+
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

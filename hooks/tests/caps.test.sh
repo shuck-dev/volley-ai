@@ -1,10 +1,23 @@
 #!/usr/bin/env bash
-# The save_issue body cap, before the call and after it (a patch has no full body to pre-check).
+# The issue body cap on save_issue, CreateIssue and UpdateIssue, before the call and after it (a patch has no full body to pre-check).
 set -uo pipefail
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/caps.sh"
+workdir="$(mktemp -d)"
+trap 'rm -rf "$workdir"' EXIT
 passed=0
 failed=0
+
+# The fake curl answers the saved-description lookup with STUB_DESCRIPTION, and fails when STUB_FAIL is set.
+cat > "$workdir/curl" <<'STUB'
+#!/usr/bin/env bash
+[ -z "${STUB_FAIL:-}" ] || exit 22
+echo "$*" >> "$STUB_LOG"
+jq -n --arg description "$STUB_DESCRIPTION" '{data: {issue: {description: $description}}}'
+STUB
+chmod +x "$workdir/curl"
+export STUB_LOG="$workdir/requests.log"
+unset LINEAR_API_KEY STUB_FAIL
 
 long="$(printf 'x%.0s' $(seq 1 630))"
 short="short body"
@@ -15,12 +28,12 @@ run() {
 }
 
 pre() {
-  jq -n --argjson input "$1" '{hook_event_name: "PreToolUse", tool_name: "mcp__linear__save_issue", tool_input: $input}'
+  jq -n --argjson input "$1" --arg tool "${TOOL:-mcp__linear__save_issue}" '{hook_event_name: "PreToolUse", tool_name: $tool, tool_input: $input}'
 }
 
 post() {
-  jq -n --argjson input "$1" --argjson response "$2" \
-    '{hook_event_name: "PostToolUse", tool_name: "mcp__linear__save_issue", tool_input: $input, tool_response: $response}'
+  jq -n --argjson input "$1" --argjson response "$2" --arg tool "${TOOL:-mcp__linear__save_issue}" \
+    '{hook_event_name: "PostToolUse", tool_name: $tool, tool_input: $input, tool_response: $response}'
 }
 
 expect() {
@@ -47,6 +60,43 @@ expect "post: patch under the cap passes" "" "$(post "$patch" "$(as_text "$short
 expect "post: state-only save passes" "" "$(post '{"id": "SH-1", "state": "Done"}' "$(as_text "$long")" | run)"
 expect "post: unparsable response passes" "" "$(post "$patch" '"saved"' | run)"
 expect "post: other tool passes" "" "$(jq -n '{hook_event_name: "PostToolUse", tool_name: "Bash", tool_input: {}, tool_response: {}}' | run)"
+
+# CreateIssue and UpdateIssue are capped like save_issue.
+# A CreateIssue response is {"issue": {id, title, identifier}} with no description.
+created='{"issue": {"id": "1f42337e-150b-41f6-a4f3-414498ddc976", "title": "A title", "identifier": "SH-1"}}'
+created_text="$(jq -n --argjson created "$created" '[{type: "text", text: ($created | tojson)}]')"
+long_input="$(jq -n --arg description "$long" '{team: {key: "SH"}, title: "t", description: $description}')"
+
+for tool in mcp__linear__CreateIssue mcp__linear__UpdateIssue; do
+  TOOL="$tool"
+  expect "$tool pre: long description denied" "the cap is 600" "$(pre "$long_input" | run)"
+  expect "$tool pre: short description passes" "" "$(pre "$(jq -n --arg description "$short" '{description: $description}')" | run)"
+  expect "$tool pre: no description passes" "" "$(pre '{"id": "SH-1", "state": {"type": "started"}}' | run)"
+  expect "$tool post: a create response with no description passes" "" "$(post "$long_input" "$created" | run)"
+  expect "$tool post: the same response as a text block passes" "" "$(post "$long_input" "$created_text" | run)"
+  expect "$tool post: state-only save passes" "" "$(post '{"id": "SH-1", "state": {"type": "started"}}' "$created" | run)"
+done
+
+# An UpdateIssue patch carries no body and its response none, so the saved description is read back from Linear.
+TOOL=mcp__linear__UpdateIssue
+export PATH="$workdir:$PATH"
+export STUB_DESCRIPTION="$long"
+expect "UpdateIssue post: a patch with no key passes unchecked" "" "$(post "$patch" "$created" | run)"
+LINEAR_API_KEY=test-key
+export LINEAR_API_KEY
+: > "$STUB_LOG"
+expect "UpdateIssue post: a patch over the cap is blocked from the read-back" "now 630 chars" "$(post "$patch" "$created" | run)"
+expect "UpdateIssue post: the read-back asks for the issue by id" '"id": "SH-1"' "$(cat "$STUB_LOG")"
+expect "UpdateIssue post: a patch under the cap passes" "" "$(post "$patch" "$created" | STUB_DESCRIPTION="$short" run)"
+expect "UpdateIssue post: an unreadable description passes" "" "$(post "$patch" "$created" | STUB_FAIL=1 STUB_DESCRIPTION="$long" run)"
+expect "UpdateIssue post: a response that carries the body is not read back" "now 630 chars" "$(post "$patch" "$(as_object "$long")" | STUB_DESCRIPTION="$short" run)"
+TOOL=mcp__linear__save_issue
+: > "$STUB_LOG"
+expect "save_issue post: a patch with an empty response is never read back" "" "$(post "$patch" "$created" | STUB_DESCRIPTION="$long" run)"
+expect "save_issue post: no request was sent" "" "$(cat "$STUB_LOG")"
+unset LINEAR_API_KEY
+TOOL=mcp__linear__CreateComment
+expect "an unrelated Linear tool passes" "" "$(pre '{"description": "'"$long"'"}' | run)"
 
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

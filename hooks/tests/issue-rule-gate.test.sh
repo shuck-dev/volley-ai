@@ -44,6 +44,26 @@ read_call() {
     '{tool_name: "Read", session_id: "s1", agent_id: $agent, tool_input: {file_path: $path}}'
 }
 
+# CreateIssue is always a create, and UpdateIssue never is.
+new_create_call() {
+  jq -n --arg agent "$1" \
+    '{tool_name: "mcp__linear__CreateIssue", session_id: "s1", agent_id: $agent, tool_input: {team: {key: "SH"}, title: "A sweep", state: {type: "backlog"}}}'
+}
+
+new_update_call() {
+  jq -n '{tool_name: "mcp__linear__UpdateIssue", session_id: "s1", tool_input: {id: "SH-1", state: {type: "started"}}}'
+}
+
+expect deny "CreateIssue with no read" "$(new_create_call n1)"
+expect deny "CreateIssue with an id key is still a create" '{"tool_name":"mcp__linear__CreateIssue","session_id":"s1","tool_input":{"id":"SH-1","title":"x"}}'
+expect allow "UpdateIssue passes with no read" "$(new_update_call)"
+expect allow "UpdateIssue with no id passes" '{"tool_name":"mcp__linear__UpdateIssue","session_id":"s1","tool_input":{"title":"x"}}'
+expect allow "reading the rule node for n1" "$(read_call "$rule_file" n1)"
+expect allow "CreateIssue after the rule read" "$(new_create_call n1)"
+expect deny "CreateIssue by another agent needs its own read" "$(new_create_call n2)"
+expect allow "a comment tool with a create-shaped name passes" '{"tool_name":"mcp__linear__CreateComment","session_id":"s1","tool_input":{"body":"x"}}'
+expect allow "a case variant of CreateIssue is another tool and passes" '{"tool_name":"mcp__linear__createissue","session_id":"s1","tool_input":{"title":"x"}}'
+
 expect deny "create with no read" "$(create_call a1)"
 expect allow "update passes with no read" "$(update_call VOL-1)"
 expect deny "create with a null id" '{"tool_name":"mcp__linear__save_issue","session_id":"s1","tool_input":{"id":null,"title":"x"}}'
