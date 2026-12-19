@@ -106,15 +106,13 @@ def create_failed(response):
     if response.get("is_error") is True:
         return True
 
-    exit_code = response.get("exit_code")
+    for key in ("exit_code", "exitCode"):
+        exit_code = response.get(key)
 
-    if exit_code is None or exit_code is False:
-        exit_code = response.get("exitCode")
+        if exit_code is not None and exit_code is not False:
+            return exit_code != 0
 
-    if exit_code is None or exit_code is False:
-        exit_code = 0
-
-    return exit_code != 0
+    return False
 
 
 def number_from_response(response) -> str | None:
