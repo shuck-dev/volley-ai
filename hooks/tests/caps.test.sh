@@ -2,7 +2,7 @@
 # The issue body cap on save_issue, CreateIssue and UpdateIssue, before the call and after it (a patch has no full body to pre-check).
 set -uo pipefail
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/caps.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/caps.py"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 passed=0

@@ -2,7 +2,7 @@
 # The cycle capacity gate, with the Linear API stubbed by a fake curl on the PATH.
 set -uo pipefail
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/cycle-capacity.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/cycle-capacity.py"
 workdir="$(mktemp -d)"
 trap 'rm -rf "$workdir"' EXIT
 passed=0

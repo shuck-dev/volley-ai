@@ -6,7 +6,7 @@ set -uo pipefail
 # A commit hook leaves git variables set that would point the scratch repositories at this one.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/git-guards.py"
 results="$(mktemp)"
 max_jobs="$(nproc 2>/dev/null || echo 4)"
 [ "$max_jobs" -le 16 ] || max_jobs=16
@@ -935,7 +935,7 @@ wait
 running=0
 failopen="$clone_root/failopen"
 mkdir -p "$failopen/hooks" "$failopen/bin"
-cp "$(dirname "$hook")/git-guards.sh" "$(dirname "$hook")/git-guards.py" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
+cp "$(dirname "$hook")/git-guards.py" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
 real_rules="$(dirname "$hook")/command-rules.py"
 
 for tool in env bash jq cat dirname sed grep tr wc git head; do
@@ -946,7 +946,8 @@ expect_failopen() {
   local want="$1" label="$2" path="$3" script="$4" got
 
   if [ -f "$script" ]; then cp "$script" "$failopen/hooks/command-rules.py"; else printf '%s\n' "$script" >"$failopen/hooks/command-rules.py"; fi
-  got="$(jq -n '{tool_name: "Bash", tool_input: {command: "rm -rf build"}}' | PATH="$path" "$failopen/hooks/git-guards.sh" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+  got="$(jq -n '{tool_name: "Bash", tool_input: {command: "rm -rf build"}}' | PATH="$path" "$failopen/hooks/git-guards.py" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+  got="${got:-none}"
 
   record "$want" "$label" "$got"
 }
