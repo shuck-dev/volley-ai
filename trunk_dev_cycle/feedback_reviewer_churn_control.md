@@ -32,6 +32,6 @@ When a review moment arrives, the organiser computes `git diff <last-approved-sh
    - Player-facing strings (`description`, `display_name` in item, upgrade and partner `.tres`; `text =` labels in `.tscn`; UI-script literals) → copy-reviewer
    - Persisted player data (`scripts/progression/**`, a resource `key` saves reference, `config/name` or the `user://` save path, `scripts/core/settings.gd`) → save-format-warden
    - New deps (workflow `uses:`, `requirements-dev.txt`, `addons/**`, `.mcp.json`) → supply-chain-scout
-   - Signals / lifecycle patterns (`connect(`, `emit(`, `tree_exit`, new autoloads) → signals-lifecycle
+   - Signals, tree lifecycle or input order (`connect(`, `emit(`, `tree_exit`, new autoloads) → signals-lifecycle, a secondary reviewer beside code-quality, never in its place
 4. Dispatch only the touched reviewers. Each prompt includes the SHA range and their scope-filter so their review is incremental, not full-diff.
 5. If a reviewer's scope-filtered diff is empty, they approve immediately with "no changes in my scope since X".
