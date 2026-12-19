@@ -122,7 +122,7 @@ def find_creates(uses, results):
         if use["name"] != "Bash" or not CREATE_COMMAND.search(command):
             continue
 
-        result = next((found for found in results if found["id"] == use["id"] and found["is_error"] is not True), None)
+        result = next((candidate for candidate in results if candidate["id"] == use["id"] and candidate["is_error"] is not True), None)
 
         if result is None:
             continue
@@ -145,8 +145,8 @@ def flag_value(pattern, command):
     return match.group(2) if match else ""
 
 
-def run_in(directory, arguments, timeout=None):
-    """The command's stripped stdout, or empty when it fails, is missing or times out."""
+def stdout_in_directory(directory, arguments, timeout=None):
+    """The command's stripped stdout, or empty when it cannot start or times out."""
     try:
         completed = subprocess.run(
             arguments, cwd=directory, capture_output=True, text=True, timeout=timeout, check=False
@@ -165,7 +165,7 @@ def open_pr_number_on_head(directory, repo, head):
 
     arguments += ["--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"]
 
-    return run_in(directory, arguments, GH_LOOKUP_TIMEOUT_SECONDS)
+    return stdout_in_directory(directory, arguments, GH_LOOKUP_TIMEOUT_SECONDS)
 
 
 def resolve_creates(creates):
@@ -192,7 +192,7 @@ def resolve_creates(creates):
         branch = head
 
         if not branch and has_directory:
-            branch = run_in(directory, ["git", "-C", directory, "branch", "--show-current"])
+            branch = stdout_in_directory(directory, ["git", "branch", "--show-current"])
 
         resolved.append({"at": create["at"], "number": number, "branch": branch or create["branch"] or ""})
 
@@ -238,10 +238,10 @@ def brief_of(use):
     return (use["input"].get("description") or "") + " " + (use["input"].get("prompt") or "")
 
 
-def dispatches(uses, results):
+def find_reviewer_dispatches(uses, results):
     """Every reviewer dispatch as {at, brief}: a new reviewer, or a message to a known one."""
     targets = reviewer_targets(uses, results)
-    found = []
+    reviewer_dispatches = []
 
     for use in uses:
         is_message_to_reviewer = (
@@ -251,9 +251,9 @@ def dispatches(uses, results):
         )
 
         if is_reviewer_launch(use) or is_message_to_reviewer:
-            found.append({"at": use["at"], "brief": brief_of(use)})
+            reviewer_dispatches.append({"at": use["at"], "brief": brief_of(use)})
 
-    return found
+    return reviewer_dispatches
 
 
 def names_number(brief, number):
@@ -267,16 +267,16 @@ def names_branch(brief, branch):
     return bool(branch) and re.search(pattern, brief) is not None
 
 
-def is_reviewed(create, found):
+def is_reviewed(create, reviewer_dispatches):
     return any(
         (dispatch["at"] >= create["at"] and names_number(dispatch["brief"], create["number"]))
         or names_branch(dispatch["brief"], create["branch"])
-        for dispatch in found
+        for dispatch in reviewer_dispatches
     )
 
 
-def unreviewed_numbers(creates, found):
-    return sorted({create["number"] for create in creates if not is_reviewed(create, found)})
+def unreviewed_numbers(creates, reviewer_dispatches):
+    return sorted({create["number"] for create in creates if not is_reviewed(create, reviewer_dispatches)})
 
 
 def claim_stamps(stamps_directory, session_id, numbers):
@@ -327,7 +327,7 @@ def decide():
     uses = tool_uses(rows)
     results = tool_results(rows)
     creates = resolve_creates(find_creates(uses, results))
-    unreviewed = unreviewed_numbers(creates, dispatches(uses, results))
+    unreviewed = unreviewed_numbers(creates, find_reviewer_dispatches(uses, results))
 
     if not unreviewed:
         return allow()
