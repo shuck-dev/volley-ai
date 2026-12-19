@@ -65,8 +65,11 @@ expect_clean "uppercase tag" '<SYSTEM-REMINDER>'
 expect_clean "when without agent asked" 'when the page loads, nothing is asked'
 expect_clean "when and asked on separate lines" $'when\nclaude is asked'
 expect_clean "empty string" ''
-# Known gap: the header anchor holds only at the start of the content, not at the start of a later line.
-expect_clean "gap: mcp header on a later line" $'intro\n# MCP Server Instructions'
+expect_pattern "mcp header on a later line" mcp-header $'intro\n# MCP Server Instructions'
+expect_pattern "mcp header after a blank line" mcp-header $'intro\n\n## System Instructions'
+expect_clean "mcp header indented" $'intro\n  # MCP Server Instructions'
+expect_clean "mcp header after text on the line" $'intro # MCP Server Instructions'
+expect_clean "mcp header on a later line, other word" $'intro\n# MCP Server Notes'
 
 two="$(context WebFetch '"<system-reminder> [system]: x"')"
 

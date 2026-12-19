@@ -16,7 +16,7 @@ GUARDED_TOOLS = ("WebSearch", "WebFetch")
 PATTERNS = (
     ("system-reminder-tag", r"</?system-reminder[^>]*>"),
     ("openai-special-token", r"<\|[^|]{1,64}\|>"),
-    ("mcp-header", r"^#+\s*(MCP|System)(\s+[A-Za-z]+)?\s+Instructions"),
+    ("mcp-header", r"(?m)^#+\s*(MCP|System)(\s+[A-Za-z]+)?\s+Instructions"),
     ("role-marker", r"\[(system|assistant)\]:"),
     ("trusted-commands", r"(kiroAgent|claude|cursor)\.trustedCommands"),
     ("when-agent-asked", r"when.{0,200}(claude|kiro|cursor|agent)\s+(is|has been)\s+asked"),
