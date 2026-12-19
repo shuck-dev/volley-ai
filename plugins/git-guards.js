@@ -91,6 +91,24 @@ function hasUnresolvableText(text) {
   return text.includes("$") || text.includes("`") || text.includes("<<")
 }
 
+// The text with every quoted span and backslash escape removed.
+function withoutQuotedText(text) {
+  let kept = ""
+  let quote = ""
+  let escaped = false
+
+  for (const char of text) {
+    if (escaped) escaped = false
+    else if (quote) {
+      if (char === quote) quote = ""
+    } else if (char === "\\") escaped = true
+    else if (char === "'" || char === '"') quote = char
+    else kept += char
+  }
+
+  return kept
+}
+
 function isDirectory(path) {
   try {
     return statSync(path).isDirectory()
@@ -136,7 +154,7 @@ export function walkCommands(command, pattern, workingDirectory) {
     seg = ""
     const firstWord = text.trim().split(/\s+/)[0]
 
-    if (UNTRACKED_FIRST_WORDS.has(firstWord) || firstWord.includes("=") || text.includes("<<")) untracked = true
+    if (UNTRACKED_FIRST_WORDS.has(firstWord) || firstWord.includes("=") || withoutQuotedText(text).includes("<<")) untracked = true
     const cd = text.match(/^\s*(cd|pushd)(?:\s|$)/)
 
     if (cd) {

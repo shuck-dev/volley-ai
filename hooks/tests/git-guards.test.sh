@@ -147,6 +147,9 @@ expect_in deny "backtick cd target" "$ai" "cd \`echo $game\` && git push origin 
 expect_in deny "command substitution cd target" "$ai" "cd \$(echo $game) && git push origin main"
 expect_in deny "command substitution -C target" "$ai" "git -C \"\$(git rev-parse --show-toplevel)\" push origin main"
 expect_in deny "variable in a cd target" "$game" "cd \"\$HOME/gamedev/volley-ai\" && git push origin main"
+expect_in allow "commit with a quoted heredoc, then push in volley-ai" "$ai" $'git commit -m "$(cat <<\'EOF\'\nmsg\nEOF\n)" && git push origin main'
+expect_in deny "commit with a quoted heredoc, then push in volley" "$game" $'git commit -m "$(cat <<\'EOF\'\nmsg\nEOF\n)" && git push origin main'
+expect_in deny "an unquoted heredoc before the push is not followed" "$ai" $'cat <<EOF\nmsg\nEOF\ngit push origin main'
 expect_in deny "cd into volley in a heredoc body is not data" "$ai" "cat <<EOF"$'\n'"cd $game"$'\n'"EOF"$'\n'"git push origin main"
 expect_in deny "cd volley-ai in a heredoc body does not move the push" "$game" "cat <<EOF"$'\n'"cd $ai"$'\n'"EOF"$'\n'"git push origin main"
 expect_in deny "cd target from a variable" "$ai" "d=$game; cd \$d && git push origin main"

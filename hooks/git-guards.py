@@ -118,6 +118,27 @@ def git_options_are_followable(text):
     return between.strip() == "" or bool(SINGLE_DIRECTORY_OPTION.match(between.lstrip()))
 
 
+def without_quoted_text(text):
+    """The text with every quoted span and backslash escape removed."""
+    kept = []
+    quote = ""
+    escaped = False
+
+    for char in text:
+        if escaped:
+            escaped = False
+        elif quote:
+            quote = "" if char == quote else quote
+        elif char == "\\":
+            escaped = True
+        elif char in "'\"":
+            quote = char
+        else:
+            kept.append(char)
+
+    return "".join(kept)
+
+
 def has_unresolvable_text(text):
     """True when a command's text holds something the walk cannot resolve: an expansion or a heredoc."""
 
@@ -225,7 +246,7 @@ class Walk:
         words = text.split()
         first_word = words[0] if words else ""
 
-        if first_word in UNTRACKED_FIRST_WORDS or "=" in first_word or "<<" in text:
+        if first_word in UNTRACKED_FIRST_WORDS or "=" in first_word or "<<" in without_quoted_text(text):
             self.untracked = True
         cd = CD_COMMAND.match(text)
 
