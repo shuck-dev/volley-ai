@@ -25,6 +25,8 @@ Name what the work is about in a phrase that reads alone on the project list, 25
 
 The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer or a developer. Player-facing work opens `As a player,`. Internal work for the people building the game (refactors, tooling, code structure) opens `As a developer,`. Corrects: refactor issues drafted as "As the team building Volley!," (Josh, 2026-12-08: "just say as a developer"). Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
 
+An issue frames its work as a feature or an asset, never as a team's or a discipline's share. Everyone owns a feature, so the story names no team to build it. An asset belongs to the person who made it. An asset issue names the asset and the outcome, with no hand-off to another group. Josh, 2026-12-19: "we should move the docs away from a team structure, we are too small for that, in general features are owned by everyone, assets are owned by the creators not necessarily a different team" ([[feedback_features_belong_to_everyone]]).
+
 ### Acceptance criteria
 
 - Each acceptance criterion is a **checkable outcome**: for a user story, what the player observes ("the character refuses with an animation"); for a system story, the system's observable behaviour or property. The implementation (the class, method, field, save-shape) lives in the linked spike or design doc.
