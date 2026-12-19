@@ -45,6 +45,12 @@ ISSUES_QUERY = """
         nodes { identifier title priority cycle { number } project { name priority } state { name type } }
       }
     }"""
+BULK_ISSUES_QUERY = """
+  query BulkIssuesById($ids: [ID!]) {
+    issues(first: 100, filter: {id: {in: $ids}}) {
+      nodes { id team { key } cycle { number } project { name } labels { nodes { name } } }
+    }
+  }"""
 LABEL_NAMES_QUERY = "query LabelNamesById($ids: [ID!]) { issueLabels(first: 50, filter: {id: {in: $ids}}) { nodes { name } } }"
 PROJECT_QUERY = "query ProjectByReference($filter: ProjectFilter!) { projects(first: 5, filter: $filter) { nodes { id name priority } } }"
 RECENT_QUERY = """
@@ -215,7 +221,8 @@ def measure_capacity(cycles):
 class CapacityGate:
     def __init__(self, payload):
         self.event = payload.get("hook_event_name") or "PreToolUse"
-        self.fields = linear.save_fields(payload.get("tool_input") or {})
+        self.tool_input = payload.get("tool_input") or {}
+        self.fields = linear.save_fields(self.tool_input)
         self.projects = ProjectResolver()
         self.totals = ""
         self.is_spike = is_spike(self.fields["labels"])
@@ -281,13 +288,16 @@ class CapacityGate:
         if self.event != "PreToolUse":
             return
 
-        name = self.incoming_project
-
-        if linear.is_uuid(name) and os.environ.get("LINEAR_API_KEY"):
-            name = (self.projects.lookup(name) or {}).get("name", name)
-
-        if name.lower() == NO_CYCLE_PROJECT.lower():
+        if self.resolved_name(self.incoming_project).lower() == NO_CYCLE_PROJECT.lower():
             self.deny(f"An issue in the {NO_CYCLE_PROJECT} project takes no cycle for now. Save it with the cycle empty.")
+
+    def resolved_name(self, project):
+        """A project given by id is resolved to its name, so the no-cycle project is found through it."""
+
+        if linear.is_uuid(project) and os.environ.get("LINEAR_API_KEY"):
+            return (self.projects.lookup(project) or {}).get("name", project)
+
+        return project
 
     def require_team(self):
         if not os.environ.get("LINEAR_API_KEY"):
@@ -589,6 +599,134 @@ class CapacityGate:
         ])
 
 
+class BulkGate(CapacityGate):
+    """A BulkUpdateIssue moves every listed issue into one cycle, so each one not already there adds to its count."""
+
+    def __init__(self, payload):
+        super().__init__(payload)
+        self.members = []
+        self.movers = []
+
+    @property
+    def incoming_project(self):
+        return next((project for project in map(self.project_of, self.movers) if project), "")
+
+    def project_of(self, member):
+        """The project an issue holds after the save: the save's own, cleared, or the one the issue has."""
+
+        if "project" not in self.tool_input:
+            return member["project"]
+
+        return self.incoming_project_of_save()
+
+    def incoming_project_of_save(self):
+        return "" if self.fields["project_cleared"] else self.project
+
+    def read_existing_issue(self):
+        entries = self.tool_input.get("issues")
+
+        if not isinstance(entries, list):
+            fail_open("the save lists no issues this hook can read")
+
+        ids = linear.bulk_issue_ids(self.tool_input)
+
+        if len(ids) != len(entries):
+            fail_open("the save lists an issue this hook cannot read")
+
+        if not ids:
+            allow()
+
+        if not os.environ.get("LINEAR_API_KEY"):
+            fail_open("LINEAR_API_KEY is not set")
+
+        try:
+            nodes = linear.graphql(BULK_ISSUES_QUERY, {"ids": ids})["issues"]["nodes"]
+        except (linear.GraphQLError, KeyError, TypeError):
+            fail_open("could not read the issues of the save")
+
+        if not isinstance(nodes, list):
+            fail_open("could not read the issues of the save")
+
+        found = {linear.ascii_lower(node.get("id") or ""): node for node in nodes if isinstance(node, dict)}
+
+        for issue_id in ids:
+            node = found.get(linear.ascii_lower(issue_id))
+
+            if node is None:
+                fail_open(f"could not read issue {issue_id}")
+
+            self.members.append({
+                "cycle": str(dig(node, "cycle", "number") or ""),
+                "project": dig(node, "project", "name") or "",
+                "spike": is_spike(dig(node, "labels", "nodes") or []),
+            })
+
+        self.team = self.team or dig(nodes[0], "team", "key") or ""
+
+    def deny_no_cycle_project(self):
+        if self.event != "PreToolUse":
+            return
+
+        for member in self.members:
+            if self.resolved_name(self.project_of(member)).lower() == NO_CYCLE_PROJECT.lower():
+                self.deny(f"An issue in the {NO_CYCLE_PROJECT} project takes no cycle for now. Save it with the cycle empty.")
+
+    def pass_cycles_that_need_no_check(self, target):
+        """Passes a bulk save into the current or a past cycle."""
+
+        if self.event == "PreToolUse" and target.get("isFuture") is not True:
+            allow()
+
+        return False
+
+    def check_pre_save(self, target, _clearing_project_in_cycle):
+        number = str(target["number"])
+        target_number = target["number"]
+        self.movers = [member for member in self.members if member["cycle"] != number]
+        staying_cleared = [
+            member for member in self.members
+            if member["cycle"] == number and self.fields["project_cleared"] and member["project"]
+        ]
+
+        if not self.movers and not staying_cleared:
+            allow()
+
+        self.look_up_spike_labels()
+        self.deny_when_an_earlier_cycle_takes_one(target_number)
+        self.deny_when_the_batch_overflows(target_number)
+        new_no_project = sum(1 for member in self.movers if not self.project_of(member)) + len(staying_cleared)
+
+        if new_no_project and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap:
+            self.deny(self.no_project_cap_reason(target_number))
+
+        allow()
+
+    def deny_when_an_earlier_cycle_takes_one(self, target_number):
+        non_spikes = [member for member in self.movers if not (member["spike"] or self.is_spike)]
+
+        for earlier in (number for number in self.candidates if number < target_number):
+            if any(self.takes_member(earlier, member) for member in non_spikes):
+                self.deny(
+                    f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
+                    "file it there."
+                )
+
+    def takes_member(self, number, member):
+        return self.has_room(number) and (bool(self.project_of(member)) or self.no_project_count_of(number) < self.no_project_cap)
+
+    def deny_when_the_batch_overflows(self, target_number):
+        moving = len(self.movers)
+
+        if moving <= self.room_of(target_number):
+            return
+
+        self.deny(
+            f"Cycle {target_number} is full for this save: {self.count_of(target_number)} issues against a capacity of "
+            f"{self.capacity:.1f}, room for {self.room_of(target_number)}, and it moves {moving} in. "
+            f"Move fewer, or save them one at a time with UpdateIssue, which can take a swap. {self.roll_forward_advice(target_number)}"
+        )
+
+
 def describe_candidate(issue):
     project = issue.get("project")
     where = "no project" if project is None else f"{project['name']}, {priority_label(project.get('priority'))} priority"
@@ -631,7 +769,9 @@ def main():
     try:
         payload = json.load(sys.stdin)
 
-        if not isinstance(payload, dict) or not linear.is_issue_save_tool(payload.get("tool_name")):
+        tool_name = payload.get("tool_name") if isinstance(payload, dict) else None
+
+        if not (linear.is_issue_save_tool(tool_name) or linear.is_bulk_update_tool(tool_name)):
             allow()
 
         if (payload.get("hook_event_name") or "PreToolUse") not in ("PreToolUse", "PostToolUse"):
@@ -640,7 +780,8 @@ def main():
         if not isinstance(payload.get("tool_input") or {}, dict):
             allow()
 
-        CapacityGate(payload).run()
+        gate_class = BulkGate if linear.is_bulk_update_tool(tool_name) else CapacityGate
+        gate_class(payload).run()
     except Verdict as verdict:
         print(json.dumps(verdict.output))
     # Fails open so a hook bug never blocks a save.

@@ -26,6 +26,7 @@ case "$body" in
     .variables.filter.or as $clauses
     | {data: {projects: {nodes: [$projects[0][] | . as $project | select($clauses | any(.[]; matches($project)))
         | {id, name, priority}]}}}' <<<"${*: -1}" ;;
+  *BulkIssuesById*) cat "$STUB_BULK_ISSUES" ;;
   *"issues(first"*) cat "$STUB_ISSUES" ;;
   *"issue(id"*) cat "$STUB_ISSUE" ;;
   *) cat "$STUB_CYCLES" ;;
@@ -38,6 +39,7 @@ export LINEAR_API_KEY="test-key"
 export STUB_ISSUES="$workdir/issues.json" STUB_ISSUE="$workdir/issue.json" STUB_CYCLES="$workdir/cycles.json"
 export STUB_RECENT="$workdir/recent.json" STUB_PROJECTS="$workdir/projects.json"
 export STUB_LABELS="$workdir/labels.json" STUB_LOG="$workdir/requests.log"
+export STUB_BULK_ISSUES="$workdir/bulk-issues.json"
 unset STUB_FAIL STUB_FAIL_RECENT
 
 jq -n '[
@@ -50,6 +52,7 @@ jq -n '[
   {id: "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091", name: "Open Source Release", slugId: "c0ffee123456", priority: 3}
 ]' > "$STUB_PROJECTS"
 jq -n '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: []}}}' > "$STUB_RECENT"
+jq -n '{data: {issues: {nodes: []}}}' > "$STUB_BULK_ISSUES"
 
 # A past cycle that completed some count, with the given history ending in that count.
 past_cycle() { jq -n --argjson number "$1" --argjson completed "$2" \
@@ -542,6 +545,215 @@ expect "CreateIssue: an unknown project id leaves a note on stderr" "could not r
 
 TOOL=mcp__linear__CreateComment
 expect "an unrelated Linear tool passes" "" "$(run '{"team": {"key": "SH"}, "cycle": {"type": "next"}}')"
+
+# BulkUpdateIssue lists issues as {id} objects and moves every one of them into one cycle.
+TOOL=mcp__linear__BulkUpdateIssue
+bulk_issue() { jq -n --arg id "$1" --argjson cycle "$2" --arg project "$3" --argjson labels "${4:-[]}" \
+  '{id: $id, team: {key: "SH"}, cycle: (if $cycle == null then null else {number: $cycle} end),
+    project: (if $project == "" then null else {name: $project} end), labels: {nodes: ($labels | map({name: .}))}}'; }
+
+stub_bulk_issues() {
+  local nodes='[]' node
+
+  for node in "$@"; do nodes="$(jq -c --argjson node "$node" '. + [$node]' <<<"$nodes")"; done
+  jq -n --argjson nodes "$nodes" '{data: {issues: {nodes: $nodes}}}' > "$STUB_BULK_ISSUES"
+}
+
+bulk_ids() { jq -n --args '$ARGS.positional | map({id: .})' "$@"; }
+bulk_move() { jq -n --argjson issues "$(bulk_ids "${@:2}")" --arg cycle "$1" '{issues: $issues, cycle: $cycle}'; }
+bulk_clear() { jq -n --argjson issues "$(bulk_ids "${@:2}")" --arg cycle "$1" '{issues: $issues, cycle: $cycle, project: null}'; }
+
+stub_issue_counts 20:10 21:5 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 22 Core)"
+: > "$STUB_LOG"
+expect "BulkUpdateIssue: a batch into a cycle with room is allowed" "" "$(run "$(bulk_move 20 bulk-a bulk-b)")"
+expect "BulkUpdateIssue: reads every listed issue id" 'bulk-a","bulk-b' "$(cat "$STUB_LOG")"
+
+stub_issue_counts 20:30 21:5 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 22 Core)"
+expect "BulkUpdateIssue: a batch into a later cycle passes when earlier cycles are full" "" "$(run "$(bulk_move 21 bulk-a)")"
+
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)" "$(bulk_issue bulk-b 21 Core)"
+expect "BulkUpdateIssue: an issue already in the target cycle is not counted as a mover" "" "$(run "$(bulk_move 20 bulk-a bulk-b)")"
+
+stub_issue_counts 20:25 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)" "$(bulk_issue bulk-b 20 Core)"
+expect "BulkUpdateIssue: all listed issues already in the target cycle pass a full cycle" "" "$(run "$(bulk_move 20 bulk-a bulk-b)")"
+
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 22 Core)"
+reason="$(run "$(bulk_move 20 bulk-a bulk-b)")"
+expect "BulkUpdateIssue: a batch that overflows the target cycle is denied" \
+  "Cycle 20 is full for this save: 18 issues against a capacity of 18.7, room for 1, and it moves 2 in." "$reason"
+expect "BulkUpdateIssue: the overflow deny names saving one at a time with UpdateIssue" "UpdateIssue, which can take a swap" "$reason"
+expect "BulkUpdateIssue: the overflow deny keeps the roll-forward advice" "Cycle 21 has room" "$reason"
+
+stub_issue_counts 20:17 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 22 Core)"
+expect "BulkUpdateIssue: a batch that exactly fills the room is allowed" "" "$(run "$(bulk_move 20 bulk-a bulk-b)")"
+
+stub_issue_counts 20:19 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: one mover into a full cycle is denied" \
+  "Cycle 20 is full for this save: 19 issues against a capacity of 18.7, room for 0, and it moves 1 in." "$(run "$(bulk_move 20 bulk-a)")"
+
+stub_issue_counts 20:10 21:5 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
+expect "BulkUpdateIssue: an earlier cycle with room denies a later target" \
+  "Cycle 20 has room (10 issues against a capacity of 18.7); file it there." "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_issue_counts 20:30 21:25 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
+expect "BulkUpdateIssue: a later target passes when every earlier cycle is full" "" "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_issue_counts 20:10 21:5 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core '["spike"]')"
+expect "BulkUpdateIssue: a spike member skips the earlier-cycle check" "" "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
+expect "BulkUpdateIssue: a spike label in the save skips the earlier-cycle check" "" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "22", labels: ["Spike"]}')")"
+expect "BulkUpdateIssue: another label in the save keeps the earlier-cycle check" "Cycle 20 has room" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "22", labels: ["Bug"]}')")"
+
+stub_issue_counts 20:10:6 21:25 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 "")"
+expect "BulkUpdateIssue: a no-project mover skips an earlier cycle at its no-project cap" "" "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:10:0 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 "")"
+expect "BulkUpdateIssue: an earlier cycle at its no-project cap is skipped for the next with room" \
+  "Cycle 21 has room (10 issues" "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:25 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
+expect "BulkUpdateIssue: a project mover still sees an earlier cycle at its no-project cap" \
+  "Cycle 20 has room (10 issues" "$(run "$(bulk_move 22 bulk-a)")"
+
+stub_issue_counts 20:10 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 "Open Source Release")"
+expect "BulkUpdateIssue: an Open Source Release member is denied a cycle" "Open Source Release" "$(run "$(bulk_move 20 bulk-a)")"
+
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: setting the Open Source Release project denies the batch" "Open Source Release" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "20", project: "Open Source Release"}')")"
+
+osr='5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091'
+expect "BulkUpdateIssue: the Open Source Release project by id denies the batch" "Open Source Release" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" --arg project "$osr" '{issues: $issues, cycle: "20", project: {id: $project}}')")"
+
+stub_issue_counts 20:10:5 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 "Open Source Release")"
+expect "BulkUpdateIssue: clearing Open Source Release lets a mover into a cycle" "" "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:10:5 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: clearing a mover's project counts as no-project under the cap" "" "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: clearing a mover's project is denied at the no-project cap" "no-project cap" \
+  "$(run "$(bulk_clear 20 bulk-a)")"
+expect "BulkUpdateIssue: a mover keeping its project ignores the no-project cap" "" "$(run "$(bulk_move 20 bulk-a)")"
+
+stub_bulk_issues "$(bulk_issue bulk-a 21 "")"
+expect "BulkUpdateIssue: the save's project turns a no-project mover into a project issue" "" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "20", project: "Core"}')")"
+
+stub_issue_counts 20:10:5 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
+expect "BulkUpdateIssue: clearing a project on an issue already in the cycle fits under the cap" "" \
+  "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
+expect "BulkUpdateIssue: clearing a project on an issue already in the cycle is denied at the cap" "no-project cap" \
+  "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:25 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
+expect "BulkUpdateIssue: clearing a project in a full cycle fits under the cap" "" "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 "")"
+expect "BulkUpdateIssue: a no-project issue staying in its cycle is not counted again" "" \
+  "$(run "$(bulk_clear 20 bulk-a)")"
+
+stub_issue_counts 20:10:5 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 20 Core)"
+expect "BulkUpdateIssue: movers and staying issues cleared together count toward the cap" "no-project cap" \
+  "$(run "$(bulk_clear 20 bulk-a bulk-b)")"
+
+stub_issue_counts 20:30 21:5
+expect "BulkUpdateIssue: missing issues input fails open" "" "$(run '{"cycle": "20"}')"
+expect "BulkUpdateIssue: missing issues input leaves a note on stderr" "lists no issues this hook can read" \
+  "$(cat "$workdir/stderr")"
+expect "BulkUpdateIssue: a non-list issues input fails open" "" "$(run '{"issues": "bulk-a", "cycle": "20"}')"
+expect "BulkUpdateIssue: a non-list issues input leaves a note on stderr" "lists no issues this hook can read" \
+  "$(cat "$workdir/stderr")"
+expect "BulkUpdateIssue: an empty issues list passes" "" "$(run '{"issues": [], "cycle": "20"}')"
+expect "BulkUpdateIssue: an entry with no id fails open" "" "$(run '{"issues": [{"title": "t"}], "cycle": "20"}')"
+expect "BulkUpdateIssue: an entry with no id leaves a note on stderr" "lists an issue this hook cannot read" \
+  "$(cat "$workdir/stderr")"
+
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: a batch with one unreadable entry fails open" "" \
+  "$(run '{"issues": [{"id": "bulk-a"}, {"title": "t"}], "cycle": "20"}')"
+expect "BulkUpdateIssue: an unreadable entry leaves a note on stderr" "lists an issue this hook cannot read" \
+  "$(cat "$workdir/stderr")"
+
+stub_issue_counts 20:10 21:5
+stub_bulk_issues "$(bulk_issue 123 21 Core)"
+expect "BulkUpdateIssue: a numeric issue id is read as text" "" \
+  "$(run '{"issues": [{"id": 123}], "cycle": "20"}')"
+
+stub_issue_counts 20:30 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: a mover into a full cycle is denied" "Cycle 20 is full for this save" \
+  "$(run "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: a case variant of the tool name passes" "" \
+  "$(jq -n '{hook_event_name: "PreToolUse", tool_name: "mcp__linear__bulkupdateissue", tool_input: {issues: [{id: "bulk-a"}], cycle: "20"}}' \
+    | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')"
+
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+export STUB_FAIL=1
+reason="$(run "$(bulk_move 20 bulk-a)")"
+unset STUB_FAIL
+expect "BulkUpdateIssue: API failure fails open" "" "$reason"
+expect "BulkUpdateIssue: API failure leaves a note on stderr" "could not read the issues of the save" \
+  "$(cat "$workdir/stderr")"
+
+reason="$(LINEAR_API_KEY='' run "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: missing API key fails open" "" "$reason"
+expect "BulkUpdateIssue: missing API key leaves a note on stderr" "LINEAR_API_KEY is not set" "$(cat "$workdir/stderr")"
+
+stub_bulk_issues "$(bulk_issue bulk-b 21 Core)"
+reason="$(run "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: an issue Linear does not return fails open" "" "$reason"
+expect "BulkUpdateIssue: an unreadable issue leaves a note on stderr" "could not read issue bulk-a" \
+  "$(cat "$workdir/stderr")"
+
+jq -n '{data: {}}' > "$STUB_BULK_ISSUES"
+expect "BulkUpdateIssue: a response missing issues fails open" "" "$(run "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: a malformed response leaves a note on stderr" "could not read the issues of the save" \
+  "$(cat "$workdir/stderr")"
+
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core | jq '.team = null')"
+expect "BulkUpdateIssue: a save with no team fails open" "" "$(run "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: no team leaves a note on stderr" "the save names no team" "$(cat "$workdir/stderr")"
+
+stub_issue_counts 19:5 20:17 21:5 22:19
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
+expect "BulkUpdateIssue: post reports the running totals" "Cycle 20: 17 of 18.7, room for 2" \
+  "$(run_post "$(bulk_move 20 bulk-a)")"
+expect "BulkUpdateIssue: post stays silent with no cycle set" "" \
+  "$(run_post '{"issues": [{"id": "bulk-a"}], "state": {"type": "started"}}')"
+export STUB_FAIL=1
+post="$(run_post "$(bulk_move 20 bulk-a)")"
+unset STUB_FAIL
+expect "BulkUpdateIssue: post fails open on an API failure" "" "$post"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -15,6 +15,7 @@ ISSUE_SAVE_TOOLS = {
     "mcp__linear__CreateIssue",
     "mcp__linear__UpdateIssue",
 }
+BULK_UPDATE_TOOL = "mcp__linear__BulkUpdateIssue"
 API_TIMEOUT_SECONDS = 15
 LABEL_OPERATIONS = ("add", "remove")
 
@@ -25,6 +26,20 @@ class GraphQLError(Exception):
 
 def is_issue_save_tool(tool_name):
     return tool_name in ISSUE_SAVE_TOOLS
+
+
+def is_bulk_update_tool(tool_name):
+    return tool_name == BULK_UPDATE_TOOL
+
+
+def bulk_issue_ids(tool_input):
+    """The ids a BulkUpdateIssue lists under `issues`, each as {id}."""
+    entries = tool_input.get("issues")
+
+    if not isinstance(entries, list):
+        return []
+
+    return [text_of(entry["id"]) for entry in entries if isinstance(entry, dict) and not unset(entry.get("id"))]
 
 
 def is_uuid(text):
