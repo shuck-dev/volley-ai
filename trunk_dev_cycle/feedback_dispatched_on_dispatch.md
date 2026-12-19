@@ -8,7 +8,7 @@ metadata:
   originSessionId: 7fc36157-6757-4cbe-bc3b-75bbebf242bf
 ---
 
-The Volley lane is Triage → Vault → Ready → Dispatched → Challenged → Completed → Closed (forward only, `docs/lane-semantics.md`). Each transition has a concrete trigger; the triggers are the thing to get right, not just the order.
+The Volley lane is Triage → Vault → Ready → Dispatched → Challenged → Completed → Closed (forward only, `docs/lane-semantics.md`). Two states sit off the lane: Retired, where a dropped issue goes before I archive it ([[feedback_retire_and_archive_a_dropped_issue]]), and Duplicate. Each transition has a concrete trigger; the triggers are the thing to get right, not just the order.
 
 The Shuck PR automations drive the two middle moves, but only on a PR Linear has LINKED to the issue. Branches are GitHub-facing (no `SH-N`), so the link is made by hand once the PR is up (GraphQL `attachmentLinkGitHubPR`, see [[feedback_public_surfaces_use_github_ids]]). Link the PR, then the state follows.
 
