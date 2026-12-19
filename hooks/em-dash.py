@@ -1,19 +1,14 @@
 #!/usr/bin/env python3
-"""Bans U+2014 and the spaced-hyphen connector on prose surfaces.
-
-Bash is scanned only when it writes prose (a commit, `gh pr create/edit`, a redirect into a text file),
-since a search pattern may contain a dash.
-Edit and Write scan their text, and the Linear tools scan their body, description, title and content.
-Code is not prose: code files, inline code spans, fenced blocks, html script and style blocks,
-and heredocs fed to an interpreter are checked for the em dash only.
-"""
+"""Bans U+2014 and the spaced-hyphen prose connector; hooks/README.md lists the surfaces."""
 
 import json
 import re
 import sys
+import traceback
 
 EM_DASH = "\u2014"
 SPACE = r"[ \t\n\r\f\v]"
+NON_SPACE = r"[^ \t\n\r\f\v]"
 
 EM_MESSAGE = (
     "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per "
@@ -45,24 +40,24 @@ DASH_BEFORE_REDIRECT = re.compile(rf"(^|{SPACE})-{SPACE}*(<|\||$)")
 
 CODE_INTERPRETER = re.compile(r"python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[\w.-]*")
 CODE_TARGET = re.compile(
-    rf">>?{SPACE}*[^ \t\n\r\f\v]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
+    rf">>?{SPACE}*{NON_SPACE}*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
 )
 HEREDOC_OPEN = re.compile(r"(^|[^<])<<-?" + SPACE + r"*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?")
 HEREDOC_MARK = re.compile(r"(?:^|[^<])<<[^<]")
-SEGMENT_START = re.compile(r"^.*[;&|({\\]")
+SEGMENT_START = re.compile(r"^.*[;&|({]")
 
 PROSE_COMMAND = re.compile(
     rf"(^|[;&|]|{SPACE})(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)({SPACE}|$)"
     rf"|gh pr (create|edit)"
-    rf"|>>?{SPACE}*[^ \t\n\r\f\v]*\.(md|txt)({SPACE}|$)"
+    rf"|>>?{SPACE}*{NON_SPACE}*\.(md|txt)({SPACE}|$)"
 )
 WRITES_FILE = re.compile(
-    rf">>?{SPACE}*[^ \t\n\r\f\v]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<"
+    rf">>?{SPACE}*{NON_SPACE}*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<"
 )
 
 
 class Deny(Exception):
-    """Raised with the reason a scan found a banned dash."""
+    pass
 
 
 def any_line(pattern, text):
@@ -235,9 +230,9 @@ def main():
         check_event(json.load(sys.stdin))
     except Deny as denial:
         reason = str(denial)
-    # Fails open so a parser bug never blocks a tool call.
+    # Fails open so a parser bug never blocks a tool call, and leaves a trace.
     except Exception:  # noqa: BLE001
-        reason = None
+        traceback.print_exc()
 
     if reason is None:
         print("{}")
