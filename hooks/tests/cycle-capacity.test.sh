@@ -13,7 +13,9 @@ cat > "$workdir/curl" <<'STUB'
 #!/usr/bin/env bash
 [ -z "${STUB_FAIL:-}" ] || exit 22
 body="$*"
+jq -c . <<<"${*: -1}" >> "$STUB_LOG" 2>/dev/null
 case "$body" in
+  *LabelNamesById*) cat "$STUB_LABELS" ;;
   *RecentIssueMoves*) [ -z "${STUB_FAIL_RECENT:-}" ] || exit 22; cat "$STUB_RECENT" ;;
   *ProjectByReference*) jq -c --slurpfile projects "$STUB_PROJECTS" '
     def matches($project):
@@ -35,6 +37,7 @@ export PATH="$workdir:$PATH"
 export LINEAR_API_KEY="test-key"
 export STUB_ISSUES="$workdir/issues.json" STUB_ISSUE="$workdir/issue.json" STUB_CYCLES="$workdir/cycles.json"
 export STUB_RECENT="$workdir/recent.json" STUB_PROJECTS="$workdir/projects.json"
+export STUB_LABELS="$workdir/labels.json" STUB_LOG="$workdir/requests.log"
 unset STUB_FAIL STUB_FAIL_RECENT
 
 jq -n '[
@@ -43,7 +46,8 @@ jq -n '[
   {id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", name: "Pluck", slugId: "3d894846c76d", priority: 3},
   {id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e", name: "Menus", slugId: "fffd5ed0f44d", priority: 4},
   {id: "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f", name: "Timeout", slugId: "85da945d14ba", priority: 0},
-  {id: "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80", name: "Shipments", slugId: "a17e874635b6", priority: 4}
+  {id: "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80", name: "Shipments", slugId: "a17e874635b6", priority: 4},
+  {id: "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091", name: "Open Source Release", slugId: "c0ffee123456", priority: 3}
 ]' > "$STUB_PROJECTS"
 jq -n '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: []}}}' > "$STUB_RECENT"
 
@@ -62,6 +66,13 @@ jq -n --argjson cycles "$(jq -n \
   --argjson c20 "$(future_cycle 20)" --argjson c21 "$(future_cycle 21)" --argjson c22 "$(future_cycle 22)" \
   '[$c10, $c11, $c12, $c17, $c18, $c19, $c20, $c21, $c22]')" \
   '{data: {teams: {nodes: [{key: "SH", cycles: {nodes: $cycles}}]}}}' > "$STUB_CYCLES"
+
+# Gives each cycle the two weeks that follow cycle 19's, which starts on 2026-12-07.
+jq '("2026-12-07" | strptime("%Y-%m-%d") | mktime) as $start
+  | def day($offset): $start + $offset * 86400 | strftime("%Y-%m-%dT00:00:00.000Z");
+  .data.teams.nodes[0].cycles.nodes |= map(if .number >= 19
+    then . + {startsAt: day((.number - 19) * 14), endsAt: day((.number - 19) * 14 + 13)} else . end)' \
+  "$STUB_CYCLES" > "$workdir/dated.json" && mv "$workdir/dated.json" "$STUB_CYCLES"
 
 # Writes the issue list: a count of live issues for each given cycle, plus one Duplicate and one Canceled in each.
 # A spec is cycle:count, or cycle:count:no_project when that many of the live issues have no project.
@@ -89,13 +100,13 @@ stub_existing_issue() {
 
 # Prints the deny reason, or nothing when the hook allows the save.
 run() {
-  jq -n --argjson input "$1" '{hook_event_name: "PreToolUse", tool_name: "mcp__linear__save_issue", tool_input: $input}' \
+  jq -n --argjson input "$1" --arg tool "${TOOL:-mcp__linear__save_issue}" '{hook_event_name: "PreToolUse", tool_name: $tool, tool_input: $input}' \
     | "$hook" 2>"$workdir/stderr" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty'
 }
 
 # Prints the PostToolUse additionalContext, or nothing when the hook stays silent.
 run_post() {
-  jq -n --argjson input "$1" '{hook_event_name: "PostToolUse", tool_name: "mcp__linear__save_issue", tool_input: $input}' \
+  jq -n --argjson input "$1" --arg tool "${TOOL:-mcp__linear__save_issue}" '{hook_event_name: "PostToolUse", tool_name: $tool, tool_input: $input}' \
     | "$hook" 2>"$workdir/stderr" | jq -r '.hookSpecificOutput.additionalContext // empty'
 }
 
@@ -431,6 +442,71 @@ expect "the current cycle takes a no-project issue past the cap" "" "$(run "$(ne
 expect "a no-project issue skips an earlier cycle at its cap" "" "$(run "$(new_issue 21)")"
 stub_issue_counts 20:10:6 21:10:6 22:3
 expect "the no-project roll-forward skips a cycle at its cap" "Cycle 22 has room (3 issues)" "$(run "$(new_issue 20)")"
+
+# CreateIssue and UpdateIssue send objects for the team, cycle, labels and project.
+TOOL=mcp__linear__CreateIssue
+create_in() { jq -n --argjson cycle "$1" '{team: {key: "SH"}, title: "t", state: {type: "backlog"}, cycle: $cycle}'; }
+
+stub_issue_counts 20:30 21:5 22:3
+expect "CreateIssue: next cycle resolves to the first future cycle" "Cycle 20 is full: 30 issues" "$(run "$(create_in '{"type": "next"}')")"
+expect "CreateIssue: cycle by id" "Cycle 20 is full: 30 issues" "$(run "$(create_in '{"id": "id-20"}')")"
+expect "CreateIssue: cycle by date" "Cycle 20 is full: 30 issues" "$(run "$(create_in '{"date": "2026-12-25"}')")"
+expect "CreateIssue: a date in cycle 22 sees the room in cycle 21" "Cycle 21 has room" "$(run "$(create_in '{"date": "2027-01-20"}')")"
+expect "CreateIssue: a date in no cycle fails open" "" "$(run "$(create_in '{"date": "2030-01-01"}')")"
+expect "CreateIssue: cycle with no match fails open" "" "$(run "$(create_in '{"id": "id-99"}')")"
+
+stub_issue_counts 19:40 20:30
+expect "CreateIssue: current cycle allowed when over capacity" "" "$(run "$(create_in '{"type": "current"}')")"
+stub_issue_counts 20:18 21:5 22:3
+expect "CreateIssue: a later cycle by id sees the earlier room" "Cycle 20 has room" "$(run "$(create_in '{"id": "id-22"}')")"
+expect "CreateIssue: no cycle passes" "" "$(run '{"team": {"key": "SH"}, "title": "t"}')"
+
+stub_issue_counts 20:30 21:5 22:3
+: > "$STUB_LOG"
+run "$(jq -n '{team: {id: "9e8d7c6b-5a49-4382-9172-6a5b4c3d2e1f"}, title: "t", cycle: {type: "next"}}')" > /dev/null
+expect "CreateIssue: a team id is matched by id" '{"id":{"eq":"9e8d7c6b-5a49-4382-9172-6a5b4c3d2e1f"}}' "$(cat "$STUB_LOG")"
+: > "$STUB_LOG"
+run "$(create_in '{"type": "next"}')" > /dev/null
+expect_absent "CreateIssue: a team key is not matched by id" '"id":{"eq"' "$(cat "$STUB_LOG")"
+
+# Spike by label name or by label id.
+stub_issue_counts 20:18 21:5 22:3
+labelled() { jq -n --argjson labels "$1" '{team: {key: "SH"}, title: "t", cycle: {id: "id-22"}, labels: $labels}'; }
+jq -n '{data: {issueLabels: {nodes: [{name: "Spike"}]}}}' > "$STUB_LABELS"
+expect "CreateIssue: spike label by name skips the earlier-cycle check" "" "$(run "$(labelled '[{"name": "spike"}]')")"
+expect "CreateIssue: spike label by id skips the earlier-cycle check" "" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
+jq -n '{data: {issueLabels: {nodes: [{name: "tech > bug"}]}}}' > "$STUB_LABELS"
+expect "CreateIssue: other label by id keeps the earlier-cycle check" "Cycle 20 has room" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
+expect "CreateIssue: other label by name keeps the earlier-cycle check" "Cycle 20 has room" "$(run "$(labelled '[{"name": "tech > bug"}]')")"
+jq -n '{errors: [{message: "no"}]}' > "$STUB_LABELS"
+expect "CreateIssue: an unreadable label lookup fails open" "" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
+
+# The project arrives as an id, so the no-cycle project is found through it.
+osr='5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091'
+expect "CreateIssue: the Open Source Release project by id takes no cycle" "Open Source Release" "$(run "$(jq -n --arg project "$osr" '{team: {key: "SH"}, title: "t", project: {id: $project}, cycle: {type: "next"}}')")"
+expect "CreateIssue: another project by id is checked as usual" "" "$(run "$(jq -n '{team: {key: "SH"}, title: "t", project: {id: "0f3c1d2e-5a6b-4c7d-8e9f-a0b1c2d3e4f5"}, cycle: {type: "next"}}')")"
+
+# UpdateIssue is checked like a save_issue with an id.
+TOOL=mcp__linear__UpdateIssue
+stub_issue_counts 20:30 21:5
+stub_existing_issue 20 "Pipeline"
+expect "UpdateIssue: a save into the cycle the issue is already in is allowed" "" "$(run '{"id": "SH-9", "cycle": {"id": "id-20"}}')"
+stub_existing_issue null "Pipeline"
+expect "UpdateIssue: moving into a full cycle is denied" "Cycle 20 is full" "$(run '{"id": "SH-9", "cycle": {"type": "next"}}')"
+stub_issue_counts 20:18 21:5 22:3
+stub_existing_issue null "Pipeline" '["spike"]'
+expect "UpdateIssue: spike label on the existing issue skips the check" "" "$(run '{"id": "SH-9", "cycle": {"id": "id-22"}}')"
+stub_existing_issue null "Pipeline"
+expect "UpdateIssue: a state-only update passes" "" "$(run '{"id": "SH-9", "state": {"type": "started"}}')"
+
+# PostToolUse reports the running totals for the new tools.
+stub_issue_counts 20:5 21:5 22:3
+TOOL=mcp__linear__CreateIssue
+expect "CreateIssue: post reports the running totals" "Cycle 20: 5 of 18.7" "$(run_post "$(create_in '{"type": "next"}')")"
+TOOL=mcp__linear__UpdateIssue
+expect "UpdateIssue: post reports the running totals" "Cycle 20: 5 of 18.7" "$(run_post '{"id": "SH-9", "cycle": {"id": "id-20"}}')"
+TOOL=mcp__linear__CreateComment
+expect "an unrelated Linear tool passes" "" "$(run '{"team": {"key": "SH"}, "cycle": {"type": "next"}}')"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
