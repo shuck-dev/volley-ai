@@ -20,3 +20,6 @@ Its leaves:
 - [[feedback_less_words_more_meaning]]: every sentence in design and narrative prose carries weight the reader could not have guessed.
 - [[feedback_doc_wording_comments_update_voice_technical]]: each wording correction Josh makes on a doc updates the `voice-technical` skill in the same turn.
 - [[feedback_british_spelling]]: plain British spelling with -ise in copy, docs, comments and our identifiers.
+
+A doc about the game describes what the game does now, in positive statements, per
+[[feedback_state_positive_shape]] and the `voice-technical` skill (Positive framing).

@@ -15,6 +15,8 @@ Memory rules, design docs, skills, dispatch briefs, code comments: describe what
 
 2026-05-11: the ball-lifecycle tech doc said "transitions do not destroy or re-parent the ball", "state transitions never remove", "there are no hosts", "drag controller does not own a parallel entity", "reconciler never re-parents". Josh: "stop saying what there is not." Each negative claim describes the architecture I was retiring rather than the architecture being specified.
 
+2026-12-19: volley's `docs/process/audio/sound-design.md` had a "What we are not building" section (voice barks, stingers, randomised one-shots) and named counter, stall, menu and shop sounds the game lacks. I rewrote it to describe the racket hits and floor bounces the game plays. Josh: "sound design doc should not mention stuff that is not in the game, remember positive language, this applies to docs too". A wiki page or process doc about the game describes what the game does now; the `voice-technical` skill (Positive framing) carries the rule.
+
 **How to apply:**
 
 - **Pre-commit grep.** Before saving any doc, brief, or comment, scan the draft for: `not`, `never`, `no longer`, `instead of`, `doesn't`, `isn't`, `cannot`, `without`. Each hit is a candidate for rewrite to positive shape. Most should fall.

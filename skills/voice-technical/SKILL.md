@@ -179,6 +179,8 @@ Describe what the system is and does, not what it lacks. "The controller queries
 
 A condition names what is present, or uses "Without X", rather than a negated possession ("owns no X", "does not own X"). Before: "If the player does not own autoplay, then the player earns nothing." After: "Without autoplay, the player earns nothing in post-session time." Corrects: a condition framed as a negated possession.
 
+A wiki page or process doc about the game describes what the game does now, in positive statements. Each section states a sound, system or feature the player meets in the game today. A plan for something unbuilt lives in a spike or an issue. Before: the sound design doc listed voice barks, stingers and randomised one-shots under "What we are not building", and its index line named counter, stall, menu and shop sounds. After: the doc describes the racket hits and floor bounces the game plays. Josh, 2026-12-19, on `docs/process/audio/sound-design.md`: "sound design doc should not mention stuff that is not in the game, remember positive language, this applies to docs too". Corrects: a section listing what the game leaves out, and claims about sounds the game lacks ([[feedback_state_positive_shape]], [[feedback_describe_final_state_not_journey]]).
+
 ## A spike is a point-in-time record
 
 A spike under `docs/spikes/` records what was known and chosen when it landed, and it keeps that text. When later work moves past it, the change lives in the code, the PR and, if the design moves, a design doc. A doc pass that finds a spike contradicting the build leaves the spike as written and reports it as a no-op.
@@ -205,7 +207,7 @@ Read the doc top-down in three levels: document, then paragraph, then sentence. 
 4. Do the TL;DR, Answer, Why and Terms agree, with no contradiction between them, and is each rule stated once, in the section that owns it?
 5. Is every term built on a thing the system has, and does it keep one meaning throughout? Does each term get a casual definition as a separate short sentence just before the sentence that first uses it, and its formal definition in the Terms table, so that nothing is used before its definition?
 6. Does each term defined elsewhere link its page, spike or issue at its first mention in each major section where it matters, with no links in headings and no links on everyday words?
-7. Is every example real, as code that would run or a sketch marked as one? Is each state machine, sequence or node tree drawn as a diagram where a paragraph would carry it worse?
+7. Does a wiki page or process doc about the game describe only what the game does now, in positive statements? Is every example real, as code that would run or a sketch marked as one? Is each state machine, sequence or node tree drawn as a diagram where a paragraph would carry it worse?
 
 ### Paragraph (through-line)
 
