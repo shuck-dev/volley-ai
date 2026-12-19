@@ -287,10 +287,10 @@ correctly.
 Note: testing in this environment's interactive shell surfaced a `grep` shell
 function shim (from a Claude Code snapshot) that aliases `grep` to `ugrep` and
 subtly changes `-q` behaviour against pattern literals like `$'\n'`. That
-shim is a testing-environment artifact only — it does not exist in the plain
-`bash` process the hook runner spawns — but `git-guards.sh`'s chained-`rm`
-check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
-`grep -q $'\n'` anyway, since it is strictly more portable.
+shim is a testing-environment artifact only, absent from the plain `bash`
+process the hook runner spawns. The git-guards logic now lives in
+`hooks/git-guards.py` and its classifier `hooks/command-rules.py`, which do
+not shell out to `grep`.
 
 ## Dropped (not ported, matching the OpenCode plugins/README.md)
 

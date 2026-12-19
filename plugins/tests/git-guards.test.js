@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { spawnSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { cpus, tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, before, describe, it } from "node:test"
@@ -665,6 +665,22 @@ describe("git-guards fails open", () => {
   it("control: the real script denies", () => {
     assert.equal(deleteDecision("rm -rf build"), "deny")
     assert.equal(pushToGameMain("git push origin main", game), true)
+  })
+
+  // A git that cannot run leaves the push unjudged, and an unjudged push is outside volley-ai.
+  it("denies a push to main from volley-ai when git is not on the PATH", () => {
+    const python3 = process.env.PATH.split(":").map((directory) => join(directory, "python3")).find(existsSync)
+    const noGit = join(scripts, "no-git")
+    mkdirSync(noGit)
+    symlinkSync(python3, join(noGit, "python3"))
+    const saved = process.env.PATH
+    process.env.PATH = noGit
+
+    try {
+      assert.equal(pushToGameMain("git push origin main", ai), true)
+    } finally {
+      process.env.PATH = saved
+    }
   })
 })
 

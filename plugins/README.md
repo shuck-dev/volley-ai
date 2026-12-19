@@ -11,24 +11,26 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 
 ## Files
 
-- **git-guards.js** — `block-pr-merge`, `git-rebase-ask` (degraded: ask -> block,
-  OpenCode has no return-an-ask primitive), `rm-permission-reason`, and the direct-push-to-main guard (the same per-push repo
-  walk as the hook). Bash command gates. `rmDecision` makes the hook's rm
-  decision (allow zz scratch rm, ask for any other rm, deny chained rm and
-  `rm -rf`, quoted or not; any line naming rm, rmdir, unlink, shred or
-  `-delete` as a word asks, so a commit message that mentions rm asks too;
-  so do `git clean` (not a dry run), `rsync` that removes files, `mv` into
-  `/dev/null` and inline deleting code, the same set as the hook; quoted
-  content is data to the `git clean`, `rsync` and `mv` checks, except a quoted
-  single bare word such as `git "clean"`; `bash`, `sh`, `zsh` or `dash` with
-  `-c`, and `eval`, ask whatever string they run, and so does a pipe,
-  here-string or heredoc into a shell);
-  the plugin throws on deny only, since OpenCode has no ask
-  primitive, and leaves the ask to `opencode.json` permissions. Tests: `plugins/tests/git-guards.test.js`.
+- **git-guards.js**: Bash command gates built on the same classifier as the
+  Claude hook. `commandRules` calls `hooks/command-rules.py`, which parses the
+  command the way a shell would, so quotes, comments and commit messages are
+  data. `deleteVerdict`/`deleteDecision` return `allow` (a standalone zz scratch
+  rm only), `ask`, `deny` (a chained rm or `rm -rf`) or `none`, covering the
+  same delete set as the hook, including `git clean` (not a dry run), `rsync`
+  that removes files, `mv` into `/dev/null`, inline deleting code, and a shell
+  running a deleting string through `-c`, `eval`, a pipe, a here-string or a
+  heredoc. `pushToGameMain` denies a push to main/master outside volley-ai and
+  office, following a `cd`, `pushd` or single `-C` and judging each git by the
+  repo it targets, worktrees included. The plugin throws on deny only, since
+  OpenCode has no ask primitive, and leaves the ask to `opencode.json`
+  permissions. Tests: `plugins/tests/git-guards.test.js`.
 
-  Known gaps: the push guard's outer gate matches `git push [-u] <remote> main|master` only.
-  A refspec (`HEAD:main`, `main:main`, `+main`, `refs/heads/main`), a flag before the remote (`--set-upstream`, `-o`, `-q`), a bare `git push` all pass the gate, and so does any command with `--force` or `--delete` anywhere in it (`git push --force origin main`, `git push origin main --delete`).
-  GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
+  Known gaps: pushes the shell hook answers with `ask` (an ambiguous refspec
+  such as `--all`, `--branches`, a brace or extglob refspec, or a bare
+  `git push`) are allowed here, and `--force` or `--delete` pushes are left to
+  GitHub's rules on main (`pull_request`, `non_fast_forward`, `deletion`), so
+  the hook is defence in depth. When git cannot run (missing from PATH), a push
+  cannot be resolved to volley-ai or office and is denied.
 - **em-dash.js** — bans U+2014 and the spaced-hyphen prose connector on prose
   surfaces (bash prose-writing commands, edit `newString`, write `content`,
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.
