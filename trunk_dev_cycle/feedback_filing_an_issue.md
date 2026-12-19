@@ -1,6 +1,6 @@
 ---
 name: feedback_filing_an_issue
-description: "Branch: filing a new Linear issue. Whether the work earns one, the save prompt as the ask, reported bugs filed first, prefactors riding in the issue they enable, the cycle a new issue goes into, and its priority. Descend here before drafting an issue or calling save_issue without an id."
+description: "Branch: filing a new Linear issue. Whether the work earns one, the save prompt as the ask, reported bugs filed before any tracing, prefactors riding in the issue they enable, the cycle a new issue goes into, and its priority. Descend here before drafting an issue or calling save_issue without an id."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
@@ -11,7 +11,7 @@ Filing an issue starts with whether the work earns one, then runs through the as
 
 - [[feedback_when_work_earns_an_issue]]: an issue holds work that waits. Work done now, inside or beside the current work, gets none. A bug found mid-issue, a prefactor, a sweep, a follow-on landing next and a chore take no issue.
 - [[feedback_ask_before_saving_an_issue]]: I show a new issue's draft in chat, then call `save_issue`; its permission prompt is Josh's go, with no separate ask in chat.
-- [[feedback_file_reported_bugs_first]]: when Josh pastes an error or says "bug ..." from a playtest or outside any issue's work, filing the bug-report issue is my first move, without the ask; a bug fixed first gets its issue afterwards, linked `closes` to the PR.
+- [[feedback_file_reported_bugs_first]]: a bug Josh reports that the current branch did not cause goes straight into an issue, through the same ask, and waits there. Tracing goes to a minion, and I fix it only when Josh says so. A bug the branch caused is fixed on the branch.
 - [[feedback_prefactors_ride_in_the_enabled_issue]]: a prefactor's work is an acceptance criterion on the issue it enables.
 - [[feedback_new_issues_skip_the_current_cycle]]: new issues go into the next cycle unless it has reached Linear's capacity; breaking bugs into the current one. A cycle spans as few projects as possible, and a higher-priority project can swap an issue into a full cycle. Open Source Release issues go in with no cycle.
 - [[feedback_priority_is_joshs]]: priority is Josh's call; an issue I file goes in with no priority unless he names one, and an edit leaves its priority as it stands.

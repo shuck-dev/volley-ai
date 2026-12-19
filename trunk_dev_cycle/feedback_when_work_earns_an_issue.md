@@ -1,6 +1,6 @@
 ---
 name: feedback_when_work_earns_an_issue
-description: "The decision whether work gets a Linear issue. An issue holds work that waits. Work done now, inside or beside the current work, gets none. An issue: a feature, tune or design work planned for later, a bug from a playtest or reported outside any issue's work, a spike or concept, a follow-up I will not do now. No issue: a bug found while working an issue, a prefactor, a sweep, refactor-as-you-go cleanup, a follow-on Josh asks to land next, a chore that is not a sweep, a volley-ai or office change. FIRES when I think 'this needs an issue', reach for save_issue without an id, or claim a chore or sweep."
+description: "The decision whether work gets a Linear issue. An issue holds work that waits. Work done now, inside or beside the current work, gets none. An issue: a feature, tune or design work planned for later, a bug Josh reports that the current branch did not cause, a spike or concept, a follow-up I will not do now. No issue: a bug found while working an issue, a prefactor, a sweep, refactor-as-you-go cleanup, a follow-on Josh asks to land next, a chore that is not a sweep, a volley-ai or office change. FIRES when I think 'this needs an issue', reach for save_issue without an id, or claim a chore or sweep."
 metadata:
   parent: feedback_filing_an_issue
   node_type: memory
@@ -14,7 +14,7 @@ metadata:
 | Work | How I file it | Cycle |
 |---|---|---|
 | A feature, tune or design work planned for later | I show the draft, then call `save_issue`. Its prompt is the ask ([[feedback_ask_before_saving_an_issue]]). | The next cycle with room |
-| A bug from a playtest, or reported outside any issue's work | I file it first, with no ask ([[feedback_file_reported_bugs_first]]). | The current cycle if it breaks play, else the next |
+| A bug Josh reports that the current branch did not cause | I show the draft, then call `save_issue`, and tracing goes to a minion ([[feedback_file_reported_bugs_first]]). | The current cycle if it breaks play, else the next |
 | A spike or concept | I show the draft, then call `save_issue`. | One cycle further out |
 | A follow-up found during work that I will not do now | I show the draft, then call `save_issue`. | The next cycle |
 
