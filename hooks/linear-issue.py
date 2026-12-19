@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Shared by the Python Linear issue hooks: which tools save an issue, a save's fields in one shape, and the API call.
-The bash hooks source linear-issue.sh instead. A hook asks is_issue_save_tool, as the connector renamed its tools once.
+A hook asks is_issue_save_tool, as the connector renamed its tools once.
 """
 
 import json

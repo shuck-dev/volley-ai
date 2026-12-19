@@ -4,7 +4,7 @@ set -uo pipefail
 # A commit hook leaves git variables set that would point the scratch repositories at this one.
 unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/battle-check.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/battle-check.py"
 work="$(mktemp -d)"
 export VOLLEY_BATTLE_STAMPS="$work/stamps"
 transcript="$work/transcript.jsonl"

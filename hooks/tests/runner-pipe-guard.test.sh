@@ -3,7 +3,7 @@
 # shellcheck disable=SC2016
 set -uo pipefail
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/runner-pipe-guard.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/runner-pipe-guard.py"
 passed=0
 failed=0
 

@@ -1,8 +1,9 @@
 # Claude Code hooks
 
 Enforcement hooks ported from the OpenCode `volley-ai/plugins/*.js` set BACK to
-Claude Code hooks (shell scripts, with the dense logic in Python beside them, matching the shape of the original
-Claude hooks these plugins were themselves ported FROM: em-dash-pre-tool.sh,
+Claude Code hooks. The ported hooks are Python scripts invoked directly; the
+remaining hooks stay shell scripts. The shape matches the original Claude hooks
+these plugins were themselves ported FROM: em-dash-pre-tool.sh,
 block-pr-merge, git-rebase-ask, rm-permission-reason, linear-issue-body-cap,
 linear-comment-body-cap, synthesis-body-cap, reviewer-inline-comment-cap,
 injection-guard.sh, pr-mention-state-check.sh).
@@ -14,12 +15,12 @@ scratch.
 Each script reads the Claude Code hook JSON on stdin (`.tool_name`,
 `.tool_input`, `.tool_response`, `.transcript_path`, etc.) and writes a
 decision JSON to stdout. Fail open: unparsable input, or a tool
-the guard does not recognise, allows. The exception is `injection-guard.sh`, which fails loud for the
+the guard does not recognise, allows. The exception is `injection-guard.py`, which fails loud for the
 web tools it guards.
 
 ## Files
 
-- **git-guards.sh** (`PreToolUse` / `Bash`, a wrapper for `git-guards.py`, rules in `command-rules.py`): every rule judges
+- **git-guards.py** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
   the parsed command, never the raw text. `command-rules.py` splits the line with
   `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
   heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `time`, `setsid`, `ionice`, `busybox`,
@@ -114,12 +115,11 @@ web tools it guards.
   Registered in the volley repo's `.claude/settings.json`. OpenCode mirror:
   `plugins/code-style-skill-gate.js`. Tests:
   `hooks/tests/code-style-skill-gate.test.sh`.
-- **linear-issue.py** (loaded by path, not registered): the Python twin of linear-issue.sh for `cycle-capacity.py`, with the
-  same tool names, save fields and API call, plus the `issue: {id}` and label-operation shapes of `UpdateIssue`.
-- **linear-issue.sh** (sourced, not registered): the Linear issue hooks share it. `is_issue_save_tool` names the
-  three tools that save an issue (`save_issue`, `CreateIssue`, `UpdateIssue`), `SAVE_FIELDS_FILTER` reads a
-  save's team, project, cycle and labels in one shape from either input style, and `graphql` is the API call.
-  The connector renamed its tools once already, and a hook keyed on a stale name stops firing without any error.
+- **linear-issue.py** (loaded by path, not registered): shared by the Python Linear issue hooks (`caps.py` and
+  `cycle-capacity.py`). `is_issue_save_tool` names the three tools that save an issue (`save_issue`,
+  `CreateIssue`, `UpdateIssue`), `save_fields` reads a save's team, project, cycle and labels in one shape
+  from either input style, and `graphql` is the API call. The connector renamed its tools once already,
+  and a hook keyed on a stale name stops firing without any error.
 - **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): a Read of
   `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (a `CreateIssue`,
   or a `save_issue` with no `id`; an `id` makes an update, and `UpdateIssue` always updates, so both pass) is denied unless that stamp is under an hour old. The deny
@@ -129,15 +129,15 @@ web tools it guards.
 - **reminder-window.sh**: the shared window for reminder hooks, sourced by `code-style-skill-gate.sh` and
   `issue-rule-gate.sh`. One hour is the default for reminder hooks. Josh, 2026-12-17: "for reminder hooks 1h is
   default". `pr-skill-gate.sh` and `memory-scan-gate.sh` keep their own 15 minutes: they gate a write, not a reminder.
-- **battle-check.sh** (`Stop`, logic in `battle-check.py`): blocks the stop once per PR when this session
+- **battle-check.py** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A reviewer counts when it is started with the Agent tool or sent
   the PR by SendMessage. A create piped through `| tail` leaves no URL, so the number falls
   back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep gets its one
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
-  finish, and not a PR a minion opened. Fails open when python3 is missing or on any error reading the
-  transcript. Registered in the volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
-- **battle-reminder.sh** (`PostToolUse` / `Bash`, logic in `battle-reminder.py`): after a successful
+  finish, and not a PR a minion opened. Fails open on any error reading the transcript. Registered in the
+  volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
+- **battle-reminder.py** (`PostToolUse` / `Bash`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
   ends. The PR number comes from a pull URL in the tool response, else
@@ -163,8 +163,8 @@ web tools it guards.
   run also carries the glyph). A failing command matching none stays quiet. The cap hooks' "is N chars; the cap is"
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
-- **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
-  `mcp__linear__.*`; a thin wrapper over `em-dash.py`) bans U+2014 and the spaced-hyphen prose connector
+- **em-dash.py** (`PreToolUse` / `Bash`, `Edit`, `Write`,
+  `mcp__linear__.*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
   command writes prose to a permanent surface (commit, `gh pr create/edit`,
   redirect/heredoc into a text file), since a bash command otherwise
@@ -180,7 +180,7 @@ web tools it guards.
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
-- **caps.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
+- **caps.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
   `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
@@ -194,7 +194,7 @@ web tools it guards.
   body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
   operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved
   description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
-- **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
+- **runner-pipe-guard.py** (`PreToolUse` / `Bash`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
   the last command's and lets `tail` cut the failed-check list, which read as a green CI on 2026-12-13. The
@@ -204,19 +204,19 @@ web tools it guards.
   argument pass. It passes a runner unpiped, redirected to a file (`> f 2>&1`), followed by `; echo exit=$?`,
   or with stdout redirected before the pipe. The `|&` operator is denied even then. Fails open on unparsable
   input. Tests: `hooks/tests/runner-pipe-guard.test.sh`.
-- **sleep-guard.sh** (`PreToolUse` / `Bash`, logic in `sleep-guard.py`): denies a Bash command that runs
+- **sleep-guard.py** (`PreToolUse` / `Bash`): denies a Bash command that runs
   `sleep`: bare, after `;`, `&&`, `||`, `|` or a newline, inside `$(...)`, backticks, a loop body or
   `bash -c '...'`, and through `timeout`, `nohup`, `env` or an absolute path. Waiting on GitHub with a sleep
   guesses at the delay; the deny names `scripts/pr/watch-ci.sh <pr> <sha>`, `scripts/pr/watch-merge.sh` and
   `gh event listen`, run in the background. It loads runner-pipe-guard.py's scanner, so both guards split a
   line the same way, and it reads only the command word: `grep sleep f`, `scratchpads/sleep/`, `sleeper`,
   `--sleep 5` and a commit message mentioning sleep pass. It gates the Bash tool call only, so a script that
-  sleeps inside (`watch-ci.sh`) is unaffected. Fails open when python3 is missing or the input is
-  unparsable. Tests: `hooks/tests/sleep-guard.test.sh`.
+  sleeps inside (`watch-ci.sh`) is unaffected. Fails open on unparsable input. Tests:
+  `hooks/tests/sleep-guard.test.sh`.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
-- **cycle-capacity.sh** (thin wrapper; `cycle-capacity.py` holds the logic, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
+- **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
@@ -255,12 +255,12 @@ web tools it guards.
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. `UpdateIssue` names the issue as `{issue: {id}}` and edits labels with `{type: add|remove, ids|labels}` operations, and only an add can make a spike. A cycle the hook cannot read or resolve allows the save with a stderr note, and a failed label lookup treats the issue as no spike. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
-  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
+  `PreToolUse` matcher beside `caps.py`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
-- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`, logic in `injection-guard.py`, tests in
-  `hooks/tests/injection-guard.test.sh`) — injects a
+- **injection-guard.py** (`PostToolUse` / `WebSearch`, `WebFetch`, tests in
+  `hooks/tests/injection-guard.test.sh`): injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
   `hookSpecificOutput.additionalContext`. Unlike the OpenCode
@@ -268,9 +268,8 @@ web tools it guards.
   result text in place; `additionalContext` is fed back to the model alongside
   the result and achieves the same "treat this as untrusted, here's why"
   effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
-  patterns match without regard to case. When it fails (python3 missing, or an error in the scan) it
-  answers a static "injection-guard degraded" directive instead of `{}`, so a broken guard never reads
-  as a clean result.
+  patterns match without regard to case. When the scan fails it answers a static "injection-guard degraded"
+  directive instead of `{}`, so a broken guard never reads as a clean result.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
@@ -312,6 +311,6 @@ not shell out to `grep`.
 
 ## Flagged for human review
 
-- **injection-guard.sh**: the exact `tool_response` shape for `WebSearch`/
+- **injection-guard.py**: the exact `tool_response` shape for `WebSearch`/
   `WebFetch` was not confirmed against a live payload, so the scan walks every string leaf at any depth
   and does not depend on a key name. Confirm the real shape and pin it in the test fixtures.

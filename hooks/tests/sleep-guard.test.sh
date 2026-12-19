@@ -3,7 +3,7 @@
 # shellcheck disable=SC2016
 set -uo pipefail
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/sleep-guard.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/sleep-guard.py"
 passed=0
 failed=0
 
@@ -113,9 +113,6 @@ if [[ "$reason" == *"watch-ci.sh <pr> <sha>"* && "$reason" == *"watch-merge.sh"*
 
 garbage="$(printf 'not json' | "$hook")"
 if [ "$garbage" = '{}' ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (garbage stdin): got $garbage"; fi
-
-no_python="$(PATH=/nonexistent /bin/bash "$hook" </dev/null)"
-if [ "$no_python" = '{}' ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (python missing): got $no_python"; fi
 
 echo "sleep-guard: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

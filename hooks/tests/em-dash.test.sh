@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -uo pipefail
 
-hook="$(cd "$(dirname "$0")/.." && pwd)/em-dash.sh"
+hook="$(cd "$(dirname "$0")/.." && pwd)/em-dash.py"
 passed=0
 failed=0
 

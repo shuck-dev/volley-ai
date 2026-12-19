@@ -55,9 +55,9 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   session (any title type) has no reviewer dispatched; a piped create falls back to
   the open PR for its `--head`/`-H`. A reviewer also counts when its brief names the
   PR's head branch as a whole token, at any position in the session. Mirrors
-  `hooks/battle-check.sh`. Tests: `plugins/tests/battle-check.test.js`.
+  `hooks/battle-check.py`. Tests: `plugins/tests/battle-check.test.js`.
 - **battle-reminder.js**: after a successful `gh pr create`, prepends a "battle it
-  now" reminder to the bash result. Mirrors `hooks/battle-reminder.sh`. Tests:
+  now" reminder to the bash result. Mirrors `hooks/battle-reminder.py`. Tests:
   `plugins/tests/battle-reminder.test.js`.
 
 - **approve-cleanup.js**: after a completed bot-review APPROVE, runs
