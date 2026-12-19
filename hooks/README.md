@@ -217,6 +217,11 @@ web tools it guards.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
+- **issue-move-gate.py** (`PreToolUse` / `mcp__linear__UpdateIssue`): answers `{}` when the update holds only `issue` plus
+  `state` and `cycle`, so a move runs without a prompt, and asks for any other key. `UpdateIssue` is out of
+  `permissions.ask` in `~/.claude/settings.json`, because a hook allow cannot override an ask rule. Fails closed:
+  unparsable input asks. Any other tool answers `{}`. Register it under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`
+  `PreToolUse` matcher in `volley/.claude/settings.json`. Tests: `hooks/tests/issue-move-gate.test.sh`.
 - **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
