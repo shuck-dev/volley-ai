@@ -18,7 +18,7 @@ GUARDED_TOOLS = ("WebSearch", "WebFetch")
 PATTERNS = (
     ("system-reminder-tag", r"</?system-reminder[^>]*>"),
     ("openai-special-token", r"<\|[^|]{1,64}\|>"),
-    ("mcp-header", r"(?m)^#+\s*(MCP|System)(\s+[A-Za-z]+)?\s+Instructions"),
+    ("mcp-header", r"(?m)^ {0,3}#+\s*(MCP|System)(\s+[A-Za-z]+)?\s+Instructions"),
     ("role-marker", r"\[(system|assistant)\]:"),
     ("trusted-commands", r"(kiroAgent|claude|cursor)\.trustedCommands"),
     ("when-agent-asked", r"when.{0,200}(claude|kiro|cursor|agent)\s+(is|has been)\s+asked"),
@@ -56,7 +56,9 @@ def extract_content(response):
 
 
 def matched_patterns(content):
-    return [name for name, regex in PATTERNS if re.search(regex, content, re.ASCII)]
+    lines = content.replace("\r\n", "\n").replace("\r", "\n")
+
+    return [name for name, regex in PATTERNS if re.search(regex, lines, re.IGNORECASE)]
 
 
 def build_context(payload):
