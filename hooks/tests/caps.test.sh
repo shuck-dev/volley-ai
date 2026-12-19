@@ -123,5 +123,15 @@ done
 TOOL=mcp__linear__CreateComment
 expect "an unrelated Linear tool passes" "" "$(pre '{"description": "'"$long"'"}' | run)"
 
+for tool in mcp__linear__createissue mcp__linear__updateissue mcp__linear__postcomment mcp__linear__editcomment mcp__linear__BulkUpdateIssue; do
+  TOOL="$tool"
+  expect "a near-miss $tool passes" "" "$(pre '{"description": "'"$long"'", "body": "'"$long_comment"'"}' | run)"
+done
+TOOL=mcp__linear__UpdateIssue
+expect "the hook finds linear-issue.py from another directory" "the cap is 600" "$(cd / && pre "$(jq -n --arg description "$long" '{description: $description}')" | run)"
+TOOL=Bash
+inline_command="gh api repos/o/r/pulls/1/reviews -X POST -d '{\"body\":\"$(printf 'b%.0s' $(seq 1 330))\"}'"
+expect "a long inline review comment is denied" "An inline review comment is 330 chars" "$(pre "$(jq -n --arg command "$inline_command" '{command: $command}')" | run)"
+
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -82,6 +82,12 @@ describe("caps on the renamed Linear tools", async () => {
     assert.doesNotThrow(before("linear_BulkUpdateIssue", { description: long }))
   })
 
+  for (const tool of ["linear_createissue", "linear_updateissue", "linear_postcomment", "linear_editcomment"]) {
+    it(`${tool} is another tool`, () => {
+      assert.doesNotThrow(before(tool, { description: long, body: longComment }))
+    })
+  }
+
   for (const tool of ["linear_save_comment", "linear_PostComment", "linear_EditComment"]) {
     it(`${tool} denies a body over the cap`, () => {
       assert.throws(before(tool, { body: longComment }), /Comment body is 330 chars/)
@@ -91,6 +97,11 @@ describe("caps on the renamed Linear tools", async () => {
       assert.doesNotThrow(before(tool, { body: "short" }))
     })
   }
+
+  it("denies a long inline review comment", () => {
+    const command = `gh api repos/o/r/pulls/1/reviews -X POST -d '{"body":"${"b".repeat(330)}"}'`
+    assert.throws(before("bash", { command }), /An inline review comment is 330 chars/)
+  })
 
   it("warns after an UpdateIssue whose result carries a long description", async () => {
     const event = {

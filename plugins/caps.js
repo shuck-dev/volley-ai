@@ -15,8 +15,9 @@ const SYNTH_CAP = 300
 const INLINE_CAP = 300
 
 // A letter before CreateIssue or UpdateIssue would make it another tool, such as BulkUpdateIssue.
-const ISSUE_SAVE_TOOL = /(save_issue|(?<![a-z])(create|update)issue)$/i
-const COMMENT_TOOL = /(save_comment|postcomment|editcomment)$/i
+// The tool names are case-sensitive, as the hook's exact names are.
+const ISSUE_SAVE_TOOL = /(save_issue|(?<![A-Za-z])(Create|Update)Issue)$/
+const COMMENT_TOOL = /(save_comment|PostComment|EditComment)$/
 
 // UpdateIssue sends a description that is a markdown string or a list of {type: patch | replace, value} operations.
 // A string or a replace value is a full body.
@@ -123,7 +124,7 @@ export default Plugin.define({
 
         // The reviewer-inline-comment-cap measures the worst "body":"..." value of a POST to pulls/.../{reviews,comments}.
         if (/pulls\/[^ ]*\/(reviews|comments)/.test(command) && /(-X )?POST/.test(command)) {
-          const bodies = [...cmd.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
+          const bodies = [...command.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
           let worst = 0
 
           for (const bodyMatch of bodies) {

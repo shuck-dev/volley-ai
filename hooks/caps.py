@@ -10,10 +10,10 @@ A CreateIssue response carries none, but its input held the whole body, which th
 An UpdateIssue whose description holds a `patch` operation (or the old save_issue `patch` field) reads the saved description back from Linear, and passes unchecked, with a note on stderr, without LINEAR_API_KEY.
 """
 
+import importlib.util
 import json
 import os
 import re
-import subprocess
 import sys
 
 ISSUE_CAP = 600
@@ -21,17 +21,9 @@ COMMENT_CAP = 300
 SYNTH_CAP = 300
 INLINE_CAP = 300
 
-LINEAR_API_URL = os.environ.get("LINEAR_API_URL") or "https://api.linear.app/graphql"
-LINEAR_TIMEOUT_SECONDS = 15
+LINEAR_ISSUE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "linear-issue.py")
 DESCRIPTION_QUERY = "query($id: String!) { issue(id: $id) { description } }"
 
-# The connector names its tools save_issue (old), CreateIssue and UpdateIssue (new).
-# A rename silently drops the cap, so the names live in one list.
-ISSUE_SAVE_TOOLS = (
-    "mcp__linear__save_issue",
-    "mcp__linear__CreateIssue",
-    "mcp__linear__UpdateIssue",
-)
 COMMENT_TOOLS = (
     "mcp__linear__save_comment",
     "mcp__linear__PostComment",
@@ -66,6 +58,17 @@ SAVED_MESSAGE = (
 SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
+
+
+def load_linear_issue():
+    spec = importlib.util.spec_from_file_location("linear_issue", LINEAR_ISSUE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    return module
+
+
+linear = load_linear_issue()
 
 
 def string_field(mapping, name):
@@ -114,16 +117,6 @@ def saved_description(response):
             return description
 
     return ""
-
-
-def issue_id(tool_input):
-    """UpdateIssue sends `issue: {id}`; the old save_issue sends a top-level `id`."""
-    issue = tool_input.get("issue")
-
-    if isinstance(issue, dict):
-        return string_field(issue, "id")
-
-    return string_field(tool_input, "id")
 
 
 def description_operations(container):
@@ -175,41 +168,20 @@ def needs_read_back(tool_input):
 
 def read_description(identifier):
     """The issue's saved description, read from Linear; empty when it cannot be read."""
-    api_key = os.environ.get("LINEAR_API_KEY")
 
-    if not api_key or not identifier:
+    if not os.environ.get("LINEAR_API_KEY") or not identifier:
         print("caps: the saved issue body was not read back (no LINEAR_API_KEY or no issue id), so a patch is unchecked.", file=sys.stderr)
 
         return ""
 
-    request = json.dumps({"query": DESCRIPTION_QUERY, "variables": {"id": identifier}}, indent=2)
     try:
-        # curl rather than urllib so the tests can stub it on the PATH.
-        completed = subprocess.run(
-            [
-                "curl", "-sS", "--fail", "-m", str(LINEAR_TIMEOUT_SECONDS), LINEAR_API_URL,
-                "-H", f"Authorization: {api_key}",
-                "-H", "Content-Type: application/json",
-                "-d", request,
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )  # fmt: skip
-        body = json.loads(completed.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError):
+        data = linear.graphql(DESCRIPTION_QUERY, {"id": identifier})
+    except linear.GraphQLError:
         print("caps: the read-back of the saved issue body failed, so a patch is unchecked.", file=sys.stderr)
 
         return ""
 
-    if not isinstance(body, dict) or body.get("errors") is not None or body.get("data") is None:
-        print("caps: the read-back of the saved issue body failed, so a patch is unchecked.", file=sys.stderr)
-
-        return ""
-
-    issue = (body["data"] or {}).get("issue")
-
-    return string_field(issue, "description")
+    return string_field(data.get("issue"), "description")
 
 
 def block(reason):
@@ -231,7 +203,7 @@ def deny(reason):
 
 
 def check_saved_issue(payload):
-    if payload.get("tool_name") not in ISSUE_SAVE_TOOLS:
+    if not linear.is_issue_save_tool(payload.get("tool_name")):
         return None
 
     tool_input = payload.get("tool_input") or {}
@@ -243,7 +215,7 @@ def check_saved_issue(payload):
 
     # A patch-only edit through the new tools has no body in its input and none in its response.
     if not saved and payload["tool_name"] != "mcp__linear__save_issue" and needs_read_back(tool_input):
-        saved = read_description(issue_id(tool_input))
+        saved = read_description(linear.issue_id_of(tool_input))
 
     if len(saved) > ISSUE_CAP:
         return block(SAVED_MESSAGE.format(length=len(saved), cap=ISSUE_CAP))
@@ -291,7 +263,7 @@ def check_before(payload):
     tool_name = payload.get("tool_name")
     tool_input = payload.get("tool_input") or {}
 
-    if tool_name in ISSUE_SAVE_TOOLS:
+    if linear.is_issue_save_tool(tool_name):
         return check_description(tool_input)
 
     if tool_name in COMMENT_TOOLS:
