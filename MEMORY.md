@@ -42,8 +42,8 @@ gets checked in volley-ai before I conclude it was never written. See [[feedback
 
 5. **Read live state.** I read the volley main tree's branch and status
    (`git -C /home/josh/gamedev/volley status -sb`), the open PRs (`gh pr list`), the recent commits
-   on main, and the open issues in the cycle `list_cycles` type current returns, not the one the
-   handoff names. I reconcile them against the handoff and the session tail: what merged, what moved,
+   on main, and the open issues in the current cycle, read live with `mcp__linear__ListIssues`
+   and `view: {type: "Cycle", selector: "current", teamId}`, not the cycle the handoff names. I reconcile them against the handoff and the session tail: what merged, what moved,
    what is still open.
 
 6. **Descend and gather.** I open the trunks the live state points at: the one whose subject the top

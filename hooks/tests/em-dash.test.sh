@@ -104,6 +104,15 @@ expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b
 expect deny "spaced hyphen written to markdown" "$(write_call notes.md "the wall - it floats")"
 expect deny "em dash in a commit message" "$(bash_call "git commit -m 'wall ${em} floats'")"
 
+expect deny "backslash before an interpreter does not start a command segment" "$(bash_call "a\\b python3 <<'EOF'
+x = a - bb
+EOF
+git commit -m 'tidy'")"
+expect allow "semicolon before an interpreter starts a command segment" "$(bash_call "true; python3 <<'EOF'
+x = a - b
+EOF
+git commit -m 'tidy'")"
+
 edit_call() {
   jq -n --arg path "$1" --arg text "$2" '{tool_name: "Edit", tool_input: {file_path: $path, new_string: $text}}'
 }
@@ -143,6 +152,25 @@ expect allow "clean linear body" "$(linear_call mcp__linear__save_issue body "th
 expect allow "hyphenated words in a linear title" "$(linear_call mcp__linear__save_issue title "single-screen garden")"
 expect deny "spaced hyphen in a linear tool outside save_" "$(linear_call mcp__linear__UpdateIssue description "the wall - it floats")"
 expect allow "other mcp tool is not scanned" "$(linear_call mcp__github__create_issue body "the wall - it floats")"
+
+expect_open() {
+  local label="$1" input="$2"
+  local got
+
+  got="$(printf '%s' "$input" | "$hook" 2>/dev/null)"
+
+  if [ "$got" = '{}' ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted {}, got $got"
+  fi
+}
+
+expect_open "malformed json" '{not json'
+expect_open "json that is not an object" '[]'
+expect_open "non-string content" '{"tool_name": "Write", "tool_input": {"file_path": "a.md", "content": 7}}'
+expect_open "non-string command" '{"tool_name": "Bash", "tool_input": {"command": ["git", "commit"]}}'
 
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

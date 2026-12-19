@@ -479,7 +479,8 @@ jq -n '{data: {issueLabels: {nodes: [{name: "tech > bug"}]}}}' > "$STUB_LABELS"
 expect "CreateIssue: other label by id keeps the earlier-cycle check" "Cycle 20 has room" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
 expect "CreateIssue: other label by name keeps the earlier-cycle check" "Cycle 20 has room" "$(run "$(labelled '[{"name": "tech > bug"}]')")"
 jq -n '{errors: [{message: "no"}]}' > "$STUB_LABELS"
-expect "CreateIssue: an unreadable label lookup fails open" "" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
+expect "CreateIssue: an unreadable label lookup keeps the earlier-cycle check" "Cycle 20 has room" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
+expect "CreateIssue: an unreadable label lookup leaves a note on stderr" "could not read the labels" "$(cat "$workdir/stderr")"
 
 # The project arrives as an id, so the no-cycle project is found through it.
 osr='5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091'
@@ -505,6 +506,40 @@ TOOL=mcp__linear__CreateIssue
 expect "CreateIssue: post reports the running totals" "Cycle 20: 5 of 18.7" "$(run_post "$(create_in '{"type": "next"}')")"
 TOOL=mcp__linear__UpdateIssue
 expect "UpdateIssue: post reports the running totals" "Cycle 20: 5 of 18.7" "$(run_post '{"id": "SH-9", "cycle": {"id": "id-20"}}')"
+# UpdateIssue names the issue as {issue: {id}} and changes labels by add and remove operations.
+TOOL=mcp__linear__UpdateIssue
+spike_id='5a8e37f2-5617-4aec-9d26-fdc9291d1c54'
+jq -n '{data: {issueLabels: {nodes: [{name: "Spike"}]}}}' > "$STUB_LABELS"
+stub_issue_counts 20:30 21:5
+stub_existing_issue 21 "Pipeline"
+expect "UpdateIssue: the issue nested under issue.id is read" "Cycle 20 is full" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"type": "next"}}')"
+stub_existing_issue 20 "Pipeline"
+expect "UpdateIssue: the nested issue already in the cycle is allowed" "" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"id": "id-20"}}')"
+stub_issue_counts 20:18 21:5 22:3
+stub_existing_issue null "Pipeline"
+expect "UpdateIssue: a nested issue keeps the earlier-cycle check" "Cycle 20 has room" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"id": "id-22"}}')"
+expect "UpdateIssue: an add of a spike label by id skips the check" "" "$(run "$(jq -n --arg id "$spike_id" '{issue: {id: "SH-9"}, cycle: {id: "id-22"}, labels: [{type: "add", ids: [$id]}]}')")"
+expect "UpdateIssue: an add of a spike label by name skips the check" "" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"id": "id-22"}, "labels": [{"type": "add", "labels": [{"name": "Spike"}]}]}')"
+expect "UpdateIssue: a remove of a spike label keeps the check" "Cycle 20 has room" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"id": "id-22"}, "labels": [{"type": "remove", "labels": [{"name": "spike"}]}]}')"
+expect "UpdateIssue: a remove by id does not look the label up" "Cycle 20 has room" "$(: > "$STUB_LOG"; run "$(jq -n --arg id "$spike_id" '{issue: {id: "SH-9"}, cycle: {id: "id-22"}, labels: [{type: "remove", ids: [$id]}]}')")"
+expect_absent "UpdateIssue: a remove by id sends no label query" "LabelNamesById" "$(cat "$STUB_LOG")"
+
+# A cycle the hook cannot read or resolve fails open with a note.
+expect "UpdateIssue: a cycle in an unknown shape fails open" "" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"slug": "x"}}')"
+expect "UpdateIssue: a cycle in an unknown shape leaves a note on stderr" "allowing the save unchecked" "$(cat "$workdir/stderr")"
+expect "UpdateIssue: a cycle type of previous fails open" "" "$(run '{"issue": {"id": "SH-9"}, "cycle": {"type": "previous"}}')"
+expect "UpdateIssue: a cycle type of previous leaves a note on stderr" "no cycle matches" "$(cat "$workdir/stderr")"
+
+# A project given by id is looked up once, and a failed lookup leaves a note.
+TOOL=mcp__linear__CreateIssue
+stub_issue_counts 20:23 21:5
+stub_recent '[]'
+: > "$STUB_LOG"
+run "$(jq -n '{team: {key: "SH"}, title: "t", project: {id: "74ef042b-fe81-4445-9020-68721de2506b"}, cycle: {id: "id-20"}}')" > /dev/null
+expect "CreateIssue: a project id is looked up once" "1" "$(grep -c ProjectByReference "$STUB_LOG")"
+expect "CreateIssue: an unknown project id leaves a note on stderr" "could not resolve the project 6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d" \
+  "$(run "$(jq -n '{team: {key: "SH"}, title: "t", project: {id: "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d"}, cycle: {id: "id-20"}}')" > /dev/null; cat "$workdir/stderr")"
+
 TOOL=mcp__linear__CreateComment
 expect "an unrelated Linear tool passes" "" "$(run '{"team": {"key": "SH"}, "cycle": {"type": "next"}}')"
 
