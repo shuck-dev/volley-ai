@@ -9,7 +9,7 @@ metadata:
 
 **When an upcoming cycle has room, I refill it from the cycle after it.** That is graduation. An upcoming cycle is any cycle after the current one. Room means its issue count sits below capacity, by the measure in [[feedback_new_issues_skip_the_current_cycle]].
 
-- **The source is the next cycle down.** When cycle 21 has room for 2, I move two issues forward from cycle 22 into it. The last upcoming cycle refills from the Vault. A Vault issue that graduates also moves to Ready, the state for work planned for a cycle (`docs/lane-semantics.md`).
+- **The source is the next cycle down.** When cycle 21 has room for 2, I move two issues forward from cycle 22 into it. The last upcoming cycle refills from the Vault. A Vault issue that graduates turns Ready as it enters the cycle, set by the Shuck automation ([[feedback_dispatched_on_dispatch]]).
 - **The cascade repeats down the line.** Each issue I move forward opens room in its source cycle. I refill that cycle from the one after it, and so on until the last cycle refills from the Vault. I start with the earliest cycle with room.
 - **Within the source, the highest Linear priority graduates first, then the oldest.**
 - **A no-project issue graduates only while the cycle holds fewer than its no-project cap**, 30% of capacity rounded (6 at 18.7). That cap is the 70/30 split in [[feedback_new_issues_skip_the_current_cycle]].
