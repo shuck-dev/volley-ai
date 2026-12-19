@@ -36,7 +36,8 @@ BLOCK_REASON = (
 
 def allow():
     print("{}")
-    sys.exit(0)
+
+    return 0
 
 
 def load_rows(transcript_path):
@@ -307,7 +308,7 @@ def decide():
     try:
         hook_input = json.load(sys.stdin)
     except ValueError:
-        allow()
+        return allow()
 
     transcript_path = hook_input.get("transcript_path") or ""
     session_id = hook_input.get("session_id") or "unknown"
@@ -316,12 +317,12 @@ def decide():
     )
 
     if not transcript_path or not os.path.isfile(transcript_path):
-        allow()
+        return allow()
 
     try:
         rows = load_rows(transcript_path)
     except OSError:
-        allow()
+        return allow()
 
     uses = tool_uses(rows)
     results = tool_results(rows)
@@ -329,26 +330,28 @@ def decide():
     unreviewed = unreviewed_numbers(creates, dispatches(uses, results))
 
     if not unreviewed:
-        allow()
+        return allow()
 
     pending = claim_stamps(stamps_directory, session_id, unreviewed)
 
     if not pending:
-        allow()
+        return allow()
 
     print(json.dumps({
         "decision": "block",
         "reason": BLOCK_REASON.format(pending="".join(f" #{number}" for number in pending)),
     }))
 
+    return 0
+
 
 def main():
     try:
-        decide()
+        return decide()
     # Fails open so a malformed row or a parser bug never blocks a stop.
     except Exception:  # noqa: BLE001
-        print("{}")
+        return allow()
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
