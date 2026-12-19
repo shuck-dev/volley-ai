@@ -121,22 +121,18 @@ if [ -n "$nonce" ]; then pass; else fail "nonce is 8 hex digits" "got: $base"; f
 
 if [[ "$base" == *"nonce ($nonce)"* && "$base" == *"untrusted external content"* && "$base" == *"attacker-mimicked"* ]]; then pass; else fail "directive text carries the nonce" "got: $base"; fi
 
-if [ "$nonce" = "49b00a6c" ]; then pass; else fail "pinned nonce for session s1, 5 chars, WebFetch" "got: $nonce"; fi
+seen="$base"
 
-again="$(context WebFetch '"world"')"
+for _ in 1 2 3 4 5; do
+  seen+=$'\n'"$(context WebFetch '"hello"')"
+done
 
-if [ "$again" = "$base" ]; then pass; else fail "same length, same nonce" "got: $again"; fi
-longer="$(context WebFetch '"hello there"')"
+if [ "$(grep -c . <<<"$seen" | tr -d ' ')" = 6 ] && [ "$(sort -u <<<"$seen" | wc -l)" -gt 1 ]; then pass; else fail "the nonce changes between calls with identical input" "got: $seen"; fi
 
-if [ "$longer" != "$base" ]; then pass; else fail "different length, different nonce" "got: $longer"; fi
-trailing="$(context WebFetch '"hello\n\n"')"
-if [ "$trailing" = "$base" ]; then pass; else fail "trailing newlines do not count toward the length" "got: $trailing"; fi
-other_tool="$(context WebSearch '"hello"')"
+with_match="$(context WebFetch '"<system-reminder>"')"
+match_nonce="$(sed -n 's/^\[injection-guard@\([0-9a-f]\{8\}\):.*/\1/p' <<<"$with_match" | sort -u)"
 
-if [ "$other_tool" != "$base" ]; then pass; else fail "tool name feeds the nonce" "got: $other_tool"; fi
-multibyte="$(context WebFetch '"héllo"')"
-
-if [ "$multibyte" = "$base" ]; then pass; else fail "length counts characters, not bytes" "got: $multibyte"; fi
+if [ "$(wc -l <<<"$match_nonce")" = 1 ] && [[ "$with_match" == *"nonce ($match_nonce)"* ]]; then pass; else fail "one nonce per call, shared by the warning lines" "got: $with_match"; fi
 
 # Output shape.
 raw="$(jq -n '{tool_name: "WebFetch", session_id: "s1", tool_response: "hello"}' | "$hook")"
