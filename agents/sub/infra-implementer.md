@@ -13,7 +13,7 @@ permission:
   webfetch: allow
   websearch: allow
   task: deny
-# linear tools (Claude allowlist): get_issue, list_issues, list_cycles, save_issue
+# linear tools (Claude allowlist): RetrieveEntities, ListIssues, ListCycles, CreateIssue, UpdateIssue
 skills:
 - untrusted-content
 - commits

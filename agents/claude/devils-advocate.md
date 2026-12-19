@@ -1,7 +1,7 @@
 ---
 name: devils-advocate
 description: Stress-test a plan, design, or architectural proposal before it turns into commits. Steel-man the opposing position, surface failure modes, name the assumptions nobody has challenged. Invoked against a draft document, or as a reviewer on a PR that argues a design or a rule.
-tools: Read, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_comments, mcp__linear__get_document, mcp__linear__list_documents
+tools: Read, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListDocuments, mcp__linear__ListCycles
 model: sonnet
 ---
 

@@ -1,7 +1,7 @@
 ---
 name: architecture
 description: Review GDScript diffs at the level above the lines, which node or class owns each responsibility, where logic lives, coupling and cross-object writes, duplicated mechanisms, file and class shape, simpler structures. Use when a diff touches any **/*.gd file for a design-structure pass.
-tools: Read, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_comments, mcp__linear__get_document, mcp__linear__list_documents
+tools: Read, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListDocuments, mcp__linear__ListCycles
 model: sonnet
 ---
 

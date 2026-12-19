@@ -1,7 +1,7 @@
 ---
 name: gdscript-implementer
 description: Broad GDScript + scene implementation that ends with a pushed branch and a drafted PR title and body for the dispatcher to open. Use when the dispatcher needs a Bash-equipped author specialist for a new feature, a refactor of an existing system, or scene-authoring work that requires committing changes. Distinct from test-author (writes GUT unit tests only) and integration-scenario-author (writes integration scenarios only); reach for those when the scope is test-only.
-tools: Read, Write, Edit, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_issues, mcp__linear__list_cycles, mcp__linear__save_issue
+tools: Read, Write, Edit, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListCycles, mcp__linear__CreateIssue, mcp__linear__UpdateIssue
 model: sonnet
 ---
 
