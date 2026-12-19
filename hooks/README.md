@@ -134,7 +134,7 @@ the guard does not recognise, always allows.
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
   finish, and not a PR a minion opened. Fails open when python3 is missing or on any error reading the
   transcript. Registered in the volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
-- **battle-reminder.sh** (`PostToolUse` / `Bash`): after a successful
+- **battle-reminder.sh** (`PostToolUse` / `Bash`, logic in `battle-reminder.py`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
   ends. The PR number comes from a pull URL in the tool response, else
