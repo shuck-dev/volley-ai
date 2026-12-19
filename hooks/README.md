@@ -1,7 +1,7 @@
 # Claude Code hooks
 
 Enforcement hooks ported from the OpenCode `volley-ai/plugins/*.js` set BACK to
-Claude Code hooks (shell scripts + jq, matching the shape of the original
+Claude Code hooks (shell scripts, with the dense logic in Python beside them, matching the shape of the original
 Claude hooks these plugins were themselves ported FROM: em-dash-pre-tool.sh,
 block-pr-merge, git-rebase-ask, rm-permission-reason, linear-issue-body-cap,
 linear-comment-body-cap, synthesis-body-cap, reviewer-inline-comment-cap,
@@ -122,14 +122,14 @@ the guard does not recognise, always allows.
 - **reminder-window.sh**: the shared window for reminder hooks, sourced by `code-style-skill-gate.sh` and
   `issue-rule-gate.sh`. One hour is the default for reminder hooks. Josh, 2026-12-17: "for reminder hooks 1h is
   default". `pr-skill-gate.sh` and `memory-scan-gate.sh` keep their own 15 minutes: they gate a write, not a reminder.
-- **battle-check.sh** (`Stop`): blocks the stop once per PR when this session
+- **battle-check.sh** (`Stop`, logic in `battle-check.py`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
   afterwards. A reviewer counts when it is started with the Agent tool or sent
   the PR by SendMessage. A create piped through `| tail` leaves no URL, so the number falls
   back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep gets its one
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
-  finish, and not a PR a minion opened. Registered in the volley repo's
-  `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
+  finish, and not a PR a minion opened. Fails open when python3 is missing or on any error reading the
+  transcript. Registered in the volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
 - **battle-reminder.sh** (`PostToolUse` / `Bash`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
