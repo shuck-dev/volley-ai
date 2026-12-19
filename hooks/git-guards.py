@@ -95,12 +95,17 @@ def dir_is_volley_ai(directory):
 
     if not directory:
         return False
-    result = subprocess.run(
-        ["git", "-C", directory, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", directory, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    # A git that cannot run leaves the directory unknown, which counts as outside.
+    except (OSError, ValueError):
+        return False
 
     return result.returncode == 0 and result.stdout.rstrip("\n") == VOLLEY_AI_GIT_DIR
 

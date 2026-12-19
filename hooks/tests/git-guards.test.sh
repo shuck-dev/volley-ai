@@ -949,6 +949,27 @@ expect_failopen none "script prints an empty object" "$PATH" "print('{}')"
 expect_failopen none "script prints null" "$PATH" "print('null')"
 expect_failopen none "script prints a verdict missing delete" "$PATH" "print('{\"push_main\": false, \"rebase\": false, \"branch_names\": []}')"
 
+# A git that cannot run leaves the push unjudged, and an unjudged push is outside volley-ai.
+no_git="$clone_root/no-git"
+mkdir -p "$no_git"
+
+for tool in env bash dirname python3; do
+  ln -s "$(command -v "$tool")" "$no_git/$tool"
+done
+
+expect_with_path() {
+  local want="$1" label="$2" path="$3" got=allow
+
+  if jq -n --arg cwd "$ai" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: "git push origin main"}}' | PATH="$path" "$hook" | grep -q '"deny"'; then
+    got=deny
+  fi
+
+  record "$want" "$label" "$got"
+}
+
+expect_with_path allow "control: push main from cwd volley-ai with git on the PATH" "$PATH"
+expect_with_path deny "git is not on the PATH" "$no_git"
+
 passed="$(grep -c '^ok$' "$results" || true)"
 failed="$(grep -c '^FAIL' "$results" || true)"
 grep '^FAIL' "$results" || true
