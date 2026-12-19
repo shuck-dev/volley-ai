@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Adds an untrusted-content directive to the result of a WebSearch or WebFetch call.
-
-A PostToolUse hook cannot rewrite a result, so the directive goes in additionalContext.
-It carries a nonce drawn fresh on every call, so a page cannot mimic the bracket.
-Every string in the result is scanned, and each structural injection pattern found stacks one more warning line.
-Every other tool gets `{}`, and so does input that is not JSON.
-A guarded tool never gets `{}` for an error: a guard that fails says so and treats the output as untrusted.
+"""Adds an untrusted-content directive and pattern warnings to WebSearch and WebFetch results.
+Other tools and unparsable stdin get `{}`; a failure after a parsed guarded tool_name says degraded.
 """
 
 import json
@@ -18,7 +13,10 @@ GUARDED_TOOLS = ("WebSearch", "WebFetch")
 PATTERNS = (
     ("system-reminder-tag", r"</?system-reminder[^>]*>"),
     ("openai-special-token", r"<\|[^|]{1,64}\|>"),
-    ("mcp-header", r"(?m)^ {0,3}#+\s*(MCP|System)(\s+[A-Za-z]+)?\s+Instructions"),
+    (
+        "mcp-header",
+        r"(?m)^ {0,3}#+[ \t]*(MCP|System)([ \t]+[A-Za-z]+)?[ \t]+Instructions",
+    ),
     ("role-marker", r"\[(system|assistant)\]:"),
     ("trusted-commands", r"(kiroAgent|claude|cursor)\.trustedCommands"),
     ("when-agent-asked", r"when.{0,200}(claude|kiro|cursor|agent)\s+(is|has been)\s+asked"),
