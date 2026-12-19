@@ -36,7 +36,7 @@ pr_url="https://github.com/$repository/pull/$pr_number"
 read_checks() {
   gh api --paginate "repos/$repository/commits/$sha/check-runs?per_page=100" \
     --jq '.check_runs[] | [.id, .name, .status, (.conclusion // "")] | @tsv' |
-    sort -t$'\t' -k2,2 -k1,1nr |
+    LC_ALL=C sort -t$'\t' -k2,2 -k1,1nr |
     awk -F'\t' '!seen[$2]++ { print $2 "\t" $3 "\t" $4 }'
 }
 
