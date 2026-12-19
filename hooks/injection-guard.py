@@ -49,27 +49,22 @@ def is_present(value):
 
 
 def extract_content(response):
-    """Returns the text of a tool_response: every text field it carries, joined by newlines.
+    """Returns every string leaf of a tool_response, at any depth under any key, joined by newlines."""
 
-    A string is the content. An object holds text in output, content and result, and each one present
-    and non-empty is scanned. Anything else holds none.
-    """
+    leaves = []
+    pending = [response]
 
-    if isinstance(response, str):
-        return response
+    while pending:
+        value = pending.pop()
 
-    if not isinstance(response, dict):
-        return ""
+        if isinstance(value, str):
+            leaves.append(value)
+        elif isinstance(value, dict):
+            pending.extend(reversed(list(value.values())))
+        elif isinstance(value, list):
+            pending.extend(reversed(value))
 
-    texts = []
-
-    for key, compact in (("output", False), ("content", True), ("result", False)):
-        value = response.get(key)
-
-        if is_present(value) and value != "":
-            texts.append(as_text(value, compact))
-
-    return "\n".join(texts)
+    return "\n".join(leaves)
 
 
 def cksum(data):
