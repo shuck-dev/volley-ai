@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Blocks the stop once per PR when a PR opened this session has no reviewer dispatched.
-
-A reviewer counts when it is started with the Agent tool, or when a running reviewer is sent a SendMessage.
-The dispatch has to name the PR number (after the create) or the PR's branch (at any point).
-Subagent (sidechain) rows never count, so a minion's own dispatch or PR is invisible.
-It cannot see a PR that a minion opened.
-"""
+"""Blocks the stop once per PR when a PR opened this session has no reviewer dispatched. It cannot see a PR that a minion opened."""
 
 import json
 import os
@@ -201,10 +195,7 @@ def resolve_branch(create, head):
 
 
 def resolve_creates(creates):
-    """Each create with a known PR number, as {at, number, branch}.
-
-    A piped create leaves no URL, so its number is the open PR on its --head branch.
-    """
+    """Each create with a known PR number, as {at, number, branch}, a piped create's number coming from its --head PR."""
     resolved = []
 
     for create in creates:
