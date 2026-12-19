@@ -17,7 +17,7 @@ metadata:
 
 **The second carve-out is a bulk move Josh asked me to script.** A change across many issues gets a committed script with a `--dry-run`, so Josh approves one run instead of one prompt per issue. The script still waits for his go, and it never stands in for a declined tool call. The released-work sweep is the case: `scripts/linear/close_released.py` moves every Completed issue to Closed ([[feedback_carnival_scope_since_last_release]]). Josh, 2026-12-14, after I began closing 64 released issues one `save_issue` call at a time: "that makes me approve them one at a time write a script to handle and commit".
 
-**The third carve-out is archiving a dropped issue.** The Linear tools have no archive action, so after Josh's yes I archive a Retired issue with the `issueArchive` mutation ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete".
+**The third carve-out is archiving a dropped issue.** The Linear tools have no archive action, so after Josh's yes I archive a Retired issue with the `issueArchive` mutation ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete". The same day he confirmed this exception with "yes": archiving through the API, after his yes, settles against his 2026-12-10 "NEVER use a script to change issues", because no tool can archive.
 
 ## Workspace config with no tool
 

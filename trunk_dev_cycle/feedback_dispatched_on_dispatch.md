@@ -1,6 +1,6 @@
 ---
 name: feedback_dispatched_on_dispatch
-description: "Lane triggers: I move an issue to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merging a PR linked `closes` moves the issue to Completed through the team automation, a `contributes` PR's merge does not (the pr skill's Linking section); once a Carnival's release is deployed and verified in prod, I move every Completed issue to Closed; other status edits need Josh's confirm"
+description: "Lane triggers: a Shuck automation sets an issue to Ready when it enters a cycle, so I leave Ready to it and report a moved issue as Ready; I move an issue to Dispatched on the go to start it; draft PR -> Dispatched and ready PR -> Challenged fire via Shuck PR automations once the PR is LINKED (manual link, GitHub-facing branches); merging a PR linked `closes` moves the issue to Completed through the team automation, a `contributes` PR's merge does not (the pr skill's Linking section); once a Carnival's release is deployed and verified in prod, I move every Completed issue to Closed; other status edits need Josh's confirm"
 metadata: 
   node_type: memory
   parent: feedback_before
@@ -12,6 +12,7 @@ The Volley lane is Triage → Vault → Ready → Dispatched → Challenged → 
 
 The Shuck PR automations drive the two middle moves, but only on a PR Linear has LINKED to the issue. Branches are GitHub-facing (no `SH-N`), so the link is made by hand once the PR is up (GraphQL `attachmentLinkGitHubPR`, see [[feedback_public_surfaces_use_github_ids]]). Link the PR, then the state follows.
 
+- **Ready** = the issue sits in a cycle. A Shuck team automation sets an issue to Ready when it enters a cycle. On a cycle move I leave Ready to the automation, and I report the moved issue as Ready. Josh, 2026-12-19, after I moved SH-797 into the current cycle and said it was still Vault: "issues that go into cycle get set to ready automatically you should also know this". SH-797 read Ready right after the move.
 - **Dispatched** = work has started. I move the issue there myself on the go to start it, with the current cycle, in the same beat ([[feedback_starting_an_issue_moves_it_in]]); the draft PR automation (draft PR open -> Dispatched) then finds it already there.
 - **Challenged** = the PR is marked ready-for-review (automation: PR open/ready -> Challenged). Not a merge state.
 - **Completed** = merged. The team automation moves merge to Completed, but only on a PR linked `closes`; link the finishing PR that way (the `pr` skill). An issue whose PRs all merged as `contributes` completes when its finishing PR is relinked as `closes` (the `pr` skill has the steps). Never write `Closes #N` (fires GitHub's close, overshoots the lane). Verification lives in the Ride, not here.
