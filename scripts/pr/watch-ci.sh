@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Wait for every check on a pushed sha of a PR to finish, then report.
 # Event-driven: a check suite completing wakes the loop, which re-reads the checks.
+# Each check is judged by its latest run, so a run superseded by a newer one of the same name is ignored.
 # Read-only on GitHub. Exits 1 if any check failed, 8 if WATCH_TIMEOUT ran out.
 # It also stops on its own with exit 0 and one line, "merged:", "closed:", "superseded:" or "conflicting:".
 # That happens once the PR is merged or closed, its head is no longer SHA, or it conflicts with its base.
@@ -28,9 +29,15 @@ wake_seconds="${WATCH_WAKE_SECONDS:-120}"
 lag_poll_seconds="${WATCH_LAG_POLL_SECONDS:-5}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 
+# One tab-separated "name, status, conclusion" line per check name, from its latest run (highest run id).
+# The name alone is the key, so two workflows sharing a job name would hide each other.
+# That cannot happen while every job name in volley's workflows is unique, so keep them unique.
+# A body edit re-fires the workflows and cancels the earlier runs, which stay listed beside the new ones.
 read_checks() {
   gh api --paginate "repos/$repository/commits/$sha/check-runs?per_page=100" \
-    --jq '.check_runs[] | [.name, .status, (.conclusion // "")] | @tsv'
+    --jq '.check_runs[] | [.id, .name, .status, (.conclusion // "")] | @tsv' |
+    LC_ALL=C sort -t$'\t' -k2,2 -k1,1nr |
+    awk -F'\t' '!seen[$2]++ { print $2 "\t" $3 "\t" $4 }'
 }
 
 short_sha() {

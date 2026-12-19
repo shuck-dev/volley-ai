@@ -14,7 +14,7 @@ const LOOKUP_TIMEOUT_MS = 5000
 const PR_URL = /github\.com\/[^/\s"]+\/[^/\s"]+\/pull\/(\d+)/g
 
 // Quoted strings and heredoc bodies are data, so blanking them stops a note that quotes the words looking like a create.
-// Keep hooks/battle-reminder.sh in step.
+// Keep hooks/battle-reminder.py in step.
 function executable(command) {
   const pending = []
   const lines = []

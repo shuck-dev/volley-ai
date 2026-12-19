@@ -134,7 +134,7 @@ the guard does not recognise, always allows.
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
   finish, and not a PR a minion opened. Fails open when python3 is missing or on any error reading the
   transcript. Registered in the volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
-- **battle-reminder.sh** (`PostToolUse` / `Bash`): after a successful
+- **battle-reminder.sh** (`PostToolUse` / `Bash`, logic in `battle-reminder.py`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
   ends. The PR number comes from a pull URL in the tool response, else
@@ -161,7 +161,7 @@ the guard does not recognise, always allows.
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
-  `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
+  `mcp__linear__.*`; a thin wrapper over `em-dash.py`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
   command writes prose to a permanent surface (commit, `gh pr create/edit`,
   redirect/heredoc into a text file), since a bash command otherwise
@@ -255,7 +255,8 @@ the guard does not recognise, always allows.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
-- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
+- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`, logic in `injection-guard.py`, tests in
+  `hooks/tests/injection-guard.test.sh`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
   `hookSpecificOutput.additionalContext`. Unlike the OpenCode
