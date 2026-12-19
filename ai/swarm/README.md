@@ -119,7 +119,7 @@ Phrases do not trigger a fan-out. "Can you look at SH-42" does. The shape of the
 
 ### Pre-dispatch issue-state recheck
 
-Before spinning up a worktree Gru re-reads each candidate issue's Linear state and searches for a merged PR on its branch pattern (`feature/sh-N-*`, `sh-N-*`). If the issue is Done, Canceled, or its branch pattern resolves to a merged PR, Gru skips dispatch and flags the stale entity. One turn of `mcp__linear__get_issue` plus `gh pr list --search "sh-N" --state merged` is enough; the cost is negligible next to spinning up a worktree for work that has already shipped.
+Before spinning up a worktree Gru re-reads each candidate issue's Linear state and searches for a merged PR on its branch pattern (`feature/sh-N-*`, `sh-N-*`). If the issue is Done, Canceled, or its branch pattern resolves to a merged PR, Gru skips dispatch and flags the stale entity. One turn of `mcp__linear__RetrieveEntities` plus `gh pr list --search "sh-N" --state merged` is enough; the cost is negligible next to spinning up a worktree for work that has already shipped.
 
 ## How Gru fans out
 

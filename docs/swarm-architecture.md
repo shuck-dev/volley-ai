@@ -94,7 +94,7 @@ This is one of the patterns the multi-agent literature converges on. LangGraph a
 
 ## Freshness and cleanup
 
-Freshness is a query, not a header line. `mcp__linear__list_issues(state: "Dispatched", cycle: "active")` reads the live set; if the result is empty when minions are mid-flight, the cycle hasn't been promoted, not the board. The Tuesday sweep that used to rewrite a header still happens; it just no longer leaves a tracked artefact.
+Freshness is a query, not a header line. `mcp__linear__ListIssues` with `view: {type: "Cycle", selector: "current", teamId}` reads the current cycle, and its Dispatched issues are the live set; if the result is empty when minions are mid-flight, the cycle hasn't been promoted, not the board. The Tuesday sweep that used to rewrite a header still happens; it just no longer leaves a tracked artefact.
 
 The sweep rules:
 
