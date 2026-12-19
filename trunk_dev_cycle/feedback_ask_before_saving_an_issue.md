@@ -1,13 +1,13 @@
 ---
 name: feedback_ask_before_saving_an_issue
-description: "Saving a Linear issue is Josh's go, and the ask happens in chat. I show the draft and wait for his yes in his next message before any issue save (CreateIssue, UpdateIssue or save_issue). The permission prompt is a backstop, not the ask. Linear documents I save without asking. The ask rules and the issue hooks key on tool names, so a connector rename silently drops them. A minion drafts the issue and I review it. A bug Josh reports goes through the same ask (feedback_file_reported_bugs_first). Which work earns an issue at all is feedback_when_work_earns_an_issue. FIRES when I reach for CreateIssue, UpdateIssue or save_issue, or think 'this needs an issue'."
+description: "Saving a Linear issue is Josh's go, and the ask happens in chat. I show the draft and wait for his yes in his next message before any issue save (CreateIssue, UpdateIssue, BulkUpdateIssue or save_issue). The permission prompt is a backstop, not the ask. Linear documents I save without asking. The ask rules and the issue hooks key on tool names, so a connector rename silently drops them. A minion drafts the issue and I review it. A bug Josh reports goes through the same ask (feedback_file_reported_bugs_first). Which work earns an issue at all is feedback_when_work_earns_an_issue. FIRES when I reach for CreateIssue, UpdateIssue, BulkUpdateIssue or save_issue, or think 'this needs an issue'."
 metadata:
   parent: feedback_filing_an_issue
   node_type: memory
   type: feedback
 ---
 
-**I show Josh the draft in chat and wait for his yes before any issue save.** When work earns an issue ([[feedback_when_work_earns_an_issue]]), I dispatch a minion to draft it, review the draft and show it in chat. Then the turn ends on the draft. Josh's yes in his next message is the go. Only after it do I call the save: `CreateIssue`, `UpdateIssue` or `save_issue`. The draft is the minion's, the review is mine, and the save is his call.
+**I show Josh the draft in chat and wait for his yes before any issue save.** When work earns an issue ([[feedback_when_work_earns_an_issue]]), I dispatch a minion to draft it, review the draft and show it in chat. Then the turn ends on the draft. Josh's yes in his next message is the go. Only after it do I call the save: `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. The draft is the minion's, the review is mine, and the save is his call.
 
 **The permission prompt is a backstop, not the ask.** A prompt fires only while a settings rule still matches the tool's name. I never show a draft and call the save in the same turn on the strength of a prompt.
 

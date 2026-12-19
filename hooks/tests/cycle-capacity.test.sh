@@ -26,7 +26,17 @@ case "$body" in
     .variables.filter.or as $clauses
     | {data: {projects: {nodes: [$projects[0][] | . as $project | select($clauses | any(.[]; matches($project)))
         | {id, name, priority}]}}}' <<<"${*: -1}" ;;
-  *BulkIssuesById*) cat "$STUB_BULK_ISSUES" ;;
+  *BulkIssueById*)
+    jq -c --slurpfile nodes "$STUB_BULK_ISSUES" '
+      if (((.query // "") | test("issue\\(id: \\$id\\)")) | not)
+         or (.variables.id == null) or (.variables.ids != null) then {errors: [{message: "unexpected bulk issue query"}]}
+      elif ($nodes[0] | type) != "array" then {data: {}}
+      else
+        .variables.id as $id
+        | [$nodes[0][] | select(((.id // "") | ascii_downcase) == ($id | ascii_downcase)
+            or ((.identifier // "") | ascii_downcase) == ($id | ascii_downcase))] as $matches
+        | {data: {issue: ($matches[0] // null)}}
+      end' <<<"${*: -1}" ;;
   *"issues(first"*) cat "$STUB_ISSUES" ;;
   *"issue(id"*) cat "$STUB_ISSUE" ;;
   *) cat "$STUB_CYCLES" ;;
@@ -52,7 +62,7 @@ jq -n '[
   {id: "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091", name: "Open Source Release", slugId: "c0ffee123456", priority: 3}
 ]' > "$STUB_PROJECTS"
 jq -n '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: []}}}' > "$STUB_RECENT"
-jq -n '{data: {issues: {nodes: []}}}' > "$STUB_BULK_ISSUES"
+printf '[]\n' > "$STUB_BULK_ISSUES"
 
 # A past cycle that completed some count, with the given history ending in that count.
 past_cycle() { jq -n --argjson number "$1" --argjson completed "$2" \
@@ -556,7 +566,7 @@ stub_bulk_issues() {
   local nodes='[]' node
 
   for node in "$@"; do nodes="$(jq -c --argjson node "$node" '. + [$node]' <<<"$nodes")"; done
-  jq -n --argjson nodes "$nodes" '{data: {issues: {nodes: $nodes}}}' > "$STUB_BULK_ISSUES"
+  printf '%s\n' "$nodes" > "$STUB_BULK_ISSUES"
 }
 
 bulk_ids() { jq -n --args '$ARGS.positional | map({id: .})' "$@"; }
@@ -567,7 +577,9 @@ stub_issue_counts 20:10 21:5 22:3
 stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 22 Core)"
 : > "$STUB_LOG"
 expect "BulkUpdateIssue: a batch into a cycle with room is allowed" "" "$(run "$(bulk_move 20 bulk-a bulk-b)")"
-expect "BulkUpdateIssue: reads every listed issue id" 'bulk-a","bulk-b' "$(cat "$STUB_LOG")"
+expect "BulkUpdateIssue: reads every listed issue id" '"variables":{"id":"bulk-a"' "$(cat "$STUB_LOG")"
+expect "BulkUpdateIssue: reads the second listed issue id" '"variables":{"id":"bulk-b"' "$(cat "$STUB_LOG")"
+expect_absent "BulkUpdateIssue: does not filter issues by id" 'filter: {id: {in:' "$(cat "$STUB_LOG")"
 
 stub_issue_counts 20:30 21:5 22:3
 stub_bulk_issues "$(bulk_issue bulk-a 22 Core)"
@@ -746,13 +758,35 @@ expect "BulkUpdateIssue: an identifier input matches a returned identifier" "mov
 expect "BulkUpdateIssue: an identifier input matches a returned identifier ignoring case" "moves 1 in" \
   "$(run "$(bulk_move 20 sh-9)")"
 
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core | jq '.id = "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d" | .identifier = "SH-9"')"
+expect "BulkUpdateIssue: a canonical id and its identifier count as one issue" "" \
+  "$(run "$(bulk_move 20 6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d SH-9)")"
+
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: a case variant repeated id is counted once" "" "$(run "$(bulk_move 20 bulk-a BULK-A)")"
+
+stub_issue_counts 20:19 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core | jq '.state = {name: "Duplicate", type: "canceled"}')"
+expect "BulkUpdateIssue: an excluded-state mover is not counted" "" "$(run "$(bulk_move 20 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 "" | jq '.state = {name: "Retired", type: "unstarted"}')"
+expect "BulkUpdateIssue: an excluded-state no-project mover is not counted" "" "$(run "$(bulk_move 20 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core | jq '.state = {name: "Canceled", type: "canceled"}')"
+expect "BulkUpdateIssue: clearing a project on a staying excluded-state issue is ignored" "" \
+  "$(run "$(bulk_clear 20 bulk-a)")"
+
 stub_issue_counts 19:40 20:5
 stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
 expect "BulkUpdateIssue: a batch into the current cycle is allowed" "" "$(run "$(bulk_move 19 bulk-a)")"
 
 stub_issue_counts 20:10:6 21:5
 stub_bulk_issues "$(bulk_issue bulk-a 20 "")" "$(bulk_issue bulk-b 21 Core)"
-expect "BulkUpdateIssue: a staying no-project issue gaining a project is credited against the cap" "" \
+expect "BulkUpdateIssue: setting a project on a staying no-project issue fits a cycle at its cap" "" \
   "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a bulk-b)" '{issues: $issues, cycle: "20", project: "Core"}')")"
 
 stub_issue_counts 20:18 21:5
@@ -774,8 +808,8 @@ expect "BulkUpdateIssue: an issue Linear does not return fails open" "" "$reason
 expect "BulkUpdateIssue: an unreadable issue leaves a note on stderr" "could not read issue bulk-a" \
   "$(cat "$workdir/stderr")"
 
-jq -n '{data: {}}' > "$STUB_BULK_ISSUES"
-expect "BulkUpdateIssue: a response missing issues fails open" "" "$(run "$(bulk_move 20 bulk-a)")"
+jq -n '{}' > "$STUB_BULK_ISSUES"
+expect "BulkUpdateIssue: a response missing the issue fails open" "" "$(run "$(bulk_move 20 bulk-a)")"
 expect "BulkUpdateIssue: a malformed response leaves a note on stderr" "could not read the issues of the save" \
   "$(cat "$workdir/stderr")"
 

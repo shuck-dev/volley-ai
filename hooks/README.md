@@ -242,17 +242,19 @@ web tools it guards.
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
   The same script handles `BulkUpdateIssue`, whose `issues: [{id}]` list moves every listed issue into
-  one cycle. A listed id matches a returned issue by canonical id or identifier, ignoring case, and a
-  repeated id is counted once. It reads each listed issue's current cycle, project and spike label, then counts only the
-  movers not already in the target cycle. A batch is denied when any non-spike mover could go to an
-  earlier cycle with room, when the movers exceed the target cycle's remaining room, or when the movers
-  plus issues already in the cycle whose project the save clears would exceed the no-project cap. A
-  batch of issues all already in the target cycle passes. Clearing a project on a listed issue counts as
-  no-project whether the issue moves or stays, and keeping an existing project is ignored for the cap. An
-  Open Source Release member, or a save setting that project (by name or id), is denied any cycle. A
-  missing or unreadable `issues` list fails open with a note on stderr, and so does any API failure. A
-  bulk save into a full cycle cannot swap: the deny tells the caller to save fewer, or one at a time
-  with `UpdateIssue`, which can take a swap.
+  one cycle. Each listed id is resolved through `issue(id: $id)`, which accepts a canonical id or an
+  identifier, ignoring case; a repeated id, or two ids that resolve to the same issue, counts once. It
+  reads each listed issue's current cycle, project, state and spike label, ignores Duplicate, Canceled
+  and Retired issues, then counts only the movers not already in the target cycle. A batch is denied
+  when any non-spike mover could go to an earlier cycle with room, when the movers exceed the target
+  cycle's remaining room, or when the no-project movers plus issues already in the cycle whose project
+  the save clears would exceed the no-project cap. A batch of issues all already in the target cycle
+  passes. Clearing a project on a listed issue counts as no-project whether the issue moves or stays,
+  and keeping an existing project is ignored for the cap. An Open Source Release member, or a save
+  setting that project (by name or id), is denied any cycle. A missing or unreadable `issues` list
+  fails open with a note on stderr, and so does any API failure. A bulk save into a full cycle cannot
+  swap: the deny tells the caller to save fewer, or one at a time with `UpdateIssue`, which can take a
+  swap.
   The same
   script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts

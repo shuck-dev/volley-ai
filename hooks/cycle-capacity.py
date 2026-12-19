@@ -45,10 +45,10 @@ ISSUES_QUERY = """
         nodes { identifier title priority cycle { number } project { name priority } state { name type } }
       }
     }"""
-BULK_ISSUES_QUERY = """
-  query BulkIssuesById($ids: [ID!]) {
-    issues(first: 100, filter: {id: {in: $ids}}) {
-      nodes { id identifier team { key } cycle { number } project { name } labels { nodes { name } } }
+BULK_ISSUE_QUERY = """
+  query BulkIssueById($id: String!) {
+    issue(id: $id) {
+      id identifier team { key } cycle { number } project { name } labels { nodes { name } } state { name type }
     }
   }"""
 LABEL_NAMES_QUERY = "query LabelNamesById($ids: [ID!]) { issueLabels(first: 50, filter: {id: {in: $ids}}) { nodes { name } } }"
@@ -483,6 +483,12 @@ class CapacityGate:
             f"Each cycle aims for 70% project issues and 30% no-project issues. {self.roll_forward_advice(target_number)}"
         )
 
+    def deny_earlier_cycle_with_room(self, earlier):
+        self.deny(
+            f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
+            "file it there."
+        )
+
     def check_pre_save(self, target, clearing_project_in_cycle):
         number = target["number"]
 
@@ -496,10 +502,7 @@ class CapacityGate:
         earlier = None if self.is_spike else next((earlier_number for earlier_number in self.candidates if earlier_number < number and self.takes_issue(earlier_number)), None)
 
         if earlier is not None:
-            self.deny(
-                f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
-                "file it there."
-            )
+            self.deny_earlier_cycle_with_room(earlier)
 
         if self.has_room(number):
             if self.takes_issue(number):
@@ -609,7 +612,7 @@ class CapacityGate:
 
 
 class BulkGate(CapacityGate):
-    """A BulkUpdateIssue moves every listed issue into one cycle, so each one not already there adds to its count."""
+    """A BulkUpdateIssue moves every listed issue into one cycle, adding the ones not already there."""
 
     def __init__(self, payload):
         super().__init__(payload)
@@ -618,14 +621,14 @@ class BulkGate(CapacityGate):
 
     @property
     def incoming_project(self):
-        """The batch's project when every mover has one, so a mixed batch is treated as no-project."""
+        """The first mover's project when every mover has one, otherwise empty."""
 
         projects = [self.project_of(member) for member in self.movers]
 
         return projects[0] if projects and all(projects) else ""
 
     def project_of(self, member):
-        """The project an issue holds after the save: the save's own, cleared, or the one the issue has."""
+        """The project an issue holds after the save, from the save or the issue itself."""
 
         if "project" not in self.tool_input:
             return member["project"]
@@ -659,37 +662,48 @@ class BulkGate(CapacityGate):
         if not os.environ.get("LINEAR_API_KEY"):
             fail_open("LINEAR_API_KEY is not set")
 
-        try:
-            nodes = linear.graphql(BULK_ISSUES_QUERY, {"ids": ids})["issues"]["nodes"]
-        except (linear.GraphQLError, KeyError, TypeError):
-            fail_open("could not read the issues of the save")
-
-        if not isinstance(nodes, list):
-            fail_open("could not read the issues of the save")
-
-        found = {}
-
-        for node in nodes:
-            if not isinstance(node, dict):
-                continue
-
-            for value in (node.get("id"), node.get("identifier")):
-                if isinstance(value, str) and value:
-                    found[linear.ascii_lower(value)] = node
+        nodes = []
 
         for issue_id in ids:
-            node = found.get(linear.ascii_lower(issue_id))
+            node = self.read_issue(issue_id)
 
             if node is None:
                 fail_open(f"could not read issue {issue_id}")
+
+            nodes.append(node)
+
+        self.members = []
+        seen_nodes = set()
+
+        for node in nodes:
+            identity = node.get("id") or node.get("identifier")
+            key = linear.ascii_lower(identity) if isinstance(identity, str) and identity else ""
+
+            if key:
+                if key in seen_nodes:
+                    continue
+
+                seen_nodes.add(key)
 
             self.members.append({
                 "cycle": str(dig(node, "cycle", "number") or ""),
                 "project": dig(node, "project", "name") or "",
                 "spike": is_spike(dig(node, "labels", "nodes") or []),
+                "counted": is_counted(node),
             })
 
         self.team = self.team or dig(nodes[0], "team", "key") or ""
+
+    def read_issue(self, issue_id):
+        try:
+            data = linear.graphql(BULK_ISSUE_QUERY, {"id": issue_id})
+        except linear.GraphQLError:
+            fail_open("could not read the issues of the save")
+
+        if not isinstance(data, dict) or "issue" not in data:
+            fail_open("could not read the issues of the save")
+
+        return data["issue"] if isinstance(data["issue"], dict) else None
 
     def deny_no_cycle_project(self):
         if self.event != "PreToolUse":
@@ -709,10 +723,12 @@ class BulkGate(CapacityGate):
     def check_pre_save(self, target, _clearing_project_in_cycle):
         number = str(target["number"])
         target_number = target["number"]
-        self.movers = [member for member in self.members if member["cycle"] != number]
-        staying = [member for member in self.members if member["cycle"] == number]
-        staying_cleared = [member for member in staying if self.fields["project_cleared"] and member["project"]]
-        staying_gained = [member for member in staying if not member["project"] and self.project_of(member)]
+        counted = [member for member in self.members if member["counted"]]
+        self.movers = [member for member in counted if member["cycle"] != number]
+        staying_cleared = [
+            member for member in counted
+            if member["cycle"] == number and self.fields["project_cleared"] and member["project"]
+        ]
 
         if not self.movers and not staying_cleared:
             allow()
@@ -720,11 +736,7 @@ class BulkGate(CapacityGate):
         self.look_up_spike_labels()
         self.deny_when_an_earlier_cycle_takes_one(target_number)
         self.deny_when_the_batch_overflows(target_number)
-        new_no_project = (
-            sum(1 for member in self.movers if not self.project_of(member))
-            + len(staying_cleared)
-            - len(staying_gained)
-        )
+        new_no_project = sum(1 for member in self.movers if not self.project_of(member)) + len(staying_cleared)
 
         if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap:
             self.deny(self.no_project_cap_reason(target_number))
@@ -736,10 +748,7 @@ class BulkGate(CapacityGate):
 
         for earlier in (number for number in self.candidates if number < target_number):
             if any(self.takes_with_project(earlier, bool(self.project_of(member))) for member in non_spikes):
-                self.deny(
-                    f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
-                    "file it there."
-                )
+                self.deny_earlier_cycle_with_room(earlier)
 
     def deny_when_the_batch_overflows(self, target_number):
         moving = len(self.movers)
