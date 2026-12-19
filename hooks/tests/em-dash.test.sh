@@ -153,5 +153,24 @@ expect allow "hyphenated words in a linear title" "$(linear_call mcp__linear__sa
 expect deny "spaced hyphen in a linear tool outside save_" "$(linear_call mcp__linear__UpdateIssue description "the wall - it floats")"
 expect allow "other mcp tool is not scanned" "$(linear_call mcp__github__create_issue body "the wall - it floats")"
 
+expect_open() {
+  local label="$1" input="$2"
+  local got
+
+  got="$(printf '%s' "$input" | "$hook" 2>/dev/null)"
+
+  if [ "$got" = '{}' ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted {}, got $got"
+  fi
+}
+
+expect_open "malformed json" '{not json'
+expect_open "json that is not an object" '[]'
+expect_open "non-string content" '{"tool_name": "Write", "tool_input": {"file_path": "a.md", "content": 7}}'
+expect_open "non-string command" '{"tool_name": "Bash", "tool_input": {"command": ["git", "commit"]}}'
+
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

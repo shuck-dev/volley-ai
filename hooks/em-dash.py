@@ -11,6 +11,7 @@ and heredocs fed to an interpreter are checked for the em dash only.
 import json
 import re
 import sys
+import traceback
 
 EM_DASH = "\u2014"
 SPACE = r"[ \t\n\r\f\v]"
@@ -235,9 +236,9 @@ def main():
         check_event(json.load(sys.stdin))
     except Deny as denial:
         reason = str(denial)
-    # Fails open so a parser bug never blocks a tool call.
+    # Fails open so a parser bug never blocks a tool call, and leaves a trace.
     except Exception:  # noqa: BLE001
-        reason = None
+        traceback.print_exc()
 
     if reason is None:
         print("{}")
