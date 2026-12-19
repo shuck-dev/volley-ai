@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Denies a save_issue that files an issue into a future cycle already at or over capacity.
+# Denies an issue save (save_issue, CreateIssue or UpdateIssue) that files an issue into a future cycle already at or over capacity.
 # It also denies a later future cycle while an earlier upcoming cycle still has room.
 # The rule: trunk_dev_cycle/feedback_new_issues_skip_the_current_cycle.md.
 #
@@ -14,6 +14,9 @@
 # Linear project priority is 1 Urgent to 4 Low, and 0 for none, which ranks below Low.
 # When only the swap lookup fails, the full cycle is denied as before, with a note on stderr.
 # A full cycle's deny names the incoming project's priority and up to 5 issues that could make way.
+# The cycle is a number, name or id, or CreateIssue's {type: current|next}, {id} or {date}, resolved to one cycle of the team.
+# The team is a key, name or id, and the project a name, key or id.
+# A label sent by id is looked up by id to find a spike.
 # Allowed without a check: no cycle argument, the current cycle, a cycle the issue is already in, and a past cycle.
 # A same-cycle save that clears the issue's project is still checked against the no-project cap.
 # The current cycle takes a started issue and a breaking bug.
@@ -36,7 +39,9 @@
 # shellcheck disable=SC2016 # GraphQL and jq variables are not shell expansions.
 set -uo pipefail
 
-LINEAR_API_URL="${LINEAR_API_URL:-https://api.linear.app/graphql}"
+# shellcheck source=hooks/linear-issue.sh
+source "$(dirname "${BASH_SOURCE[0]}")/linear-issue.sh"
+
 CAPACITY_WINDOW=3
 # Cycles 12 to 17 show 0 or 2 completed because their issues closed outside Linear's completed category.
 MINIMUM_COMPLETED_COUNT=3
@@ -48,12 +53,12 @@ NO_PROJECT_SHARE=0.3
 
 ISSUE_QUERY='query($id: String!) { issue(id: $id) { team { key } cycle { number } project { name } labels { nodes { name } } } }'
 CYCLES_QUERY='
-  query($team: String!) {
-    teams(filter: {or: [{key: {eqIgnoreCase: $team}}, {name: {eqIgnoreCase: $team}}]}) {
+  query($filter: TeamFilter!) {
+    teams(filter: $filter) {
       nodes {
         key
         cycles(includeArchived: true, first: 50) {
-          nodes { id number name isActive isFuture completedScopeHistory }
+          nodes { id number name startsAt endsAt isActive isFuture completedScopeHistory }
         }
       }
     }
@@ -65,6 +70,7 @@ ISSUES_QUERY='
         nodes { identifier title priority cycle { number } project { name priority } state { name type } }
       }
     }'
+LABEL_NAMES_QUERY='query LabelNamesById($ids: [ID!]) { issueLabels(first: 50, filter: {id: {in: $ids}}) { nodes { name } } }'
 PROJECT_QUERY='query ProjectByReference($filter: ProjectFilter!) { projects(first: 5, filter: $filter) { nodes { id name priority } } }'
 RECENT_QUERY='
   query RecentIssueMoves($team: String!, $since: DateTimeOrDuration!) {
@@ -133,32 +139,21 @@ fail_open() {
   allow
 }
 
-# Runs one GraphQL query with variables and prints the data object.
-# Returns non-zero on any failure.
-graphql() {
-  local query="$1" variables="$2" response
-  response="$(curl -sS --fail -m 15 "$LINEAR_API_URL" \
-    -H "Authorization: $LINEAR_API_KEY" \
-    -H 'Content-Type: application/json' \
-    -d "$(jq -n --arg query "$query" --argjson variables "$variables" '{query: $query, variables: $variables}')")" || return 1
-  jq -e '.errors == null and .data != null' <<<"$response" >/dev/null || return 1
-  jq -c '.data' <<<"$response"
-}
-
-[ "$(jq -r '.tool_name // empty' <<<"$input")" = "mcp__linear__save_issue" ] || allow
+is_issue_save_tool "$(jq -r '.tool_name // empty' <<<"$input")" || allow
 event="$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")"
 [ "$event" = "PreToolUse" ] || [ "$event" = "PostToolUse" ] || allow
 
-requested_cycle="$(jq -r '.tool_input.cycle // empty | tostring' <<<"$input")"
+fields="$(jq -c ".tool_input // {} | $SAVE_FIELDS_FILTER" <<<"$input")" || allow
+requested_cycle="$(jq -c '.cycle // empty' <<<"$fields")"
 [ -n "$requested_cycle" ] || allow
 
-issue_id="$(jq -r '.tool_input.id // empty' <<<"$input")"
-team="$(jq -r '.tool_input.team // empty' <<<"$input")"
-project="$(jq -r '.tool_input.project // empty' <<<"$input")"
-project_cleared="$(jq -r '(.tool_input | has("project")) and .tool_input.project == null' <<<"$input")"
+issue_id="$(jq -r '.id' <<<"$fields")"
+team="$(jq -r '.team' <<<"$fields")"
+project="$(jq -r '.project' <<<"$fields")"
+project_cleared="$(jq -r '.project_cleared' <<<"$fields")"
 current_cycle_number=""
 existing_has_project=""
-is_spike="$(jq -r '[.tool_input.labels[]?, .tool_input.addLabels[]?] | any(ascii_downcase == "spike")' <<<"$input")"
+is_spike="$(jq -r '[.labels[].name // empty | ascii_downcase] | any(. == "spike")' <<<"$fields")"
 
 if [ -n "$issue_id" ]; then
   [ -n "${LINEAR_API_KEY:-}" ] || fail_open "LINEAR_API_KEY is not set"
@@ -171,25 +166,59 @@ if [ -n "$issue_id" ]; then
   [ "$(jq -r '[.issue.labels.nodes[]?.name] | any(ascii_downcase == "spike")' <<<"$issue_data")" = "true" ] && is_spike=true
 fi
 
+# Resolves a project given as a name, id, slug or identifier and prints its id, name and priority.
+project_by_reference() {
+  local filter data
+
+  filter="$(jq -n --arg reference "$1" '
+    {or: ([{name: {eqIgnoreCase: $reference}},
+           {slugId: {eq: ($reference | split("-") | last)}},
+           {customIdentifier: {eqIgnoreCase: $reference}}]
+          + (if $reference | test("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$") then [{id: {eq: $reference}}] else [] end))}
+  ')" || return 1
+  data="$(graphql "$PROJECT_QUERY" "$(jq -n --argjson filter "$filter" '{filter: $filter}')")" || return 1
+  jq -ce '.projects.nodes | unique_by(.id) | if length == 1 then .[0] else error("no single project matches") end' <<<"$data"
+}
+
 incoming_project="$project"
 [ "$project_cleared" != "true" ] || incoming_project=""
 
-if [ "$event" = "PreToolUse" ] && [ "${incoming_project,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
+# CreateIssue names its project by id, so the id is resolved to a name before the no-cycle project is compared.
+incoming_project_name="$incoming_project"
+
+if [ "$event" = "PreToolUse" ] && [[ "$incoming_project" =~ $UUID_PATTERN ]] && [ -n "${LINEAR_API_KEY:-}" ]; then
+  if project_info="$(project_by_reference "$incoming_project")"; then
+    incoming_project_name="$(jq -r '.name' <<<"$project_info")"
+  fi
+fi
+
+if [ "$event" = "PreToolUse" ] && [ "${incoming_project_name,,}" = "${NO_CYCLE_PROJECT,,}" ]; then
   deny "An issue in the $NO_CYCLE_PROJECT project takes no cycle for now. Save it with the cycle empty."
 fi
 
 [ -n "${LINEAR_API_KEY:-}" ] || fail_open "LINEAR_API_KEY is not set"
 [ -n "$team" ] || fail_open "the save names no team and no issue to read one from"
 
-cycles_data="$(graphql "$CYCLES_QUERY" "$(jq -n --arg team "$team" '{team: $team}')")" || fail_open "could not read the cycles of team $team"
+team_filter="$(jq -n --arg team "$team" --arg uuid "$UUID_PATTERN" '
+  {or: ([{key: {eqIgnoreCase: $team}}, {name: {eqIgnoreCase: $team}}]
+        + (if $team | test($uuid) then [{id: {eq: $team}}] else [] end))}')"
+cycles_data="$(graphql "$CYCLES_QUERY" "$(jq -n --argjson filter "$team_filter" '{filter: $filter}')")" || fail_open "could not read the cycles of team $team"
 
 team_key="$(jq -r '.teams.nodes[0].key // empty' <<<"$cycles_data")"
 [ -n "$team_key" ] || fail_open "no team matches $team"
 cycles="$(jq -c '.teams.nodes[0].cycles.nodes' <<<"$cycles_data")"
 
-# The requested cycle is a number, a name or an id.
-target="$(jq -c --arg requested "$requested_cycle" '
-  map(select((.number | tostring) == $requested or .name == $requested or .id == $requested)) | first // empty
+# The requested cycle is a number, a name or an id, a type (current, next, previous) or a date.
+target="$(jq -c --argjson request "$requested_cycle" '
+  def on_date($date): (.startsAt // "")[:10] as $start | (.endsAt // "")[:10] as $end
+    | $start != "" and $start <= $date[:10] and $date[:10] <= $end;
+  if $request.type == "current" then map(select(.isActive))
+  elif $request.type == "next" then map(select(.isFuture)) | sort_by(.number)
+  elif $request.type == "previous" then map(select((.isFuture or .isActive) | not)) | sort_by(-.number)
+  elif $request.date != null then map(select(on_date($request.date)))
+  else map(select((.number | tostring) == $request.ref or .name == $request.ref or .id == $request.ref))
+  end
+  | first // empty
 ' <<<"$cycles")"
 [ -n "$target" ] || fail_open "no cycle matches $requested_cycle"
 
@@ -302,6 +331,14 @@ if [ "$clearing_project_in_cycle" = "true" ]; then
   deny "$(no_project_cap_reason)"
 fi
 
+# A label sent by id carries no name, so the ids are looked up for the spike label.
+label_ids="$(jq -c '[.labels[] | .id // empty]' <<<"$fields")"
+
+if [ "$is_spike" != "true" ] && [ "$label_ids" != "[]" ]; then
+  label_data="$(graphql "$LABEL_NAMES_QUERY" "$(jq -n --argjson ids "$label_ids" '{ids: $ids}')")" || fail_open "could not read the labels $label_ids"
+  is_spike="$(jq -r '[.issueLabels.nodes[].name | ascii_downcase] | any(. == "spike")' <<<"$label_data")"
+fi
+
 if [ "$is_spike" != "true" ]; then
   earlier_with_room="$(jq -r --argjson target "$target_number" '.[] | select(. < $target)' <<<"$candidate_numbers" | while read -r number; do
     takes_issue "$number" && { echo "$number"; break; }
@@ -316,20 +353,6 @@ if has_room "$target_number"; then
   takes_issue "$target_number" && allow
   deny "$(no_project_cap_reason)"
 fi
-
-# Resolves a project given as a name, id, slug or identifier and prints its id, name and priority.
-project_by_reference() {
-  local filter data
-
-  filter="$(jq -n --arg reference "$1" '
-    {or: ([{name: {eqIgnoreCase: $reference}},
-           {slugId: {eq: ($reference | split("-") | last)}},
-           {customIdentifier: {eqIgnoreCase: $reference}}]
-          + (if $reference | test("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$") then [{id: {eq: $reference}}] else [] end))}
-  ')" || return 1
-  data="$(graphql "$PROJECT_QUERY" "$(jq -n --argjson filter "$filter" '{filter: $filter}')")" || return 1
-  jq -ce '.projects.nodes | unique_by(.id) | if length == 1 then .[0] else error("no single project matches") end' <<<"$data"
-}
 
 # Prints how many more issues moved into the target cycle recently than moved out to make way.
 swap_balance() {
