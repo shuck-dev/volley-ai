@@ -10,7 +10,7 @@ metadata:
 
 **Main-stream work lives in the main tree.** The issue I am implementing in-thread gets its branch cut in `/home/josh/gamedev/volley` (`git checkout -b <branch>` off an up-to-date `main`) and is worked there. Josh's Godot editor and terminal are then always on the branch being built, so he can playtest it the moment he wants to, with no switch.
 
-**I stage only my own files.** Josh's editor resaves scenes and resources as he works, and those changes sit uncommitted in the same tree. I stage by path (`git add <paths>`), naming the files I changed, and leave his resaves as they are. `git add -A` and `git add .` would sweep his edits into my commit.
+**I stage only my own files.** Josh's editor resaves scenes and resources as he works, and those changes sit uncommitted in the same tree. I stage by path (`git add <paths>`), naming the files I changed. `git add -A` and `git add .` would sweep his edits into my commit. An editor resave of a tracked file into its own form I commit as its own commit on the branch, never leaving it out ([[feedback_editor_resaves_over_switched_branch]]).
 
 **Worktrees are for minions and parallel agents.** Every minion that writes works in its own worktree, including one serving the branch I have checked out here ([[feedback_sending]]). Off-main work (a sweep, a chore, a small fix, a resave) goes to a minion in its own worktree under `/home/josh/gamedev/volley-worktrees/`, on its own branch off `main` ([[feedback_stay_in_the_dispatcher_seat]]). Several agents working in parallel each get a worktree too ([[feedback_agent_worktree_path_outside_main]]). I send the off-main dispatch on my own call and report it as sent; Josh, 2026-12-02: "what do you mean until i say go, off main is your call no prompt".
 

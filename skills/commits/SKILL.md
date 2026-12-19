@@ -41,7 +41,7 @@ Why the branch is the number's only home: a closing verb in a body (`closes`/`fi
 
 ## Branch discipline
 
-- **Stage by path.** `git add <paths>`, naming the files I changed. In the main tree Josh's editor leaves uncommitted resaves, and `git add -A` would sweep them into my commit.
+- **Stage by path.** `git add <paths>`, naming the files I changed. In the main tree Josh's editor leaves uncommitted resaves, and `git add -A` would sweep them into my commit. An editor resave of a tracked file into its own form I commit as its own commit on the branch, `chore: resave X as the editor writes it`, never leaving it out ([[feedback_editor_resaves_over_switched_branch]]).
 - **Never rebase; merge `main` in.** Use `git merge main`, never `git rebase`. If a rebase is genuinely needed, stop and ask Josh. Josh merges challenges, not minions. When to check a PR for conflicts lives in the `pr` skill (Keeping the PR mergeable).
 - **No amending, no force-push.** Add a new commit on top instead of `--amend`. Don't `push --force` or `--force-with-lease`. Intermediate noise is fine; squash-merge collapses it. Only amend or force-push when Josh explicitly asks.
 - **Fresh branch after a challenge merges.** Never pile commits onto a branch whose challenge already merged. If `git push` reports `remote: Create a pull request for '<branch>'` on a branch the minion thought was live, origin deleted it; stop and cut a fresh branch off `origin/main`.
