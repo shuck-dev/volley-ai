@@ -117,14 +117,14 @@ def create_failed(response):
     return exit_code != 0
 
 
-def number_from_response(response):
+def number_from_response(response) -> str | None:
     """Returns the last pull URL's number anywhere in the response, or empty."""
     matches = PR_URL.findall(json.dumps(response, ensure_ascii=False))
 
-    return matches[-1] if matches else ""
+    return matches[-1] if matches else None
 
 
-def number_from_head(command, working_directory):
+def number_from_head(command, working_directory) -> str | None:
     """Returns the open PR number on the create's own --head, or empty.
 
     Only the create's --head names a branch, because the payload cwd is the session's, not where the command ran.
@@ -132,7 +132,7 @@ def number_from_head(command, working_directory):
     head_match = HEAD_FLAG.search(command)
 
     if not head_match or not working_directory or not Path(working_directory).is_dir():
-        return ""
+        return None
 
     head = head_match.group(1).split(":", 1)[-1]
     repo_match = REPO_FLAG.search(command)
@@ -149,9 +149,11 @@ def number_from_head(command, working_directory):
             check=False,
         )
     except (OSError, subprocess.SubprocessError):
-        return ""
+        return None
 
-    return result.stdout.strip()
+    number = result.stdout.strip()
+
+    return number if re.fullmatch(r"[0-9]+", number) else None
 
 
 def reminder_for(payload):
@@ -175,7 +177,7 @@ def reminder_for(payload):
     if not number:
         number = number_from_head(command, payload.get("cwd") or "")
 
-    subject = f"PR #{number}" if re.fullmatch(r"[0-9]+", number) else "the PR just opened"
+    subject = f"PR #{number}" if number else "the PR just opened"
 
     return REMINDER.format(subject=subject)
 
