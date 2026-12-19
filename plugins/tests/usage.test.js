@@ -33,11 +33,16 @@ const { default: plugin } = await import("../usage.js")
 
 const handlers = {}
 const sessionParents = new Map()
+const failingSessions = new Set()
 const context = {
   directory: gold,
   tool: { hook: async (name, fn) => { handlers[name] = fn } },
   session: {
-    get: async ({ sessionID }) => ({ id: sessionID, parentID: sessionParents.get(sessionID) }),
+    get: async ({ sessionID }) => {
+      if (failingSessions.has(sessionID)) throw new Error("session lookup failed")
+
+      return { id: sessionID, parentID: sessionParents.get(sessionID) }
+    },
   },
 }
 await plugin.setup(context)
@@ -140,6 +145,57 @@ describe("usage plugin", () => {
     assert.equal(lines[0].subagent, true)
     assert.equal(lines[0].agent_type, "memory-keeper")
     assert.equal(lines[0].agent_id, "ses_child")
+  })
+
+  it("walks a multi-hop child session chain to the root", async () => {
+    sessionParents.set("ses_grandchild", "ses_mid")
+    sessionParents.set("ses_mid", "ses_root")
+    await complete({
+      tool: "skill",
+      sessionID: "ses_grandchild",
+      agent: "memory-keeper",
+      input: { name: "demo" },
+    })
+
+    const lines = logLines()
+    assert.equal(lines.length, 1)
+    assert.equal(lines[0].session, "ses_root")
+    assert.equal(lines[0].subagent, true)
+    assert.equal(lines[0].agent_type, "memory-keeper")
+    assert.equal(lines[0].agent_id, "ses_grandchild")
+  })
+
+  it("keeps the known parent when a later session lookup rejects", async () => {
+    sessionParents.set("ses_child_fail", "ses_parent_known")
+    failingSessions.add("ses_parent_known")
+    await complete({
+      tool: "skill",
+      sessionID: "ses_child_fail",
+      agent: "memory-keeper",
+      input: { name: "demo" },
+    })
+
+    const lines = logLines()
+    assert.equal(lines.length, 1)
+    assert.equal(lines[0].session, "ses_parent_known")
+    assert.equal(lines[0].subagent, true)
+    assert.equal(lines[0].agent_id, "ses_child_fail")
+  })
+
+  it("stops on a session parent cycle", async () => {
+    sessionParents.set("ses_cycle_a", "ses_cycle_b")
+    sessionParents.set("ses_cycle_b", "ses_cycle_a")
+    await complete({
+      tool: "skill",
+      sessionID: "ses_cycle_a",
+      agent: "looper",
+      input: { name: "demo" },
+    })
+
+    const lines = logLines()
+    assert.equal(lines.length, 1)
+    assert.equal(lines[0].subagent, true)
+    assert.equal(lines[0].agent_id, "ses_cycle_a")
   })
 
   it("leaves agent fields off a main-session tool call", async () => {

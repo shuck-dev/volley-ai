@@ -17,9 +17,11 @@ printf -- '---\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_direct
 printf -- '---\nname: unread_one\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_unread.md"
 printf -- '---\nname: second_boot\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_second_boot.md"
 cp "$temporary_directory/gold/trunk_a/feedback_second_boot.md" "$temporary_directory/work/trunk_a/feedback_second_boot.md"
+printf -- '---\nname: titled_link\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_titled.md"
+cp "$temporary_directory/gold/trunk_a/feedback_titled.md" "$temporary_directory/work/trunk_a/feedback_titled.md"
 printf -- '---\nname: demo\n---\nskill body\n' >"$temporary_directory/gold/skills/demo/SKILL.md"
 printf '# Memory\n\n## Orientation\n\n[x](trunk_a/feedback_unread.md) is it.\n' >"$temporary_directory/gold/MEMORY.md"
-printf '# Memory\n\n## Boot\n\n1. **Render**\n\n2. **Read the reflexes**\n   [y](trunk_a/feedback_second_boot.md) too.\n\n3. **Next**\n' >"$temporary_directory/work/MEMORY.md"
+printf '# Memory\n\n## Boot\n\n1. **Render**\n\n2. **Read the reflexes**\n   [y](trunk_a/feedback_second_boot.md "Resident reflex") too.\n   [z](trunk_a/feedback_titled.md#anchor '"'"'Titled reflex'"'"') as well.\n\n3. **Next**\n' >"$temporary_directory/work/MEMORY.md"
 
 pass=0
 fail=0
@@ -81,9 +83,12 @@ check "report counts surfaced" "$(grep '^feedback_named ' <<<"$report" | awk '{p
 check "report counts skill loads" "$(grep '^demo ' <<<"$report" | awk '{print $3}')" "1"
 never="$(sed -n '/^Never/,$p' <<<"$report")"
 check "report lists a node absent from the log" "$(grep -c 'feedback_absent' <<<"$never")" "1"
-check "report omits the boot-injected node from the never list" "$(grep -c 'unread_one' <<<"$never")" "0"
-check "report omits every boot-injected node, not just the first" "$(grep -c 'second_boot' <<<"$never")" "0"
+check "report lists a golden MEMORY link because it is not boot-read" "$(grep -c 'unread_one' <<<"$never")" "1"
+check "report omits the boot-injected titled step-2 node from the never list" "$(grep -c 'second_boot' <<<"$never")" "0"
+check "report parses a titled anchor link in step 2" "$(grep -c 'titled_link' <<<"$never")" "0"
 check "report omits the skill that was loaded" "$(grep -c 'demo' <<<"$never")" "0"
+missing_never="$(VOLLEY_USAGE_WORKING="$temporary_directory/no-work" "$DIR/usage-report.sh" --days 28 | sed -n '/^Never/,$p')"
+check "missing working copy leaves only MEMORY boot-injected" "$(grep -c 'titled_link' <<<"$missing_never")" "1"
 
 before="$(lines)"
 hook '{"session_id":"s3","cwd":"'"$temporary_directory"'/gold","tool_name":"Bash","tool_input":{"command":"cat '"$temporary_directory"'/gold/trunk_a/feedback_named.md"}}'

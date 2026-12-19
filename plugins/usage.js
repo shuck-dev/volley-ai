@@ -1,6 +1,5 @@
-// Logs memory-bank reads, skill loads and bash cat/head/tail reads to usage/usage.jsonl from OpenCode.
-// It builds a Claude-shaped payload and runs scripts/memory/usage-hook.sh, so node naming and path rules live once.
-// The tool hook supplies sessionID and agent, and session.get gives parentID for the subagent fields.
+// Logs memory-bank reads, skill loads and bash reads to usage/usage.jsonl from OpenCode.
+// It runs scripts/memory/usage-hook.sh with a Claude payload so naming and path rules live once.
 
 import { spawn } from "node:child_process"
 import { dirname, join } from "node:path"
@@ -11,6 +10,18 @@ const HOOK =
   process.env.VOLLEY_USAGE_HOOK ||
   join(dirname(fileURLToPath(import.meta.url)), "..", "scripts", "memory", "usage-hook.sh")
 const HOOK_TIMEOUT_MS = 5000
+const GOLDEN_BANK = process.env.VOLLEY_USAGE_GOLDEN || "/home/josh/gamedev/volley-ai"
+const WORKING_BANK =
+  process.env.VOLLEY_USAGE_WORKING || "/home/josh/.claude/projects/-home-josh-gamedev-volley/memory"
+const BASH_READ = /\b(?:cat|head|tail)\b/
+
+function insideBank(path) {
+  return [GOLDEN_BANK, WORKING_BANK].some((bank) => {
+    const root = bank.endsWith("/") ? bank : `${bank}/`
+
+    return path.startsWith(root)
+  })
+}
 
 function runHook(payload) {
   return new Promise((resolve) => {
@@ -52,7 +63,7 @@ async function sessionIdentity(context, cache, sessionID) {
       current = info.parentID
     }
   } catch {
-    return { session: sessionID, subagent: false, agentID: "" }
+    // Keep the deepest parent found before the failed lookup.
   }
 
   const identity = { session: current, subagent, agentID: subagent ? sessionID : "" }
@@ -76,7 +87,7 @@ export default Plugin.define({
         if (tool === "read") {
           const path = args.path ?? args.filePath
 
-          if (typeof path !== "string" || !path) return
+          if (typeof path !== "string" || !path || !path.endsWith(".md") || !insideBank(path)) return
           payload = { tool_name: "Read", tool_input: { file_path: path } }
         } else if (tool === "skill") {
           const skill = args.id ?? args.name ?? args.skill
@@ -86,7 +97,7 @@ export default Plugin.define({
         } else if (tool === "bash") {
           const command = args.command
 
-          if (typeof command !== "string" || !command) return
+          if (typeof command !== "string" || !command || !BASH_READ.test(command)) return
           payload = { tool_name: "Bash", tool_input: { command }, cwd: workingDirectory(context, event) }
         } else {
           return

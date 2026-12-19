@@ -25,23 +25,19 @@ esac
 bank="$USAGE_GOLDEN_BANK"
 cutoff="$(date -u -d "-$days days" +%Y-%m-%dT%H:%M:%SZ)"
 
-# The boot sequence reads MEMORY and the nodes linked from its reading list without a Read the hook could see.
-# Golden MEMORY.md keeps the orientation and trunk links.
-# The Claude working-copy MEMORY.md keeps the boot steps and resident reflex links, so both contribute.
+# Boot reads MEMORY and the resident reflexes linked from working-copy MEMORY.md step 2.
+# Golden MEMORY.md is startup text, not a boot read of the links it holds.
 boot_names() {
-  local memory directory rel
+  local rel
   echo MEMORY
 
-  for memory in "$bank/MEMORY.md" "$USAGE_WORKING_BANK/MEMORY.md"; do
-    [ -f "$memory" ] || continue
-    directory="$(dirname "$memory")"
-    grep -oE '\]\([^)]*\.md[^)]*\)' "$memory" 2>/dev/null \
-      | sed -E 's/^\]\(//; s/\)$//; s/#.*$//' \
-      | while IFS= read -r rel; do
-          case "$rel" in *://*) continue ;; esac
-          printf '%s\n' "$(usage_node_name "$directory/$rel")"
-        done
-  done
+  awk '/^2\. /{on=1; next} /^[0-9]+\. /{on=0} on' "$USAGE_WORKING_BANK/MEMORY.md" 2>/dev/null \
+    | grep -oE '\]\([^)]*\.md[^)]*\)' \
+    | sed -E 's/^\]\(//; s/\)$//; s/[[:space:]]+"[^"]*"$//; s/[[:space:]]+'"'"'[^'"'"']*'"'"'$//; s/[[:space:]]+$//; s/#.*$//' \
+    | while IFS= read -r rel; do
+        case "$rel" in *://*) continue ;; esac
+        printf '%s\n' "$(usage_node_name "$USAGE_WORKING_BANK/$rel")"
+      done
 }
 
 # Forest nodes as "name<TAB>kind<TAB>boot<TAB>path": memory nodes and skills.
