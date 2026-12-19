@@ -1,5 +1,4 @@
-// Git and shell command guards for cases too complex for opencode.json permission patterns.
-// Simple deny rules, such as gh pr merge, gh release delete, git rebase and git branch -D, live in opencode.json.
+// Git and shell command guards too complex for opencode.json permission patterns.
 // A guard that cannot parse its input fails open and does not throw.
 
 import { spawnSync } from "node:child_process"
@@ -10,7 +9,7 @@ import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
-const VOLLEY_AI_GIT_DIR = "/home/josh/gamedev/volley-ai/.git"
+const DIRECT_TO_MAIN_GIT_DIRS = new Set(["/home/josh/gamedev/volley-ai/.git", "/home/josh/gamedev/office/.git"])
 const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push(?:\s|$)|xargs\s+(?:[^;&|]*\s)?git\s+(?:[^;&|]*\s)?push/
 
 // A command starting with one of these is run by something the walk cannot follow.
@@ -21,8 +20,7 @@ const UNTRACKED_FIRST_WORDS = new Set(
 // A git that takes its repository from somewhere other than its directory or its one -C.
 const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git-dir|--work-tree/
 
-// hooks/command-rules.py parses the command the way a shell would and judges what runs, so a quoted string, a comment or a message is data.
-// hooks/git-guards.sh calls the same script: the push gate, the delete rules and the other deleters live there once.
+// hooks/command-rules.py parses a command the way a shell would, so quoted text is data.
 // A script that fails answers nothing, and the command is allowed.
 const RULES_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "command-rules.py")
 
@@ -38,8 +36,8 @@ export function commandRules(command, script = RULES_SCRIPT) {
   }
 }
 
-// What the delete rules decide for a command: "allow" (zz scratch file removal only), "ask", "deny" or "none", with the reason.
-// OpenCode has no return-an-ask primitive, so the plugin acts on "deny" alone and leaves "ask" to opencode.json permissions.
+// The delete rules' decision: "allow" (zz scratch removal only), "ask", "deny" or "none".
+// OpenCode has no ask primitive, so the plugin acts on deny alone and opencode.json asks.
 export function deleteVerdict(command, script = RULES_SCRIPT) {
   return commandRules(command, script)?.delete ?? { decision: "none", reason: "" }
 }
@@ -56,8 +54,8 @@ function firstPathWord(text) {
   return match ? (match[1] ?? match[2] ?? match[3]) : ""
 }
 
-// A directory word against the directory it is read from: ~ expands, a relative path joins the base.
-// With no base to join, a relative path resolves to nothing, which stands for an unknown directory.
+// A directory word against its base. ~ expands, a relative path joins, and no base gives nothing.
+// Nothing stands for an unknown directory.
 function resolveDir(base, target) {
   const expanded = target === "~" || target.startsWith("~/") ? homedir() + target.slice(1) : target
 
@@ -66,13 +64,12 @@ function resolveDir(base, target) {
   return base ? join(base, expanded) : ""
 }
 
-// git runs in a directory: only a repo whose git directory is exactly volley-ai's counts, so a linked worktree of it does too.
-// An unknown directory is outside, and so is a clone that merely carries the name.
-function dirIsVolleyAi(dir) {
-  if (!dir) return false
-  const result = spawnSync("git", ["-C", dir, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" })
+// True when git in the directory belongs to a repo that commits straight to main.
+function dirCommitsToMain(directory) {
+  if (!directory) return false
+  const result = spawnSync("git", ["-C", directory, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" })
 
-  return result.status === 0 && result.stdout.trim() === VOLLEY_AI_GIT_DIR
+  return result.status === 0 && DIRECT_TO_MAIN_GIT_DIRS.has(result.stdout.trim())
 }
 
 // Between git and push only a single leading -C <dir> is followed.
@@ -91,6 +88,24 @@ function hasUnresolvableText(text) {
   return text.includes("$") || text.includes("`") || text.includes("<<")
 }
 
+// The text with every quoted span and backslash escape removed.
+function withoutQuotedText(text) {
+  let kept = ""
+  let quote = ""
+  let escaped = false
+
+  for (const char of text) {
+    if (escaped) escaped = false
+    else if (quote) {
+      if (char === quote) quote = ""
+    } else if (char === "\\") escaped = true
+    else if (char === "'" || char === '"') quote = char
+    else kept += char
+  }
+
+  return kept
+}
+
 function isDirectory(path) {
   try {
     return statSync(path).isDirectory()
@@ -99,15 +114,11 @@ function isDirectory(path) {
   }
 }
 
-// Reads the command one simple command at a time, in order, so each git is judged where it runs.
-// A cd or pushd moves the directory for the rest of the command.
-// Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
-// A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
-// Returns how many commands match the pattern and how many of those run outside volley-ai.
-// hooks/git-guards.sh walk_commands is the twin: change them together.
+// Reads a command one simple command at a time, so each git is judged where it runs.
+// hooks/git-guards.py Walk is the twin: change them together.
 export function walkCommands(command, pattern, workingDirectory) {
-  let dir = workingDirectory ?? ""
-  let seg = ""
+  let directory = workingDirectory ?? ""
+  let segment = ""
   let quote = ""
   let matched = 0
   let outside = 0
@@ -115,9 +126,9 @@ export function walkCommands(command, pattern, workingDirectory) {
   let terminator = ""
   let terminatorNext = ""
   let previousTerminator = ""
-  const savedDirs = []
+  const saved_directories = []
 
-  const changeDirectory = (text, cdWord) => {
+  const changeDirectory = (text, cd_word) => {
     const backgrounded = terminator === "&" && terminatorNext !== "&"
 
     if (previousTerminator === "|" || terminator === "|" || backgrounded || hasUnresolvableText(text)) {
@@ -125,22 +136,22 @@ export function walkCommands(command, pattern, workingDirectory) {
 
       return
     }
-    const moved = resolveDir(dir, firstPathWord(text.slice(text.indexOf(cdWord) + cdWord.length)) || homedir())
+    const moved = resolveDir(directory, firstPathWord(text.slice(text.indexOf(cd_word) + cd_word.length)) || homedir())
 
     // A directory that does not exist means the cd failed, and the next command ran where it was.
-    dir = moved && isDirectory(moved) ? moved : ""
+    directory = moved && isDirectory(moved) ? moved : ""
   }
 
   const consume = () => {
-    const text = seg
-    seg = ""
+    const text = segment
+    segment = ""
     const firstWord = text.trim().split(/\s+/)[0]
 
-    if (UNTRACKED_FIRST_WORDS.has(firstWord) || firstWord.includes("=") || text.includes("<<")) untracked = true
-    const cd = text.match(/^\s*(cd|pushd)(?:\s|$)/)
+    if (UNTRACKED_FIRST_WORDS.has(firstWord) || firstWord.includes("=") || withoutQuotedText(text).includes("<<")) untracked = true
+    const cd_match = text.match(/^\s*(cd|pushd)(?:\s|$)/)
 
-    if (cd) {
-      changeDirectory(text, cd[1])
+    if (cd_match) {
+      changeDirectory(text, cd_match[1])
       previousTerminator = terminator
 
       return
@@ -149,23 +160,23 @@ export function walkCommands(command, pattern, workingDirectory) {
     if (!pattern.test(text)) return
     matched += 1
 
-    let gitDir = dir
-    const withC = text.match(/.*git\s+-C\s+(.*)/)
+    let gitDirectory = directory
+    const option = text.match(/.*git\s+-C\s+(.*)/)
 
-    if (withC) {
-      const target = firstPathWord(withC[1])
-      gitDir = hasUnresolvableText(target) ? "" : resolveDir(dir, target)
+    if (option) {
+      const target = firstPathWord(option[1])
+      gitDirectory = hasUnresolvableText(target) ? "" : resolveDir(directory, target)
     }
     const hasSecondDirectoryOption = (text.match(/\s-C\s/g) ?? []).length > 1
 
-    if (untracked || REDIRECTED_GIT.test(text) || !gitOptionsAreFollowable(text) || hasSecondDirectoryOption || !dirIsVolleyAi(gitDir)) outside += 1
+    if (untracked || REDIRECTED_GIT.test(text) || !gitOptionsAreFollowable(text) || hasSecondDirectoryOption || !dirCommitsToMain(gitDirectory)) outside += 1
   }
 
   for (let position = 0; position < command.length; position += 1) {
     const char = command[position]
 
     if (quote) {
-      seg += char
+      segment += char
       if (char === quote) quote = ""
       continue
     }
@@ -174,22 +185,22 @@ export function walkCommands(command, pattern, workingDirectory) {
 
     if (char === "'" || char === '"') {
       quote = char
-      seg += char
+      segment += char
     } else if (char === "\\") {
-      seg += char + (command[position + 1] ?? "")
+      segment += char + (command[position + 1] ?? "")
       position += 1
     } else if (";&|\n".includes(char)) {
       consume()
     } else if (char === "(") {
       // name() defines a function whose body runs later, somewhere the walk does not look.
-      if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*$/.test(seg) && command[position + 1] === ")") untracked = true
+      if (/^\s*[A-Za-z_][A-Za-z0-9_]*\s*$/.test(segment) && command[position + 1] === ")") untracked = true
       consume()
-      savedDirs.push(dir)
+      saved_directories.push(directory)
     } else if (char === ")") {
       consume()
-      if (savedDirs.length > 0) dir = savedDirs.pop()
+      if (saved_directories.length > 0) directory = saved_directories.pop()
     } else {
-      seg += char
+      segment += char
     }
   }
 
@@ -202,7 +213,7 @@ export function walkCommands(command, pattern, workingDirectory) {
   return { matched, outside }
 }
 
-// A push to main or master that runs outside volley-ai, by the repo each git targets.
+// A push to main or master that runs outside volley-ai and office, by the repo each git targets.
 export function pushToGameMain(command, workingDirectory, script = RULES_SCRIPT) {
   if (!commandRules(command, script)?.push_main) return false
 
@@ -221,10 +232,10 @@ export default Plugin.define({
 
       if (typeof command !== "string" || command.length === 0) return
 
-      // block-direct-push-to-main on volley game repo only, not volley-ai.
+      // Push to main is blocked except in volley-ai and office, which commit straight to main.
       if (pushToGameMain(command, event.cwd ?? context.directory ?? process.cwd())) {
         throw new Error(
-          "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
+          "Direct push to main/master is blocked outside volley-ai and office. Push to a feature branch and land via PR."
         )
       }
 

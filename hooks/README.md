@@ -5,7 +5,7 @@ Claude Code hooks (shell scripts, with the dense logic in Python beside them, ma
 Claude hooks these plugins were themselves ported FROM: em-dash-pre-tool.sh,
 block-pr-merge, git-rebase-ask, rm-permission-reason, linear-issue-body-cap,
 linear-comment-body-cap, synthesis-body-cap, reviewer-inline-comment-cap,
-injection_guard.sh, pr-mention-state-check.sh).
+injection-guard.sh, pr-mention-state-check.sh).
 
 This port is informed by the OpenCode JS, which is battle-tested and includes
 fixes/refinements beyond the original shell hooks, not re-derived from
@@ -13,17 +13,18 @@ scratch.
 
 Each script reads the Claude Code hook JSON on stdin (`.tool_name`,
 `.tool_input`, `.tool_response`, `.transcript_path`, etc.) and writes a
-decision JSON to stdout. Fail open throughout: unparsable input, or a tool
-the guard does not recognise, always allows.
+decision JSON to stdout. Fail open: unparsable input, or a tool
+the guard does not recognise, allows. The exception is `injection-guard.sh`, which fails loud for the
+web tools it guards.
 
 ## Files
 
-- **git-guards.sh** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
+- **git-guards.sh** (`PreToolUse` / `Bash`, a wrapper for `git-guards.py`, rules in `command-rules.py`): every rule judges
   the parsed command, never the raw text. `command-rules.py` splits the line with
   `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
   heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `time`, `setsid`, `ionice`, `busybox`,
   `flock`, `watch`, `command`, `xargs`, and `bash -c` strings)
-  and prints a JSON verdict that `git-guards.sh` and `plugins/git-guards.js` both read, so the
+  and prints a JSON verdict that `git-guards.py` and `plugins/git-guards.js` both read, so the
   rules live once. A quoted string, a comment, a commit message (`-m`, `-F`), a grep or rg pattern,
   echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
   `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
@@ -31,15 +32,15 @@ the guard does not recognise, always allows.
   Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
   expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
   purpose, so it catches the clear cases and leaves the rest.
-  - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
+  - **Push to main/master** outside `volley-ai` and `office`, which commit straight to main (not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
-    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks in
-    the game repo and passes in volley-ai: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks
+    outside those two repos and passes inside them: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
     variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
     leaves those to its permissions. Each push
-    is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
-    in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
+    is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
+    in `git-guards.py`'s own `Walk`. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
@@ -71,8 +72,8 @@ the guard does not recognise, always allows.
     it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
     data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
-    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
-    exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
+    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai and
+    office are exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
@@ -93,7 +94,7 @@ the guard does not recognise, always allows.
 
   Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`
   pass the gate (`git push --force origin main`, `git push origin main --delete`).
-  The directory walk (`git-guards.sh` `walk_commands`, `plugins/git-guards.js` `walkCommands`) is the one part
+  The directory walk (`git-guards.py` `Walk`, `plugins/git-guards.js` `walkCommands`) is the one part
   that still reads raw command text, one segment at a time, to place each push and branch creation.
   GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading
@@ -181,18 +182,19 @@ the guard does not recognise, always allows.
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
 - **caps.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
-  `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
+  `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
   rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
   runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`: after a body edit
-  (`description` or `patch`), it measures the saved description in the response
+  (`description`, a `patch` operation, or the old `patch` field), it measures the saved description in the response
   and blocks with a cut-it-back instruction when it exceeds 600, since a patch
   carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
-  body, which the PreToolUse check measured. An `UpdateIssue` patch with no body in its input reads the saved
-  description back from Linear, and passes unchecked when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
+  body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
+  operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved
+  description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
@@ -278,7 +280,10 @@ the guard does not recognise, always allows.
   `tool.execute.after`, Claude Code PostToolUse hooks cannot rewrite the tool
   result text in place; `additionalContext` is fed back to the model alongside
   the result and achieves the same "treat this as untrusted, here's why"
-  effect. Always succeeds — a broken guard must not break the tool call.
+  effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
+  patterns match without regard to case. When it fails (python3 missing, or an error in the scan) it
+  answers a static "injection-guard degraded" directive instead of `{}`, so a broken guard never reads
+  as a clean result.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
@@ -300,10 +305,10 @@ correctly.
 Note: testing in this environment's interactive shell surfaced a `grep` shell
 function shim (from a Claude Code snapshot) that aliases `grep` to `ugrep` and
 subtly changes `-q` behaviour against pattern literals like `$'\n'`. That
-shim is a testing-environment artifact only — it does not exist in the plain
-`bash` process the hook runner spawns — but `git-guards.sh`'s chained-`rm`
-check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
-`grep -q $'\n'` anyway, since it is strictly more portable.
+shim is a testing-environment artifact only, absent from the plain `bash`
+process the hook runner spawns. The git-guards logic now lives in
+`hooks/git-guards.py` and its classifier `hooks/command-rules.py`, which do
+not shell out to `grep`.
 
 ## Dropped (not ported, matching the OpenCode plugins/README.md)
 
@@ -321,9 +326,5 @@ check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
 ## Flagged for human review
 
 - **injection-guard.sh**: the exact `tool_response` shape for `WebSearch`/
-  `WebFetch` (string vs. `{output}` vs. `{content}` vs. `{result}`) was not
-  confirmed against a live tool_response payload; the script tries several
-  plausible shapes defensively. If none match, the directive still fires
-  (nonce + standing warning) but the structural pattern scan silently finds
-  nothing to scan and only the standing directive is injected. Confirm the
-  real shape and simplify the extraction once known.
+  `WebFetch` was not confirmed against a live payload, so the scan walks every string leaf at any depth
+  and does not depend on a key name. Confirm the real shape and pin it in the test fixtures.
