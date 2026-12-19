@@ -51,6 +51,7 @@ async function sessionIdentity(context, cache, sessionID) {
 
   let current = sessionID
   let subagent = false
+  let complete = true
   const seen = new Set()
 
   try {
@@ -64,10 +65,12 @@ async function sessionIdentity(context, cache, sessionID) {
     }
   } catch {
     // Keep the deepest parent found before the failed lookup.
+    complete = false
   }
 
   const identity = { session: current, subagent, agentID: subagent ? sessionID : "" }
-  cache.set(sessionID, identity)
+
+  if (complete) cache.set(sessionID, identity)
 
   return identity
 }

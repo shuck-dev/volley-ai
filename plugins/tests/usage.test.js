@@ -34,12 +34,17 @@ const { default: plugin } = await import("../usage.js")
 const handlers = {}
 const sessionParents = new Map()
 const failingSessions = new Set()
+const failingOnceSessions = new Set()
 const context = {
   directory: gold,
   tool: { hook: async (name, fn) => { handlers[name] = fn } },
   session: {
     get: async ({ sessionID }) => {
       if (failingSessions.has(sessionID)) throw new Error("session lookup failed")
+      if (failingOnceSessions.has(sessionID)) {
+        failingOnceSessions.delete(sessionID)
+        throw new Error("transient session lookup failure")
+      }
 
       return { id: sessionID, parentID: sessionParents.get(sessionID) }
     },
@@ -180,6 +185,36 @@ describe("usage plugin", () => {
     assert.equal(lines[0].session, "ses_parent_known")
     assert.equal(lines[0].subagent, true)
     assert.equal(lines[0].agent_id, "ses_child_fail")
+  })
+
+  it("retries a failed lookup instead of caching the partial identity", async () => {
+    sessionParents.set("ses_retry_child", "ses_retry_parent")
+    sessionParents.set("ses_retry_parent", "ses_retry_root")
+    failingOnceSessions.add("ses_retry_parent")
+    await complete({
+      tool: "skill",
+      sessionID: "ses_retry_child",
+      agent: "memory-keeper",
+      input: { name: "demo" },
+    })
+
+    const first = logLines()[0]
+    assert.equal(first.session, "ses_retry_parent")
+    assert.equal(first.subagent, true)
+    assert.equal(first.agent_id, "ses_retry_child")
+    rmSync(log, { force: true })
+
+    await complete({
+      tool: "skill",
+      sessionID: "ses_retry_child",
+      agent: "memory-keeper",
+      input: { name: "demo" },
+    })
+
+    const second = logLines()[0]
+    assert.equal(second.session, "ses_retry_root")
+    assert.equal(second.subagent, true)
+    assert.equal(second.agent_id, "ses_retry_child")
   })
 
   it("stops on a session parent cycle", async () => {
