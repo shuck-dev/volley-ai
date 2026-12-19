@@ -1,11 +1,5 @@
-// Output-length caps, ported from the four *-body-cap hooks, on a Linear issue body, a Linear comment, a synthesis body and an inline review comment.
-// Each denies when this call sets a field longer than its cap, so a state-only save passes, and fails open on anything unparsable.
-// MCP tool names are matched loosely (/linear/ plus a tool name), because the namespaced name depends on the configured server id.
-// The issue tools are save_issue, CreateIssue and UpdateIssue, and the comment tools are save_comment, PostComment and EditComment.
-// An issue save that edits the body also has its saved description measured when the result carries it, since a patch carries no full body for the pre-check.
-// The Claude hook (hooks/caps.py) reads a patch back from Linear with an API key.
-// This plugin only measures a description in the result.
-// The edit has already landed by then, so the warning is prepended to the result and tells the agent to cut the body back now.
+// Output-length caps on Linear issues, comments, synthesis verdicts and inline review comments.
+// Denies a call over its cap and warns when a body edit leaves the saved issue over the cap.
 
 import { Plugin } from "@opencode/plugin"
 
@@ -14,14 +8,13 @@ const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
 
-// A letter before CreateIssue or UpdateIssue would make it another tool, such as BulkUpdateIssue.
-// The tool names are case-sensitive, as the hook's exact names are.
+// A leading letter before CreateIssue, UpdateIssue, PostComment or EditComment makes another tool.
+// The tool names are case-sensitive, as the hook's exact names are, so BulkUpdateIssue passes.
 const ISSUE_SAVE_TOOL = /(save_issue|(?<![A-Za-z])(Create|Update)Issue)$/
-const COMMENT_TOOL = /(save_comment|PostComment|EditComment)$/
+const COMMENT_TOOL = /(save_comment|(?<![A-Za-z])(Post|Edit)Comment)$/
 
-// UpdateIssue sends a description that is a markdown string or a list of {type: patch | replace, value} operations.
-// A string or a replace value is a full body.
-// A patch operation is not.
+// UpdateIssue sends a description string or a list of {type: patch | replace, value} operations.
+// A string or a replace value is a full body, and a patch operation is not.
 export function fullBodies(description) {
   if (typeof description === "string") return [description]
   if (!Array.isArray(description)) return []
@@ -122,7 +115,7 @@ export default Plugin.define({
           }
         }
 
-        // The reviewer-inline-comment-cap measures the worst "body":"..." value of a POST to pulls/.../{reviews,comments}.
+        // The inline cap measures the worst body value of a POST to pulls/.../{reviews,comments}.
         if (/pulls\/[^ ]*\/(reviews|comments)/.test(command) && /(-X )?POST/.test(command)) {
           const bodies = [...command.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
           let worst = 0

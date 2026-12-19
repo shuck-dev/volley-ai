@@ -82,6 +82,12 @@ describe("caps on the renamed Linear tools", async () => {
     assert.doesNotThrow(before("linear_BulkUpdateIssue", { description: long }))
   })
 
+  for (const tool of ["linear_BulkPostComment", "linear_BulkEditComment"]) {
+    it(`${tool} is not a comment tool`, () => {
+      assert.doesNotThrow(before(tool, { body: longComment }))
+    })
+  }
+
   for (const tool of ["linear_createissue", "linear_updateissue", "linear_postcomment", "linear_editcomment"]) {
     it(`${tool} is another tool`, () => {
       assert.doesNotThrow(before(tool, { description: long, body: longComment }))

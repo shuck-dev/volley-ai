@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
 """Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
-
-State-only saves (field absent) pass.
-
-PostToolUse on an issue save re-checks the saved description, since a `patch` edit carries no full body to pre-check.
-The edit has landed by then, so the hook blocks with an instruction to cut the body back.
-A save_issue response carries the description.
-A CreateIssue response carries none, but its input held the whole body, which the PreToolUse check already measured.
-An UpdateIssue whose description holds a `patch` operation (or the old save_issue `patch` field) reads the saved description back from Linear, and passes unchecked, with a note on stderr, without LINEAR_API_KEY.
+An UpdateIssue patch reads the saved description back from Linear when LINEAR_API_KEY is set.
 """
 
 import importlib.util
@@ -54,7 +47,6 @@ SAVED_MESSAGE = (
     "Never route the overflow into a comment or a second issue."
 )
 
-# These match one line at a time, as the grep calls they replace did.
 SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
@@ -107,7 +99,7 @@ def parsed_json_strings(document):
 
 
 def saved_description(response):
-    """The saved description sits on an object in the response, or inside a JSON text block; the first match is the issue's own."""
+    """The first description found in the response or its JSON text blocks."""
 
     for description in descriptions_in(response):
         return description
@@ -120,7 +112,7 @@ def saved_description(response):
 
 
 def description_operations(container):
-    """UpdateIssue's description is a markdown string or a list of {type: patch | replace, value} operations."""
+    """The update's description operations, or an empty list when the description is a string."""
     description = container.get("description")
 
     if not isinstance(description, list):
@@ -130,7 +122,7 @@ def description_operations(container):
 
 
 def full_bodies(container):
-    """The complete bodies a call sends: a description string, or the value of each replace operation."""
+    """The full description string or the value of each replace operation in the call."""
     description = container.get("description")
 
     if isinstance(description, str):
@@ -167,7 +159,7 @@ def needs_read_back(tool_input):
 
 
 def read_description(identifier):
-    """The issue's saved description, read from Linear; empty when it cannot be read."""
+    """The issue's saved description read from Linear, or empty when it cannot be read."""
 
     if not os.environ.get("LINEAR_API_KEY") or not identifier:
         print("caps: the saved issue body was not read back (no LINEAR_API_KEY or no issue id), so a patch is unchecked.", file=sys.stderr)
@@ -181,7 +173,15 @@ def read_description(identifier):
 
         return ""
 
-    return string_field(data.get("issue"), "description")
+    issue = data.get("issue")
+    description = issue.get("description") if isinstance(issue, dict) else None
+
+    if not isinstance(description, str):
+        print("caps: the read-back of the saved issue body failed, so a patch is unchecked.", file=sys.stderr)
+
+        return ""
+
+    return description
 
 
 def block(reason):
@@ -249,7 +249,7 @@ def check_command(command):
         if match and len(match.group()) > SYNTH_CAP:
             return deny(SYNTH_MESSAGE.format(length=len(match.group()), cap=SYNTH_CAP))
 
-    # The inline cap applies to a POST to pulls/.../{reviews,comments}, and the worst "body" value is what counts.
+    # The inline cap counts the worst body value of a POST to pulls/.../{reviews,comments}.
     if PULL_COMMENT_PATH.search(command) and "POST" in command:
         worst = max((len(body) for body in INLINE_BODY.findall(command)), default=0)
 
