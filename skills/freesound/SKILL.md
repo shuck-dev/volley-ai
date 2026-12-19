@@ -45,7 +45,9 @@ I drop hits that are clearly unrelated. A title that fits is a candidate, not a 
 
 ## Hand Josh the links
 
-I give Josh the candidates as a list of Freesound links, and he listens on Freesound himself. Each entry carries the author, the title, the length and why it might fit. The link is the sound's `url` field, `https://freesound.org/people/<author>/sounds/<id>/`. I download no previews and cut no picks folder unless he asks ([[reference_freesound_search]]).
+I give Josh the candidates as a list of Freesound links in chat, and he listens on Freesound himself. Each entry carries the author, the title, the length and why it might fit. The link is the sound's `url` field, `https://freesound.org/people/<author>/sounds/<id>/`. I download no previews and cut no picks folder unless he asks ([[reference_freesound_search]]).
+
+Besides the list, I open each candidate's Freesound page as a tab in Josh's running Firefox. I run `firefox --new-tab <url>` locally, one call per URL. Firefox reuses the open window.
 
 An original needs OAuth2 (`/apiv2/sounds/<id>/download/`), so the download is Josh's. He downloads the originals he picks into `~/Downloads` and pastes Freesound's attribution block.
 
@@ -65,4 +67,4 @@ Each chosen sound gets an entry in `assets/third_party.json` under `sounds`, bui
 
 ## Report
 
-For each query, my report gives its `count` and the pages I read. It names the phrasings I did not try. It hands Josh the link list and says the results are judged by title until he listens.
+For each query, my report gives its `count` and the pages I read. It names the phrasings I did not try. It hands Josh the link list, with each link open in his Firefox, and says the results are judged by title until he listens.
