@@ -29,7 +29,9 @@ wake_seconds="${WATCH_WAKE_SECONDS:-120}"
 lag_poll_seconds="${WATCH_LAG_POLL_SECONDS:-5}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 
-# One "name status conclusion" line per check name, from its latest run (highest run id).
+# One tab-separated "name, status, conclusion" line per check name, from its latest run (highest run id).
+# The name alone is the key, so two workflows sharing a job name would hide each other.
+# That cannot happen while every job name in volley's workflows is unique, so keep them unique.
 # A body edit re-fires the workflows and cancels the earlier runs, which stay listed beside the new ones.
 read_checks() {
   gh api --paginate "repos/$repository/commits/$sha/check-runs?per_page=100" \
