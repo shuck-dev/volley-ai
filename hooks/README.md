@@ -5,7 +5,7 @@ Claude Code hooks (shell scripts, with the dense logic in Python beside them, ma
 Claude hooks these plugins were themselves ported FROM: em-dash-pre-tool.sh,
 block-pr-merge, git-rebase-ask, rm-permission-reason, linear-issue-body-cap,
 linear-comment-body-cap, synthesis-body-cap, reviewer-inline-comment-cap,
-injection_guard.sh, pr-mention-state-check.sh).
+injection-guard.sh, pr-mention-state-check.sh).
 
 This port is informed by the OpenCode JS, which is battle-tested and includes
 fixes/refinements beyond the original shell hooks, not re-derived from
@@ -13,8 +13,9 @@ scratch.
 
 Each script reads the Claude Code hook JSON on stdin (`.tool_name`,
 `.tool_input`, `.tool_response`, `.transcript_path`, etc.) and writes a
-decision JSON to stdout. Fail open throughout: unparsable input, or a tool
-the guard does not recognise, always allows.
+decision JSON to stdout. Fail open: unparsable input, or a tool
+the guard does not recognise, allows. The exception is `injection-guard.sh`, which fails loud for the
+web tools it guards.
 
 ## Files
 
@@ -266,7 +267,10 @@ the guard does not recognise, always allows.
   `tool.execute.after`, Claude Code PostToolUse hooks cannot rewrite the tool
   result text in place; `additionalContext` is fed back to the model alongside
   the result and achieves the same "treat this as untrusted, here's why"
-  effect. Always succeeds — a broken guard must not break the tool call.
+  effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
+  patterns match without regard to case. When it fails (python3 missing, or an error in the scan) it
+  answers a static "injection-guard degraded" directive instead of `{}`, so a broken guard never reads
+  as a clean result.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
@@ -309,9 +313,5 @@ check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
 ## Flagged for human review
 
 - **injection-guard.sh**: the exact `tool_response` shape for `WebSearch`/
-  `WebFetch` (string vs. `{output}` vs. `{content}` vs. `{result}`) was not
-  confirmed against a live tool_response payload; the script tries several
-  plausible shapes defensively. If none match, the directive still fires
-  (nonce + standing warning) but the structural pattern scan silently finds
-  nothing to scan and only the standing directive is injected. Confirm the
-  real shape and simplify the extraction once known.
+  `WebFetch` was not confirmed against a live payload, so the scan walks every string leaf at any depth
+  and does not depend on a key name. Confirm the real shape and pin it in the test fixtures.
