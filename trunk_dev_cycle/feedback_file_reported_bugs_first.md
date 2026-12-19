@@ -1,6 +1,6 @@
 ---
 name: feedback_file_reported_bugs_first
-description: "When Josh reports a bug the current branch did not cause (from a playtest, a pasted error, or a line starting 'bug ...'), it goes straight into an issue and waits there. Filing goes through the same ask as any issue: I show the draft in chat and call save_issue, and its prompt is his approval. Any tracing it needs goes to a minion or into the issue's later work, never into the main chat, and I start no fix unless Josh says so. A bug the current branch caused is fixed on the branch, with no issue. FIRES the moment Josh pastes an error or says 'bug'."
+description: "When Josh reports a bug the current branch did not cause (from a playtest, a pasted error, or a line starting 'bug ...'), it goes straight into an issue and waits there. Filing goes through the same ask as any issue: I show the draft in chat and wait for his yes in his next message before the save. Any tracing it needs goes to a minion or into the issue's later work, never into the main chat, and I start no fix unless Josh says so. A bug the current branch caused is fixed on the branch, with no issue. FIRES the moment Josh pastes an error or says 'bug'."
 metadata:
   parent: feedback_filing_an_issue
   node_type: memory
@@ -9,7 +9,7 @@ metadata:
 
 **When Josh reports a bug the current branch did not cause, it goes straight into an issue and waits there.** A playtest report, a pasted error or a message that opens "bug ..." is the trigger. My first move is to send a minion to draft the bug-report issue under the `issues` skill, which owns the shape.
 
-**Filing goes through the same ask as any issue.** I show the draft in chat, then call `save_issue`. Its permission prompt is Josh's approval ([[feedback_ask_before_saving_an_issue]]).
+**Filing goes through the same ask as any issue.** I show the draft in chat and wait for Josh's yes in his next message. Only then do I call `CreateIssue` ([[feedback_ask_before_saving_an_issue]]).
 
 **Any tracing the bug needs goes to a minion or into the issue's later work.** The main chat stays on the current work. I start no fix unless Josh says so. Where he tells me to fix it before the issue exists, I file the issue afterwards through the same ask. I link it to the fixing PR with the `closes` link kind (the `pr` skill, Linking the PR to its Linear issue), so the merged PR completes it.
 
