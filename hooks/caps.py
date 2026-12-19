@@ -32,7 +32,11 @@ ISSUE_SAVE_TOOLS = (
     "mcp__linear__CreateIssue",
     "mcp__linear__UpdateIssue",
 )
-COMMENT_TOOLS = ("mcp__linear__save_comment",)
+COMMENT_TOOLS = (
+    "mcp__linear__save_comment",
+    "mcp__linear__PostComment",
+    "mcp__linear__EditComment",
+)
 
 ISSUE_MESSAGE = (
     "Issue body is {length} chars; the cap is {cap}. Cut the body to the ask and its criteria; "

@@ -178,7 +178,7 @@ the guard does not recognise, always allows.
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
 - **caps.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
-  `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
+  `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool

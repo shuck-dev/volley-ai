@@ -110,6 +110,16 @@ expect "UpdateIssue post: the read-back uses issue.id" '"id": "SH-1"' "$(cat "$S
 expect "UpdateIssue post: a patch operation under the cap passes" "" "$(post "$(op_input patch "$short")" "$created" | STUB_DESCRIPTION="$short" run)"
 unset LINEAR_API_KEY
 expect "UpdateIssue post: a patch operation with no key says so on stderr" "not read back" "$(post "$(op_input patch "$short")" "$created" | "$hook" 2>&1 >/dev/null)"
+# The connector renamed save_comment to PostComment and EditComment, which carry the text in `body`.
+long_comment="$(printf 'c%.0s' $(seq 1 330))"
+
+for tool in mcp__linear__save_comment mcp__linear__PostComment mcp__linear__EditComment; do
+  TOOL="$tool"
+  expect "$tool pre: a long comment is denied" "Comment body is 330 chars" "$(pre "$(jq -n --arg body "$long_comment" '{body: $body}')" | run)"
+  expect "$tool pre: a short comment passes" "" "$(pre "$(jq -n --arg body "$short" '{body: $body}')" | run)"
+  expect "$tool pre: a comment at the cap passes" "" "$(pre "$(jq -n --arg body "$(printf 'c%.0s' $(seq 1 300))" '{body: $body}')" | run)"
+  expect "$tool pre: a call with no body passes" "" "$(pre '{"comment": "C-1"}' | run)"
+done
 TOOL=mcp__linear__CreateComment
 expect "an unrelated Linear tool passes" "" "$(pre '{"description": "'"$long"'"}' | run)"
 
