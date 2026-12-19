@@ -1,8 +1,5 @@
-// Output-length caps, ported from the four *-body-cap hooks, on a Linear issue body, a Linear comment, a synthesis body and an inline review comment.
-// Each denies when this call sets a field longer than its cap, so a state-only save passes, and fails open on anything unparsable.
-// MCP tool names are matched loosely (/linear/ plus save_issue or save_comment), because the namespaced name depends on the configured server id.
-// A save_issue that edits the body also has its saved description measured, since a patch carries no full body for the pre-check.
-// The edit has already landed by then, so the warning is prepended to the result and tells the agent to cut the body back now.
+// Output-length caps on Linear issues, comments, synthesis verdicts and inline review comments.
+// Denies a call over its cap and warns when a body edit leaves the saved issue over the cap.
 
 import { Plugin } from "@opencode/plugin"
 
@@ -10,6 +7,26 @@ const ISSUE_CAP = 600
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
+
+// A leading letter before CreateIssue, UpdateIssue, PostComment or EditComment makes another tool.
+// The tool names are case-sensitive, as the hook's exact names are, so BulkUpdateIssue passes.
+const ISSUE_SAVE_TOOL = /(save_issue|(?<![A-Za-z])(Create|Update)Issue)$/
+const COMMENT_TOOL = /(save_comment|(?<![A-Za-z])(Post|Edit)Comment)$/
+
+// UpdateIssue sends a description string or a list of {type: patch | replace, value} operations.
+// A string or a replace value is a full body, and a patch operation is not.
+export function fullBodies(description) {
+  if (typeof description === "string") return [description]
+  if (!Array.isArray(description)) return []
+
+  return description
+    .filter((operation) => operation?.type === "replace" && typeof operation.value === "string")
+    .map((operation) => operation.value)
+}
+
+function editsBody(args) {
+  return args.description != null || args.patch != null
+}
 
 // The saved issue's description from a save_issue result is the first `description` string in document order.
 // It sits on the result object or inside JSON text content.
@@ -56,12 +73,12 @@ export default Plugin.define({
       const args = event.input ?? {}
 
       // Linear issue body cap (only when description is being set).
-      if (/linear/i.test(tool) && /save_issue/i.test(tool)) {
-        const description = args.description
+      if (/linear/i.test(tool) && ISSUE_SAVE_TOOL.test(tool)) {
+        const worst = Math.max(0, ...fullBodies(args.description).map((body) => body.length))
 
-        if (typeof description === "string" && description.length > ISSUE_CAP) {
+        if (worst > ISSUE_CAP) {
           throw new Error(
-            `Issue body is ${description.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
+            `Issue body is ${worst} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
           )
         }
 
@@ -69,7 +86,7 @@ export default Plugin.define({
       }
 
       // Linear comment body cap.
-      if (/linear/i.test(tool) && /save_comment/i.test(tool)) {
+      if (/linear/i.test(tool) && COMMENT_TOOL.test(tool)) {
         const body = args.body
 
         if (typeof body === "string" && body.length > COMMENT_CAP) {
@@ -98,9 +115,9 @@ export default Plugin.define({
           }
         }
 
-        // The reviewer-inline-comment-cap measures the worst "body":"..." value of a POST to pulls/.../{reviews,comments}.
+        // The inline cap measures the worst body value of a POST to pulls/.../{reviews,comments}.
         if (/pulls\/[^ ]*\/(reviews|comments)/.test(command) && /(-X )?POST/.test(command)) {
-          const bodies = [...cmd.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
+          const bodies = [...command.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
           let worst = 0
 
           for (const bodyMatch of bodies) {
@@ -122,18 +139,18 @@ export default Plugin.define({
 
     await context.tool.hook("execute.after", (event) => {
       try {
-        if (!/linear/i.test(event.tool) || !/save_issue/i.test(event.tool)) return
+        if (!/linear/i.test(event.tool) || !ISSUE_SAVE_TOOL.test(event.tool)) return
         if (event.status !== "completed") return
         const args = event.input ?? {}
 
-        if (args.description == null && args.patch == null) return
+        if (!editsBody(args)) return
         const result = event.result
         const body = savedIssueBody(result)
 
         if (typeof body !== "string" || body.length <= ISSUE_CAP) return
         const warning =
           `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
-          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. ` +
+          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
           `Never route the overflow into a comment or a second issue.]\n`
         const content = typeof result?.content === "string" ? result.content : ""
         event.result = { ...result, content: warning + content }
