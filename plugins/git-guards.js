@@ -120,7 +120,7 @@ function isDirectory(path) {
 // A cd or pushd moves the directory for the rest of the command.
 // Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
 // A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
-// Returns how many commands match the pattern and how many of those run outside volley-ai.
+// Returns how many commands match the pattern and how many of those run outside volley-ai and office.
 // hooks/git-guards.py Walk is the twin: change them together.
 export function walkCommands(command, pattern, workingDirectory) {
   let dir = workingDirectory ?? ""
@@ -219,7 +219,7 @@ export function walkCommands(command, pattern, workingDirectory) {
   return { matched, outside }
 }
 
-// A push to main or master that runs outside volley-ai, by the repo each git targets.
+// A push to main or master that runs outside volley-ai and office, by the repo each git targets.
 export function pushToGameMain(command, workingDirectory, script = RULES_SCRIPT) {
   if (!commandRules(command, script)?.push_main) return false
 

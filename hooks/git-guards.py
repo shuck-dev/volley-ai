@@ -1,11 +1,6 @@
 #!/usr/bin/env python3
-"""Denies shell commands the swarm must not run, which hooks/README.md lists.
-
-command-rules.py parses the command the way a shell would and judges what runs, so a quoted string, a comment or a message is data.
-This script adds the two rules that depend on where git runs: a push to main and a branch name.
-A directory walk reads the command one simple command at a time and works out which repo each git targets.
-plugins/git-guards.js walkCommands is the walk's twin: change them together.
-A script that fails answers nothing, and the command is allowed.
+"""Denies a push to main and a badly named branch outside volley-ai and office, and gates deletes.
+command-rules.py judges what runs, and Walk places each git by the repo and directory it runs in.
 """
 
 import json
@@ -60,7 +55,7 @@ FEATURE_NAME_REASON = "feature/ branch must be feature/<github-issue-number>-slu
 
 
 def first_path_word(text):
-    """The first token of a command word list, quotes removed. A leading option (cd -P) is skipped."""
+    """The first path word of a command, quotes removed and a leading option skipped."""
     match = PATH_WORD.match(text)
 
     if not match:
@@ -74,10 +69,7 @@ def first_path_word(text):
 
 
 def resolve_dir(base, target):
-    """A directory word against the directory it is read from: ~ expands, a relative path joins the base.
-
-    With no base to join, a relative path resolves to nothing, which stands for an unknown directory.
-    """
+    """Joins a relative directory word to the base and expands ~, or gives nothing without a base."""
 
     if target == "~" or target.startswith("~/"):
         target = os.environ.get("HOME", "") + target[1:]
@@ -89,7 +81,7 @@ def resolve_dir(base, target):
 
 
 def dir_commits_to_main(directory):
-    """True when git in the directory belongs to a repo that commits straight to main, worktrees included."""
+    """True when git in the directory belongs to a repo that commits straight to main."""
 
     if not directory:
         return False
@@ -109,7 +101,7 @@ def dir_commits_to_main(directory):
 
 
 def git_options_are_followable(text):
-    """Between git and push only a single leading -C <dir> is followed. Any other option may point git elsewhere."""
+    """True when only a leading -C directory sits between git and push."""
     match = GIT_OPTIONS_BEFORE_PUSH.match(text)
     between = match.group(1) if match else ""
 
@@ -138,18 +130,13 @@ def without_quoted_text(text):
 
 
 def has_unresolvable_text(text):
-    """True when a command's text holds something the walk cannot resolve: an expansion or a heredoc."""
+    """True when the text holds an expansion or a heredoc the walk cannot resolve."""
 
     return "$" in text or "`" in text or "<<" in text
 
 
 class Walk:
-    """Reads a command one simple command at a time, in order, so each git is judged where it runs.
-
-    Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
-    A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
-    `matched` counts the commands matching the pattern, `outside` those running outside volley-ai.
-    """
+    """Walks a command one simple command at a time, counting the gits that match and run outside."""
 
     def __init__(self, command, pattern, working_directory):
         self.command = command
@@ -220,7 +207,7 @@ class Walk:
             self.directory = self.saved_directories.pop()
 
     def change_directory(self, text, cd_word):
-        """Moves the walk for one cd or pushd, which only counts when it surely ran in this shell and surely succeeded."""
+        """Moves the walk for a cd or pushd that surely ran here and surely succeeded."""
         backgrounded = self.terminator == "&" and self.terminator_next != "&"
 
         if "|" in (self.previous_terminator, self.terminator) or backgrounded or has_unresolvable_text(text):
@@ -234,11 +221,7 @@ class Walk:
         self.directory = moved if moved and os.path.isdir(moved) else ""
 
     def consume(self):
-        """Judges one simple command.
-
-        A cd or pushd moves the directory the rest of the command runs in.
-        A command matching the pattern is counted by the repo its own git targets (-C, else that directory).
-        """
+        """Judges one simple command, moving the directory for a cd or counting a match by its repo."""
         text = self.segment
         self.segment = ""
         words = text.split()
@@ -246,10 +229,10 @@ class Walk:
 
         if first_word in UNTRACKED_FIRST_WORDS or "=" in first_word or "<<" in without_quoted_text(text):
             self.untracked = True
-        cd = CD_COMMAND.match(text)
+        cd_match = CD_COMMAND.match(text)
 
-        if cd:
-            self.change_directory(text, cd.group(1))
+        if cd_match:
+            self.change_directory(text, cd_match.group(1))
             self.previous_terminator = self.terminator
 
             return
@@ -279,11 +262,8 @@ class Walk:
         )
 
 
-def is_volley_ai(command, working_directory):
-    """Every git of the branch-creating kind runs in volley-ai, and the walk found one.
-
-    A creation it cannot find is not vouched for.
-    """
+def every_branch_creation_runs_in_a_main_repo(command, working_directory):
+    """True when the walk found a branch creation and every one runs in a repo that commits to main."""
     walk = Walk(command, BRANCH_CREATE, working_directory).run()
 
     return walk.outside == 0 and walk.matched > 0
@@ -313,8 +293,8 @@ def command_rules(command):
     return rules if valid else None
 
 
-def pushes_outside_volley_ai(command, working_directory):
-    """A push the walk did not find (an unbalanced quote) is not vouched for."""
+def pushes_outside_main_repos(command, working_directory):
+    """True when a push runs outside the main repos, or the walk found none to vouch for."""
     walk = Walk(command, PUSH_TO_MAIN, working_directory).run()
 
     return walk.outside > 0 or walk.matched == 0
@@ -347,37 +327,30 @@ def judge(command, working_directory):
     if rules is None:
         return None
 
-    # block-direct-push-to-main everywhere except volley-ai and office, which commit straight to main.
-    # Each push is judged by the repo its own git runs in, which the walk reads.
-    # A push that may reach main (--all, a glob or a variable refspec) asks after the denies below.
+    # A push to main outside volley-ai and office is denied, and one that may reach main asks.
     push_ask = ""
 
-    if (rules["push_main"] is True or rules.get("push_unsure") is True) and pushes_outside_volley_ai(command, working_directory):
+    if (rules["push_main"] is True or rules.get("push_unsure") is True) and pushes_outside_main_repos(command, working_directory):
         if rules["push_main"] is True:
             return verdict("deny", PUSH_MAIN_REASON)
         push_ask = PUSH_ASK_REASON
 
-    # never-rebase: command-rules.py leaves --abort and --quit out, the escape hatch from a rebase in progress.
+    # command-rules.py leaves out --abort and --quit, the way out of a rebase in progress.
     if rules["rebase"] is True:
         return verdict("deny", REBASE_REASON)
 
-    # branch-name guard: a Linear id (sh-N) leaks a private id onto a public surface.
-    # volley-ai pushes to main and has no branch convention, so exempt it.
-    if rules["branch_names"] and not is_volley_ai(command, working_directory):
+    # A Linear id in a branch name leaks a private id, and volley-ai and office have no convention.
+    if rules["branch_names"] and not every_branch_creation_runs_in_a_main_repo(command, working_directory):
         for name in rules["branch_names"]:
             reason = bad_branch_name(name)
 
             if reason:
                 return verdict("deny", reason)
 
-    # gh pr close, PR and issue comments and reviews, comment endpoints of gh api, and git commit --no-verify or -n.
     if rules.get("block"):
         return verdict("deny", rules["block"])
 
-    # The delete rules: rm, the other deleters, and a command word that cannot be known before it runs.
-    # Allow is the zz scratch rm alone.
-    # A mixed line asks, so the prompt comes from this hook and no settings ask rule is needed.
-    # The denies are a chained rm and rm -rf. Everything else that deletes only asks.
+    # A zz scratch rm alone is allowed, a chained rm or rm -rf is denied, and any other delete asks.
     decision = rules["delete"]["decision"]
     reason = rules["delete"].get("reason") or ""
 
@@ -399,8 +372,8 @@ def main():
         command = (payload.get("tool_input") or {}).get("command") or ""
         working_directory = payload.get("cwd") or ""
         answer = judge(command, working_directory) if payload.get("tool_name") == "Bash" and command else None
-    # Fails open so a parser bug never blocks a command.
     except Exception:  # noqa: BLE001
+        # Fails open so a parser bug never blocks a command.
         answer = None
 
     print(json.dumps(answer) if answer else "{}")

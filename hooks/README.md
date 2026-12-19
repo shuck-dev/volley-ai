@@ -71,8 +71,8 @@ the guard does not recognise, always allows.
     it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
     data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
-    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
-    exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
+    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai and
+    office are exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
