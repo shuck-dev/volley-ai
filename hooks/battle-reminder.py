@@ -1,11 +1,5 @@
 #!/usr/bin/env python3
-"""Tells the dispatcher to battle a PR after a successful `gh pr create`.
-
-Never blocks: a parse failure, a failed create or an unrelated command emits nothing.
-The PR number comes from the tool response's pull URL, else from the open PR on the create's own --head.
-Quoted strings and heredoc bodies are data, so they are blanked before looking for the create.
-Keep plugins/battle-reminder.js in step.
-"""
+"""Reminds the dispatcher to battle a PR after a successful `gh pr create`, blanking quoted text so a note quoting the words stays quiet."""
 
 import json
 import re
@@ -32,6 +26,7 @@ REMINDER = (
 )
 
 
+# Keep plugins/battle-reminder.js in step.
 def blank_data(command):
     """Returns the command with quoted strings and heredoc bodies blanked, line for line."""
     pending = []  # heredocs opened and not yet closed, as (strip_tabs, word)
@@ -123,10 +118,7 @@ def number_from_response(response) -> str | None:
 
 
 def number_from_head(command, working_directory) -> str | None:
-    """Returns the open PR number on the create's own --head, or empty.
-
-    Only the create's --head names a branch, because the payload cwd is the session's, not where the command ran.
-    """
+    """Only the create's own --head names a branch, because the payload cwd is the session's, not where the command ran."""
     head_match = HEAD_FLAG.search(command)
 
     if not head_match or not working_directory or not Path(working_directory).is_dir():
