@@ -48,7 +48,7 @@ References: the branch name carries the GitHub `#N`. That does not link the PR i
 
 Every `gh` call, the Linear link curl, the commit and the push run with `run_in_background: true`, like every terminal command but a quick read ([[feedback_background_long_commands]]).
 
-Link it straight after `gh pr create`, every time, through the Linear API, which sets the link kind. Get the issue's UUID (`uuid` from `mcp__linear__get_issue`), then:
+Link it straight after `gh pr create`, every time, through the Linear API, which sets the link kind. Get the issue's UUID from `mcp__linear__RetrieveEntities`, then:
 
 ```
 curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "Authorization: $LINEAR_API_KEY" \
