@@ -92,7 +92,7 @@ def tool_results(rows):
 
 
 def tool_uses(rows):
-    """Every assistant tool call as {at, id, name, input, row}, at being the row's index."""
+    """Every assistant tool call as {at, id, name, input, cwd, branch}, at being the row's index."""
     uses = []
 
     for at, row in enumerate(rows):
@@ -106,7 +106,8 @@ def tool_uses(rows):
                     "id": block.get("id"),
                     "name": block.get("name"),
                     "input": block.get("input") if isinstance(block.get("input"), dict) else {},
-                    "row": row,
+                    "cwd": row.get("cwd"),
+                    "branch": row.get("gitBranch"),
                 })
 
     return uses
@@ -130,8 +131,8 @@ def find_creates(uses, results):
         pull = PULL_URL.search(result["out"])
         creates.append({
             "at": use["at"],
-            "cwd": use["row"].get("cwd"),
-            "branch": use["row"].get("gitBranch"),
+            "cwd": use["cwd"],
+            "branch": use["branch"],
             "command": command,
             "number": pull.group("number") if pull else None,
         })
@@ -168,33 +169,52 @@ def open_pr_number_on_head(directory, repo, head):
     return stdout_in_directory(directory, arguments, GH_LOOKUP_TIMEOUT_SECONDS)
 
 
+def is_directory(path):
+    return bool(path) and os.path.isdir(path)
+
+
+def resolve_number(create, head):
+    """The PR number the create's output named, else the open PR on its --head branch, else empty."""
+
+    if create["number"]:
+        return create["number"]
+
+    if not head or not is_directory(create["cwd"]):
+        return ""
+
+    return open_pr_number_on_head(create["cwd"], flag_value(REPO_FLAG, create["command"]), head)
+
+
+def resolve_branch(create, head):
+    """The branch a reviewer brief can name before the PR number exists."""
+
+    if head:
+        return head
+
+    if is_directory(create["cwd"]):
+        session_branch = stdout_in_directory(create["cwd"], ["git", "branch", "--show-current"])
+
+        if session_branch:
+            return session_branch
+
+    return create["branch"] or ""
+
+
 def resolve_creates(creates):
     """Each create with a known PR number, as {at, number, branch}.
 
     A piped create leaves no URL, so its number is the open PR on its --head branch.
-    The branch is what a reviewer brief can name before the PR number exists.
     """
     resolved = []
 
     for create in creates:
-        number = create["number"] or ""
-        directory = create["cwd"] or ""
-        has_directory = bool(directory) and os.path.isdir(directory)
         head = flag_value(HEAD_FLAG, create["command"]).split(":", 1)[-1]
-        repo = flag_value(REPO_FLAG, create["command"])
-
-        if not number and head and has_directory:
-            number = open_pr_number_on_head(directory, repo, head)
+        number = resolve_number(create, head)
 
         if not number.isascii() or not number.isdigit():
             continue
 
-        branch = head
-
-        if not branch and has_directory:
-            branch = stdout_in_directory(directory, ["git", "branch", "--show-current"])
-
-        resolved.append({"at": create["at"], "number": number, "branch": branch or create["branch"] or ""})
+        resolved.append({"at": create["at"], "number": number, "branch": resolve_branch(create, head)})
 
     return resolved
 
@@ -211,8 +231,10 @@ def reviewer_targets(uses, results):
         if not is_reviewer_launch(use):
             continue
 
-        for result in results:
-            match = AGENT_ID.search(result["out"]) if result["id"] == use["id"] else None
+        launch_results = [result for result in results if result["id"] == use["id"]]
+
+        for result in launch_results:
+            match = AGENT_ID.search(result["out"])
 
             if match:
                 targets.append(match.group("agent"))
