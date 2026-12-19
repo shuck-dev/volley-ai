@@ -12,8 +12,8 @@ Memory files only apply in sessions where I am the primary agent. Sub-agents (sp
 **How to apply:**
 - When saving a memory, ask: does this shape how an agent should act?
 - If yes, also update the relevant repo doc in the same session:
-  - Issue-writing rules → volley's `docs/process/issue-writing.md` and the `issues` skill
-  - Project/cycle rules → volley's `docs/process/project-management.md` and `docs/process/labels.md`
+  - Issue-writing rules → volley's `docs/process/planning/issue-writing.md` and the `issues` skill
+  - Project/cycle rules → volley's `docs/process/planning/project-management.md` and `docs/process/planning/labels.md`
   - Review rules → the skill that runs the review (`skills/battle/SKILL.md`, `skills/reviewers/SKILL.md`) and the reviewer's three agent copies (`agents/claude`, `agents/sub`, `minions`)
   - Branch and commit rules → the `commits` skill, and volley's `CONTRIBUTING.md` for contributors
   - Godot/scene/tooling rules → the skill that runs the action (`skills/<name>/SKILL.md`) and the three agent copies of each agent that acts on it
