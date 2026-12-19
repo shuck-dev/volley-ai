@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Adds an untrusted-content directive to the result of a WebSearch or WebFetch call.
 
-A PostToolUse hook cannot rewrite a result, so the directive goes in additionalContext. It carries a nonce
-that varies per call, so a page cannot mimic the bracket. Any structural injection pattern found in the
-result stacks one more warning line.
+A PostToolUse hook cannot rewrite a result, so the directive goes in additionalContext.
+It carries a nonce drawn fresh on every call, so a page cannot mimic the bracket.
+Every string in the result is scanned, and each structural injection pattern found stacks one more warning line.
 Every other tool gets `{}`, and so does input that is not JSON.
 A guarded tool never gets `{}` for an error: a guard that fails says so and treats the output as untrusted.
 """
