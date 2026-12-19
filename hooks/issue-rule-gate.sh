@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Puts the rule for when work earns an issue in front of a Linear issue create.
 # A Read of the rule's node stamps the time, and a create is denied without a fresh stamp.
+# A create is a CreateIssue, or a save_issue with no id. An UpdateIssue is never a create.
 
 set -uo pipefail
 
@@ -27,12 +28,14 @@ case "$tool_name" in
     fi
     allow
     ;;
-  mcp__linear__save_issue) ;;
+  mcp__linear__save_issue | mcp__linear__CreateIssue) ;;
   *) allow ;;
 esac
 
-issue_id="$(jq -r '.tool_input.id // empty' <<<"$input" 2>/dev/null)"
-[ -n "$issue_id" ] && allow
+if [ "$tool_name" = "mcp__linear__save_issue" ]; then
+  issue_id="$(jq -r '.tool_input.id // empty' <<<"$input" 2>/dev/null)"
+  [ -n "$issue_id" ] && allow
+fi
 
 if stamp_is_fresh "$stamp"; then
   allow
