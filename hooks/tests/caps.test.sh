@@ -95,6 +95,21 @@ TOOL=mcp__linear__save_issue
 expect "save_issue post: a patch with an empty response is never read back" "" "$(post "$patch" "$created" | STUB_DESCRIPTION="$long" run)"
 expect "save_issue post: no request was sent" "" "$(cat "$STUB_LOG")"
 unset LINEAR_API_KEY
+# UpdateIssue sends `issue: {id}` and a description that is a string or a list of patch and replace operations.
+TOOL=mcp__linear__UpdateIssue
+op_input() { jq -n --arg type "$1" --arg value "$2" '{issue: {id: "SH-1"}, description: [{type: $type, value: $value}]}'; }
+expect "UpdateIssue pre: a replace operation over the cap is denied" "Issue body is 630 chars" "$(pre "$(op_input replace "$long")" | run)"
+expect "UpdateIssue pre: a replace operation under the cap passes" "" "$(pre "$(op_input replace "$short")" | run)"
+expect "UpdateIssue pre: a patch operation is not measured before the call" "" "$(pre "$(op_input patch "$long")" | run)"
+expect "UpdateIssue post: a replace operation needs no read-back" "" "$(post "$(op_input replace "$short")" "$created" | STUB_DESCRIPTION="$long" run)"
+LINEAR_API_KEY=test-key
+export LINEAR_API_KEY
+: > "$STUB_LOG"
+expect "UpdateIssue post: a patch operation over the cap is blocked from the read-back" "now 630 chars" "$(post "$(op_input patch "$short")" "$created" | STUB_DESCRIPTION="$long" run)"
+expect "UpdateIssue post: the read-back uses issue.id" '"id": "SH-1"' "$(cat "$STUB_LOG")"
+expect "UpdateIssue post: a patch operation under the cap passes" "" "$(post "$(op_input patch "$short")" "$created" | STUB_DESCRIPTION="$short" run)"
+unset LINEAR_API_KEY
+expect "UpdateIssue post: a patch operation with no key says so on stderr" "not read back" "$(post "$(op_input patch "$short")" "$created" | "$hook" 2>&1 >/dev/null)"
 TOOL=mcp__linear__CreateComment
 expect "an unrelated Linear tool passes" "" "$(pre '{"description": "'"$long"'"}' | run)"
 

@@ -7,7 +7,7 @@ PostToolUse on an issue save re-checks the saved description, since a `patch` ed
 The edit has landed by then, so the hook blocks with an instruction to cut the body back.
 A save_issue response carries the description.
 A CreateIssue response carries none, but its input held the whole body, which the PreToolUse check already measured.
-An UpdateIssue that edits by `patch` reads the saved description back from Linear, and passes unchecked without LINEAR_API_KEY.
+An UpdateIssue whose description holds a `patch` operation (or the old save_issue `patch` field) reads the saved description back from Linear, and passes unchecked, with a note on stderr, without LINEAR_API_KEY.
 """
 
 import json
@@ -112,6 +112,40 @@ def saved_description(response):
     return ""
 
 
+def issue_id(tool_input):
+    """UpdateIssue sends `issue: {id}`; the old save_issue sends a top-level `id`."""
+    issue = tool_input.get("issue")
+
+    if isinstance(issue, dict):
+        return string_field(issue, "id")
+
+    return string_field(tool_input, "id")
+
+
+def description_operations(container):
+    """UpdateIssue's description is a markdown string or a list of {type: patch | replace, value} operations."""
+    description = container.get("description")
+
+    if not isinstance(description, list):
+        return []
+
+    return [operation for operation in description if isinstance(operation, dict)]
+
+
+def full_bodies(container):
+    """The complete bodies a call sends: a description string, or the value of each replace operation."""
+    description = container.get("description")
+
+    if isinstance(description, str):
+        return [description]
+
+    return [
+        operation["value"]
+        for operation in description_operations(container)
+        if operation.get("type") == "replace" and isinstance(operation.get("value"), str)
+    ]
+
+
 def is_present(value):
     """jq's `//` treats null and false as absent."""
 
@@ -124,18 +158,27 @@ def edits_body(tool_input):
     return is_present(tool_input.get("description")) or tool_input.get("patch") is not None
 
 
-def is_patch_only(tool_input):
-    return tool_input.get("description") is None and tool_input.get("patch") is not None
+def needs_read_back(tool_input):
+    """A patch leaves no full body in the input, so the saved description must be read back."""
+
+    if isinstance(tool_input.get("description"), str):
+        return False
+
+    patched = any(operation.get("type") == "patch" for operation in description_operations(tool_input))
+
+    return patched or tool_input.get("patch") is not None
 
 
-def read_description(issue_id):
+def read_description(identifier):
     """The issue's saved description, read from Linear; empty when it cannot be read."""
     api_key = os.environ.get("LINEAR_API_KEY")
 
-    if not api_key or not issue_id:
+    if not api_key or not identifier:
+        print("caps: the saved issue body was not read back (no LINEAR_API_KEY or no issue id), so a patch is unchecked.", file=sys.stderr)
+
         return ""
 
-    request = json.dumps({"query": DESCRIPTION_QUERY, "variables": {"id": issue_id}}, indent=2)
+    request = json.dumps({"query": DESCRIPTION_QUERY, "variables": {"id": identifier}}, indent=2)
     try:
         # curl rather than urllib so the tests can stub it on the PATH.
         completed = subprocess.run(
@@ -151,9 +194,13 @@ def read_description(issue_id):
         )  # fmt: skip
         body = json.loads(completed.stdout)
     except (OSError, subprocess.SubprocessError, ValueError):
+        print("caps: the read-back of the saved issue body failed, so a patch is unchecked.", file=sys.stderr)
+
         return ""
 
     if not isinstance(body, dict) or body.get("errors") is not None or body.get("data") is None:
+        print("caps: the read-back of the saved issue body failed, so a patch is unchecked.", file=sys.stderr)
+
         return ""
 
     issue = (body["data"] or {}).get("issue")
@@ -191,8 +238,8 @@ def check_saved_issue(payload):
     saved = saved_description(payload.get("tool_response"))
 
     # A patch-only edit through the new tools has no body in its input and none in its response.
-    if not saved and payload["tool_name"] != "mcp__linear__save_issue" and is_patch_only(tool_input):
-        saved = read_description(string_field(tool_input, "id"))
+    if not saved and payload["tool_name"] != "mcp__linear__save_issue" and needs_read_back(tool_input):
+        saved = read_description(issue_id(tool_input))
 
     if len(saved) > ISSUE_CAP:
         return block(SAVED_MESSAGE.format(length=len(saved), cap=ISSUE_CAP))
@@ -205,6 +252,15 @@ def check_body(tool_input, field, cap, message):
 
     if len(body) > cap:
         return deny(message.format(length=len(body), cap=cap))
+
+    return None
+
+
+def check_description(container):
+    worst = max((len(body) for body in full_bodies(container)), default=0)
+
+    if worst > ISSUE_CAP:
+        return deny(ISSUE_MESSAGE.format(length=worst, cap=ISSUE_CAP))
 
     return None
 
@@ -232,7 +288,7 @@ def check_before(payload):
     tool_input = payload.get("tool_input") or {}
 
     if tool_name in ISSUE_SAVE_TOOLS:
-        return check_body(tool_input, "description", ISSUE_CAP, ISSUE_MESSAGE)
+        return check_description(tool_input)
 
     if tool_name in COMMENT_TOOLS:
         return check_body(tool_input, "body", COMMENT_CAP, COMMENT_MESSAGE)

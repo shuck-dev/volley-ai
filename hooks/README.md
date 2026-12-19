@@ -185,11 +185,12 @@ the guard does not recognise, always allows.
   names are already fully qualified, so this uses exact tool-name matches
   rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
   runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`: after a body edit
-  (`description` or `patch`), it measures the saved description in the response
+  (`description`, a `patch` operation, or the old `patch` field), it measures the saved description in the response
   and blocks with a cut-it-back instruction when it exceeds 600, since a patch
   carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
-  body, which the PreToolUse check measured. An `UpdateIssue` patch with no body in its input reads the saved
-  description back from Linear, and passes unchecked when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
+  body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
+  operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved
+  description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
