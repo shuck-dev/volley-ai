@@ -21,6 +21,7 @@ Its leaves:
 - [[feedback_doc_wording_comments_update_voice_technical]]: each wording correction Josh makes on a doc updates the `voice-technical` skill in the same turn.
 - [[feedback_british_spelling]]: plain British spelling with -ise in copy, docs, comments and our identifiers.
 - [[feedback_features_belong_to_everyone]]: a doc or issue splits work by feature and asset, never by team; everyone owns a feature, and an asset belongs to its maker.
+- [[feedback_state_what_things_literally_do]]: technical prose states what the author did or what a thing literally does; no thing is taught or given a voice, and a sound is played.
 
 A doc about the game describes what the game does now, in positive statements, per
 [[feedback_state_positive_shape]] and the `voice-technical` skill (Positive framing).
