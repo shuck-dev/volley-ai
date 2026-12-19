@@ -113,9 +113,13 @@ the guard does not recognise, always allows.
   Registered in the volley repo's `.claude/settings.json`. OpenCode mirror:
   `plugins/code-style-skill-gate.js`. Tests:
   `hooks/tests/code-style-skill-gate.test.sh`.
-- **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__save_issue`): a Read of
-  `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (no `id` in
-  the input; an `id` makes an update, which passes) is denied unless that stamp is under an hour old. The deny
+- **linear-issue.sh** (sourced, not registered): the Linear issue hooks share it. `is_issue_save_tool` names the
+  three tools that save an issue (`save_issue`, `CreateIssue`, `UpdateIssue`), `SAVE_FIELDS_FILTER` reads a
+  save's team, project, cycle and labels in one shape from either input style, and `graphql` is the API call.
+  The connector renamed its tools once already, and a hook keyed on a stale name stops firing without any error.
+- **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): a Read of
+  `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (a `CreateIssue`,
+  or a `save_issue` with no `id`; an `id` makes an update, and `UpdateIssue` always updates, so both pass) is denied unless that stamp is under an hour old. The deny
   names the file and its one-line rule, and it fires when the file is absent too. Each stamp is keyed on
   `session_id` and `agent_id`. Registered in the volley repo's `.claude/settings.json`. Tests:
   `hooks/tests/issue-rule-gate.test.sh`.
@@ -157,7 +161,7 @@ the guard does not recognise, always allows.
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
-  `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
+  `mcp__linear__.*`; a thin wrapper over `em-dash.py`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
   command writes prose to a permanent surface (commit, `gh pr create/edit`,
   redirect/heredoc into a text file), since a bash command otherwise
@@ -173,17 +177,19 @@ the guard does not recognise, always allows.
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
-- **caps.sh** (`PreToolUse` / `mcp__linear__save_issue`,
+- **caps.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
   `mcp__linear__save_comment`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
   rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
-  runs on `PostToolUse` / `mcp__linear__save_issue`: after a body edit
+  runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`: after a body edit
   (`description` or `patch`), it measures the saved description in the response
   and blocks with a cut-it-back instruction when it exceeds 600, since a patch
-  carries no full body to pre-check. Tests: `hooks/tests/caps.test.sh`.
+  carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
+  body, which the PreToolUse check measured. An `UpdateIssue` patch with no body in its input reads the saved
+  description back from Linear, and passes unchecked when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.sh** (`PreToolUse` / `Bash`, logic in `runner-pipe-guard.py`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
@@ -206,7 +212,7 @@ the guard does not recognise, always allows.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
-- **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__save_issue`): denies a save that sets `cycle` to a
+- **cycle-capacity.sh** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
@@ -231,7 +237,7 @@ the guard does not recognise, always allows.
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
   The same
-  script also runs on `PostToolUse` / `mcp__linear__save_issue` and reports those totals as
+  script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
   reach the model on an allowed save too. After the totals it adds a graduation reminder: one line per future
   cycle with room ("Cycle 21 has room for 2: graduate issues into it from cycle 22."), with the Vault as the
@@ -245,7 +251,10 @@ the guard does not recognise, always allows.
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
-  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__save_issue` `PostToolUse` matcher.
+  `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
+  The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
+  cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
+  Release check; a label given by id is looked up to find a spike.
 - **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as

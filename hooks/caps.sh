@@ -2,22 +2,39 @@
 # Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
 # State-only saves (field absent) pass.
 #
-# PostToolUse on save_issue re-checks the saved description, since a `patch` edit carries no full body to pre-check.
+# PostToolUse on an issue save re-checks the saved description, since a `patch` edit carries no full body to pre-check.
 # The edit has landed by then, so the hook blocks with an instruction to cut the body back.
+# A save_issue response carries the description.
+# A CreateIssue response carries none, but its input held the whole body, which the PreToolUse check already measured.
+# An UpdateIssue that edits by `patch` reads the saved description back from Linear, and passes unchecked without LINEAR_API_KEY.
 
 set -uo pipefail
+
+# shellcheck source=hooks/linear-issue.sh
+source "$(dirname "${BASH_SOURCE[0]}")/linear-issue.sh"
 
 ISSUE_CAP=600
 COMMENT_CAP=300
 SYNTH_CAP=300
 INLINE_CAP=300
 
+# shellcheck disable=SC2016 # GraphQL variables are not shell expansions.
+# Prints an issue's saved description, read from Linear.
+# Returns non-zero when it cannot be read.
+fetch_description() {
+  local data
+
+  [ -n "${LINEAR_API_KEY:-}" ] && [ -n "$1" ] || return 1
+  data="$(graphql 'query($id: String!) { issue(id: $id) { description } }' "$(jq -n --arg id "$1" '{id: $id}')")" || return 1
+  jq -r '.issue.description // empty' <<<"$data"
+}
+
 input="$(cat)"
 tool_name="$(jq -r '.tool_name // empty' <<<"$input")"
 event_name="$(jq -r '.hook_event_name // "PreToolUse"' <<<"$input")"
 
 if [ "$event_name" = "PostToolUse" ]; then
-  [ "$tool_name" = "mcp__linear__save_issue" ] || { echo '{}'; exit 0; }
+  is_issue_save_tool "$tool_name" || { echo '{}'; exit 0; }
   # Only a body edit (description or patch) is measured, so a state-only save passes.
   jq -e '.tool_input | (.description // .patch) != null' <<<"$input" >/dev/null 2>&1 || { echo '{}'; exit 0; }
   # The saved description sits on an object in the response, or inside a JSON text block.
@@ -29,10 +46,16 @@ if [ "$event_name" = "PostToolUse" ]; then
         ($response | .. | strings | (try fromjson catch empty) | .. | objects | .description? | strings)
       ) // empty
   ' <<<"$input" 2>/dev/null || true)"
+
+  # A patch-only edit through the new tools has no body in its input and none in its response.
+  if [ -z "$saved" ] && [ "$tool_name" != "mcp__linear__save_issue" ] \
+    && jq -e '.tool_input | .description == null and .patch != null' <<<"$input" >/dev/null 2>&1; then
+    saved="$(fetch_description "$(jq -r '.tool_input.id // empty' <<<"$input")" || true)"
+  fi
   saved_length=${#saved}
 
   if [ -n "$saved" ] && [ "$saved_length" -gt "$ISSUE_CAP" ]; then
-    jq -n --arg reason "The saved issue body is now ${saved_length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. Never route the overflow into a comment or a second issue." '{
+    jq -n --arg reason "The saved issue body is now ${saved_length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. Never route the overflow into a comment or a second issue." '{
       decision: "block",
       reason: $reason,
       hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: $reason }
@@ -60,7 +83,7 @@ deny() {
 }
 
 case "$tool_name" in
-  mcp__linear__save_issue)
+  mcp__linear__save_issue | mcp__linear__CreateIssue | mcp__linear__UpdateIssue)
     description="$(jq -r '.tool_input.description // empty' <<<"$input")"
     description_length=${#description}
 

@@ -81,9 +81,23 @@ expect_in deny "git -C volley push main from cwd volley-ai" "$ai" "git -C $game 
 gamedev=/home/josh/gamedev
 # A clone of volley that carries the volley-ai name is not volley-ai.
 clone_root="$(mktemp -d)"
-trap 'rm -rf "$clone_root" "$results"' EXIT
+ai_worktree="$clone_root/ai-worktree"
+game_worktree="$clone_root/game-worktree"
+cleanup() {
+  git -C "$ai" worktree remove --force "$ai_worktree" 2>/dev/null
+  git -C "$game" worktree remove --force "$game_worktree" 2>/dev/null
+  rm -rf "$clone_root" "$results"
+}
+trap cleanup EXIT
 clone="$clone_root/volley-ai"
 git init -q "$clone"
+# A linked worktree is judged by the repo it belongs to, whatever its own path.
+git -C "$ai" worktree add -q --detach "$ai_worktree" HEAD
+git -C "$game" worktree add -q --detach "$game_worktree" HEAD
+expect_in allow "push main from a volley-ai worktree" "$ai_worktree" "git push origin HEAD:main"
+expect_in allow "git -C a volley-ai worktree push main from cwd volley" "$game" "git -C $ai_worktree push origin main"
+expect_in deny "push main from a volley worktree" "$game_worktree" "git push origin HEAD:main"
+expect_in deny "git -C a volley worktree push main from cwd volley-ai" "$ai" "git -C $game_worktree push origin main"
 expect_in allow "cd volley-ai; push main from cwd volley" "$game" "cd $ai; git push origin main"
 expect_in allow "cd volley-ai on one line, push on the next" "$game" "cd $ai"$'\n'"git push origin main"
 expect_in allow "fetch, then cd volley-ai, then push" "$game" "git fetch origin && cd $ai && git push origin main"
@@ -909,7 +923,7 @@ wait
 running=0
 failopen="$clone_root/failopen"
 mkdir -p "$failopen/hooks" "$failopen/bin"
-cp "$(dirname "$hook")/git-guards.sh" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
+cp "$(dirname "$hook")/git-guards.sh" "$(dirname "$hook")/git-guards.py" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
 real_rules="$(dirname "$hook")/command-rules.py"
 
 for tool in env bash jq cat dirname sed grep tr wc git head; do

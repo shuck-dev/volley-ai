@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# watch-ci judges each check by its latest run: a superseded cancelled run is dropped, a latest cancelled run fails.
+# A stub gh serves the PR state and the check-runs fixture, so no network is touched.
+set -uo pipefail
+
+script="$(cd "$(dirname "$0")/.." && pwd)/watch-ci.sh"
+sha=46464bcb57ed25103860c4ba1fbedb1dd0c0e3a8
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+passed=0
+failed=0
+
+cat >"$work/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *check-runs*) jq -r "${*: -1}" "$FIXTURE" ;;
+  *"--json state"*) echo "OPEN $SHA MERGEABLE" ;;
+  *"--json mergeable,mergeStateStatus"*) echo "MERGEABLE (CLEAN)" ;;
+esac
+STUB
+chmod +x "$work/gh"
+
+run() {
+  FIXTURE="$1" SHA="$sha" PATH="$work:$PATH" WATCH_TIMEOUT=5 "$script" 1706 "$sha" 2>&1
+}
+
+check() {
+  local label="$1" want_rc="$2" want_out="$3" fixture="$4" out rc
+  out="$(run "$fixture")"
+  rc=$?
+
+  if [ "$rc" = "$want_rc" ] && [ "$out" = "$want_out" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): rc=$rc"
+    echo "$out"
+  fi
+}
+
+# DCO and the label check each ran twice with the earlier run cancelled, as on PR 1706.
+cat >"$work/duplicated.json" <<'J'
+{"check_runs":[
+{"id":1,"name":"DCO","status":"completed","conclusion":"cancelled"},
+{"id":2,"name":"Apply release category labels from PR title","status":"completed","conclusion":"cancelled"},
+{"id":3,"name":"lint","status":"completed","conclusion":"success"},
+{"id":4,"name":"DCO","status":"completed","conclusion":"cancelled"},
+{"id":5,"name":"DCO","status":"completed","conclusion":"success"},
+{"id":6,"name":"Apply release category labels from PR title","status":"completed","conclusion":"success"}
+]}
+J
+check "superseded cancelled runs are dropped" 0 "Apply release category labels from PR title=success
+DCO=success
+lint=success
+sha=$sha
+mergeable=MERGEABLE (CLEAN)" "$work/duplicated.json"
+
+cat >"$work/latest-cancelled.json" <<'J'
+{"check_runs":[
+{"id":1,"name":"DCO","status":"completed","conclusion":"success"},
+{"id":2,"name":"DCO","status":"completed","conclusion":"cancelled"},
+{"id":3,"name":"lint","status":"completed","conclusion":"cancelled"}
+]}
+J
+check "a latest cancelled run still fails" 1 "DCO=cancelled
+lint=cancelled
+sha=$sha
+mergeable=MERGEABLE (CLEAN)" "$work/latest-cancelled.json"
+
+cat >"$work/failure.json" <<'J'
+{"check_runs":[
+{"id":1,"name":"lint","status":"completed","conclusion":"failure"},
+{"id":2,"name":"DCO","status":"completed","conclusion":"skipped"}
+]}
+J
+check "a failure fails, skipped passes" 1 "DCO=skipped
+lint=failure
+sha=$sha
+mergeable=MERGEABLE (CLEAN)" "$work/failure.json"
+
+echo "passed=$passed failed=$failed"
+[ "$failed" -eq 0 ]
