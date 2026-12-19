@@ -257,7 +257,8 @@ the guard does not recognise, always allows.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
-- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
+- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`, logic in `injection-guard.py`, tests in
+  `hooks/tests/injection-guard.test.sh`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
   `hookSpecificOutput.additionalContext`. Unlike the OpenCode

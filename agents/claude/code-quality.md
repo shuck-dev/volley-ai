@@ -1,7 +1,7 @@
 ---
 name: code-quality
 description: Review the lines, statements and functions of GDScript diffs for semantic quality issues gdlint cannot see, naming, construction and derived state, duplication, dead code, scope creep, comment policy. Use when a diff touches any **/*.gd file for a semantic (not formatting) pass.
-tools: Read, Grep, Glob, Bash, mcp__linear__get_issue, mcp__linear__list_comments, mcp__linear__get_document, mcp__linear__list_documents
+tools: Read, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues, mcp__linear__ListDocuments, mcp__linear__ListCycles
 model: sonnet
 ---
 
