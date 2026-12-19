@@ -1,0 +1,346 @@
+#!/usr/bin/env python3
+"""Blocks the stop once per PR when a PR opened this session has no reviewer dispatched.
+
+A reviewer counts when it is started with the Agent tool, or when a running reviewer is sent a SendMessage.
+The dispatch has to name the PR number (after the create) or the PR's branch (at any point).
+Subagent (sidechain) rows never count, so a minion's own dispatch or PR is invisible.
+It cannot see a PR that a minion opened.
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+
+GH_LOOKUP_TIMEOUT_SECONDS = 5
+
+REVIEWERS = [
+    "code-quality", "architecture", "gdscript-conventions", "signals-lifecycle",
+    "save-format-warden", "test-coverage", "godot-scene", "asset-pipeline",
+    "ci-and-workflows", "docs-and-writing", "copy-reviewer", "devils-advocate", "repetition-reviewer",
+]
+
+PULL_URL = re.compile(r"github\.com/shuck-dev/volley/pull/(?P<number>[0-9]+)")
+CREATE_COMMAND = re.compile(r"gh\s+pr\s+create")
+HEAD_FLAG = re.compile(r"""(--head|-H)[\s=]+["']?([^\s"']+)""")
+REPO_FLAG = re.compile(r"""(--repo|-R)[\s=]+["']?([^\s"']+)""")
+AGENT_ID = re.compile(r"agentId: (?P<agent>[A-Za-z0-9]+)")
+
+BLOCK_REASON = (
+    "battle-check: opened with no reviewer dispatched:{pending}. Load the battle skill and battle it now: "
+    "a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) "
+    "gets one reviewer, the best path-matched one, code-quality when nothing narrower fits. Then stop."
+)
+
+
+def allow():
+    print("{}")
+    sys.exit(0)
+
+
+def load_rows(transcript_path):
+    """The transcript's parsed rows, with subagent rows and unreadable lines dropped."""
+    rows = []
+
+    with open(transcript_path, encoding="utf-8", errors="replace") as transcript:
+        for line in transcript:
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+
+            if isinstance(row, dict) and row.get("isSidechain") is not True:
+                rows.append(row)
+
+    return rows
+
+
+def content_blocks(row):
+    content = (row.get("message") or {}).get("content")
+
+    return [block for block in content if isinstance(block, dict)] if isinstance(content, list) else []
+
+
+def flatten_result(content):
+    if isinstance(content, list):
+        return "\n".join(
+            block.get("text") or "" if isinstance(block, dict) else "" for block in content
+        )
+
+    return content if isinstance(content, str) else json.dumps(content)
+
+
+def tool_results(rows):
+    """Every tool result as {id, out, is_error}."""
+    results = []
+
+    for row in rows:
+        if row.get("type") != "user":
+            continue
+
+        for block in content_blocks(row):
+            if block.get("type") == "tool_result":
+                results.append({
+                    "id": block.get("tool_use_id"),
+                    "out": flatten_result(block.get("content")),
+                    "is_error": block.get("is_error"),
+                })
+
+    return results
+
+
+def tool_uses(rows):
+    """Every assistant tool call as {at, id, name, input, row}, at being the row's index."""
+    uses = []
+
+    for at, row in enumerate(rows):
+        if row.get("type") != "assistant":
+            continue
+
+        for block in content_blocks(row):
+            if block.get("type") == "tool_use":
+                uses.append({
+                    "at": at,
+                    "id": block.get("id"),
+                    "name": block.get("name"),
+                    "input": block.get("input") if isinstance(block.get("input"), dict) else {},
+                    "row": row,
+                })
+
+    return uses
+
+
+def find_creates(uses, results):
+    """Every successful `gh pr create`, with the PR number its output named (None when piped)."""
+    creates = []
+
+    for use in uses:
+        command = use["input"].get("command") or ""
+
+        if use["name"] != "Bash" or not CREATE_COMMAND.search(command):
+            continue
+
+        result = next((found for found in results if found["id"] == use["id"] and found["is_error"] is not True), None)
+
+        if result is None:
+            continue
+
+        pull = PULL_URL.search(result["out"])
+        creates.append({
+            "at": use["at"],
+            "cwd": use["row"].get("cwd"),
+            "branch": use["row"].get("gitBranch"),
+            "command": command,
+            "number": pull.group("number") if pull else None,
+        })
+
+    return creates
+
+
+def flag_value(pattern, command):
+    match = pattern.search(command)
+
+    return match.group(2) if match else ""
+
+
+def run_in(directory, arguments, timeout=None):
+    """The command's stripped stdout, or empty when it fails, is missing or times out."""
+    try:
+        completed = subprocess.run(
+            arguments, cwd=directory, capture_output=True, text=True, timeout=timeout, check=False
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+    return completed.stdout.strip()
+
+
+def open_pr_number_on_head(directory, repo, head):
+    arguments = ["gh", "pr", "list"]
+
+    if repo:
+        arguments += ["-R", repo]
+
+    arguments += ["--head", head, "--state", "open", "--json", "number", "-q", ".[0].number"]
+
+    return run_in(directory, arguments, GH_LOOKUP_TIMEOUT_SECONDS)
+
+
+def resolve_creates(creates):
+    """Each create with a known PR number, as {at, number, branch}.
+
+    A piped create leaves no URL, so its number is the open PR on its --head branch.
+    The branch is what a reviewer brief can name before the PR number exists.
+    """
+    resolved = []
+
+    for create in creates:
+        number = create["number"] or ""
+        directory = create["cwd"] or ""
+        has_directory = bool(directory) and os.path.isdir(directory)
+        head = flag_value(HEAD_FLAG, create["command"]).split(":", 1)[-1]
+        repo = flag_value(REPO_FLAG, create["command"])
+
+        if not number and head and has_directory:
+            number = open_pr_number_on_head(directory, repo, head)
+
+        if not number.isascii() or not number.isdigit():
+            continue
+
+        branch = head
+
+        if not branch and has_directory:
+            branch = run_in(directory, ["git", "-C", directory, "branch", "--show-current"])
+
+        resolved.append({"at": create["at"], "number": number, "branch": branch or create["branch"] or ""})
+
+    return resolved
+
+
+def is_reviewer_launch(use):
+    return use["name"] == "Agent" and use["input"].get("subagent_type") in REVIEWERS
+
+
+def reviewer_targets(uses, results):
+    """Every handle a running reviewer answers to: its agent id, its name and its type."""
+    targets = []
+
+    for use in uses:
+        if not is_reviewer_launch(use):
+            continue
+
+        for result in results:
+            match = AGENT_ID.search(result["out"]) if result["id"] == use["id"] else None
+
+            if match:
+                targets.append(match.group("agent"))
+
+        name = use["input"].get("name")
+
+        if name is not None and name is not False:
+            targets.append(name)
+
+        targets.append(use["input"]["subagent_type"])
+
+    return targets
+
+
+def brief_of(use):
+    """The text a dispatch can name a PR in. A SendMessage counts by its message only, not its summary."""
+
+    if use["name"] == "SendMessage":
+        message = use["input"].get("message")
+
+        return message if isinstance(message, str) else ""
+
+    return (use["input"].get("description") or "") + " " + (use["input"].get("prompt") or "")
+
+
+def dispatches(uses, results):
+    """Every reviewer dispatch as {at, brief}: a new reviewer, or a message to a known one."""
+    targets = reviewer_targets(uses, results)
+    found = []
+
+    for use in uses:
+        is_message_to_reviewer = (
+            use["name"] == "SendMessage"
+            and isinstance(use["input"].get("to"), str)
+            and use["input"]["to"] in targets
+        )
+
+        if is_reviewer_launch(use) or is_message_to_reviewer:
+            found.append({"at": use["at"], "brief": brief_of(use)})
+
+    return found
+
+
+def names_number(brief, number):
+    return re.search(r"(^|[^0-9])" + number + r"([^0-9]|$)", brief) is not None
+
+
+def names_branch(brief, branch):
+    escaped = re.escape(branch)
+    pattern = r"(^|[^A-Za-z0-9._/-])" + escaped + r"($|[^A-Za-z0-9_/-]|\.($|[^A-Za-z0-9_/.-]))"
+
+    return bool(branch) and re.search(pattern, brief) is not None
+
+
+def is_reviewed(create, found):
+    return any(
+        (dispatch["at"] >= create["at"] and names_number(dispatch["brief"], create["number"]))
+        or names_branch(dispatch["brief"], create["branch"])
+        for dispatch in found
+    )
+
+
+def unreviewed_numbers(creates, found):
+    return sorted({create["number"] for create in creates if not is_reviewed(create, found)})
+
+
+def claim_stamps(stamps_directory, session_id, numbers):
+    """The numbers not yet asked about this session, each marked asked. None when the stamps cannot be written."""
+    try:
+        os.makedirs(stamps_directory, exist_ok=True)
+    except OSError:
+        return None
+
+    pending = []
+
+    for number in numbers:
+        stamp = os.path.join(stamps_directory, f"{session_id}-{number}")
+
+        if os.path.exists(stamp):
+            continue
+
+        try:
+            open(stamp, "a", encoding="utf-8").close()
+        except OSError:
+            return None
+
+        pending.append(number)
+
+    return pending
+
+
+def main():
+    try:
+        hook_input = json.load(sys.stdin)
+    except ValueError:
+        allow()
+
+    transcript_path = hook_input.get("transcript_path") or ""
+    session_id = hook_input.get("session_id") or "unknown"
+    stamps_directory = os.environ.get("VOLLEY_BATTLE_STAMPS") or os.path.join(
+        os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "volley-battle-check"
+    )
+
+    if not transcript_path or not os.path.isfile(transcript_path):
+        allow()
+
+    try:
+        rows = load_rows(transcript_path)
+    except OSError:
+        allow()
+
+    uses = tool_uses(rows)
+    results = tool_results(rows)
+    creates = resolve_creates(find_creates(uses, results))
+    unreviewed = unreviewed_numbers(creates, dispatches(uses, results))
+
+    if not unreviewed:
+        allow()
+
+    pending = claim_stamps(stamps_directory, session_id, unreviewed)
+
+    if not pending:
+        allow()
+
+    print(json.dumps({
+        "decision": "block",
+        "reason": BLOCK_REASON.format(pending="".join(f" #{number}" for number in pending)),
+    }))
+
+
+if __name__ == "__main__":
+    main()
