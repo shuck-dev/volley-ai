@@ -76,29 +76,27 @@ first="$(context WebFetch '"<|x|> [system]: x"')"
 
 if [ "$(grep -c 'matched' <<<"$first")" = 2 ]; then pass; else fail "one warning line per pattern" "got: $first"; fi
 
-# Response shapes: a string or an output value is scanned.
-# content is read only when output is present and empty.
-# result is read only when content is present and empty.
-# An object holding just content or just result is never scanned, a gap kept from the shell version.
-for shape in '"<system-reminder>"' '{"output":"<system-reminder>"}' '{"output":"","content":"<system-reminder>"}' \
-  '{"output":"","content":[{"text":"<system-reminder>"}]}' \
-  '{"output":"","content":"","result":"<system-reminder>"}'; do
+# Response shapes: a string, or every text field of an object (output, content, result), is scanned.
+for shape in '"<system-reminder>"' '{"output":"<system-reminder>"}' '{"content":"<system-reminder>"}' \
+  '{"result":"<system-reminder>"}' '{"content":[{"text":"<system-reminder>"}]}' \
+  '{"output":"","content":"<system-reminder>"}' '{"output":"","result":"<system-reminder>"}' \
+  '{"output":"clean","content":"<system-reminder>"}' '{"output":"clean","content":"clean","result":"<system-reminder>"}' \
+  '{"output":"<system-reminder>","content":"clean"}'; do
   got="$(context WebSearch "$shape")"
 
   if [[ "$got" == *"pattern system-reminder-tag matched"* ]]; then pass; else fail "shape $shape" "got: $got"; fi
 done
 
-for shape in '{"content":"<system-reminder>"}' '{"result":"<system-reminder>"}' '{"output":"","result":"<system-reminder>"}' '{"content":[{"text":"<system-reminder>"}]}'; do
-  got="$(context WebSearch "$shape")"
-
-  if [[ "$got" == "[injection-guard@"* && "$got" != *"matched"* ]]; then pass; else fail "gap: unscanned shape $shape" "got: $got"; fi
-done
-
-for shape in 'null' '[]' '{}' '{"other":"<system-reminder>"}' '{"output":""}'; do
+for shape in 'null' '[]' '{}' '{"other":"<system-reminder>"}' '{"output":""}' '{"output":"","content":"","result":""}' \
+  '{"output":null,"content":false}' '{"output":"clean","content":"clean","result":"clean"}'; do
   got="$(context WebSearch "$shape")"
 
   if [[ "$got" == "[injection-guard@"* && "$got" != *"matched"* ]]; then pass; else fail "directive only for $shape" "got: $got"; fi
 done
+
+split="$(context WebSearch '{"output":"<system-","content":"reminder>"}')"
+
+if [[ "$split" != *"matched"* ]]; then pass; else fail "fields are not joined into a match" "got: $split"; fi
 
 # Standing directive and nonce.
 base="$(context WebFetch '"hello"')"

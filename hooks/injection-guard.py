@@ -49,10 +49,10 @@ def is_present(value):
 
 
 def extract_content(response):
-    """Returns the text of a tool_response, or "" when no known shape holds it.
+    """Returns the text of a tool_response: every text field it carries, joined by newlines.
 
-    A string is the content. An object holds it in output, else content, else result, and each later key
-    is read only when the one before is present and empty.
+    A string is the content. An object holds text in output, content and result, and each one present
+    and non-empty is scanned. Anything else holds none.
     """
 
     if isinstance(response, str):
@@ -61,16 +61,15 @@ def extract_content(response):
     if not isinstance(response, dict):
         return ""
 
+    texts = []
+
     for key, compact in (("output", False), ("content", True), ("result", False)):
         value = response.get(key)
 
-        if not is_present(value):
-            return ""
+        if is_present(value) and value != "":
+            texts.append(as_text(value, compact))
 
-        if value != "":
-            return as_text(value, compact)
-
-    return ""
+    return "\n".join(texts)
 
 
 def cksum(data):
