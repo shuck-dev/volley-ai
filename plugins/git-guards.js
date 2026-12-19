@@ -22,7 +22,7 @@ const UNTRACKED_FIRST_WORDS = new Set(
 const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git-dir|--work-tree/
 
 // hooks/command-rules.py parses the command the way a shell would and judges what runs, so a quoted string, a comment or a message is data.
-// hooks/git-guards.sh calls the same script: the push gate, the delete rules and the other deleters live there once.
+// hooks/git-guards.py calls the same script: the push gate, the delete rules and the other deleters live there once.
 // A script that fails answers nothing, and the command is allowed.
 const RULES_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "command-rules.py")
 
@@ -121,7 +121,7 @@ function isDirectory(path) {
 // Quotes and backslashes keep their text in one command, and ( ) scope a cd to its subshell.
 // A construct it cannot follow marks the rest untracked, and every git after it counts as outside.
 // Returns how many commands match the pattern and how many of those run outside volley-ai.
-// hooks/git-guards.sh walk_commands is the twin: change them together.
+// hooks/git-guards.py Walk is the twin: change them together.
 export function walkCommands(command, pattern, workingDirectory) {
   let dir = workingDirectory ?? ""
   let seg = ""
