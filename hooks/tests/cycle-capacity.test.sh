@@ -611,6 +611,11 @@ stub_issue_counts 20:10 21:5 22:3
 stub_bulk_issues "$(bulk_issue bulk-a 19 Core '["spike"]')"
 expect "BulkUpdateIssue: a spike member skips the earlier-cycle check" "" "$(run "$(bulk_move 22 bulk-a)")"
 
+stub_issue_counts 20:10 21:25 22:3
+stub_bulk_issues "$(bulk_issue bulk-a 19 Core '["spike"]')" "$(bulk_issue bulk-b 19 Core)"
+expect "BulkUpdateIssue: a mixed spike and non-spike batch keeps the earlier-cycle check" "Cycle 20 has room" \
+  "$(run "$(bulk_move 22 bulk-a bulk-b)")"
+
 stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
 expect "BulkUpdateIssue: a spike label in the save skips the earlier-cycle check" "" \
   "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "22", labels: ["Spike"]}')")"
@@ -702,6 +707,10 @@ expect "BulkUpdateIssue: a batch with one unreadable entry fails open" "" \
   "$(run '{"issues": [{"id": "bulk-a"}, {"title": "t"}], "cycle": "20"}')"
 expect "BulkUpdateIssue: an unreadable entry leaves a note on stderr" "lists an issue this hook cannot read" \
   "$(cat "$workdir/stderr")"
+expect "BulkUpdateIssue: a non-object issues entry fails open" "" \
+  "$(run '{"issues": [{"id": "bulk-a"}, "bulk-b"], "cycle": "20"}')"
+expect "BulkUpdateIssue: a non-object issues entry leaves a note on stderr" "lists an issue this hook cannot read" \
+  "$(cat "$workdir/stderr")"
 
 stub_issue_counts 20:10 21:5
 stub_bulk_issues "$(bulk_issue 123 21 Core)"
@@ -715,6 +724,36 @@ expect "BulkUpdateIssue: a mover into a full cycle is denied" "Cycle 20 is full 
 expect "BulkUpdateIssue: a case variant of the tool name passes" "" \
   "$(jq -n '{hook_event_name: "PreToolUse", tool_name: "mcp__linear__bulkupdateissue", tool_input: {issues: [{id: "bulk-a"}], cycle: "20"}}' \
     | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')"
+
+stub_issue_counts 20:19 21:10:6 22:25
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)" "$(bulk_issue bulk-b 21 "")"
+reason="$(run "$(bulk_move 20 bulk-a bulk-b)")"
+expect "BulkUpdateIssue: a mixed batch rolls forward past a later cycle at its no-project cap" "Vault" "$reason"
+expect_absent "BulkUpdateIssue: a mixed batch does not name a later cycle at its no-project cap" "Cycle 21 has room" "$reason"
+
+stub_issue_counts 20:18 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
+expect "BulkUpdateIssue: a repeated issue id is counted once" "" "$(run "$(bulk_move 20 bulk-a bulk-a)")"
+
+stub_issue_counts 20:10:5 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 "")"
+expect "BulkUpdateIssue: a repeated no-project issue id counts once toward the no-project cap" "" \
+  "$(run "$(bulk_move 20 bulk-a bulk-a)")"
+
+stub_issue_counts 20:19 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 21 Core | jq '.id = "6a7b8c9d-0e1f-4a2b-8c3d-4e5f6a7b8c9d" | .identifier = "SH-9"')"
+expect "BulkUpdateIssue: an identifier input matches a returned identifier" "moves 1 in" "$(run "$(bulk_move 20 SH-9)")"
+expect "BulkUpdateIssue: an identifier input matches a returned identifier ignoring case" "moves 1 in" \
+  "$(run "$(bulk_move 20 sh-9)")"
+
+stub_issue_counts 19:40 20:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 Core)"
+expect "BulkUpdateIssue: a batch into the current cycle is allowed" "" "$(run "$(bulk_move 19 bulk-a)")"
+
+stub_issue_counts 20:10:6 21:5
+stub_bulk_issues "$(bulk_issue bulk-a 20 "")" "$(bulk_issue bulk-b 21 Core)"
+expect "BulkUpdateIssue: a staying no-project issue gaining a project is credited against the cap" "" \
+  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a bulk-b)" '{issues: $issues, cycle: "20", project: "Core"}')")"
 
 stub_issue_counts 20:18 21:5
 stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"

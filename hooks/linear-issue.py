@@ -33,7 +33,7 @@ def is_bulk_update_tool(tool_name):
 
 
 def bulk_issue_ids(tool_input):
-    """The ids a BulkUpdateIssue lists under `issues`, each as {id}."""
+    """The issue id strings a BulkUpdateIssue lists under its issues field."""
     entries = tool_input.get("issues")
 
     if not isinstance(entries, list):

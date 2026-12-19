@@ -48,7 +48,7 @@ ISSUES_QUERY = """
 BULK_ISSUES_QUERY = """
   query BulkIssuesById($ids: [ID!]) {
     issues(first: 100, filter: {id: {in: $ids}}) {
-      nodes { id team { key } cycle { number } project { name } labels { nodes { name } } }
+      nodes { id identifier team { key } cycle { number } project { name } labels { nodes { name } } }
     }
   }"""
 LABEL_NAMES_QUERY = "query LabelNamesById($ids: [ID!]) { issueLabels(first: 50, filter: {id: {in: $ids}}) { nodes { name } } }"
@@ -282,13 +282,19 @@ class CapacityGate:
 
     @property
     def incoming_project(self):
+        return self.saved_project()
+
+    def saved_project(self):
         return "" if self.fields["project_cleared"] else self.project
 
     def deny_no_cycle_project(self):
         if self.event != "PreToolUse":
             return
 
-        if self.resolved_name(self.incoming_project).lower() == NO_CYCLE_PROJECT.lower():
+        self.deny_no_cycle_project_of(self.incoming_project)
+
+    def deny_no_cycle_project_of(self, project):
+        if self.resolved_name(project).lower() == NO_CYCLE_PROJECT.lower():
             self.deny(f"An issue in the {NO_CYCLE_PROJECT} project takes no cycle for now. Save it with the cycle empty.")
 
     def resolved_name(self, project):
@@ -402,7 +408,10 @@ class CapacityGate:
     def takes_issue(self, number):
         """A project issue fits any cycle with room, and a no-project issue also needs the cycle under its cap."""
 
-        return self.has_room(number) and (bool(self.incoming_project) or self.no_project_count_of(number) < self.no_project_cap)
+        return self.takes_with_project(number, bool(self.incoming_project))
+
+    def takes_with_project(self, number, has_project):
+        return self.has_room(number) and (has_project or self.no_project_count_of(number) < self.no_project_cap)
 
     def total_line(self, number):
         rounded_capacity = display_number(jq_round(self.capacity * 10) / 10)
@@ -609,7 +618,11 @@ class BulkGate(CapacityGate):
 
     @property
     def incoming_project(self):
-        return next((project for project in map(self.project_of, self.movers) if project), "")
+        """The batch's project when every mover has one, so a mixed batch is treated as no-project."""
+
+        projects = [self.project_of(member) for member in self.movers]
+
+        return projects[0] if projects and all(projects) else ""
 
     def project_of(self, member):
         """The project an issue holds after the save: the save's own, cleared, or the one the issue has."""
@@ -617,10 +630,7 @@ class BulkGate(CapacityGate):
         if "project" not in self.tool_input:
             return member["project"]
 
-        return self.incoming_project_of_save()
-
-    def incoming_project_of_save(self):
-        return "" if self.fields["project_cleared"] else self.project
+        return self.saved_project()
 
     def read_existing_issue(self):
         entries = self.tool_input.get("issues")
@@ -628,10 +638,20 @@ class BulkGate(CapacityGate):
         if not isinstance(entries, list):
             fail_open("the save lists no issues this hook can read")
 
-        ids = linear.bulk_issue_ids(self.tool_input)
+        listed_ids = linear.bulk_issue_ids(self.tool_input)
 
-        if len(ids) != len(entries):
+        if len(listed_ids) != len(entries):
             fail_open("the save lists an issue this hook cannot read")
+
+        ids = []
+        seen = set()
+
+        for issue_id in listed_ids:
+            key = linear.ascii_lower(issue_id)
+
+            if key not in seen:
+                seen.add(key)
+                ids.append(issue_id)
 
         if not ids:
             allow()
@@ -647,7 +667,15 @@ class BulkGate(CapacityGate):
         if not isinstance(nodes, list):
             fail_open("could not read the issues of the save")
 
-        found = {linear.ascii_lower(node.get("id") or ""): node for node in nodes if isinstance(node, dict)}
+        found = {}
+
+        for node in nodes:
+            if not isinstance(node, dict):
+                continue
+
+            for value in (node.get("id"), node.get("identifier")):
+                if isinstance(value, str) and value:
+                    found[linear.ascii_lower(value)] = node
 
         for issue_id in ids:
             node = found.get(linear.ascii_lower(issue_id))
@@ -668,11 +696,10 @@ class BulkGate(CapacityGate):
             return
 
         for member in self.members:
-            if self.resolved_name(self.project_of(member)).lower() == NO_CYCLE_PROJECT.lower():
-                self.deny(f"An issue in the {NO_CYCLE_PROJECT} project takes no cycle for now. Save it with the cycle empty.")
+            self.deny_no_cycle_project_of(self.project_of(member))
 
     def pass_cycles_that_need_no_check(self, target):
-        """Passes a bulk save into the current or a past cycle."""
+        """Passes a bulk save into the current or a past cycle while always returning False."""
 
         if self.event == "PreToolUse" and target.get("isFuture") is not True:
             allow()
@@ -683,10 +710,9 @@ class BulkGate(CapacityGate):
         number = str(target["number"])
         target_number = target["number"]
         self.movers = [member for member in self.members if member["cycle"] != number]
-        staying_cleared = [
-            member for member in self.members
-            if member["cycle"] == number and self.fields["project_cleared"] and member["project"]
-        ]
+        staying = [member for member in self.members if member["cycle"] == number]
+        staying_cleared = [member for member in staying if self.fields["project_cleared"] and member["project"]]
+        staying_gained = [member for member in staying if not member["project"] and self.project_of(member)]
 
         if not self.movers and not staying_cleared:
             allow()
@@ -694,9 +720,13 @@ class BulkGate(CapacityGate):
         self.look_up_spike_labels()
         self.deny_when_an_earlier_cycle_takes_one(target_number)
         self.deny_when_the_batch_overflows(target_number)
-        new_no_project = sum(1 for member in self.movers if not self.project_of(member)) + len(staying_cleared)
+        new_no_project = (
+            sum(1 for member in self.movers if not self.project_of(member))
+            + len(staying_cleared)
+            - len(staying_gained)
+        )
 
-        if new_no_project and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap:
+        if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap:
             self.deny(self.no_project_cap_reason(target_number))
 
         allow()
@@ -705,14 +735,11 @@ class BulkGate(CapacityGate):
         non_spikes = [member for member in self.movers if not (member["spike"] or self.is_spike)]
 
         for earlier in (number for number in self.candidates if number < target_number):
-            if any(self.takes_member(earlier, member) for member in non_spikes):
+            if any(self.takes_with_project(earlier, bool(self.project_of(member))) for member in non_spikes):
                 self.deny(
                     f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
                     "file it there."
                 )
-
-    def takes_member(self, number, member):
-        return self.has_room(number) and (bool(self.project_of(member)) or self.no_project_count_of(number) < self.no_project_cap)
 
     def deny_when_the_batch_overflows(self, target_number):
         moving = len(self.movers)

@@ -240,7 +240,8 @@ the guard does not recognise, always allows.
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
   The same script handles `BulkUpdateIssue`, whose `issues: [{id}]` list moves every listed issue into
-  one cycle. It reads each listed issue's current cycle, project and spike label, then counts only the
+  one cycle. A listed id matches a returned issue by canonical id or identifier, ignoring case, and a
+  repeated id is counted once. It reads each listed issue's current cycle, project and spike label, then counts only the
   movers not already in the target cycle. A batch is denied when any non-spike mover could go to an
   earlier cycle with room, when the movers exceed the target cycle's remaining room, or when the movers
   plus issues already in the cycle whose project the save clears would exceed the no-project cap. A
