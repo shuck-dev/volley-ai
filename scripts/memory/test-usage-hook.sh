@@ -16,8 +16,10 @@ cp "$temporary_directory/gold/trunk_a/feedback_named.md" "$temporary_directory/w
 printf -- '---\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/project_unnamed.md"
 printf -- '---\nname: unread_one\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_unread.md"
 printf -- '---\nname: second_boot\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_second_boot.md"
+cp "$temporary_directory/gold/trunk_a/feedback_second_boot.md" "$temporary_directory/work/trunk_a/feedback_second_boot.md"
 printf -- '---\nname: demo\n---\nskill body\n' >"$temporary_directory/gold/skills/demo/SKILL.md"
-printf '# Memory\n\n1. **Render**\n\n2. **Read the reflexes**\n   [x](trunk_a/feedback_unread.md) is it.\n   [y](trunk_a/feedback_second_boot.md) too.\n\n3. **Next**\n' >"$temporary_directory/gold/MEMORY.md"
+printf '# Memory\n\n## Orientation\n\n[x](trunk_a/feedback_unread.md) is it.\n' >"$temporary_directory/gold/MEMORY.md"
+printf '# Memory\n\n## Boot\n\n1. **Render**\n\n2. **Read the reflexes**\n   [y](trunk_a/feedback_second_boot.md) too.\n\n3. **Next**\n' >"$temporary_directory/work/MEMORY.md"
 
 pass=0
 fail=0

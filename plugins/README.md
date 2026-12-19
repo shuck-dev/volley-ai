@@ -58,6 +58,14 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   `scripts/pr/remove-pr-worktree.sh` and prepends its report to the bash result.
   Mirrors `hooks/approve-cleanup.sh`. Tests: `plugins/tests/approve-cleanup.test.js`.
 
+- **usage.js**: after a completed `read`, `skill` or `bash` tool call, builds a Claude-shaped
+  payload and runs `scripts/memory/usage-hook.sh`, so memory-bank reads, skill loads and bash
+  `cat`/`head`/`tail` reads land in `usage/usage.jsonl` with the same node names and path rules
+  as the Claude hook. The hook payload's `session` is the root OpenCode session, and a child
+  session's `sessionID` becomes `agent_id` with `event.agent` as `agent_type` and `subagent`
+  true. The hook's own startup reads are not tool calls, so they are not logged.
+  Tests: `plugins/tests/usage.test.js`.
+
 Verified firing in OpenCode (em dash, rm -rf, gh pr merge all blocked with the
 ported messages).
 
