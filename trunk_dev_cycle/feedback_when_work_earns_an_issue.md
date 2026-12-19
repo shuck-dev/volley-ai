@@ -13,10 +13,10 @@ metadata:
 
 | Work | How I file it | Cycle |
 |---|---|---|
-| A feature, tune or design work planned for later | I show the draft, then call `save_issue`. Its prompt is the ask ([[feedback_ask_before_saving_an_issue]]). | The next cycle with room |
-| A bug Josh reports that the current branch did not cause | I show the draft, then call `save_issue`, and tracing goes to a minion ([[feedback_file_reported_bugs_first]]). | The current cycle if it breaks play, else the next |
-| A spike or concept | I show the draft, then call `save_issue`. | One cycle further out |
-| A follow-up found during work that I will not do now | I show the draft, then call `save_issue`. | The next cycle |
+| A feature, tune or design work planned for later | I show the draft and save it after Josh's yes ([[feedback_ask_before_saving_an_issue]]). | The next cycle with room |
+| A bug Josh reports that the current branch did not cause | I show the draft and save it after Josh's yes, and tracing goes to a minion ([[feedback_file_reported_bugs_first]]). | The current cycle if it breaks play, else the next |
+| A spike or concept | I show the draft and save it after Josh's yes. | One cycle further out |
+| A follow-up found during work that I will not do now | I show the draft and save it after Josh's yes. | The next cycle |
 
 Capacity and roll-forward live in [[feedback_new_issues_skip_the_current_cycle]].
 
