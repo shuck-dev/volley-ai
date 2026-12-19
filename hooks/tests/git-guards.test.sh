@@ -66,6 +66,7 @@ expect_in() {
 }
 
 ai=/home/josh/gamedev/volley-ai
+office=/home/josh/gamedev/office
 game=/home/josh/gamedev/volley
 worktree=/home/josh/gamedev/volley-worktrees/saving-tests
 
@@ -82,10 +83,12 @@ gamedev=/home/josh/gamedev
 # A clone of volley that carries the volley-ai name is not volley-ai.
 clone_root="$(mktemp -d)"
 ai_worktree="$clone_root/ai-worktree"
+office_worktree="$clone_root/office-worktree"
 game_worktree="$clone_root/game-worktree"
 cleanup() {
   git -C "$ai" worktree remove --force "$ai_worktree" 2>/dev/null
   git -C "$game" worktree remove --force "$game_worktree" 2>/dev/null
+  git -C "$office" worktree remove --force "$office_worktree" 2>/dev/null
   rm -rf "$clone_root" "$results"
 }
 trap cleanup EXIT
@@ -94,6 +97,12 @@ git init -q "$clone"
 # A linked worktree is judged by the repo it belongs to, whatever its own path.
 git -C "$ai" worktree add -q --detach "$ai_worktree" HEAD
 git -C "$game" worktree add -q --detach "$game_worktree" HEAD
+git -C "$office" worktree add -q --detach "$office_worktree" HEAD
+expect_in allow "push main from cwd office" "$office" "git push origin main"
+expect_in allow "git -C office push main from cwd volley" "$game" "git -C $office push origin main"
+expect_in allow "cd office then push main from cwd volley" "$game" "cd $office && git push origin main"
+expect_in allow "push main from an office worktree" "$office_worktree" "git push origin HEAD:main"
+expect_in deny "git -C volley push main from cwd office" "$office" "git -C $game push origin main"
 expect_in allow "push main from a volley-ai worktree" "$ai_worktree" "git push origin HEAD:main"
 expect_in allow "git -C a volley-ai worktree push main from cwd volley" "$game" "git -C $ai_worktree push origin main"
 expect_in deny "push main from a volley worktree" "$game_worktree" "git push origin HEAD:main"

@@ -14,7 +14,9 @@ import re
 import subprocess
 import sys
 
-VOLLEY_AI_GIT_DIR = "/home/josh/gamedev/volley-ai/.git"
+DIRECT_TO_MAIN_GIT_DIRS = frozenset(
+    {"/home/josh/gamedev/volley-ai/.git", "/home/josh/gamedev/office/.git"}
+)
 RULES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "command-rules.py")
 
 PUSH_TO_MAIN = re.compile(
@@ -50,8 +52,8 @@ DIRECTORY_OPTION = re.compile(r"\s-C\s", re.ASCII)
 LINEAR_ID = re.compile(r"sh-[0-9]")
 FEATURE_BRANCH = re.compile(r"feature/[0-9]+(-[0-9]+)*-")
 
-PUSH_MAIN_REASON = "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
-PUSH_ASK_REASON = "This push may reach main/master on the game repo (--all, --mirror, a glob or a variable refspec): confirm the branch it pushes."
+PUSH_MAIN_REASON = "Direct push to main/master is blocked outside volley-ai and office. Push to a feature branch and land via PR."
+PUSH_ASK_REASON = "This push may reach main/master outside volley-ai and office (--all, --mirror, a glob or a variable refspec): confirm the branch it pushes."
 REBASE_REASON = "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
 LINEAR_ID_REASON = "Branch name carries a Linear id (sh-N). The issue number on a branch is the GitHub number, no sh-/gh- prefix: feature/<number>-slug. Rename before creating."
 FEATURE_NAME_REASON = "feature/ branch must be feature/<github-issue-number>-slug (e.g. feature/1075-drop-targets). Fix the name before creating."
@@ -86,12 +88,8 @@ def resolve_dir(base, target):
     return target
 
 
-def dir_is_volley_ai(directory):
-    """git runs in a directory: only a repo whose git directory is exactly volley-ai's counts.
-
-    The common directory names the repo, so a linked worktree of volley-ai counts and its own path does not matter.
-    An unknown directory is outside, and so is a clone that merely carries the name.
-    """
+def dir_commits_to_main(directory):
+    """True when git in the directory belongs to a repo that commits straight to main, worktrees included."""
 
     if not directory:
         return False
@@ -107,7 +105,7 @@ def dir_is_volley_ai(directory):
     except (OSError, ValueError):
         return False
 
-    return result.returncode == 0 and result.stdout.rstrip("\n") == VOLLEY_AI_GIT_DIR
+    return result.returncode == 0 and result.stdout.rstrip("\n") in DIRECT_TO_MAIN_GIT_DIRS
 
 
 def git_options_are_followable(text):
@@ -277,7 +275,7 @@ class Walk:
             or bool(REDIRECTED_GIT.search(text))
             or not git_options_are_followable(text)
             or len(DIRECTORY_OPTION.findall(text)) > 1
-            or not dir_is_volley_ai(directory)
+            or not dir_commits_to_main(directory)
         )
 
 
@@ -349,7 +347,7 @@ def judge(command, working_directory):
     if rules is None:
         return None
 
-    # block-direct-push-to-main on the game repo only, not volley-ai.
+    # block-direct-push-to-main everywhere except volley-ai and office, which commit straight to main.
     # Each push is judged by the repo its own git runs in, which the walk reads.
     # A push that may reach main (--all, a glob or a variable refspec) asks after the denies below.
     push_ask = ""

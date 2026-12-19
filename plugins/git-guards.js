@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
-const VOLLEY_AI_GIT_DIR = "/home/josh/gamedev/volley-ai/.git"
+const DIRECT_TO_MAIN_GIT_DIRS = new Set(["/home/josh/gamedev/volley-ai/.git", "/home/josh/gamedev/office/.git"])
 const PUSH_TO_MAIN = /git\s+(?:[^;&|]*\s)?push(?:\s|$)|xargs\s+(?:[^;&|]*\s)?git\s+(?:[^;&|]*\s)?push/
 
 // A command starting with one of these is run by something the walk cannot follow.
@@ -66,13 +66,12 @@ function resolveDir(base, target) {
   return base ? join(base, expanded) : ""
 }
 
-// git runs in a directory: only a repo whose git directory is exactly volley-ai's counts, so a linked worktree of it does too.
-// An unknown directory is outside, and so is a clone that merely carries the name.
-function dirIsVolleyAi(dir) {
+// True when git in the directory belongs to a repo that commits straight to main, worktrees included.
+function dirCommitsToMain(dir) {
   if (!dir) return false
   const result = spawnSync("git", ["-C", dir, "rev-parse", "--path-format=absolute", "--git-common-dir"], { encoding: "utf8" })
 
-  return result.status === 0 && result.stdout.trim() === VOLLEY_AI_GIT_DIR
+  return result.status === 0 && DIRECT_TO_MAIN_GIT_DIRS.has(result.stdout.trim())
 }
 
 // Between git and push only a single leading -C <dir> is followed.
@@ -176,7 +175,7 @@ export function walkCommands(command, pattern, workingDirectory) {
     }
     const hasSecondDirectoryOption = (text.match(/\s-C\s/g) ?? []).length > 1
 
-    if (untracked || REDIRECTED_GIT.test(text) || !gitOptionsAreFollowable(text) || hasSecondDirectoryOption || !dirIsVolleyAi(gitDir)) outside += 1
+    if (untracked || REDIRECTED_GIT.test(text) || !gitOptionsAreFollowable(text) || hasSecondDirectoryOption || !dirCommitsToMain(gitDir)) outside += 1
   }
 
   for (let position = 0; position < command.length; position += 1) {
@@ -239,10 +238,10 @@ export default Plugin.define({
 
       if (typeof command !== "string" || command.length === 0) return
 
-      // block-direct-push-to-main on volley game repo only, not volley-ai.
+      // block-direct-push-to-main everywhere except volley-ai and office, which commit straight to main.
       if (pushToGameMain(command, event.cwd ?? context.directory ?? process.cwd())) {
         throw new Error(
-          "Direct push to main/master on the game repo is blocked. Push to a feature branch and land via PR."
+          "Direct push to main/master is blocked outside volley-ai and office. Push to a feature branch and land via PR."
         )
       }
 

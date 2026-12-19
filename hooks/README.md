@@ -31,14 +31,14 @@ the guard does not recognise, always allows.
   Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
   expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
   purpose, so it catches the clear cases and leaves the rest.
-  - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
+  - **Push to main/master** outside `volley-ai` and `office`, which commit straight to main (not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
-    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks in
-    the game repo and passes in volley-ai: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks
+    outside those two repos and passes inside them: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
     variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
     leaves those to its permissions. Each push
-    is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
+    is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
     in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.

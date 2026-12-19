@@ -55,15 +55,33 @@ for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"])
 const ai = "/home/josh/gamedev/volley-ai"
 const game = "/home/josh/gamedev/volley"
 const gamedev = "/home/josh/gamedev"
+const office = "/home/josh/gamedev/office"
 
 // A clone of volley that carries the volley-ai name is not volley-ai.
 const cloneRoot = mkdtempSync(join(tmpdir(), "git-guards-"))
 const clone = join(cloneRoot, "volley-ai")
 spawnSync("git", ["init", "-q", clone])
-after(() => rmSync(cloneRoot, { recursive: true, force: true }))
+
+// A linked worktree is judged by the repo it belongs to, whatever its own path.
+const worktrees = [ai, game, office].map((repo) => [repo, join(cloneRoot, `worktree-of-${repo.split("/").pop()}`)])
+for (const [repo, path] of worktrees) spawnSync("git", ["-C", repo, "worktree", "add", "-q", "--detach", path, "HEAD"])
+const [aiWorktree, gameWorktree, officeWorktree] = worktrees.map(([, path]) => path)
+after(() => {
+  for (const [repo, path] of worktrees) spawnSync("git", ["-C", repo, "worktree", "remove", "--force", path])
+  rmSync(cloneRoot, { recursive: true, force: true })
+})
 
 // The same cases as the push cases in hooks/tests/git-guards.test.sh: change them together.
 const cases = [
+  ["allow", "push main from cwd office", office, "git push origin main"],
+  ["allow", "git -C office push main from cwd volley", game, `git -C ${office} push origin main`],
+  ["allow", "cd office then push main from cwd volley", game, `cd ${office} && git push origin main`],
+  ["allow", "push main from an office worktree", officeWorktree, "git push origin HEAD:main"],
+  ["deny", "git -C volley push main from cwd office", office, `git -C ${game} push origin main`],
+  ["allow", "push main from a volley-ai worktree", aiWorktree, "git push origin HEAD:main"],
+  ["allow", "git -C a volley-ai worktree push main from cwd volley", game, `git -C ${aiWorktree} push origin main`],
+  ["deny", "push main from a volley worktree", gameWorktree, "git push origin HEAD:main"],
+  ["deny", "git -C a volley worktree push main from cwd volley-ai", ai, `git -C ${gameWorktree} push origin main`],
   ["allow", "push main from cwd volley-ai", ai, "git push origin main"],
   ["deny", "push main from cwd volley", game, "git push origin main"],
   ["allow", "git -C volley-ai push main from cwd volley", game, `git -C ${ai} push origin main`],
