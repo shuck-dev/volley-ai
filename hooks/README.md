@@ -19,12 +19,12 @@ web tools it guards.
 
 ## Files
 
-- **git-guards.sh** (`PreToolUse` / `Bash`, rules in `command-rules.py`): every rule judges
+- **git-guards.sh** (`PreToolUse` / `Bash`, a wrapper for `git-guards.py`, rules in `command-rules.py`): every rule judges
   the parsed command, never the raw text. `command-rules.py` splits the line with
   `runner-pipe-guard.py`'s scanner (quotes, `$(...)`, backticks, `( )` and `{ }` groups,
   heredocs, comments, wrappers such as `sudo`, `env`, `nice`, `timeout`, `time`, `setsid`, `ionice`, `busybox`,
   `flock`, `watch`, `command`, `xargs`, and `bash -c` strings)
-  and prints a JSON verdict that `git-guards.sh` and `plugins/git-guards.js` both read, so the
+  and prints a JSON verdict that `git-guards.py` and `plugins/git-guards.js` both read, so the
   rules live once. A quoted string, a comment, a commit message (`-m`, `-F`), a grep or rg pattern,
   echo or printf text, a heredoc body fed to `cat` and an output redirect (`>/dev/null`,
   `2>/dev/null`, `&>/dev/null`) are data and trigger nothing. Quotes and backslashes are removed
@@ -32,15 +32,15 @@ web tools it guards.
   Fails open when `command-rules.py` errors, and lets through what it cannot read: a variable or
   expansion as the command word (`$RM foo`), an `eval` of an expansion, a command that does not parse. The guard is soft on
   purpose, so it catches the clear cases and leaves the rest.
-  - **Push to main/master** on the game repo (not `volley-ai`, not `--force`/`--delete`): the
+  - **Push to main/master** outside `volley-ai` and `office`, which commit straight to main (not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
-    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks in
-    the game repo and passes in volley-ai: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks
+    outside those two repos and passes inside them: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
     variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
     leaves those to its permissions. Each push
-    is judged by the repo its own git runs in, following `cd`, `pushd`, subshells and `-C` in order,
-    in `git-guards.sh`'s own walk. The walk still reads its text one segment at a time; it fails
+    is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
+    in `git-guards.py`'s own `Walk`. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
@@ -72,8 +72,8 @@ web tools it guards.
     it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
     data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
-    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai is
-    exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
+    `branch`, `worktree add -b`) with a Linear id or a malformed `feature/` name (volley-ai and
+    office are exempt, and a creation the walk cannot place is not exempt), `gh pr close`, `gh pr comment`,
     `gh issue comment`, `gh pr review`, a `gh api` write to a comments, reviews or replies endpoint,
     and `git commit` with `--no-verify` or `-n` (a short cluster such as `-sn` counts; the value of
     `-m` or `-F` does not).
@@ -94,7 +94,7 @@ web tools it guards.
 
   Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`
   pass the gate (`git push --force origin main`, `git push origin main --delete`).
-  The directory walk (`git-guards.sh` `walk_commands`, `plugins/git-guards.js` `walkCommands`) is the one part
+  The directory walk (`git-guards.py` `Walk`, `plugins/git-guards.js` `walkCommands`) is the one part
   that still reads raw command text, one segment at a time, to place each push and branch creation.
   GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading
@@ -292,10 +292,10 @@ correctly.
 Note: testing in this environment's interactive shell surfaced a `grep` shell
 function shim (from a Claude Code snapshot) that aliases `grep` to `ugrep` and
 subtly changes `-q` behaviour against pattern literals like `$'\n'`. That
-shim is a testing-environment artifact only — it does not exist in the plain
-`bash` process the hook runner spawns — but `git-guards.sh`'s chained-`rm`
-check was rewritten to use a bash `[[ == *pattern* ]]` newline test instead of
-`grep -q $'\n'` anyway, since it is strictly more portable.
+shim is a testing-environment artifact only, absent from the plain `bash`
+process the hook runner spawns. The git-guards logic now lives in
+`hooks/git-guards.py` and its classifier `hooks/command-rules.py`, which do
+not shell out to `grep`.
 
 ## Dropped (not ported, matching the OpenCode plugins/README.md)
 
