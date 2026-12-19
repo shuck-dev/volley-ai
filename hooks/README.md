@@ -157,7 +157,7 @@ the guard does not recognise, always allows.
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
 - **em-dash.sh** (`PreToolUse` / `Bash`, `Edit`, `Write`,
-  `mcp__linear__save_*`) bans U+2014 and the spaced-hyphen prose connector
+  `mcp__linear__.*`; a thin wrapper over `em-dash.py`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the
   command writes prose to a permanent surface (commit, `gh pr create/edit`,
   redirect/heredoc into a text file), since a bash command otherwise
