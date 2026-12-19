@@ -1,7 +1,10 @@
 // Output-length caps, ported from the four *-body-cap hooks, on a Linear issue body, a Linear comment, a synthesis body and an inline review comment.
 // Each denies when this call sets a field longer than its cap, so a state-only save passes, and fails open on anything unparsable.
-// MCP tool names are matched loosely (/linear/ plus save_issue or save_comment), because the namespaced name depends on the configured server id.
-// A save_issue that edits the body also has its saved description measured, since a patch carries no full body for the pre-check.
+// MCP tool names are matched loosely (/linear/ plus a tool name), because the namespaced name depends on the configured server id.
+// The issue tools are save_issue, CreateIssue and UpdateIssue, and the comment tools are save_comment, PostComment and EditComment.
+// An issue save that edits the body also has its saved description measured when the result carries it, since a patch carries no full body for the pre-check.
+// The Claude hook (hooks/caps.py) reads a patch back from Linear with an API key.
+// This plugin only measures a description in the result.
 // The edit has already landed by then, so the warning is prepended to the result and tells the agent to cut the body back now.
 
 import { Plugin } from "@opencode/plugin"
@@ -10,6 +13,26 @@ const ISSUE_CAP = 600
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
+
+// A letter before CreateIssue or UpdateIssue would make it another tool, such as BulkUpdateIssue.
+const ISSUE_SAVE_TOOL = /(save_issue|(?<![a-z])(create|update)issue)$/i
+const COMMENT_TOOL = /(save_comment|postcomment|editcomment)$/i
+
+// UpdateIssue sends a description that is a markdown string or a list of {type: patch | replace, value} operations.
+// A string or a replace value is a full body.
+// A patch operation is not.
+export function fullBodies(description) {
+  if (typeof description === "string") return [description]
+  if (!Array.isArray(description)) return []
+
+  return description
+    .filter((operation) => operation?.type === "replace" && typeof operation.value === "string")
+    .map((operation) => operation.value)
+}
+
+function editsBody(args) {
+  return args.description != null || args.patch != null
+}
 
 // The saved issue's description from a save_issue result is the first `description` string in document order.
 // It sits on the result object or inside JSON text content.
@@ -56,12 +79,12 @@ export default Plugin.define({
       const args = event.input ?? {}
 
       // Linear issue body cap (only when description is being set).
-      if (/linear/i.test(tool) && /save_issue/i.test(tool)) {
-        const description = args.description
+      if (/linear/i.test(tool) && ISSUE_SAVE_TOOL.test(tool)) {
+        const worst = Math.max(0, ...fullBodies(args.description).map((body) => body.length))
 
-        if (typeof description === "string" && description.length > ISSUE_CAP) {
+        if (worst > ISSUE_CAP) {
           throw new Error(
-            `Issue body is ${description.length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
+            `Issue body is ${worst} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
           )
         }
 
@@ -69,7 +92,7 @@ export default Plugin.define({
       }
 
       // Linear comment body cap.
-      if (/linear/i.test(tool) && /save_comment/i.test(tool)) {
+      if (/linear/i.test(tool) && COMMENT_TOOL.test(tool)) {
         const body = args.body
 
         if (typeof body === "string" && body.length > COMMENT_CAP) {
@@ -122,18 +145,18 @@ export default Plugin.define({
 
     await context.tool.hook("execute.after", (event) => {
       try {
-        if (!/linear/i.test(event.tool) || !/save_issue/i.test(event.tool)) return
+        if (!/linear/i.test(event.tool) || !ISSUE_SAVE_TOOL.test(event.tool)) return
         if (event.status !== "completed") return
         const args = event.input ?? {}
 
-        if (args.description == null && args.patch == null) return
+        if (!editsBody(args)) return
         const result = event.result
         const body = savedIssueBody(result)
 
         if (typeof body !== "string" || body.length <= ISSUE_CAP) return
         const warning =
           `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
-          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save_issue that sends the full description. ` +
+          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
           `Never route the overflow into a comment or a second issue.]\n`
         const content = typeof result?.content === "string" ? result.content : ""
         event.result = { ...result, content: warning + content }
