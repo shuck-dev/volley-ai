@@ -1,6 +1,6 @@
 # Run `lefthook install` once after a clone.
 # The working-copy repo keeps its own copy with the memory commands only, because the style checks need scripts/lint/.
-# hook-tests and plugin-tests fire only when a staged file sits under hooks/ or plugins/, lint-tests under scripts/lint/.
+# hook-tests and plugin-tests fire only when a staged file sits under hooks/ or plugins/, lint-tests under scripts/lint/, pr-script-tests under scripts/pr/.
 # The style checks are copies of volley's .ci/ checkers in scripts/lint/, so they drift on purpose and are edited here.
 # They fire on staged JavaScript, shell, Python and workflow files, never on memory nodes.
 no_auto_install: true
@@ -21,6 +21,9 @@ pre-commit:
     hook-tests:
       glob: "hooks/**"
       run: printf '%s\n' hooks/tests/*.test.sh | xargs -P 4 -n 1 bash
+    pr-script-tests:
+      glob: "scripts/pr/**"
+      run: printf '%s\n' scripts/pr/tests/*.test.sh | xargs -P 4 -n 1 bash
     plugin-tests:
       glob: "plugins/**"
       run: node --test plugins/tests/
