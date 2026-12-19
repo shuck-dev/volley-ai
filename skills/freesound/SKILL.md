@@ -49,7 +49,7 @@ Token auth covers search, metadata and previews. I audition a sound from its `pr
 
 ## Audition the takes
 
-I cut the candidate takes into an untracked `assets/sfx/<sound>_picks/` folder, such as `assets/sfx/court_bounce_picks/`. Josh compares them in the editor's FileSystem dock with the sound preview plugin: Space plays the selected take, and the arrow keys select the next one. I stage by path, so the picks folder stays out of every commit. Once Josh settles the sound, I delete the picks folder.
+I cut the candidate takes into an untracked `assets/sfx/zz_<sound>_picks/` folder, such as `assets/sfx/zz_court_bounce_picks/`. The `zz` marks it temporary ([[feedback_temporary_files_carry_zz]]). Josh compares them in the editor's FileSystem dock with the sound preview plugin: Space plays the selected take, and the arrow keys select the next one. I stage by path, so the picks folder stays out of every commit. Once Josh settles the sound, I delete the picks folder.
 
 ## Credit the sound
 
