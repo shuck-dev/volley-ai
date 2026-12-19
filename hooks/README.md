@@ -117,9 +117,10 @@ web tools it guards.
   `hooks/tests/code-style-skill-gate.test.sh`.
 - **linear-issue.py** (loaded by path, not registered): shared by the Python Linear issue hooks (`caps.py` and
   `cycle-capacity.py`). `is_issue_save_tool` names the three tools that save an issue (`save_issue`,
-  `CreateIssue`, `UpdateIssue`), `save_fields` reads a save's team, project, cycle and labels in one shape
-  from either input style, and `graphql` is the API call. The connector renamed its tools once already,
-  and a hook keyed on a stale name stops firing without any error.
+  `CreateIssue`, `UpdateIssue`), `is_bulk_update_tool` and `bulk_issue_ids` handle `BulkUpdateIssue`'s
+  `issues: [{id}]` list, `save_fields` reads a save's team, project, cycle and labels in one shape from either
+  input style, and `graphql` is the API call. The connector renamed its tools once already, and a hook keyed on
+  a stale name stops firing without any error.
 - **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): a Read of
   `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (a `CreateIssue`,
   or a `save_issue` with no `id`; an `id` makes an update, and `UpdateIssue` always updates, so both pass) is denied unless that stamp is under an hour old. The deny
@@ -216,7 +217,7 @@ web tools it guards.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
-- **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): denies a save that sets `cycle` to a
+- **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
   none has. It also denies the inverse: a save into a later future cycle while an earlier upcoming cycle
   (after the current one, before the target) is under capacity, naming the earliest such cycle. Under
@@ -240,8 +241,22 @@ web tools it guards.
   denies, with a note on stderr, and the earlier-cycle-with-room deny still applies. The deny of a full
   cycle names the incoming project's priority and lists up to 5 issues that could make way, no project
   first, then the lowest project priority, then the lowest issue priority.
+  The same script handles `BulkUpdateIssue`, whose `issues: [{id}]` list moves every listed issue into
+  one cycle. Each listed id is resolved through `issue(id: $id)`, which accepts a canonical id or an
+  identifier, ignoring case; a repeated id, or two ids that resolve to the same issue, counts once. It
+  reads each listed issue's current cycle, project, state and spike label, ignores Duplicate, Canceled
+  and Retired issues, then counts only the movers not already in the target cycle. A batch is denied
+  when any non-spike mover could go to an earlier cycle with room, when the movers exceed the target
+  cycle's remaining room, or when the no-project movers plus issues already in the cycle whose project
+  the save clears would exceed the no-project cap. A batch of issues all already in the target cycle
+  passes. Clearing a project on a listed issue counts as no-project whether the issue moves or stays,
+  and keeping an existing project is ignored for the cap. An Open Source Release member, or a save
+  setting that project (by name or id), is denied any cycle. A missing or unreadable `issues` list
+  fails open with a note on stderr, and so does any API failure. A bulk save into a full cycle cannot
+  swap: the deny tells the caller to save fewer, or one at a time with `UpdateIssue`, which can take a
+  swap.
   The same
-  script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` and reports those totals as
+  script also runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` and reports those totals as
   `additionalContext` after any save that sets a cycle, counting the issue just saved, so the live counts
   reach the model on an allowed save too. After the totals it adds a graduation reminder: one line per future
   cycle with room ("Cycle 21 has room for 2: graduate issues into it from cycle 22."), with the Vault as the
@@ -255,7 +270,7 @@ web tools it guards.
   project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. `UpdateIssue` names the issue as `{issue: {id}}` and edits labels with `{type: add|remove, ids|labels}` operations, and only an add can make a spike. A cycle the hook cannot read or resolve allows the save with a stderr note, and a failed label lookup treats the issue as no spike. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
-  `PreToolUse` matcher beside `caps.py`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue)` `PostToolUse` matcher.
+  `PreToolUse` matcher beside `caps.py`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` `PostToolUse` matcher. Both `volley/.claude/settings.json` matchers that call `cycle-capacity.py`, and any other hook or doc keyed on the old three-tool list, must add `BulkUpdateIssue` too.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
   cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
   Release check; a label given by id is looked up to find a spike.
