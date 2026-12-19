@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-Tracking covers how I name Linear's work and how issues move through the cycles once filed. Its leaves:
+Tracking covers how I name Linear's work and how issues move through the cycles once filed. When an issue enters a cycle, a Shuck automation sets it to Ready, so I report a moved issue as Ready and never set Ready by hand ([[feedback_dispatched_on_dispatch]]). Its leaves:
 
 - [[feedback_call_them_issues]]: a Linear work item is an issue in chat and in new prose, and I check a reply for "ticket" before it goes out, because skill wording carries into chat.
 - [[feedback_starting_an_issue_moves_it_in]]: starting an issue moves it in on the go: Dispatched, and the current cycle read live with `list_cycles` type current.
