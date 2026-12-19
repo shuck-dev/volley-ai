@@ -8,6 +8,7 @@ import traceback
 
 EM_DASH = "\u2014"
 SPACE = r"[ \t\n\r\f\v]"
+NON_SPACE = r"[^ \t\n\r\f\v]"
 
 EM_MESSAGE = (
     "U+2014 (em dash) detected in tool input. The em dash is banned on every surface per "
@@ -39,7 +40,7 @@ DASH_BEFORE_REDIRECT = re.compile(rf"(^|{SPACE})-{SPACE}*(<|\||$)")
 
 CODE_INTERPRETER = re.compile(r"python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[\w.-]*")
 CODE_TARGET = re.compile(
-    rf">>?{SPACE}*[^ \t\n\r\f\v]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
+    rf">>?{SPACE}*{NON_SPACE}*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
 )
 HEREDOC_OPEN = re.compile(r"(^|[^<])<<-?" + SPACE + r"*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?")
 HEREDOC_MARK = re.compile(r"(?:^|[^<])<<[^<]")
@@ -48,10 +49,10 @@ SEGMENT_START = re.compile(r"^.*[;&|({]")
 PROSE_COMMAND = re.compile(
     rf"(^|[;&|]|{SPACE})(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)({SPACE}|$)"
     rf"|gh pr (create|edit)"
-    rf"|>>?{SPACE}*[^ \t\n\r\f\v]*\.(md|txt)({SPACE}|$)"
+    rf"|>>?{SPACE}*{NON_SPACE}*\.(md|txt)({SPACE}|$)"
 )
 WRITES_FILE = re.compile(
-    rf">>?{SPACE}*[^ \t\n\r\f\v]*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<"
+    rf">>?{SPACE}*{NON_SPACE}*\.(gd|tres|tscn|cfg|json|yml|yaml|sh|py)|<<"
 )
 
 
