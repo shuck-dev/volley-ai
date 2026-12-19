@@ -49,7 +49,7 @@ CODE_TARGET = re.compile(
 )
 HEREDOC_OPEN = re.compile(r"(^|[^<])<<-?" + SPACE + r"*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?")
 HEREDOC_MARK = re.compile(r"(?:^|[^<])<<[^<]")
-SEGMENT_START = re.compile(r"^.*[;&|({\\]")
+SEGMENT_START = re.compile(r"^.*[;&|({]")
 
 PROSE_COMMAND = re.compile(
     rf"(^|[;&|]|{SPACE})(git commit|gcmsg|gc(f|x|d|h|r|t|i|st|pf|bd|v)!?)({SPACE}|$)"

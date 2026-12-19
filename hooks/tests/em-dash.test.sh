@@ -104,6 +104,15 @@ expect deny "spaced hyphen redirected into markdown" "$(bash_call "printf 'a - b
 expect deny "spaced hyphen written to markdown" "$(write_call notes.md "the wall - it floats")"
 expect deny "em dash in a commit message" "$(bash_call "git commit -m 'wall ${em} floats'")"
 
+expect deny "backslash before an interpreter does not start a command segment" "$(bash_call "a\\b python3 <<'EOF'
+x = a - bb
+EOF
+git commit -m 'tidy'")"
+expect allow "semicolon before an interpreter starts a command segment" "$(bash_call "true; python3 <<'EOF'
+x = a - b
+EOF
+git commit -m 'tidy'")"
+
 edit_call() {
   jq -n --arg path "$1" --arg text "$2" '{tool_name: "Edit", tool_input: {file_path: $path, new_string: $text}}'
 }
