@@ -78,8 +78,8 @@ launch() {
 
 # A message resumed into a running agent.
 send() {
-  jq -nc --arg to "$1" --arg message "$2" --argjson side "${3:-false}" \
-    '{type: "assistant", isSidechain: $side, message: {content: [{type: "tool_use", name: "SendMessage", id: "send", input: {to: $to, summary: "y", message: $message}}]}}' >> "$transcript"
+  jq -nc --arg to "$1" --arg message "$2" --argjson side "${3:-false}" --arg summary "${4:-y}" \
+    '{type: "assistant", isSidechain: $side, message: {content: [{type: "tool_use", name: "SendMessage", id: "send", input: {to: $to, summary: $summary, message: $message}}]}}' >> "$transcript"
 }
 
 user_says() {
@@ -222,6 +222,21 @@ expect block "message to an unknown agent before the create"
 
 fresh; launch code-quality a1b2c3; send a1b2c3 "Review #1694"; create "fix: one" 1694
 expect block "message naming the PR before it opened"
+
+fresh; create "chore: tidy" 21; launch code-quality a1b2c3; send a1b2c3 "Review feature/1-x"
+expect allow "resumed reviewer naming only the session branch"
+
+fresh; create "chore: tidy" 21; launch code-quality a1b2c3; send a1b2c3 "Review feature/1-xy"
+expect block "resumed reviewer naming a longer session branch"
+
+fresh; create "fix: one" 1694; launch general-purpose a1b2c3 code-quality; send code-quality "Review #1694"
+expect block "a non-reviewer sharing a reviewer type as its name"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Review #1695" false "Review #1694"
+expect block "summary naming the PR does not count when the message names another"
+
+fresh; create "fix: one" 1694; launch code-quality a1b2c3; send a1b2c3 "Please look again" false "Review #1694"
+expect block "summary alone does not count"
 
 printf 'not json\n' > "$transcript"
 expect allow "unparsable transcript"

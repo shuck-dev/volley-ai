@@ -96,7 +96,9 @@ unreviewed="$(jq -Rnr --argjson creates "$resolved" '
       | select(
           (.name == "Agent" and (.input.subagent_type as $type | reviewers | index($type) != null))
           or (.name == "SendMessage" and (.input.to | strings | . as $to | $reviewer_targets | index($to) != null)))
-      | {at, brief: (((.input.description // .input.summary // "") + " " + (.input.prompt // (.input.message | strings) // "")))}
+      | {at, brief: (if .name == "SendMessage"
+          then (.input.message | strings) // ""
+          else (.input.description // "") + " " + (.input.prompt // "") end)}
     ] as $dispatches
   | $creates[] | . as $create
   | ($create.branch | gsub("(?<c>[^A-Za-z0-9_])"; "\\\(.c)")) as $escaped
