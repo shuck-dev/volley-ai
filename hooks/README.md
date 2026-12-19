@@ -246,7 +246,8 @@ the guard does not recognise, always allows.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
   `PreToolUse` matcher beside `caps.sh`, and under the `mcp__linear__save_issue` `PostToolUse` matcher.
-- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`) — injects a
+- **injection-guard.sh** (`PostToolUse` / `WebSearch`, `WebFetch`, logic in `injection-guard.py`, tests in
+  `hooks/tests/injection-guard.test.sh`) — injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural
   injection-pattern warnings from the SH-199 pattern set) as
   `hookSpecificOutput.additionalContext`. Unlike the OpenCode
