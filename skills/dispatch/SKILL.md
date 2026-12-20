@@ -127,8 +127,9 @@ Brief every code-writing minion on this, or point them at this section:
    origin/main`, resolve, re-run `./.ci/run_gut.sh`, push. The fetch, the suite, the
    commit and the push each run in the background
    ([[feedback_background_long_commands]]).
-5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft; Josh
-   flips ready as the merge gate. No auto-merge, and no label gates the merge or is
+5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft until
+   the bot APPROVE lands on it; then I switch it ready with `gh pr ready` so it can
+   merge. No auto-merge, and no label gates the merge or is
    set by hand. The informational `bot-approved` label is derived by its sync from
    the bot's latest verdict on the current head
    ([[feedback_approved_human_is_a_review]]). The review each challenge

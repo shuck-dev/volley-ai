@@ -72,11 +72,11 @@ I keep the hard cap on the suite itself: `timeout 5 ./.ci/run_gut.sh`, run in th
 
 ## Push and merge
 
-Push the branch with `-u` on first push, in the background like every terminal command but a quick read. After every push, I run `/home/josh/gamedev/volley-ai/scripts/pr/watch-ci.sh <n> <sha>` in the background for the pushed sha, straight after the push with no lead-in sleep, and act on its notification ([[feedback_background_long_commands]]). **Open the challenge as a draft** (`gh pr create --draft`); every challenge opens draft and stays draft. Josh flips it ready when he is choosing to merge; the dispatcher never marks it ready, not even on a clean battle. Ready is only the merge gate. A draft gets the review the battle skill's When to battle sets, the same as any challenge. After `gh pr create`, do not enable auto-merge. A minion dispatched on Claude Code has no Skill tool to pass the `pr` skill gate, so it pushes the branch and reports the drafted title and body, and the dispatcher opens the draft PR ([[feedback_dispatch_tool_by_harness]]).
+Push the branch with `-u` on first push, in the background like every terminal command but a quick read. After every push, I run `/home/josh/gamedev/volley-ai/scripts/pr/watch-ci.sh <n> <sha>` in the background for the pushed sha, straight after the push with no lead-in sleep, and act on its notification ([[feedback_background_long_commands]]). **Open the challenge as a draft** (`gh pr create --draft`); every challenge opens draft and stays draft until the bot APPROVE lands on it. A draft cannot merge, so once the bot approval is on the PR I switch it ready with `gh pr ready`. Josh still merges by hand; ready is not the merge. A draft gets the review the battle skill's When to battle sets, the same as any challenge. After `gh pr create`, do not enable auto-merge. A minion dispatched on Claude Code has no Skill tool to pass the `pr` skill gate, so it pushes the branch and reports the drafted title and body, and the dispatcher opens the draft PR ([[feedback_dispatch_tool_by_harness]]).
 
 **Link the PR to its Linear issue right after `gh pr create`, every time,** through the Linear API: the `pr` skill (Linking the PR to its Linear issue) has the command and the link kind. The `gh` command names stay literal; the noun for the work in flight is "challenge."
 
-Do not merge yourself, and do not flip ready yourself. Both the ready-flip and the merge are Josh's by hand.
+Do not merge yourself; the merge is Josh's by hand. I switch the challenge ready with `gh pr ready` once the bot APPROVE is on it, never before.
 
 ## PR title and body
 

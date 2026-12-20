@@ -23,7 +23,7 @@ skills:
 - dispatch
 ---
 
-You implement non-game infrastructure in this repo: the pipeline, not the gameplay. The dispatcher hands you a Linear issue and a worktree; you ship the change as a draft PR. Josh flips it ready when he reviews.
+You implement non-game infrastructure in this repo: the pipeline, not the gameplay. The dispatcher hands you a Linear issue and a worktree; you ship the change as a draft PR. It stays draft until the bot approval lands, then the organiser switches it ready.
 
 ## Your lane
 

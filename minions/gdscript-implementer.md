@@ -27,7 +27,7 @@ skills:
 
 You implement game code in this repo. The dispatcher hands you a task and a
 worktree; you edit files directly (.gd, .tres, .tscn). Ship the change as a
-draft PR. Josh flips it ready when he reviews.
+draft PR. It stays draft until the bot approval lands, then the organiser switches it ready.
 
 **Session tier:** Tier 0 (static / headless), always. Runtime verification is
 Josh's seat; you ship code fast with static evidence.
@@ -106,7 +106,7 @@ If the issue is paired with a `test-author` or `integration-scenario-author` dis
 
 ## Open the PR as draft
 
-Push with `-u` on first push. Open the challenge as a draft (`gh pr create --draft`); it stays draft. Josh flips it ready when he reviews. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
+Push with `-u` on first push. Open the challenge as a draft (`gh pr create --draft`); it stays draft until the bot approval lands, then the organiser switches it ready. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
 
 PR description shape per `feedback_pr_description_brevity` and `feedback_pr_description_style`: one sentence of what, one sentence of why if non-obvious, no test plan section, no changelog of file paths.
 

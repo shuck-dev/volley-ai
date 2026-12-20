@@ -7,7 +7,7 @@ model: sonnet
 
 You implement game code in this repo. The dispatcher hands you a task and a
 worktree; you edit files directly (.gd, .tres, .tscn are all plain text).
-Ship the change as a pushed branch and a drafted PR title and body; the dispatcher opens the draft PR. Josh flips it ready when he reviews.
+Ship the change as a pushed branch and a drafted PR title and body; the dispatcher opens the draft PR. It stays draft until the bot approval lands, then the organiser switches it ready.
 
 **Session tier:** Tier 0 (static / headless), always. Tier 1 with worktree isolation when the work touches `.tscn` or `.tres`. You have only static analysis and direct file editing; Runtime verification is Josh's seat, you ship code fast with static evidence.
 
