@@ -10,27 +10,38 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 0. Pairs so far: 0.
+Battles so far: 5 (PRs #1731 to #1735, 2026-12-20). Pairs so far: 7 (2 godot-scene, 5 verifier).
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
 | gdscript-conventions | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| godot-scene | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
+| godot-scene | 2 | 2 | 0 | 2 | 2 | 0 | not yet |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
+| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 5 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
 ### Notable misses
 
-None yet. Each entry: PR, reviewer, model, one line.
+- #1731, godot-scene, Sonnet (Alder): missed that the held-item layer draws over the upgrade screen. Haiku (Willow) raised it, and a Sonnet verifier later did too.
+- #1734, godot-scene, Sonnet (Poplar): missed that the PR must merge after #1731 or refund motes draw over the upgrade screen. Haiku (Sumac) caught it.
+- #1734, godot-scene, Haiku (Sumac): missed that both mote fields carry the same literal 100 with no shared source. Sonnet (Poplar) raised it. I declined it, since the field scene is shared with the court.
+- #1731, godot-scene, Haiku (Willow): missed the settings cog drawing under the upgrade screen. Sonnet (Alder) raised it as a design question.
+- #1733, verifier: Haiku read the criterion strictly and returned ac_not_met, because an integer font size cannot hold the ratio exactly. Sonnet returned ac_satisfied with the same caveat. The call is Josh's.
 
 ## Ledger
 
 | Date | PR | Reviewer | Sonnet findings | Haiku findings | Real | Haiku missed (Sonnet caught) | Sonnet missed (Haiku caught) | Sonnet false | Haiku false |
 |---|---|---|---|---|---|---|---|---|---|
+| 2026-12-20 | #1731 | godot-scene | 1 question (cog under the screen) | 1 question (held layer over the screen) | 2 | 1 | 1 | 0 | 0 |
+| 2026-12-20 | #1734 | godot-scene | 1 suggestion (duplicated 100) | 1 suggestion (merge after #1731), 2 questions already covered | 2 | 1 | 1 | 0 | 0 |
+| 2026-12-20 | #1731 | verifier | green, AC met, held layer noted | green, AC met | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-20 | #1732 | verifier | green, AC met, 4 unchecked points | green, AC met, non-identity transform noted | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-20 | #1733 | verifier | green, AC met with caveat | green, AC not met (strict) | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-20 | #1734 | verifier | green, AC met | green, AC met | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-20 | #1735 | verifier | green, AC met | green, AC met | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -63,4 +74,5 @@ Subagents have been found running on a different model than the one set. That fi
 
 | Date | Trigger | Minions checked | Intended model | Ran on | Match |
 |---|---|---|---|---|---|
+| 2026-12-20 | Haiku A/B ran on #1731 to #1735 | 14: 4 godot-scene reviewers (Alder, Poplar, Willow, Sumac) and 10 verifiers (Basil, Clove, Dill, Mint, Sage, each with a Haiku twin) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` reads claude-sonnet-5-5 for every Sonnet twin and haiku for every Haiku twin; transcripts not read | Yes by meta only |
 | 2026-12-20 | Gru Sonnet trial start, `/usage` flagged infra-implementer at 11% | 30 infra-implementer runs from the last two days, across 7 sessions | sonnet (`agents/claude/infra-implementer.md`) | claude-sonnet-5-5 in every meta.json; transcripts of the two from the last session (Vic, Wren) also read claude-sonnet-5-5 | Yes |
