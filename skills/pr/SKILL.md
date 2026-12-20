@@ -1,6 +1,6 @@
 ---
 name: pr
-description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, also published as a pull request artifact, no test plan, no local aliases, flag new secrets). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Before opening a follow-on PR, diff each touched file against main and read every removed line. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
+description: Writing a GitHub PR body (a one-line summary, up to five short bullets of what changed, optional notes for engine quirks or design calls, an image of any UI change, also published as a pull request artifact, no test plan, no local aliases, flag new secrets, and on a PR I did not author, such as a dependabot bump, my fixes prepended above its body behind `---`). Read before writing a PR body or running `gh pr create`/`gh pr edit`. After `gh pr create`, link the PR to its Linear issue through the API, `closes` on the PR that finishes the issue. Every PR branches from main, and work that builds on an open PR waits in the plan and starts from main once that PR has merged. Before opening a follow-on PR, diff each touched file against main and read every removed line. After every push, run scripts/pr/watch-ci.sh in the background straight away, with no sleep before it, no sleep loop and no pipe after it, and read every check line and its exit code. Read the PR's mergeable state after create and after every push, and merge main in on a conflict. Reviewer-output mechanics live in the reviewers skill, not here.
 ---
 
 # Writing a PR body
@@ -24,6 +24,19 @@ Moved the drag tests onto real mouse input through `Input`, as a player's mouse 
 <ins>Notes</ins>
 - The headless window is 64x64, stretched to 1920x1080; the old `push_input(..., true)` only worked because it skipped that transform.
 - GUT draws its panel on CanvasLayer 128 even headless, so the Kit grab test had been passing without a grab.
+```
+
+When I push fix commits onto a PR I did not author (a dependabot bump, or anyone else's PR), I add what I fixed to the PR body. I prepend a one-line summary and short bullets naming each fix above the existing body, separated by `---`. The original body, such as dependabot's release notes, stays intact below it. The bullets follow the Tone below: past tense, active voice. A later dependabot rebase can rewrite the body. I re-check the body after one. Josh, 2026-12-20, on volley PR #1726 (the shellcheck-py bump): "what did you fix", then "could you add that to pr desc?", then "remember that". Corrects: #1726's fixes for the new shellcheck 0.12 warnings, pushed with dependabot's body unchanged.
+
+```
+Cleared the three warnings shellcheck 0.12 adds, so lint passes on the new pin.
+
+- Fed the commit message to the sign-off check's `grep -q` through `<<<` instead of a pipe (SC2337).
+- Switched the capture script's two `cp -r` calls to `cp -R`, which POSIX fully defines (SC2336).
+
+---
+
+Bumps [shellcheck-py](https://github.com/ryanrhee/shellcheck-py) from 0.11.0.1 to 0.12.0.1.
 ```
 
 When a PR changes anything the player sees in the UI, its body carries at least one image of the change. I capture it with the layout capture tool (`scripts/dev/capture/capture.sh` in volley, under Xvfb, `--out build/layout-capture/<branch>`) and crop to the changed area. When the change animates (a transition, a number writing on, a shake), the image is a GIF of the motion: `--frames N --frame-seconds S` writes `animation.gif`. `/home/josh/gamedev/volley-ai/scripts/pr/attach-image <pr> <png or gif>...` uploads each file to the volley LFS proxy under `pr-previews/<pr>/<sha8>/ui/` and prints a markdown image line, which I put in the body with `gh pr edit <n> --body-file <file>`. When a later push changes the look, I capture, attach and replace the image again. The image is for Josh reading the PR, and it sits beside his playtest rather than replacing it ([[feedback_visual_work_starts_from_reference]]). Josh, 2026-12-15: "new rule, when making a ui change put an image in the pr", then "for animations you could do a gif".
