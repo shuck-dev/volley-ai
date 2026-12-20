@@ -2,4 +2,4 @@
 # British English project: skip the en-GB -> en-US dictionary and stick to
 # common-typo corrections only.
 builtin = clear,rare,informal,usage,code,names
-ignore-words-list = thew,wit,sme,kinda,sting,singed,browseable,followings,artic,lod,demagog,thq,dota,pre-empt,pre-empting,pre-empts,master,damon,tim,airscape,devault,bloc,ons,obscur,cant,gonna,wen,sanity-check,pullrequest,theses,miniscule
+ignore-words-list = thew,wit,sme,kinda,sting,singed,browseable,followings,artic,lod,demagog,thq,dota,pre-empt,pre-empting,pre-empts,master,damon,tim,airscape,devault,bloc,ons,obscur,cant,gonna,wen,sanity-check,pullrequest,theses,miniscule,stdio
