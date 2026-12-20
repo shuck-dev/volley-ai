@@ -53,6 +53,7 @@ Sonnet sessions so far: 0. Opus sessions so far: 1 (the baseline).
 | Date | Gru model | Usage at start | Usage at end | Triage misses | Josh's corrections | Rework commits | Opus escalations | Read |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-20 | Opus 5.5 (baseline) | not taken | not taken | 1: SH-795 not surfaced at boot | 6: commands run in the foreground; the art PNG rule; the artifact refresh; artifact versions; the missing GIF; the C++-syntax parse error | 16 on #1728 after its first push: 18 commits in 6f3ef173..origin/feature/1693-volume-settings, 16 fix or refactor, 2 feat Josh asked for (hover bubble, cog motion) | 0: Gru was itself on Opus | Baseline for the Sonnet sessions. |
+| 2026-12-20 | Sonnet 5.5 | 5h session 57% used (resets 3:20pm), week 48% used (resets Dec 25, 6pm), taken after boot and one reply, so the session figure includes earlier Opus work; this session alone $0.39 | pending | 0 so far | 0 so far | 0 so far | 0 so far | Open. |
 
 # Model checks
 
