@@ -181,6 +181,7 @@ Brief every code-writing minion on this, or point them at this section:
   [[feedback_battle_review_process]]; per-reviewer contract → [[reviewers]].
 - **Escalate early** (loop, scope ambiguity, collision, design gap, external shift)
   as a Linear `ESCALATE` comment.
-- **Worktree cleanup** (down on push, and down once the PR is verified) / **releases**
+- **Worktree cleanup** (down on push, down once the PR is verified, and finished
+  capture/playtest worktrees too) / **releases**
   → [[feedback_worktree_cleanup_per_stage]],
   `ai/release-playbook.md`.
