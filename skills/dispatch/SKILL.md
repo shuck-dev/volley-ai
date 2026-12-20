@@ -133,6 +133,11 @@ Brief every code-writing minion on this, or point them at this section:
   Running commands). Josh, 2026-12-20: "you still run stuff in foreground and i
   get this prompt" ([[feedback_background_long_commands]]).
 
+- **A correction from Josh dispatches `memory-keeper` in the turn that fixes the
+  work**, before my reply ends, and my reply names that it went to memory. Josh,
+  2026-12-20: "then memory and remember to add memory"
+  ([[feedback_corrections_always_update_memory]]).
+
 - **Backlog shape is Josh's**: a minion
   dispatched to draft an issue drafts its title and body under the `issues` and `voice-technical` skills,
   and I review it and show Josh before any save ([[feedback_ask_before_saving_an_issue]]).
