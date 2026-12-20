@@ -1,6 +1,6 @@
 ---
 name: feedback_background_long_commands
-description: "I run terminal commands in the background by default, with `run_in_background: true` from the start. The foreground is only for quick reads whose output I need in the same step: git status/log/diff, grep, a small file read, a lint on a few files. Anything that runs the test suite (`./.ci/run_gut.sh`, ggut, a headless GUT probe), a Godot import or headless run, a commit (its lefthook pre-commit runs the suite), a push, or any network or API call (git fetch/pull, LFS pulls, every `gh` call, curl to Linear) goes in the background, along with CI watches and wait loops. I keep working or end the turn, and act on the completion notification. After every push I run `scripts/pr/watch-ci.sh` in the background straight away, with no lead-in sleep, and after the bot APPROVE I run `scripts/pr/watch-merge.sh` in the background, never a sleep loop. FIRES WHEN I am about to run any Bash command that is not a quick read, or about to `sleep` before reading a background command's output."
+description: "Before every Bash call I ask one question: is this a quick read? If it is not, the call goes out with `run_in_background: true`. Minions follow the same rule through the `commits` skill. I run terminal commands in the background by default, with `run_in_background: true` from the start. The foreground is only for quick reads whose output I need in the same step: git status/log/diff, grep, a small file read, a lint on a few files. Anything that runs the test suite (`./.ci/run_gut.sh`, ggut, a headless GUT probe), a Godot import or headless run, a commit (its lefthook pre-commit runs the suite), a push, or any network or API call (git fetch/pull, LFS pulls, every `gh` call, curl to Linear) goes in the background, along with CI watches and wait loops. I keep working or end the turn, and act on the completion notification. After every push I run `scripts/pr/watch-ci.sh` in the background straight away, with no lead-in sleep, and after the bot APPROVE I run `scripts/pr/watch-merge.sh` in the background, never a sleep loop. FIRES WHEN I am about to run any Bash command that is not a quick read, or about to `sleep` before reading a background command's output."
 metadata:
   node_type: memory
   parent: feedback_inflight
@@ -8,6 +8,10 @@ metadata:
 ---
 
 I run terminal commands in the background by default, with `run_in_background: true` on the Bash call. Josh, 2026-12-13: "remember to run terminal commands in background".
+
+**The check sits at the Bash call, not in my recall.** Before every Bash call I ask whether it is a quick read from the list below. If it is not, I set `run_in_background: true` on that call, whatever I expect it to take. On 2026-12-20 I ran `git commit`, `git push`, `gh pr create`, `gh workflow run`, `./.ci/run_gut.sh`, layout captures and curl to Linear in the foreground all session, with this rule written. Each one put a prompt in front of Josh. Josh, 2026-12-20: "you still run stuff in foreground and i get this prompt".
+
+**Minions run in the background too.** A minion runs its test runs, commits and pushes with `run_in_background: true`, and runs an `rm` of a scratch file as a separate Bash command ([[feedback_temporary_files_carry_zz]]). The `commits` skill, Running commands, carries both to every minion that commits.
 
 The foreground is only for quick reads whose output I need in the same step:
 

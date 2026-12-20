@@ -59,7 +59,7 @@ References: the branch name carries the GitHub `#N`. That does not link the PR i
 
 ## Linking the PR to its Linear issue
 
-Every `gh` call, the Linear link curl, the commit and the push run with `run_in_background: true`, like every terminal command but a quick read ([[feedback_background_long_commands]]).
+Before each Bash call here I ask whether it is a quick read. `gh pr create`, `gh pr edit`, every other `gh` call, the Linear link curl, the commit and the push are not, so each goes out with `run_in_background: true` (the `commits` skill, Running commands). Josh, 2026-12-20: "you still run stuff in foreground and i get this prompt" ([[feedback_background_long_commands]]).
 
 Link it straight after `gh pr create`, every time, through the Linear API, which sets the link kind. Get the issue's UUID from `mcp__linear__RetrieveEntities`, then:
 

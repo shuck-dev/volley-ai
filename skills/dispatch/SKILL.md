@@ -112,6 +112,14 @@ Brief every code-writing minion on this, or point them at this section:
 
 ## Ground rules (memory holds the detail)
 
+- **Before every Bash call I ask whether it is a quick read.** Git status/log/diff,
+  grep, a small file read and a lint on a few files run in the foreground. Every
+  other call goes out with `run_in_background: true`: a commit, a push, every `gh`
+  call, `./.ci/run_gut.sh`, a capture, curl to Linear. Minions do the same and run
+  a scratch-file `rm` as its own command, never chained (the `commits` skill,
+  Running commands). Josh, 2026-12-20: "you still run stuff in foreground and i
+  get this prompt" ([[feedback_background_long_commands]]).
+
 - **Backlog shape is Josh's**: a minion
   dispatched to draft an issue drafts its title and body under the `issues` and `voice-technical` skills,
   and I review it and show Josh before any save ([[feedback_ask_before_saving_an_issue]]).

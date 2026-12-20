@@ -1,6 +1,6 @@
 ---
 name: commits
-description: "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch). Read before any git operation: commit, push, rebase, merge, PR create."
+description: "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch) and running commands (every Bash call but a quick read in the background, a scratch-file rm as its own command). Read before any git operation: commit, push, rebase, merge, PR create."
 ---
 
 # Agent commit shape
@@ -22,6 +22,12 @@ EOF
 - **Bare Conventional Commit subject.** `<type>: <subject>`. No `[Codename]` prefix or suffix, no `SH-N` prefix, no `(sh-N)` scope. Codename lives in the dispatch description, not on the commit.
 - **One trailer: `Signed-off-by:`, from `-s`.** The git author field carries authorship; the sign-off satisfies DCO. That pair is the whole footer.
 - **A message that names a deleting word goes in a file.** The git-guards hook asks whenever a command's raw text, quoted text included, names `rm`, `rmdir`, `unlink`, `shred` or `-delete`, and it denies a quoted `rm -rf` (volley-ai ad1f0f2). When a commit message mentions one, I write it with the Write tool to a zz-named file and commit with `git commit -s -F <file>`. A PR body takes `gh pr create --body-file <file>` the same way. Corrects: on 2026-12-15 Thistle's first commit of the fail-closed fix carried rm in its `-m` text and prompted Josh, who denied it. Thistle switched to `-F`, and Josh said "that makes sense".
+
+## Running commands
+
+**Before every Bash call I ask whether it is a quick read.** A quick read is git status/log/diff, grep, a small file read or a lint on a few files, whose output I need in the same step. Every other call goes out with `run_in_background: true` from the start, whatever I expect it to take. That covers `./.ci/run_gut.sh` and any command chained with it, a Godot import or headless run, a layout capture, `git commit`, `git push`, `git fetch`, every `gh` call, curl to Linear and a PR watch. I read the result on its completion notification, with no poll loop and no `sleep` before reading an output file I didn't write. This holds for Gru and for every minion. Josh, 2026-12-10: "test runner goes in background too". Josh, 2026-12-13: "remember to run terminal commands in background". Josh, 2026-12-20: "you still run stuff in foreground and i get this prompt". Corrects: the foreground `git commit`, `git push`, `gh pr create`, `./.ci/run_gut.sh` and capture runs of 2026-12-20 ([[feedback_background_long_commands]]).
+
+**An `rm` of a scratch file is its own Bash command.** I never chain it to another command with `&&` or `;`, and I give it absolute paths. A chained zz `rm` makes the command-rules hook ask Josh to confirm the whole line. Corrects: on 2026-12-20 the infra-implementer Vic ran `git show HEAD:hooks/cycle-capacity.py > hooks/zz-old.py && ... && rm hooks/zz-old.py hooks/tests/zz-old.test.sh`, and the whole line went to Josh ([[feedback_temporary_files_carry_zz]]).
 
 ## What goes in the subject
 
@@ -46,7 +52,7 @@ Why the branch is the number's only home: a closing verb in a body (`closes`/`fi
 - **No amending, no force-push.** Add a new commit on top instead of `--amend`. Don't `push --force` or `--force-with-lease`. Intermediate noise is fine; squash-merge collapses it. Only amend or force-push when Josh explicitly asks.
 - **Fresh branch after a challenge merges.** Never pile commits onto a branch whose challenge already merged. If `git push` reports `remote: Create a pull request for '<branch>'` on a branch the minion thought was live, origin deleted it; stop and cut a fresh branch off `origin/main`.
 - **Strip debug logs before committing.** Every `print_debug` line is instrumentation that stays on the debug branch. Strip them before the commit that ships the fix. The revert is part of the work, not a cleanup pass later.
-- **Name every temporary file with `zz`.** A scratch test, debug trace, check render or draft not meant to be committed carries `zz` in its filename (`tests/integration/test_zz_scratch_dog.gd`), and a plain `rm` of only zz files runs with no prompt ([[feedback_temporary_files_carry_zz]]).
+- **Name every temporary file with `zz`.** A scratch test, debug trace, check render or draft not meant to be committed carries `zz` in its filename (`tests/integration/test_zz_scratch_dog.gd`), and a plain `rm` of only zz files, run as its own Bash command, runs with no prompt (Running commands, [[feedback_temporary_files_carry_zz]]).
 
 ## Hooks
 
@@ -56,13 +62,13 @@ To run the repo's checks outside a commit, I run the standard lefthook hooks, no
 
 ## Tests after every code change
 
-Run `./.ci/run_gut.sh` in the background after every code change. Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
+Run `./.ci/run_gut.sh` with `run_in_background: true` after every code change. Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
 
 ## ggut runtime expectations
 
 The full GUT suite runs under a few seconds. Post-Vector-Squared budget is a hard 2 seconds, with a CI gate enforcing it. Never set multi-minute Bash timeouts on a `ggut` invocation; if the suite isn't done in 5 seconds something is wrong (test hang, init-order deadlock, infinite loop in production). Investigate the hang, don't extend the timeout. If the test count makes you suspicious, recall: 488 tests in under 2s is the post-rework normal.
 
-I run terminal commands in the background by default. The foreground is only for quick reads whose output I need in the same step: git status/log/diff, grep, a small file read, a lint on a few files. I run `./.ci/run_gut.sh` with `run_in_background: true`, along with any command chained with it (a headless capture, an import, a commit), and I read its completion notification. I keep the hard cap on the suite itself: `timeout 5 ./.ci/run_gut.sh`. If it hits the timeout, that's a real hang, not a slow suite. I wait for the notification, with no poll loop and no `sleep` before reading an output file I didn't write. Josh, 2026-12-10: "test runner goes in background too". A Godot import or headless run, a commit, a push, any `gh` call, curl to Linear and a PR watch go out with `run_in_background: true` from the start too. Josh, 2026-12-13: "remember to run terminal commands in background" ([[feedback_background_long_commands]]).
+I keep the hard cap on the suite itself: `timeout 5 ./.ci/run_gut.sh`, run in the background (Running commands). If it hits the timeout, that's a real hang, not a slow suite.
 
 ## Push and merge
 
