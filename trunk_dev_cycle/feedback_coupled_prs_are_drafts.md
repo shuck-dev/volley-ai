@@ -8,7 +8,7 @@ metadata:
   originSessionId: b1489a97-03c8-47b5-a015-d6527748dc96
 ---
 
-**Every challenge opens as a draft (`gh pr create --draft`) and stays draft until the bot APPROVE lands on it.** A draft cannot merge, so once the bot approval is on the PR (the `bot-approved` label present), I switch it ready with `gh pr ready`, in the same turn as firing the APPROVE. That lets the watch-merge flow land it. Josh still merges by hand; ready is not the merge. Authority: `.claude/skills/commits/SKILL.md` (Push and merge) and `dispatch/SKILL.md` step 5. Josh, 2026-12-20: "once a pr is zaphod-approved ... it can be switched to ready". Replaces Josh, 2026-06-09: "i flip ready."
+**Every challenge opens as a draft (`gh pr create --draft`) and stays draft until the bot APPROVE lands on it.** A draft cannot merge, so once the bot approval is on the PR (the `zaphod-approved` label present), I switch it ready with `gh pr ready`, in the same turn as firing the APPROVE. That lets the watch-merge flow land it. Josh still merges by hand; ready is not the merge. Authority: `.claude/skills/commits/SKILL.md` (Push and merge) and `dispatch/SKILL.md` step 5. Josh, 2026-12-20: "once a pr is zaphod-approved ... it can be switched to ready". Replaces Josh, 2026-06-09: "i flip ready."
 
 Coupling is one reason a draft stays draft *longer*, not the trigger to draft (everything is draft anyway). A PR is coupled when a sibling's merge will force a rework of its diff; it cannot land in its current shape, so flag that and do not waste reviewer rounds on a diff that will change. (2026-05-10, Banana Tank: #600/#601 stayed ready while reviewers fanned, then rounds were wasted once the design doc #603 landed and the diff moved.)
 

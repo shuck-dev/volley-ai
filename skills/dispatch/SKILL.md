@@ -130,7 +130,7 @@ Brief every code-writing minion on this, or point them at this section:
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft until
    the bot APPROVE lands on it; then I switch it ready with `gh pr ready` so it can
    merge. No auto-merge, and no label gates the merge or is
-   set by hand. The informational `bot-approved` label is derived by its sync from
+   set by hand. The informational `zaphod-approved` label is derived by its sync from
    the bot's latest verdict on the current head
    ([[feedback_approved_human_is_a_review]]). The review each challenge
    gets is the battle skill's When to battle ([[battle]]). On Claude Code a
