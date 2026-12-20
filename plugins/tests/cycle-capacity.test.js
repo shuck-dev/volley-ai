@@ -126,7 +126,7 @@ describe("cycle-capacity before a save", async () => {
 describe("cycle-capacity after a save", async () => {
   const handlers = await handlersFor(stubScript)
 
-  async function after(tool, status = "completed", content = "saved SH-1\n") {
+  async function runAfterHook(tool, status = "completed", content = "saved SH-1\n") {
     const event = { tool, status, input: { title: "x" }, result: { content } }
 
     await handlers["execute.after"](event)
@@ -136,7 +136,7 @@ describe("cycle-capacity after a save", async () => {
 
   it("prepends the running totals to the result", async () => {
     answer(TOTALS)
-    const content = await after("linear_save_issue")
+    const content = await runAfterHook("linear_save_issue")
 
     assert.ok(content.startsWith("[cycle-capacity: running totals\nCycle 20: 3 of 18]\n"))
     assert.ok(content.endsWith("saved SH-1\n"))
@@ -144,28 +144,28 @@ describe("cycle-capacity after a save", async () => {
 
   it("sends the hook a PostToolUse payload", async () => {
     answer(TOTALS)
-    await after("linear_CreateIssue")
+    await runAfterHook("linear_CreateIssue")
     assert.equal(JSON.parse(readFileSync(payloadFile, "utf8")).hook_event_name, "PostToolUse")
   })
 
   it("leaves a failed save alone", async () => {
     answer(TOTALS)
-    assert.equal(await after("linear_save_issue", "error"), "saved SH-1\n")
+    assert.equal(await runAfterHook("linear_save_issue", "error"), "saved SH-1\n")
   })
 
   it("leaves another tool alone", async () => {
     answer(TOTALS)
-    assert.equal(await after("linear_save_comment"), "saved SH-1\n")
+    assert.equal(await runAfterHook("linear_save_comment"), "saved SH-1\n")
   })
 
   it("leaves the result alone when the hook is silent", async () => {
     answer({})
-    assert.equal(await after("linear_save_issue"), "saved SH-1\n")
+    assert.equal(await runAfterHook("linear_save_issue"), "saved SH-1\n")
   })
 
   it("leaves the result alone when the hook prints something unreadable", async () => {
     answer("not json")
-    assert.equal(await after("linear_save_issue"), "saved SH-1\n")
+    assert.equal(await runAfterHook("linear_save_issue"), "saved SH-1\n")
   })
 })
 
