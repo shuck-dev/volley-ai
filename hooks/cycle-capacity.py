@@ -115,12 +115,6 @@ def priority_label(priority):
     return PRIORITY_LABELS.get(priority, "no")
 
 
-def is_counted(issue):
-    """An issue counts while it is work still to do."""
-
-    return not left_for_good(issue)
-
-
 def can_make_way(issue, incoming_weight):
     project = issue.get("project")
 
@@ -378,7 +372,7 @@ class CapacityGate:
             except (linear.GraphQLError, KeyError):
                 fail_open("could not read the issues of the upcoming cycles")
 
-            for issue in filter(is_counted, page["nodes"]):
+            for issue in (node for node in page["nodes"] if not left_for_good(node)):
                 number = dig(issue, "cycle", "number")
                 self.counts[number] = self.counts.get(number, 0) + 1
 
@@ -577,7 +571,7 @@ class CapacityGate:
         )
         moved_in = sum(
             1 for issue in others
-            if dig(issue, "cycle", "id") == target["id"] and not was_in_cycle(issue, target["id"], since) and is_counted(issue)
+            if dig(issue, "cycle", "id") == target["id"] and not was_in_cycle(issue, target["id"], since) and not left_for_good(issue)
         )
 
         return moved_out - moved_in
@@ -689,7 +683,7 @@ class BulkGate(CapacityGate):
                 "cycle": str(dig(node, "cycle", "number") or ""),
                 "project": dig(node, "project", "name") or "",
                 "spike": is_spike(dig(node, "labels", "nodes") or []),
-                "counted": is_counted(node),
+                "counted": not left_for_good(node),
             })
 
         self.team = self.team or dig(nodes[0], "team", "key") or ""
@@ -771,6 +765,8 @@ def describe_candidate(issue):
 
 
 def left_for_good(issue):
+    """An issue is left for good when it is no longer work still to do, and the counts leave it out."""
+
     state = issue.get("state") or {}
 
     return (
