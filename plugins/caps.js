@@ -3,6 +3,8 @@
 
 import { Plugin } from "@opencode/plugin"
 
+import { prependToResult } from "./lib/hook-runner.js"
+
 const ISSUE_CAP = 600
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
@@ -152,8 +154,7 @@ export default Plugin.define({
           `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
           `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
           `Never route the overflow into a comment or a second issue.]\n`
-        const content = typeof result?.content === "string" ? result.content : ""
-        event.result = { ...result, content: warning + content }
+        prependToResult(event, warning)
       } catch {}
     })
   },
