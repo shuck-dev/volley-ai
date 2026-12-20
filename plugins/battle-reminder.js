@@ -6,6 +6,8 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { Plugin } from "@opencode/plugin"
 
+import { prependToResult } from "./lib/hook-runner.js"
+
 const run = promisify(execFile)
 
 // gh must sit where a command starts, so `echo "gh pr create"` or a grep for it stays quiet.
@@ -118,7 +120,7 @@ export default Plugin.define({
           `before ending the turn. A main PR gets its path-matched reviewers; an off-stream PR (a sweep, ` +
           `chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.]\n`
 
-        event.result = { ...result, content: reminder + content }
+        prependToResult(event, reminder)
       } catch {}
     })
   },
