@@ -7,6 +7,8 @@ import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { Plugin } from "@opencode/plugin"
 
+import { prependToResult } from "./lib/hook-runner.js"
+
 const run = promisify(execFile)
 
 const REMOVE_SCRIPT = fileURLToPath(new URL("../scripts/pr/remove-pr-worktree.sh", import.meta.url))
@@ -48,9 +50,7 @@ export default Plugin.define({
           report = `${error.stdout ?? ""}${error.stderr ?? ""}`.trim() || "worktree: removal failed"
         }
 
-        const result = event.result
-        const content = typeof result?.content === "string" ? result.content : ""
-        event.result = { ...result, content: `[approve-cleanup: PR #${prNumber} approved.\n${report}]\n` + content }
+        prependToResult(event, `[approve-cleanup: PR #${prNumber} approved.\n${report}]\n`)
       } catch {}
     })
   },
