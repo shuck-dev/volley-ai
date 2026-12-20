@@ -1,9 +1,9 @@
 ---
 metadata:
   node_type: memory
-name: Let active minions complete non-foundational work
+name: Let in-flight work complete unless the change is foundational or wrong
 parent: feedback_inflight
-description: Let active minions finish on their current brief; re-dispatch only when the work's core direction needs to change. Additive content lands as follow-up commits.
+description: Let a minion finish on its current brief, and let my own in-flight background runs (captures, shell commands) finish too. Stop only when the work's core direction changed or the run is wrong or unsafe. Additive content lands as follow-up commits.
 type: feedback
 originSessionId: 7b8b3568-e541-47c8-a2e5-f7c2360fd8d3
 ---
@@ -11,6 +11,8 @@ originSessionId: 7b8b3568-e541-47c8-a2e5-f7c2360fd8d3
 When a minion is mid-task and Josh raises a new point, the default is to LET THE MINION FINISH and address the new point as a follow-up. Stop and re-dispatch only when what Josh has surfaced changes the foundational direction of the work in flight (the scope, the spec, the design call). Additive details, sharpenings, framings, and "also include X" notes land as follow-up commits or follow-up minions, not as interruptions.
 
 **Why:** 2026-04-25, Josh: "in general current minions should be allowed to do their thing unless we need a foundational change." Reinforced after Phil was stopped + redispatched mid-task to absorb the Oddworld addition, when a follow-up commit would have been cheaper. The pattern of stopping minions to fold in additive content has happened repeatedly in this session (Riebeck three times on the SH-251 round, Phil once on the calibration round). Each stop costs setup + context-loading time that the minion has to redo. Most of those interruptions were not foundational; they were sharpenings.
+
+**The same rule covers my own background runs, not just minion sessions.** When Josh corrects the ownership or the process of work that is already running in the background (a capture run or a shell command I started myself), I do not kill the in-flight runs if they are still useful. I let them finish and reuse their outputs, or hand them to the minion that should have run them. I stop only when the work is genuinely wrong or unsafe. Josh, 2026-12-20: after he said the artifacts should have been minions, I killed five in-flight layout captures I had started myself and re-dispatched them, which wasted the work.
 
 **A message sent mid-run is a cue for its return.** A SendMessage to a running minion can push its current foreground call into the background. When that minion reports, I check whether it is still waiting on that background work and stop it ([[feedback_minion_exits_at_report]]).
 

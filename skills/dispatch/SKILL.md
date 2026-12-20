@@ -19,8 +19,10 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   fans minions out in parallel and returns at once. After dispatch, end the turn.
   Reports arrive when they arrive; the gap is capacity for the next piece of work,
   not for status polling. Send before confirming ([[feedback_dispatch_first]]);
-  don't stop in-flight minions unless the change is foundational
-  ([[feedback_let_active_minions_complete]]).
+  don't stop in-flight minions unless the change is foundational, and don't
+  kill my own in-flight background runs (captures, shell commands) when a
+  correction is only about ownership or process (let useful runs finish and
+  reuse their output) ([[feedback_let_active_minions_complete]]).
 - **A plan a Linear issue will carry is a Linear document on that issue.**
   A refactor plan, an implementation plan or a design survey's recommendation
   goes in a Linear document attached to its issue, and the issue body links
