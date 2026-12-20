@@ -44,6 +44,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   not read a patch back from Linear, which `hooks/caps.py` does. Tests:
   `plugins/tests/caps.test.js`.
 
+- **lib/**: helpers the plugins share. `run-script.js` runs a hook script with a
+  JSON payload and resolves its JSON answer, or null on any failure, and
+  `tool-result.js` prepends a note to a completed tool result. Tests:
+  `plugins/tests/run-script.test.js` and `plugins/tests/tool-result.test.js`.
 - **cycle-capacity.js**: runs `hooks/cycle-capacity.py` on Linear issue saves.
   `execute.before` throws the hook's deny reason for an over-capacity save, and
   `execute.after` (a completed save only) prepends the hook's running totals to
