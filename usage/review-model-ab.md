@@ -61,3 +61,4 @@ Subagents have been found running on a different model than the one set. That fi
 
 | Date | Trigger | Minions checked | Intended model | Ran on | Match |
 |---|---|---|---|---|---|
+| 2026-12-20 | Gru Sonnet trial start, `/usage` flagged infra-implementer at 11% | 30 infra-implementer runs from the last two days, across 7 sessions | sonnet (`agents/claude/infra-implementer.md`) | claude-sonnet-5-5 in every meta.json; transcripts of the two from the last session (Vic, Wren) also read claude-sonnet-5-5 | Yes |
