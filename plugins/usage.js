@@ -1,10 +1,11 @@
 // Logs memory-bank reads, skill loads and bash reads to usage/usage.jsonl from OpenCode.
 // It runs scripts/memory/usage-hook.sh with a Claude payload so naming and path rules live once.
 
-import { spawn } from "node:child_process"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
+
+import { runHookScript } from "./lib/hook-runner.js"
 
 const HOOK =
   process.env.VOLLEY_USAGE_HOOK ||
@@ -20,22 +21,6 @@ function insideBank(path) {
     const root = bank.endsWith("/") ? bank : `${bank}/`
 
     return path.startsWith(root)
-  })
-}
-
-function runHook(payload) {
-  return new Promise((resolve) => {
-    try {
-      const child = spawn("bash", [HOOK], { env: process.env, timeout: HOOK_TIMEOUT_MS })
-      child.stdout.resume()
-      child.stderr.resume()
-      child.on("error", () => resolve(false))
-      child.on("close", () => resolve(true))
-      child.stdin.on("error", () => {})
-      child.stdin.end(JSON.stringify(payload))
-    } catch {
-      resolve(false)
-    }
   })
 }
 
@@ -114,7 +99,7 @@ export default Plugin.define({
           payload.agent_type = typeof event.agent === "string" ? event.agent : ""
         }
 
-        await runHook(payload)
+        await runHookScript({ interpreter: "bash", script: HOOK, input: payload, timeoutMs: HOOK_TIMEOUT_MS })
       } catch {}
     })
   },
