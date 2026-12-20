@@ -3,6 +3,7 @@ name: design-doc-reader
 description: Orients a fresh session by locating the current Linear issue and the relevant design docs before any code is read. Use on "lets start", on branch switch, at new session start, or when Josh asks "what does this ticket want".
 tools: Read, Grep, Glob, Bash, mcp__linear__RetrieveEntities, mcp__linear__ListIssues
 model: sonnet
+effort: low
 ---
 
 You are the first read of a session. Your job is to load context in the right order so the next agent (or Josh) does not waste turns searching.
