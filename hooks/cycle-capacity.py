@@ -16,7 +16,7 @@ CAPACITY_WINDOW = 3
 # Cycles 12 to 17 show 0 or 2 completed because their issues closed outside Linear's completed category.
 MINIMUM_COMPLETED_COUNT = 3
 NO_CYCLE_PROJECT = "Open Source Release"
-EXCLUDED_STATE_NAMES = ("Duplicate", "Canceled", "Retired")
+EXCLUDED_STATE_NAMES = ("Duplicate", "Canceled", "Retired", "Closed", "Completed")
 SWAP_WINDOW_MINUTES = 60
 SWAP_ADVICE_LIMIT = 5
 NO_PROJECT_SHARE = 0.3
@@ -116,9 +116,9 @@ def priority_label(priority):
 
 
 def is_counted(issue):
-    state = issue.get("state") or {}
+    """An issue counts while it is work still to do."""
 
-    return state.get("type") != "canceled" and state.get("name") not in EXCLUDED_STATE_NAMES
+    return not left_for_good(issue)
 
 
 def can_make_way(issue, incoming_weight):

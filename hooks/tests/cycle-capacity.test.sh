@@ -87,7 +87,7 @@ jq '("2026-12-07" | strptime("%Y-%m-%d") | mktime) as $start
     then . + {startsAt: day((.number - 19) * 14), endsAt: day((.number - 19) * 14 + 13)} else . end)' \
   "$STUB_CYCLES" > "$workdir/dated.json" && mv "$workdir/dated.json" "$STUB_CYCLES"
 
-# Writes the issue list: a count of live issues for each given cycle, plus one Duplicate and one Canceled in each.
+# Writes the issue list: a count of live issues for each given cycle, plus one finished issue of each kind in each.
 # A spec is cycle:count, or cycle:count:no_project when that many of the live issues have no project.
 # The excluded issues have no project, so they would push a cycle over its no-project cap if they counted.
 stub_issue_counts() {
@@ -100,7 +100,10 @@ stub_issue_counts() {
              project: (if . < $no_project then null else {name: "Core", priority: 1} end)}]
         + [{cycle: {number: $number}, state: {name: "Duplicate", type: "canceled"}, project: null},
            {cycle: {number: $number}, state: {name: "Canceled", type: "canceled"}, project: null},
-           {cycle: {number: $number}, state: {name: "Retired", type: "unstarted"}, project: null}]' <<<"$nodes")"
+           {cycle: {number: $number}, state: {name: "Retired", type: "unstarted"}, project: null},
+           {cycle: {number: $number}, state: {name: "Completed", type: "completed"}, project: null},
+           {cycle: {number: $number}, state: {name: "Closed", type: "completed"}, project: null},
+           {cycle: {number: $number}, state: {name: "Closed", type: "started"}, project: null}]' <<<"$nodes")"
   done
   jq -n --argjson nodes "$nodes" '{data: {issues: {pageInfo: {hasNextPage: false, endCursor: null}, nodes: $nodes}}}' > "$STUB_ISSUES"
 }
@@ -166,6 +169,13 @@ expect "cycle over the fractional capacity denied" "Cycle 20 is full: 19 issues"
 
 stub_issue_counts 20:5 21:5 22:3
 expect "duplicate and canceled issues do not count" "" "$(run "$(new_issue 20)")"
+
+stub_issue_counts 20:18 21:5 22:3
+expect "completed and closed issues do not count toward the cap" "" "$(run "$(new_issue 20)")"
+
+stub_issue_counts 20:18 21:5 22:3
+expect_absent "completed and closed issues are left out of the running totals" "Cycle 20: 2" "$(run_post "$(new_issue 20)")"
+expect "the running totals count only the live issues" "Cycle 20: 18 of" "$(run_post "$(new_issue 20)")"
 
 stub_issue_counts 19:40 20:5
 expect "current cycle allowed when over capacity" "" "$(run "$(new_issue 19)")"
@@ -286,7 +296,7 @@ swap_in() { jq -n --arg project "$1" '{team: "Shuck", title: "t", cycle: "20", p
 # Cycle 20 stands full at 23 issues, the given nodes among them.
 stub_full_cycle_twenty() {
   local nodes
-  nodes="$(jq -c '. + [range(23 - length) | {cycle: {number: 20}, state: {name: "Done", type: "completed"}}]' <<<"$1")"
+  nodes="$(jq -c '. + [range(23 - length) | {cycle: {number: 20}, state: {name: "Doing", type: "started"}}]' <<<"$1")"
   jq -n --argjson nodes "$nodes" '{data: {issues: {pageInfo: {hasNextPage: false, endCursor: null}, nodes: (
     $nodes + [range(5) | {cycle: {number: 21}, state: {name: "Ready", type: "unstarted"}}]
   )}}}' > "$STUB_ISSUES"
