@@ -24,6 +24,7 @@ const REDIRECTED_GIT = /GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|$)|xargs|\s-c|--git
 // A script that fails answers nothing, and the command is allowed.
 const RULES_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "command-rules.py")
 
+// Stays synchronous because walkCommands is, so it cannot use the async runner in lib/run-script.js.
 export function commandRules(command, script = RULES_SCRIPT) {
   const result = spawnSync("python3", [script], { input: command, encoding: "utf8" })
 
