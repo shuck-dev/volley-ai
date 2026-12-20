@@ -5,7 +5,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { Plugin } from "@opencode/plugin"
 
-import { runHookScript } from "./lib/hook-runner.js"
+import { runHookScript } from "./lib/run-script.js"
 
 const HOOK =
   process.env.VOLLEY_USAGE_HOOK ||

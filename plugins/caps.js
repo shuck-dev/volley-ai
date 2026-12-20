@@ -3,7 +3,7 @@
 
 import { Plugin } from "@opencode/plugin"
 
-import { prependToResult } from "./lib/hook-runner.js"
+import { prependToResult } from "./lib/tool-result.js"
 
 const ISSUE_CAP = 600
 const COMMENT_CAP = 300

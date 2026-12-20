@@ -5,7 +5,8 @@ import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
-import { prependToResult, runHookScript } from "./lib/hook-runner.js"
+import { runHookScript } from "./lib/run-script.js"
+import { prependToResult } from "./lib/tool-result.js"
 
 const CAPACITY_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "cycle-capacity.py")
 const INTERPRETER = "python3"

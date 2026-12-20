@@ -6,7 +6,7 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { Plugin } from "@opencode/plugin"
 
-import { prependToResult } from "./lib/hook-runner.js"
+import { prependToResult } from "./lib/tool-result.js"
 
 const run = promisify(execFile)
 

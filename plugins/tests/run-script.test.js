@@ -4,9 +4,9 @@ import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { after, describe, it } from "node:test"
 
-import { prependToResult, runHookScript } from "../lib/hook-runner.js"
+import { runHookScript } from "../lib/run-script.js"
 
-const work = mkdtempSync(join(tmpdir(), "hook-runner-"))
+const work = mkdtempSync(join(tmpdir(), "run-script-"))
 
 after(() => rmSync(work, { recursive: true, force: true }))
 
@@ -45,21 +45,5 @@ describe("runHookScript", () => {
 
   it("survives a script that never reads its stdin", async () => {
     assert.deepEqual(await run(script("deaf.py", "print('{}')\n")), {})
-  })
-})
-
-describe("prependToResult", () => {
-  it("puts the text ahead of the content", () => {
-    const event = { result: { content: "saved", other: 1 } }
-
-    prependToResult(event, "[note]\n")
-    assert.deepEqual(event.result, { content: "[note]\nsaved", other: 1 })
-  })
-
-  it("starts a result with no content", () => {
-    const event = { result: {} }
-
-    prependToResult(event, "[note]\n")
-    assert.equal(event.result.content, "[note]\n")
   })
 })

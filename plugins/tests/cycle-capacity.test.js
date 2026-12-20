@@ -6,7 +6,7 @@ import { after, describe, it } from "node:test"
 import { fileURLToPath } from "node:url"
 
 import plugin, { createPlugin, payloadFor } from "../cycle-capacity.js"
-import { runHookScript } from "../lib/hook-runner.js"
+import { runHookScript } from "../lib/run-script.js"
 
 const REAL_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "hooks", "cycle-capacity.py")
 const work = mkdtempSync(join(tmpdir(), "cycle-capacity-plugin-"))

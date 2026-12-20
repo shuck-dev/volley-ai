@@ -6,7 +6,7 @@
 
 import { Plugin } from "@opencode/plugin"
 
-import { prependToResult } from "./lib/hook-runner.js"
+import { prependToResult } from "./lib/tool-result.js"
 
 // A per-invocation nonce raises the prefix from "copy the format" to "guess the random hex".
 // It derives from the call id plus a varying piece, which is enough to vary per call.
