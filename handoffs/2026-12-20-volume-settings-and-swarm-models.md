@@ -1,5 +1,7 @@
 # Handoff 2026-12-20: volume settings and swarm models
 
+**Update, end of session:** #1728 merged as 513c4123 and SH-795 is Completed; the main tree is on main, branch deleted. OpenCode now runs the cycle-capacity hook (volley-ai 223f8b6..01375f7, reviewed); Josh sets LINEAR_API_KEY in OpenCode's environment and should rotate the Linear key exposed from ~/.config/opencode/opencode.json. Both model trials run to 2027-01-20 (ledger usage/review-model-ab.md). The sections below predate the merge.
+
 ## Where the work is
 
 The main tree is on `feature/1693-volume-settings` at 68904b57, the branch of #1728 (feat: open volume settings from a cog in the top-right corner), for SH-795 (Volume Settings), linked `closes`. SH-795 reads Challenged in Miss Piggy. CI is green on 68904b57 and it is MERGEABLE. The bot APPROVE fired on 68904b57; `reviewDecision` reads empty, as it has on every bot approval. Josh has not playtested or merged it.
