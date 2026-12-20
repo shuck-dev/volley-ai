@@ -11,7 +11,7 @@ Title: a bare conventional commit, `type: subject`. No `(sh-N)` scope, no `[Code
 
 The body is a one-line summary of the change, then up to five short bullets, each naming one change as the reviewer would see it in the game or the codebase. A really small PR is the summary alone. A reason rides in a bullet when it fits in a few words; a longer one goes in the summary, the commit or the code. A manual follow-up or risk gets a separate bullet when there is one. A gap the change itself opens, such as a new file nothing links to yet, is fixed in the PR and listed as a change.
 
-When the work turned up something Josh would find interesting, an underlined `<ins>Notes</ins>` list closes the body: an engine bug or quirk with its reference, or a design decision worth his eye. Most PRs end at their bullets.
+When the work turned up something Josh would find interesting, an underlined `<ins>Notes</ins>` list closes the body: an engine bug or quirk with its reference, a design decision worth his eye, or the measured or estimated performance cost of a change that moved work between CPU and GPU, added a per-frame loop, or added a shader ([[feedback_state_performance_cost]]). Most PRs end at their bullets.
 
 ```
 Moved the drag tests onto real mouse input through `Input`, as a player's mouse arrives.

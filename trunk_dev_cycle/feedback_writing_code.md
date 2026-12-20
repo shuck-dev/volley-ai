@@ -17,5 +17,6 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_fix_overzealous_hooks]]: on a hook's first wrong block or warning, I state the misfire in one line and send the fix to the hook and its tests in the same turn, never an explanation in chat. A guard catches the important, recognisable cases and leans soft.
 - [[feedback_remove_exactly_what_i_added]]: files I copied into a repo come out by name, never by their parent directory, with `git status` straight after.
 - [[feedback_scripts_read_once]]: I write every script so someone new to it can read it once and say what it does, and every script review asks that question.
+- [[feedback_state_performance_cost]]: when an architecture or implementation decision moves work between CPU and GPU, adds a per-frame loop, or adds a shader, I state and track its performance cost, measured or estimated rather than "negligible", in the PR notes and verification where it matters.
 - [[feedback_run_checks_through_lefthook]]: I run the repo's checks through the standard lefthook hooks, which carry the real globs and exclusions, never a `.ci/` script with my own file list.
 - [[feedback_temporary_files_carry_zz]]: every temporary file I or a minion create, not meant to be committed, carries `zz` in its filename, so an `rm` of only zz files runs without a prompt.

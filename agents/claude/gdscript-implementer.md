@@ -113,6 +113,7 @@ When the PR is open, report:
 - One paragraph summarising what shipped and why.
 - Anything you chose to defer with a one-line reason and a follow-up issue if appropriate.
 - The worktree path so the organiser can clean it up after merge.
+- The measured or estimated performance cost, when the change moved work between CPU and GPU, added a per-frame loop, or added a shader, written into the PR notes rather than asserted "negligible" ([[feedback_state_performance_cost]]).
 
 ## Bash discipline
 
