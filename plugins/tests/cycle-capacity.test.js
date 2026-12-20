@@ -2,10 +2,11 @@ import assert from "node:assert/strict"
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
-import { describe, it } from "node:test"
+import { after, describe, it } from "node:test"
 import { fileURLToPath } from "node:url"
 
-import plugin, { createPlugin, hookToolName, runHook } from "../cycle-capacity.js"
+import plugin, { createPlugin, payloadFor } from "../cycle-capacity.js"
+import { runHookScript } from "../lib/hook-runner.js"
 
 const REAL_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "hooks", "cycle-capacity.py")
 const work = mkdtempSync(join(tmpdir(), "cycle-capacity-plugin-"))
@@ -34,13 +35,18 @@ async function handlersFor(script) {
   return handlers
 }
 
+function run(script, timeoutMs = 60000, input = {}) {
+  return runHookScript({ interpreter: "python3", script, input, timeoutMs })
+}
+
 function answer(value) {
   writeFileSync(answerFile, typeof value === "string" ? value : JSON.stringify(value))
 }
 
 describe("cycle-capacity tool names", () => {
-  const maps = (tool, expected) => it(`${tool} is ${expected}`, () => assert.equal(hookToolName(tool), expected))
-  const ignored = (tool) => it(`${tool} is ignored`, () => assert.equal(hookToolName(tool), null))
+  const nameFor = (tool) => payloadFor("PreToolUse", { tool, input: {} })?.tool_name ?? null
+  const maps = (tool, expected) => it(`${tool} is ${expected}`, () => assert.equal(nameFor(tool), expected))
+  const ignored = (tool) => it(`${tool} is ignored`, () => assert.equal(nameFor(tool), null))
 
   maps("linear_save_issue", "mcp__linear__save_issue")
   maps("linear_CreateIssue", "mcp__linear__CreateIssue")
@@ -109,9 +115,11 @@ describe("cycle-capacity before a save", async () => {
     assert.equal(await before("linear_save_issue"), undefined)
   })
 
-  it("allows when the event carries no input", async () => {
-    answer({})
+  it("does not run the hook when the event carries no input", async () => {
+    answer(DENY)
+    writeFileSync(payloadFile, "untouched")
     assert.equal(await handlers["execute.before"]({ tool: "linear_save_issue" }), undefined)
+    assert.equal(readFileSync(payloadFile, "utf8"), "untouched")
   })
 })
 
@@ -166,18 +174,18 @@ describe("cycle-capacity fails open", () => {
     const crash = join(work, "crash.py")
 
     writeFileSync(crash, "import sys\nsys.stdout.write('{\"hookSpecificOutput\": {\"permissionDecision\": \"deny\"}}')\nsys.exit(1)\n")
-    assert.equal(await runHook({}, crash), null)
+    assert.equal(await run(crash), null)
   })
 
   it("returns nothing for a script that does not exist", async () => {
-    assert.equal(await runHook({}, join(work, "missing.py")), null)
+    assert.equal(await run(join(work, "missing.py")), null)
   })
 
   it("returns nothing for a script that outruns the timeout", async () => {
     const slow = join(work, "slow.py")
 
     writeFileSync(slow, "import time\ntime.sleep(30)\n")
-    assert.equal(await runHook({}, slow, 200), null)
+    assert.equal(await run(slow, 200), null)
   })
 
   it("does not deny when the script crashes", async () => {
@@ -205,11 +213,11 @@ describe("cycle-capacity with the real hook", () => {
   }
 
   it("answers an empty object for a tool it does not gate", async () => {
-    assert.deepEqual(await runHook(payload("PreToolUse", "mcp__linear__save_comment"), REAL_SCRIPT), {})
+    assert.deepEqual(await run(REAL_SCRIPT, 60000, payload("PreToolUse", "mcp__linear__save_comment")), {})
   })
 
   it("answers an empty object for a save when Linear cannot be read", async () => {
-    assert.deepEqual(await withoutKey(() => runHook(payload("PreToolUse", "mcp__linear__save_issue"), REAL_SCRIPT)), {})
+    assert.deepEqual(await withoutKey(() => run(REAL_SCRIPT, 60000, payload("PreToolUse", "mcp__linear__save_issue"))), {})
   })
 
   it("lets the default plugin save when Linear cannot be read", async () => {
@@ -222,4 +230,4 @@ describe("cycle-capacity with the real hook", () => {
   })
 })
 
-process.on("exit", () => rmSync(work, { recursive: true, force: true }))
+after(() => rmSync(work, { recursive: true, force: true }))
