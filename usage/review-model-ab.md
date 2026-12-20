@@ -53,7 +53,7 @@ Sonnet sessions so far: 0. Opus sessions so far: 1 (the baseline).
 | Date | Gru model | Usage at start | Usage at end | Triage misses | Josh's corrections | Rework commits | Opus escalations | Read |
 |---|---|---|---|---|---|---|---|---|
 | 2026-12-20 | Opus 5.5 (baseline) | not taken | not taken | 1: SH-795 not surfaced at boot | 6: commands run in the foreground; the art PNG rule; the artifact refresh; artifact versions; the missing GIF; the C++-syntax parse error | 16 on #1728 after its first push: 18 commits in 6f3ef173..origin/feature/1693-volume-settings, 16 fix or refactor, 2 feat Josh asked for (hover bubble, cog motion) | 0: Gru was itself on Opus | Baseline for the Sonnet sessions. |
-| 2026-12-20 | Sonnet 5.5 | 5h session 57% used (resets 3:20pm), week 48% used (resets Dec 25, 6pm), taken after boot and one reply, so the session figure includes earlier Opus work; this session alone $0.39 | pending | 0 so far | 0 so far | 0 so far | 0 so far | Open. |
+| 2026-12-20 | Sonnet 5.5 | 5h session 57% used (resets 3:20pm), week 48% used (resets Dec 25, 6pm), taken after boot and one reply, so the session figure includes earlier Opus work; this session alone $0.39 (Sonnet 5.5: 26 input, 4.2k output, 770.7k cache read, 68.0k cache write, $0.3914; Haiku 5.5: 1.2k input, 16 output, $0.0001; 92% of input from cache, 11 requests). Last 24h, approximate, this computer, includes the Opus session: subagents infra-implementer 11%, memory-keeper 6%, update-config 1%, code-quality 1%, pr 1%, gdscript-implementer 1%, battle 1%; skills /pr 3%, /code-style 3%, /claude-api 1%, /freesound 1%, /battle 1%; linear MCP 3%. /usage flagged infra-implementer's model for a check | pending | 0 so far | 0 so far | 0 so far | 0 so far | Open. |
 
 # Model checks
 
