@@ -32,7 +32,8 @@ function shuffle(array) {
 }
 
 const CONCURRENCY_DEFAULT = 5
-const MINION_TIMEOUT_MS = 10 * 60 * 1000
+// Long capture, git hook and artifact publish runs can outlast ten minutes, and a minion waiting on one is alive rather than hung.
+export const MINION_TIMEOUT_MS = 30 * 60 * 1000
 const MAX_DEPTH = 3
 const DELIVERY_ATTEMPTS = 6
 const DELIVERY_BACKOFF_MS = 2000
@@ -44,14 +45,10 @@ const TAIL_TEXT_LIMIT = 500
 const REPORT_INLINE_LIMIT = 1500
 const SPILL_DIR = join(os.tmpdir(), "opencode-swarm-reports")
 
-// Completion events mean a minion is finished.
-// The session.idle event is the normal signal, and the execution.* events cover length-limited and errored minions that never go idle.
-const COMPLETE_EVENTS = new Set([
-  "session.idle",
-  "session.execution.succeeded",
-  "session.execution.failed",
-  "session.execution.interrupted",
-])
+// Completion candidates still need a background-work check before the minion counts as finished.
+// An execution that failed or was interrupted is terminal on its own.
+const COMPLETION_EVENTS = new Set(["session.idle", "session.execution.succeeded"])
+const TERMINAL_EVENTS = new Set(["session.execution.failed", "session.execution.interrupted"])
 
 // Runs a git command in `dir` and returns { ok, text }.
 // It never throws, so callers stay fail-open.
@@ -307,7 +304,7 @@ export default Plugin.define({
 
             if (!childID) return { codename, label: minion.label, error: "no child session id returned" }
 
-            const rec = { codename, label: minion.label, agent: minion.agent, childID, dir, worktreePath, branch, isolate: !!minion.isolate, startedAt: Date.now(), done: false }
+            const rec = { codename, label: minion.label, agent: minion.agent, childID, dir, worktreePath, branch, isolate: !!minion.isolate, startedAt: Date.now(), done: false, backgroundPending: false }
             swarm.minions.set(childID, rec)
 
             // Fire and do not await, because the result comes back via reportToDispatcher.
@@ -461,7 +458,8 @@ export default Plugin.define({
             const errorMessage = rec.error ?? ""
             let detail = ""
 
-            if (!rec.done && ms < HEALTH_CHECK_MS / 1000) detail = " (waiting for first output)"
+            if (!rec.done && rec.backgroundPending) detail = " (waiting on background work)"
+            else if (!rec.done && ms < HEALTH_CHECK_MS / 1000) detail = " (waiting for first output)"
             else if (!rec.done && rec.hasOutput === false) detail = " (no output, may be stalled)"
             else if (!rec.done && rec.hasOutput) detail = " (working)"
             rows.push(`  ${rec.codename}  ${rec.agent}  ${rec.label}  ${state}  ${elapsed}${errorMessage ? "  " + errorMessage : ""}${detail}`)
@@ -547,6 +545,7 @@ export default Plugin.define({
             found.done = true
 
             if (found.timer) clearTimeout(found.timer)
+            if (found.healthTimer) clearTimeout(found.healthTimer)
             swarm.minions.delete(found.childID)
 
             return { content: `killed ${args.codename} (${found.label})` }
@@ -581,6 +580,59 @@ export default Plugin.define({
       })
     })
 
+    function findMinion(sessionID) {
+      for (const swarm of swarms.values()) {
+        const rec = swarm.minions.get(sessionID)
+
+        if (rec) return rec
+      }
+
+      return null
+    }
+
+    // OpenCode runs this hook just before a Session goes idle, with the background work it still owns.
+    // A minion that ended its turn only to wait on a background shell is not finished, so its session must stay alive.
+    let idleRegistration = null
+
+    if (typeof context.session?.hook === "function") {
+      try {
+        idleRegistration = await context.session.hook("experimental.idle", (event) => {
+          const rec = findMinion(event?.sessionID)
+
+          if (!rec || rec.done) return
+          rec.backgroundPending = pendingBackgroundOwned(event.background, event.sessionID)
+        })
+      } catch {}
+    }
+
+    // The idle hook is authoritative when present, and a running shell message is the fallback for a runtime without it.
+    async function isWaitingOnBackground(rec) {
+      if (rec.backgroundPending) return true
+      let messages = []
+
+      try {
+        messages = await context.session.context({ sessionID: rec.childID })
+      } catch {
+        return false
+      }
+
+      if (rec.backgroundPending) return true
+
+      return hasPendingShell(messages)
+    }
+
+    async function finishMinion(swarm, rec) {
+      if (rec.done || rec.checking) return
+      rec.checking = true
+
+      try {
+        if (await isWaitingOnBackground(rec)) return
+        markDone(swarm, rec)
+      } finally {
+        rec.checking = false
+      }
+    }
+
     // Watch the event stream for minion completion, and report back when done.
     const controller = new AbortController()
     void (async () => {
@@ -593,27 +645,58 @@ export default Plugin.define({
 
           if (!rec || rec.done) continue
 
-          if (COMPLETE_EVENTS.has(event.type)) {
+          if (event.type === "session.execution.started") {
+            rec.backgroundPending = false
+            continue
+          }
+
+          if (TERMINAL_EVENTS.has(event.type)) {
             markDone(swarm, rec)
             continue
           }
 
-          // Fallback: terminal finish reason on any other event from this minion.
-          try {
-            const messages = await context.session.context({ sessionID: rec.childID })
-            const last = messages[messages.length - 1]
-
-            if (last && last.type === "assistant" && ["stop", "length", "content_filter", "error"].includes(last.finish)) {
-              markDone(swarm, rec)
-            }
-          } catch {}
+          if (COMPLETION_EVENTS.has(event.type)) await finishMinion(swarm, rec)
         }
       }
     })()
 
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      idleRegistration?.dispose?.()
+
+      for (const swarm of swarms.values()) {
+        for (const rec of swarm.minions.values()) {
+          if (rec.timer) clearTimeout(rec.timer)
+          if (rec.healthTimer) clearTimeout(rec.healthTimer)
+        }
+      }
+    }
   },
 })
+
+// A background job entry belongs to this session when its owner is itself, not a descendant.
+// Work a descendant owns wakes that descendant instead, so it does not hold this session open.
+export function pendingBackgroundOwned(background, sessionID) {
+  if (!Array.isArray(background) || !sessionID) return false
+
+  return background.some((job) => job && job.sessionID === sessionID)
+}
+
+// Fallback when the idle hook is unavailable: a running shell message means the session still waits on its command.
+export function hasPendingShell(messages) {
+  if (!Array.isArray(messages)) return false
+
+  return messages.some(
+    (message) =>
+      (message?.type === "shell" && message?.status === "running") ||
+      (message?.type === "assistant" &&
+        Array.isArray(message?.content) &&
+        message.content.some(
+          (part) =>
+            part?.type === "tool" && (part?.state?.status === "running" || part?.state?.status === "pending"),
+        )),
+  )
+}
 
 function safeToken(value) {
   return String(value).toLowerCase().replace(/^sh-/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")
