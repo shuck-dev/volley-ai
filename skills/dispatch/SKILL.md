@@ -57,6 +57,11 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   on Opus too. Every other dispatch runs on the minion's frontmatter model, which
   stays unchanged while the model-choice research runs. My dispatch note to Josh
   names each Opus minion and its trigger ([[feedback_what_to_delegate]]).
+- **A battle's checklist reviewers and verifier also run on Haiku.** Each one
+  that fires goes out a second time as a fresh agent with the Agent tool's
+  per-call `model: "haiku"` and the identical brief, in isolation from its Sonnet
+  twin. I log each pair in `usage/review-model-ab.md`. The `battle` skill (step 2)
+  holds the full rule.
 - **Codename** is assigned at spawn and carried as the session title
   (`Feldspar (code-quality): SH-254`). Nothing to log by hand.
 - **`swarm_collect`** snapshots each minion (done-with-output or running),

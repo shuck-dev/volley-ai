@@ -1,6 +1,6 @@
 ---
 name: feedback_what_to_delegate
-description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change)."
+description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change; a Haiku A/B twin for each battle's checklist reviewers and verifier)."
 metadata:
   node_type: memory
   parent: feedback_before
@@ -20,6 +20,8 @@ What is mine to dispatch vs do in-thread, scope settled first, WIP kept low, the
 A core feature change works on the game's core mechanics or systems, as opposed to UI polish, assets, docs or tooling. Its implementer, `gdscript-implementer`, goes out on Opus too. For the other triggers I pick from root-cause-analyst, architecture, devils-advocate, refactor-planner, researcher and Plan. Every other dispatch runs on the minion's frontmatter model. My dispatch note to Josh names each minion I sent on Opus and the trigger that applied.
 
 This rule is the written instruction that authorises a costlier model than my own, which the harness otherwise forbids on my judgment alone. Each agent's frontmatter model stays as it is until the third-party research in `scratchpads/research/2026-12-20-swarm-model-choice.md` settles model and effort per minion. Josh, 2026-12-20: "if we move gru to sonnet we will need opus minion for complex tasks". He chose this per-call override (option "1") over a dedicated thinker agent, then added "also for core feature changes".
+
+**A battle's checklist reviewers and verifier also run on Haiku, as an A/B pilot.** Each checklist reviewer that fires and the verifier go out twice in isolation, once on Sonnet and once with the per-call `model: "haiku"`. I log each pair in `usage/review-model-ab.md`. After every battle in the trial I update the running summary at the top of that ledger, and my battle report gives Josh a two-line trial update when it changes. After about ten battles' worth of pairs, Josh decides per reviewer whether it switches. The `battle` skill (step 2) holds the full rule. Josh, 2026-12-20: "on 3 run both sonnet and hiku in iso and ab", then "ab for future work ongoing", then "we should keep a running report of findings during trial".
 
 Its leaves:
 
