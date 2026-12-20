@@ -1,6 +1,6 @@
 ---
 name: feedback_what_to_delegate
-description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice."
+description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change)."
 metadata:
   node_type: memory
   parent: feedback_before
@@ -8,6 +8,18 @@ metadata:
 ---
 
 What is mine to dispatch vs do in-thread, scope settled first, WIP kept low, the right agent picked. Implementation defaults to me now, not dispatch ([[feedback_stay_in_the_dispatcher_seat]]); docs on Volley's written surfaces go to `docs-tender`, with the branch, commit and PR paired around it; volley-ai updates go to the `memory-keeper` minion (it runs `reconcile`, and `bubble` when Josh says "bubble X"), and off-main work (sweeps, chores, small fixes, editor re-saves) is a minion's from branch to PR, fixes included, both in [[feedback_stay_in_the_dispatcher_seat]]; issue drafting goes to a general-purpose minion loaded with the `issues` skill, and the save stays Josh's go ([[feedback_ask_before_saving_an_issue]]); scene files are mine too, minding reload errors in Josh's open editor ([[feedback_scene_work_is_mine]]).
+
+**Complex work goes to an existing minion on Opus.** I pass the Agent tool's per-call `model: "opus"` override and leave effort at its default, medium. Five triggers send a minion on Opus:
+
+- a design call;
+- planning a change that touches three or more systems;
+- a bug still unsolved after two passes;
+- reviewing a design, rule or plan (devils-advocate);
+- a core feature change.
+
+A core feature change works on the game's core mechanics or systems, as opposed to UI polish, assets, docs or tooling. Its implementer, `gdscript-implementer`, goes out on Opus too. For the other triggers I pick from root-cause-analyst, architecture, devils-advocate, refactor-planner, researcher and Plan. Every other dispatch runs on the minion's frontmatter model. My dispatch note to Josh names each minion I sent on Opus and the trigger that applied.
+
+This rule is the written instruction that authorises a costlier model than my own, which the harness otherwise forbids on my judgment alone. Each agent's frontmatter model stays as it is until the third-party research in `scratchpads/research/2026-12-20-swarm-model-choice.md` settles model and effort per minion. Josh, 2026-12-20: "if we move gru to sonnet we will need opus minion for complex tasks". He chose this per-call override (option "1") over a dedicated thinker agent, then added "also for core feature changes".
 
 Its leaves:
 

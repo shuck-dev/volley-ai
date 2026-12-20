@@ -49,6 +49,14 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
 - **The plain `subagent` tool defaults to FOREGROUND here.** Never call it without
   `background: true`: a single reviewer or verifier still runs in the background
   ([[feedback_background_subagents]]). Prefer `swarm_dispatch` for any fan-out.
+- **Complex work goes to an existing minion on Opus.** On Claude Code I pass the
+  Agent tool's per-call `model: "opus"` override, effort left at its default,
+  medium, for: a design call; planning a change that touches three or more
+  systems; a bug still unsolved after two passes; reviewing a design, rule or plan
+  (devils-advocate); and a core feature change, whose `gdscript-implementer` goes
+  on Opus too. Every other dispatch runs on the minion's frontmatter model, which
+  stays unchanged while the model-choice research runs. My dispatch note to Josh
+  names each Opus minion and its trigger ([[feedback_what_to_delegate]]).
 - **Codename** is assigned at spawn and carried as the session title
   (`Feldspar (code-quality): SH-254`). Nothing to log by hand.
 - **`swarm_collect`** snapshots each minion (done-with-output or running),
