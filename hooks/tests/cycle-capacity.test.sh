@@ -347,6 +347,9 @@ expect "an unknown project leaves a note on stderr" "could not resolve the proje
 stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$menus" '"id-20"' '[{"from": "id-22", "to": "id-20", "ago": 5}]' unstarted 300)]"
 expect "one move out lets only one issue in" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
 
+stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$menus" '"id-20"' '[{"from": "id-22", "to": "id-20", "ago": 5}]' unstarted 300 | jq '.archivedAt = "2026-12-17T10:00:00.000Z"')]"
+expect "an archived issue moved into the cycle does not count as moved in" "" "$(run "$(swap_in Automation)")"
+
 stub_recent "[$(recent_issue SH-1 "$menus" '"id-21"' "$moved_out_of_20"), $(recent_issue SH-2 "$menus" '"id-20"' '[]' unstarted 5)]"
 expect "an issue created in the cycle uses up the move out" "Cycle 20 is full" "$(run "$(swap_in Automation)")"
 
