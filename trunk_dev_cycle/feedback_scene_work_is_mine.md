@@ -8,7 +8,7 @@ metadata:
   originSessionId: current
 ---
 
-Scene work is mine to do, the same as scripts: adding nodes, building a UI, wiring exports, placing things in the venue. UI is built as nodes in the scene with scripts wired through `@export`, never constructed in code.
+Scene work is mine to do, the same as scripts: adding nodes, building a UI, wiring exports, placing things in the venue. UI is built as nodes in the scene with scripts wired through `@export`, never constructed in code. A texture I place in a scene is a PNG: before I create or import any art file, I read [[project_temporary_art]] (2026-12-20, PR #1728's settings cog went in as its `.tmp.svg` source).
 
 **Editing while his editor is open.** Josh usually has the Godot editor open on the same checkout. Since 2026-12-02 his **Editor Settings, Run, Auto Save, Save Before Running** is off, and since 2026-12-09 his save on focus loss is off too ([[feedback_editor_resaves_over_switched_branch]]). The editor writes an open scene back to disk only when he saves it. When I change a scene on disk, the editor offers to reload it, so I no longer ask him to close tabs first.
 - What can still overwrite me is a tab with unsaved changes that he then saves. Read the file on disk right before editing it, and read the diff before committing, so his newer edits are built on, never lost.

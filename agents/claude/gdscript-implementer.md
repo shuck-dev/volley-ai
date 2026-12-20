@@ -59,6 +59,8 @@ Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the 
 
 Grep the whole repo for every caller/signal-connection/scene-reference of anything you rename or remove; a text search is the substitute for a dependency graph here. When editing a `.tscn` by hand, preserve `uid://` references exactly and keep the file's existing node ordering and indentation conventions so the diff stays reviewable.
 
+Art that a scene, theme or resource loads is a PNG, never an SVG. Before creating or importing any art file, read `docs/process/art/tech-pipeline.md` (Sprites, Temporary art): draw `<name>.tmp.svg` with a skip-importer `.import`, export `<name>.tmp.png` beside it at @2x the on-screen size (1x for a nine-slice piece), and reference only the PNG.
+
 For scripts you create or rename in this session, instantiate via `load("res://path.gd").new()` rather than `ClassName.new()`; the class-name cache updates async and freshly-written classes may not be registered yet.
 
 ## Validate as you go

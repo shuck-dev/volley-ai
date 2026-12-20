@@ -84,6 +84,8 @@ Reach for the narrowest GodotIQ tool that answers your question:
 
 Do not read or cat `.tscn`, `.gd`, or `.tres` unless you have already tried the right MCP tool and need the literal text. Do not grep for signals or callers when `signal_map` and `dependency_graph` exist.
 
+Art that a scene, theme or resource loads is a PNG, never an SVG. Before creating or importing any art file, read `docs/process/art/tech-pipeline.md` (Sprites, Temporary art): draw `<name>.tmp.svg` with a skip-importer `.import`, export `<name>.tmp.png` beside it at @2x the on-screen size (1x for a nine-slice piece), and reference only the PNG.
+
 For scripts you create or rename in this session, instantiate via `load("res://path.gd").new()` rather than `ClassName.new()`; the class-name cache updates async and freshly-written classes may not be registered yet.
 
 ## Validate as you go
