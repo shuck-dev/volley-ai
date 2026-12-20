@@ -44,6 +44,17 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   not read a patch back from Linear, which `hooks/caps.py` does. Tests:
   `plugins/tests/caps.test.js`.
 
+- **cycle-capacity.js**: runs `hooks/cycle-capacity.py` on Linear issue saves.
+  `execute.before` throws the hook's deny reason for an over-capacity save, and
+  `execute.after` (a completed save only) prepends the hook's running totals to
+  the result. The tools are `linear_save_issue`, `linear_CreateIssue`,
+  `linear_UpdateIssue` and `linear_BulkUpdateIssue`, sent to the hook as
+  `mcp__linear__<tool>`. A hook that crashes, times out (60s) or prints
+  nothing readable lets the save through. Differences from Claude Code: the
+  totals arrive inside the tool result, not as separate context, and the
+  hook needs `LINEAR_API_KEY` in OpenCode's environment, or it allows every
+  save unchecked. Tests: `plugins/tests/cycle-capacity.test.js`.
+
 - **code-style-skill-gate.js**: denies an edit or write of a `.gd`, `.tscn`,
   `.gdshader` or `.gdshaderinc` file unless the `code-style` skill loaded, or
   its `SKILL.md` was read, within the last hour. The stamp is keyed on
