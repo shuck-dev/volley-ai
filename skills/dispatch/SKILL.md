@@ -70,6 +70,15 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   twin. Both twins stay at medium effort. I log each pair in
   `usage/review-model-ab.md`. The `battle` skill (step 2)
   holds the full rule.
+- **I check that each minion ran on the model I intended.** After the first
+  battle on any new model setup, and whenever the Haiku A/B or an Opus escalation
+  runs, I read each minion's `subagents/agent-*.meta.json` in the session's
+  transcript folder (`agentType`, codename in `description`, `model`). I note
+  the check in the ledger's model-checks section.
+- **Both trials run to 2027-01-20.** The review A/B and the Gru-on-Sonnet trial
+  keep their running summaries in `usage/review-model-ab.md`. On or after
+  2027-01-20 I bring Josh the full read for both, and he decides
+  ([[feedback_what_to_delegate]]).
 - **Codename** is assigned at spawn and carried as the session title
   (`Feldspar (code-quality): SH-254`). Nothing to log by hand.
 - **`swarm_collect`** snapshots each minion (done-with-output or running),

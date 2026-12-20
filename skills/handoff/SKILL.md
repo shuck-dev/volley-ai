@@ -46,6 +46,8 @@ Facts only, each one read live. A line I could not confirm says so. Every PR or 
 
 A minion report the next session needs (an audit, a plan, research) goes in by its path under `/home/josh/gamedev/volley-ai/scratchpads/<type>/`, and its content stays in that file ([[feedback_minion_reports_saved_to_scratchpads]]). A plan an issue carries lives in a Linear document on that issue, so the handoff names the issue ([[feedback_issue_plans_are_linear_documents]]).
 
+While the Gru trial runs (to 2027-01-20), I fill this session's row in the Gru-trial section of `/home/josh/gamedev/volley-ai/usage/review-model-ab.md` before writing the handoff, with Josh's end-of-session Settings > Usage reading. Its Waiting on Josh carries the start-of-session reading ask for the next me ([[feedback_what_to_delegate]]).
+
 ## Land it
 
 Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state, recommends a next move and continues any unfinished work without asking (MEMORY.md boot).
