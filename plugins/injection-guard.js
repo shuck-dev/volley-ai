@@ -6,6 +6,8 @@
 
 import { Plugin } from "@opencode/plugin"
 
+import { prependToResult } from "./lib/hook-runner.js"
+
 // A per-invocation nonce raises the prefix from "copy the format" to "guess the random hex".
 // It derives from the call id plus a varying piece, which is enough to vary per call.
 function nonce(seed) {
@@ -58,7 +60,7 @@ export default Plugin.define({
       }
 
       // Prepend the directive to what the agent sees.
-      event.result = { ...result, content: directive + content }
+      prependToResult(event, directive)
     })
   },
 })
