@@ -6,8 +6,9 @@ Reads the command on stdin and prints one JSON object:
   push_unsure    a push that may reach main, as with --all, a glob or a variable refspec
   rebase         a `git rebase` runs, other than --abort or --quit
   branch_names   the names of the branches a git command creates
-  push_refspecs  the refspec words (after the remote) of each `git push`, for the guard that keeps a `--` child branch local
-  branch_creations  one {name, start, worktree} per branch a git command creates; start is the word after the name, or null when none
+  branch_creations  one {name, start, worktree, moves_head} per branch a git command creates, start being its start point or null
+  head_moves     the branch each `git checkout` or `git switch` of an existing branch moves HEAD to
+  push_refspecs  the refspec words after the remote of each `git push`, leaving out refspecs that delete
   block          the reason a gh or git commit rule denies, or null
   delete         {"decision": "none" | "allow" | "ask" | "deny", "reason": text}
 
@@ -666,14 +667,19 @@ def pushes_to_main(runs):
 
 
 def push_refspecs(runs):
-    """The refspec words after the remote of each git push, one list per push."""
+    """The refspec words after the remote of each git push, leaving out the refspecs and pushes that delete."""
     pushes = []
 
     for run in runs:
         if not runs_git(run, "push"):
             continue
-        positional = positional_words(git_args(run.words[1:])[1:], PUSH_VALUE_OPTIONS)
-        pushes.append(positional[1:])
+        args = git_args(run.words[1:])[1:]
+        positional = positional_words(args, PUSH_VALUE_OPTIONS)[1:]
+        kept = [refspec for refspec in positional if not refspec.startswith(":")]
+
+        if "--delete" in args or "-d" in args or (positional and not kept):
+            continue
+        pushes.append(kept)
 
     return pushes
 
@@ -739,20 +745,31 @@ def rebases(runs):
     return False
 
 
-def first_option_value(words, *flags):
-    for flag in flags:
-        if flag in words[:-1]:
-            return words[words.index(flag) + 1]
-
-    return None
-
-
-# Any option outside these makes `git branch` list, delete, rename or copy rather than create.
+# Any option outside these makes `git branch` list, delete or rename rather than create.
 BRANCH_CREATE_OPTIONS = frozenset(
-    "-f --force -t --track --no-track -q --quiet --create-reflog --no-create-reflog".split()
+    "-f --force -t --track --no-track -q --quiet --create-reflog --no-create-reflog -c -C --copy".split()
 )
+BRANCH_COPY_OPTIONS = frozenset({"-c", "-C", "--copy"})
+CHECKOUT_CREATE_FLAGS = ("-b", "-B")
+SWITCH_CREATE_FLAGS = ("-c", "-C", "--create", "--force-create")
+WORKTREE_CREATE_FLAGS = ("-b", "-B")
 # Worktree options that take a value, so the value is not mistaken for the path or start point.
-WORKTREE_VALUE_OPTIONS = frozenset({"--reason", "-B", "-b"})
+WORKTREE_VALUE_OPTIONS = frozenset({"--reason"})
+
+
+def take_option(words, flags):
+    """The value of the first of flags in words, spaced or attached as in -bname, and the words left without them."""
+
+    for index, word in enumerate(words):
+        if word in flags and index + 1 < len(words):
+            return words[index + 1], words[:index] + words[index + 2 :]
+
+        attached = any(len(flag) == 2 and word.startswith(flag) and len(word) > 2 for flag in flags)
+
+        if attached and not word.startswith("--"):
+            return word[2:], words[:index] + words[index + 1 :]
+
+    return None, words
 
 
 def positional_words(words, value_flags=()):
@@ -771,76 +788,82 @@ def positional_words(words, value_flags=()):
     return kept
 
 
+def creation(name, start, worktree=False, moves_head=False):
+    return {"name": name, "start": start, "worktree": worktree, "moves_head": moves_head}
+
+
+def branch_command_creation(args):
+    """The branch `git branch <args>` creates or copies to, or None for a list, delete or rename."""
+
+    if any(word.startswith("-") and word.split("=")[0] not in BRANCH_CREATE_OPTIONS for word in args):
+        return None
+    words = positional_words(args)
+
+    if not words:
+        return None
+
+    if BRANCH_COPY_OPTIONS.intersection(args):
+        return creation(words[-1], words[0] if len(words) > 1 else None)
+
+    return creation(words[0], words[1] if len(words) > 1 else None)
+
+
 def branch_creation(sub, args):
-    """The {name, start, worktree} of the branch a checkout, switch, branch or worktree add creates, or None."""
+    """The branch a checkout, switch, branch or worktree add creates, or None."""
 
-    if sub == ["checkout"] or sub == ["switch"]:
-        flags = ("-b", "-B") if sub == ["checkout"] else ("-c", "-C")
-        name = first_option_value(args, *flags)
-        extra = positional_words(args, flags) if name else []
+    if sub in ("checkout", "switch"):
+        flags = CHECKOUT_CREATE_FLAGS if sub == "checkout" else SWITCH_CREATE_FLAGS
+        name, rest = take_option(args, flags)
+        words = positional_words(rest)
 
-        return {"name": name, "start": extra[0] if extra else None, "worktree": False} if name else None
+        return creation(name, words[0] if words else None, moves_head=True) if name else None
 
-    if sub == ["branch"]:
-        if any(word.startswith("-") and word.split("=")[0] not in BRANCH_CREATE_OPTIONS for word in args):
-            return None
-        words = positional_words(args)
+    if sub == "branch":
+        return branch_command_creation(args)
 
-        if not words:
-            return None
+    if sub == "worktree" and args[:1] == ["add"]:
+        name, rest = take_option(args[1:], WORKTREE_CREATE_FLAGS)
+        words = positional_words(rest, WORKTREE_VALUE_OPTIONS)
 
-        return {"name": words[0], "start": words[1] if len(words) > 1 else None, "worktree": False}
-
-    if sub == ["worktree"] and args[:1] == ["add"]:
-        name = first_option_value(args[1:], "-b", "-B")
-
-        if not name:
-            return None
-        words = positional_words(args[1:], WORKTREE_VALUE_OPTIONS)
-
-        return {"name": name, "start": words[1] if len(words) > 1 else None, "worktree": True}
+        return creation(name, words[1] if len(words) > 1 else None, worktree=True) if name else None
 
     return None
 
 
-def branch_creations(runs):
-    creations = []
+def head_move(sub, args):
+    """The existing branch a checkout or switch moves HEAD to, or None for a creation, a pathspec or no single branch."""
+
+    if sub not in ("checkout", "switch") or "--" in args or branch_creation(sub, args):
+        return None
+    words = positional_words(args)
+
+    return words[0] if len(words) == 1 else None
+
+
+def git_subcommands(runs):
+    """Each git run's subcommand and the arguments after it."""
 
     for run in runs:
-        if name_of(run.words) != "git":
-            continue
-        rest = git_args(run.words[1:])
-        creation = branch_creation(rest[:1], rest[1:])
+        if name_of(run.words) == "git":
+            rest = git_args(run.words[1:])
 
-        if creation:
-            creations.append(creation)
+            yield (rest[0] if rest else ""), rest[1:]
 
-    return creations
+
+def branch_creations(runs):
+    found = (branch_creation(sub, args) for sub, args in git_subcommands(runs))
+
+    return [one for one in found if one]
+
+
+def head_moves(runs):
+    found = (head_move(sub, args) for sub, args in git_subcommands(runs))
+
+    return [one for one in found if one]
 
 
 def branch_names(runs):
-    names = []
-
-    for run in runs:
-        if name_of(run.words) != "git":
-            continue
-        rest = git_args(run.words[1:])
-        sub, args = rest[:1], rest[1:]
-        created = None
-
-        if sub == ["checkout"]:
-            created = first_option_value(args, "-b", "-B")
-        elif sub == ["switch"]:
-            created = first_option_value(args, "-c", "-C")
-        elif sub == ["branch"]:
-            created = next((word for word in args if not word.startswith("-")), None)
-        elif sub == ["worktree"] and args[:1] == ["add"]:
-            created = first_option_value(args, "-b", "-B")
-
-        if created:
-            names.append(created)
-
-    return names
+    return [one["name"] for one in branch_creations(runs)]
 
 
 def commit_skips_hooks(rest):
@@ -926,8 +949,9 @@ def judge(text):
         "push_unsure": push == "unsure",
         "rebase": rebases(runs),
         "branch_names": branch_names(runs),
-        "push_refspecs": push_refspecs(runs),
         "branch_creations": branch_creations(runs),
+        "head_moves": head_moves(runs),
+        "push_refspecs": push_refspecs(runs),
         "block": block_reason(runs),
         "delete": {"decision": decision, "reason": reason},
     }
