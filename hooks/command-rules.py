@@ -6,6 +6,8 @@ Reads the command on stdin and prints one JSON object:
   push_unsure    a push that may reach main, as with --all, a glob or a variable refspec
   rebase         a `git rebase` runs, other than --abort or --quit
   branch_names   the names of the branches a git command creates
+  push_refspecs  the refspec words (after the remote) of each `git push`, for the guard that keeps a `--` child branch local
+  branch_creations  one {name, start, worktree} per branch a git command creates; start is the word after the name, or null when none
   block          the reason a gh or git commit rule denies, or null
   delete         {"decision": "none" | "allow" | "ask" | "deny", "reason": text}
 
@@ -663,6 +665,19 @@ def pushes_to_main(runs):
     return found
 
 
+def push_refspecs(runs):
+    """The refspec words after the remote of each git push, one list per push."""
+    pushes = []
+
+    for run in runs:
+        if not runs_git(run, "push"):
+            continue
+        positional = positional_words(git_args(run.words[1:])[1:], PUSH_VALUE_OPTIONS)
+        pushes.append(positional[1:])
+
+    return pushes
+
+
 def push_destination(refspec):
     """The branch a push refspec writes, taking the right of a colon and one heads prefix."""
     destination = refspec.lstrip("+").rsplit(":", 1)[-1]
@@ -724,8 +739,83 @@ def rebases(runs):
     return False
 
 
-def first_option_value(words, flag):
-    return words[words.index(flag) + 1] if flag in words[:-1] else None
+def first_option_value(words, *flags):
+    for flag in flags:
+        if flag in words[:-1]:
+            return words[words.index(flag) + 1]
+
+    return None
+
+
+# Any option outside these makes `git branch` list, delete, rename or copy rather than create.
+BRANCH_CREATE_OPTIONS = frozenset(
+    "-f --force -t --track --no-track -q --quiet --create-reflog --no-create-reflog".split()
+)
+# Worktree options that take a value, so the value is not mistaken for the path or start point.
+WORKTREE_VALUE_OPTIONS = frozenset({"--reason", "-B", "-b"})
+
+
+def positional_words(words, value_flags=()):
+    """The words that are neither an option nor the value of one of value_flags."""
+    kept = []
+    skip = False
+
+    for word in words:
+        if skip:
+            skip = False
+        elif word in value_flags:
+            skip = True
+        elif not word.startswith("-"):
+            kept.append(word)
+
+    return kept
+
+
+def branch_creation(sub, args):
+    """The {name, start, worktree} of the branch a checkout, switch, branch or worktree add creates, or None."""
+
+    if sub == ["checkout"] or sub == ["switch"]:
+        flags = ("-b", "-B") if sub == ["checkout"] else ("-c", "-C")
+        name = first_option_value(args, *flags)
+        extra = positional_words(args, flags) if name else []
+
+        return {"name": name, "start": extra[0] if extra else None, "worktree": False} if name else None
+
+    if sub == ["branch"]:
+        if any(word.startswith("-") and word.split("=")[0] not in BRANCH_CREATE_OPTIONS for word in args):
+            return None
+        words = positional_words(args)
+
+        if not words:
+            return None
+
+        return {"name": words[0], "start": words[1] if len(words) > 1 else None, "worktree": False}
+
+    if sub == ["worktree"] and args[:1] == ["add"]:
+        name = first_option_value(args[1:], "-b", "-B")
+
+        if not name:
+            return None
+        words = positional_words(args[1:], WORKTREE_VALUE_OPTIONS)
+
+        return {"name": name, "start": words[1] if len(words) > 1 else None, "worktree": True}
+
+    return None
+
+
+def branch_creations(runs):
+    creations = []
+
+    for run in runs:
+        if name_of(run.words) != "git":
+            continue
+        rest = git_args(run.words[1:])
+        creation = branch_creation(rest[:1], rest[1:])
+
+        if creation:
+            creations.append(creation)
+
+    return creations
 
 
 def branch_names(runs):
@@ -739,13 +829,13 @@ def branch_names(runs):
         created = None
 
         if sub == ["checkout"]:
-            created = first_option_value(args, "-b")
+            created = first_option_value(args, "-b", "-B")
         elif sub == ["switch"]:
-            created = first_option_value(args, "-c")
+            created = first_option_value(args, "-c", "-C")
         elif sub == ["branch"]:
             created = next((word for word in args if not word.startswith("-")), None)
         elif sub == ["worktree"] and args[:1] == ["add"]:
-            created = first_option_value(args, "-b")
+            created = first_option_value(args, "-b", "-B")
 
         if created:
             names.append(created)
@@ -836,6 +926,8 @@ def judge(text):
         "push_unsure": push == "unsure",
         "rebase": rebases(runs),
         "branch_names": branch_names(runs),
+        "push_refspecs": push_refspecs(runs),
+        "branch_creations": branch_creations(runs),
         "block": block_reason(runs),
         "delete": {"decision": decision, "reason": reason},
     }

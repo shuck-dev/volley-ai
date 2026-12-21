@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Denies a push to main and a badly named branch outside volley-ai and office, and gates deletes.
+"""Denies a push to main and a badly named branch outside volley-ai and office, a branch cut from anything but main
+in every repo, and gates deletes.
 command-rules.py judges what runs, and Walk places each git by the repo and directory it runs in.
 """
 
@@ -19,9 +20,13 @@ PUSH_TO_MAIN = re.compile(
     re.ASCII,
 )
 BRANCH_CREATE = re.compile(
-    r"git\s+([^;&|]*\s)?(checkout\s+-b|switch\s+-c|branch|worktree\s+add\s+-b)\s+\S+",
+    r"git\s+([^;&|]*\s)?(checkout\s+-[bB]|switch\s+-[cC]|branch|worktree\s+add\s+-[bB])\s+\S+",
     re.ASCII,
 )
+MOVES_TO_MAIN = re.compile(r"git\s+([^;&|]*\s)?(checkout|switch)\s+(origin/)?main(\s|\Z)", re.ASCII)
+ALLOWED_START_POINTS = frozenset({"origin/main", "main"})
+# Starting from the current branch is the same as naming no start point.
+CURRENT_BRANCH_WORDS = frozenset({"HEAD", "@"})
 
 # A command starting with one of these is run by something the walk cannot follow.
 UNTRACKED_FIRST_WORDS = frozenset(
@@ -32,7 +37,7 @@ UNTRACKED_FIRST_WORDS = frozenset(
 
 # A git that takes its repository from somewhere other than its directory or its one -C.
 REDIRECTED_GIT = re.compile(
-    r"GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|\Z)|xargs|\s-c|--git-dir|--work-tree", re.ASCII
+    r"GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|\Z)|xargs|git\s+(?:-C\s+\S+\s+|-c\s+\S+\s+|--\S+\s+)*-c\s|--git-dir|--work-tree", re.ASCII
 )
 
 CD_COMMAND = re.compile(r"\s*(cd|pushd)(\s|\Z)", re.ASCII)
@@ -52,6 +57,16 @@ PUSH_ASK_REASON = "This push may reach main/master outside volley-ai and office 
 REBASE_REASON = "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
 LINEAR_ID_REASON = "Branch name carries a Linear id (sh-N). The issue number on a branch is the GitHub number, no sh-/gh- prefix: feature/<number>-slug. Rename before creating."
 FEATURE_NAME_REASON = "feature/ branch must be feature/<github-issue-number>-slug (e.g. feature/1075-drop-targets). Fix the name before creating."
+BRANCH_START_REASON = (
+    "Branches are cut from origin/main (trunk-based), never from another branch: a stacked branch carries that "
+    "branch's commits into its PR. {why} Run `git fetch origin main && git checkout -b {name} origin/main`, "
+    "or `git fetch origin main && git worktree add -b {name} <path> origin/main` for a worktree. "
+    "The one exception is a local child, `<parent>--<codename>`, cut from its parent branch and never pushed."
+)
+CHILD_PUSH_REASON = (
+    "A branch whose name contains `--` is a local child of another branch and is never pushed: pushing it would "
+    "open a stacked PR. Merge it into its parent and push the parent."
+)
 
 
 def first_path_word(text):
@@ -100,6 +115,25 @@ def dir_commits_to_main(directory):
     return result.returncode == 0 and result.stdout.rstrip("\n") in DIRECT_TO_MAIN_GIT_DIRS
 
 
+def current_branch(directory):
+    """The branch checked out in the directory, or nothing for a detached HEAD or a directory git cannot read."""
+
+    if not directory:
+        return ""
+
+    try:
+        result = subprocess.run(
+            ["git", "-C", directory, "symbolic-ref", "--short", "-q", "HEAD"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+    except (OSError, ValueError):
+        return ""
+
+    return result.stdout.strip() if result.returncode == 0 else ""
+
+
 def git_options_are_followable(text):
     """True when only a leading -C directory sits between git and push."""
     match = GIT_OPTIONS_BEFORE_PUSH.match(text)
@@ -143,6 +177,7 @@ class Walk:
         self.pattern = pattern
         self.directory = working_directory
         self.matched = 0
+        self.directories = []
         self.outside = 0
         self.untracked = False
         self.segment = ""
@@ -241,11 +276,13 @@ class Walk:
         if not self.pattern.search(text):
             return
         self.matched += 1
+        self.directories.append(self.git_directory(text))
 
         if self.runs_outside(text):
             self.outside += 1
 
-    def runs_outside(self, text):
+    def git_directory(self, text):
+        """The directory this git runs in, or nothing when the walk cannot vouch for it."""
         directory = self.directory
         option = GIT_DIRECTORY_OPTION.match(text)
 
@@ -253,13 +290,18 @@ class Walk:
             target = first_path_word(option.group(1))
             directory = "" if has_unresolvable_text(target) else resolve_dir(self.directory, target)
 
-        return (
+        if (
             self.untracked
-            or bool(REDIRECTED_GIT.search(text))
+            or REDIRECTED_GIT.search(text)
             or not git_options_are_followable(text)
             or len(DIRECTORY_OPTION.findall(text)) > 1
-            or not dir_commits_to_main(directory)
-        )
+        ):
+            return ""
+
+        return directory
+
+    def runs_outside(self, text):
+        return not dir_commits_to_main(self.git_directory(text))
 
 
 def every_branch_creation_runs_in_a_main_repo(command, working_directory):
@@ -310,6 +352,55 @@ def bad_branch_name(name):
     return None
 
 
+def branch_start_reason(creations, command, working_directory):
+    """The deny reason for a branch created from anything but main, or None when every start is main or unreadable."""
+    walk = None
+
+    for creation in creations:
+        start = creation.get("start")
+
+        if start in ALLOWED_START_POINTS or has_unresolvable_text(start or ""):
+            continue
+
+        # A local child `<start>--<suffix>` may be cut from its exact parent, and the push guard keeps it local.
+        if start and creation["name"].startswith(f"{start}--") and len(creation["name"]) > len(start) + 2:
+            continue
+
+        if start is not None and start not in CURRENT_BRANCH_WORDS:
+            why = f"This one starts at {start}."
+        else:
+            # An earlier checkout or switch of main in the same command means HEAD is main by the time this runs.
+            if MOVES_TO_MAIN.search(command):
+                continue
+            walk = walk or Walk(command, BRANCH_CREATE, working_directory).run()
+            current = next((name for name in map(current_branch, walk.directories) if name and name != "main"), None)
+
+            if not current:
+                continue
+            why = f"With no start point it starts at the current branch, {current}."
+
+        return BRANCH_START_REASON.format(why=why, name=creation["name"])
+
+    return None
+
+
+def pushes_child_branch(pushes, command, working_directory):
+    """True when a push names a branch with `--` in it, or pushes the current branch and it has one."""
+    walk = None
+
+    for refspecs in pushes:
+        if any("--" in refspec for refspec in refspecs):
+            return True
+
+        if not refspecs or any(refspec.lstrip("+") in CURRENT_BRANCH_WORDS for refspec in refspecs):
+            walk = walk or Walk(command, PUSH_TO_MAIN, working_directory).run()
+
+            if any("--" in current_branch(directory) for directory in walk.directories):
+                return True
+
+    return False
+
+
 def verdict(decision, reason):
     return {
         "hookSpecificOutput": {
@@ -335,6 +426,9 @@ def judge(command, working_directory):
             return verdict("deny", PUSH_MAIN_REASON)
         push_ask = PUSH_ASK_REASON
 
+    if pushes_child_branch(rules.get("push_refspecs") or [], command, working_directory):
+        return verdict("deny", CHILD_PUSH_REASON)
+
     # command-rules.py leaves out --abort and --quit, the way out of a rebase in progress.
     if rules["rebase"] is True:
         return verdict("deny", REBASE_REASON)
@@ -346,6 +440,12 @@ def judge(command, working_directory):
 
             if reason:
                 return verdict("deny", reason)
+
+    # The branch rule covers volley-ai and office too: trunk-based work cuts every branch from main.
+    reason = branch_start_reason(rules.get("branch_creations") or [], command, working_directory)
+
+    if reason:
+        return verdict("deny", reason)
 
     if rules.get("block"):
         return verdict("deny", rules["block"])

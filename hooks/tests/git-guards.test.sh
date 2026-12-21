@@ -40,7 +40,7 @@ spawn_case() {
 run_deny() {
   local want="$1" label="$2" command="$3" got=allow
 
-  if jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
+  if jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | grep '"deny"' >/dev/null; then
     got=deny
   fi
 
@@ -50,7 +50,7 @@ run_deny() {
 run_deny_in() {
   local want="$1" label="$2" working_directory="$3" command="$4" got=allow
 
-  if jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
+  if jq -n --arg command "$command" --arg cwd "$working_directory" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: $command}}' | "$hook" | grep '"deny"' >/dev/null; then
     got=deny
   fi
 
@@ -680,12 +680,103 @@ expect_in deny "branch with a Linear id by switch -c" "$game" "git switch -c sh-
 expect_in deny "branch with a Linear id by worktree add -b" "$game" "git worktree add -b sh-9-x ../wt"
 expect_in deny "feature branch with no issue number" "$game" "git checkout -b feature/drop-targets"
 expect_in deny "feature branch with a number but no slug" "$game" "git checkout -b feature/1075"
-expect_in allow "feature branch with issue number and slug" "$game" "git checkout -b feature/1075-drop-targets"
-expect_in allow "feature branch with two numbers and a slug" "$game" "git checkout -b feature/1075-1076-drop-targets"
-expect_in allow "non-feature branch name" "$game" "git checkout -b fix-typo"
+expect_in allow "feature branch with issue number and slug" "$game" "git checkout -b feature/1075-drop-targets origin/main"
+expect_in allow "feature branch with two numbers and a slug" "$game" "git checkout -b feature/1075-1076-drop-targets origin/main"
+expect_in allow "non-feature branch name" "$game" "git checkout -b fix-typo origin/main"
 expect_in allow "checkout of an existing branch" "$game" "git checkout feature/thing"
-expect_in allow "Linear-id branch inside volley-ai" "$ai" "git checkout -b sh-12-thing"
+expect_in allow "Linear-id branch inside volley-ai" "$ai" "git checkout -b sh-12-thing origin/main"
 expect deny "gh pr close" "gh pr close 12"
+# A branch is cut from main, or from the current branch only when that is main, in every repo.
+on_main="$clone_root/on-main"
+on_feature="$clone_root/on-feature"
+git init -q -b main "$on_main"
+git -C "$on_main" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+git init -q -b main "$on_feature"
+git -C "$on_feature" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+git -C "$on_feature" checkout -q -b feature/1-x
+expect_in allow "checkout -b from origin/main on a feature branch" "$on_feature" "git checkout -b feature/2-y origin/main"
+expect_in allow "checkout -B from main on a feature branch" "$on_feature" "git checkout -B feature/2-y main"
+expect_in allow "switch -c from origin/main on a feature branch" "$on_feature" "git switch -c feature/2-y origin/main"
+expect_in allow "switch -C from main" "$on_feature" "git switch -C feature/2-y main"
+expect_in allow "git branch from origin/main on a feature branch" "$on_feature" "git branch feature/2-y origin/main"
+expect_in allow "checkout -b with no start point on main" "$on_main" "git checkout -b feature/2-y"
+expect_in allow "switch -c with no start point on main" "$on_main" "git switch -c feature/2-y"
+expect_in allow "git branch with no start point on main" "$on_main" "git branch feature/2-y"
+expect_in allow "checkout -b from HEAD on main" "$on_main" "git checkout -b feature/2-y HEAD"
+expect_in deny "checkout -b from a feature branch start point" "$on_main" "git checkout -b feature/2-y feature/1-x"
+expect_in deny "checkout -B from a feature branch start point" "$on_main" "git checkout -B feature/2-y feature/1-x"
+expect_in deny "switch -c from a feature branch start point" "$on_main" "git switch -c feature/2-y feature/1-x"
+expect_in deny "switch -C from a feature branch start point" "$on_main" "git switch -C feature/2-y feature/1-x"
+expect_in deny "git branch from a feature branch start point" "$on_main" "git branch feature/2-y feature/1-x"
+expect_in deny "start point origin/feature" "$on_main" "git checkout -b feature/2-y origin/feature/1-x"
+expect_in deny "start point HEAD on a feature branch" "$on_feature" "git checkout -b feature/2-y HEAD"
+expect_in deny "start point is a commit hash" "$on_main" "git checkout -b feature/2-y abc1234"
+expect_in deny "checkout -b with no start point on a feature branch" "$on_feature" "git checkout -b feature/2-y"
+expect_in deny "checkout -B with no start point on a feature branch" "$on_feature" "git checkout -B feature/2-y"
+expect_in deny "switch -c with no start point on a feature branch" "$on_feature" "git switch -c feature/2-y"
+expect_in deny "git branch with no start point on a feature branch" "$on_feature" "git branch feature/2-y"
+expect_in deny "-C a feature branch repo with no start point" "$on_main" "git -C $on_feature checkout -b feature/2-y"
+expect_in allow "-C a main repo with no start point from a feature cwd" "$on_feature" "git -C $on_main checkout -b feature/2-y"
+expect_in deny "cd into a feature branch repo with no start point" "$on_main" "cd $on_feature && git checkout -b feature/2-y"
+expect_in allow "switch to main first, then no start point" "$on_feature" "git switch main && git switch -c feature/2-y"
+expect_in allow "checkout main first, then no start point" "$on_feature" "git checkout main && git checkout -b feature/2-y"
+expect_in deny "start point rule in volley-ai" "$ai" "git checkout -b feature/2-y feature/1-x"
+expect_in deny "start point rule in office" "$office" "git switch -c feature/2-y feature/1-x"
+expect_in allow "worktree add -b from origin/main on a feature branch" "$on_feature" "git worktree add -b feature/2-y ../wt origin/main"
+expect_in allow "worktree add -B from main" "$on_feature" "git worktree add -B feature/2-y ../wt main"
+expect_in allow "worktree add -b with no start point on main" "$on_main" "git worktree add -b feature/2-y ../wt"
+expect_in deny "worktree add -b from a feature branch start point" "$on_main" "git worktree add -b feature/2-y ../wt feature/1-x"
+expect_in deny "worktree add -B from a feature branch start point" "$on_main" "git worktree add -B feature/2-y ../wt feature/1-x"
+expect_in deny "worktree add -b with no start point on a feature branch" "$on_feature" "git worktree add -b feature/2-y ../wt"
+expect_in allow "worktree add of an existing branch" "$on_feature" "git worktree add ../wt feature/1-x"
+expect_in allow "worktree add with no branch" "$on_feature" "git worktree add ../wt"
+expect_in allow "checkout of an existing branch from a feature branch" "$on_feature" "git checkout feature/1-x"
+expect_in allow "checkout of main from a feature branch" "$on_feature" "git checkout main"
+expect_in allow "switch to an existing branch" "$on_feature" "git switch feature/1-x"
+expect_in allow "checkout of a file" "$on_feature" "git checkout -- README.md"
+expect_in allow "git branch -d on a feature branch" "$on_feature" "git branch -d feature/2-y"
+expect_in allow "git branch -D on a feature branch" "$on_feature" "git branch -D feature/2-y"
+expect_in allow "git branch -m on a feature branch" "$on_feature" "git branch -m feature/2-y"
+expect_in allow "git branch --list on a feature branch" "$on_feature" "git branch --list"
+expect_in allow "git branch with no argument" "$on_feature" "git branch"
+expect_in allow "git branch --show-current" "$on_feature" "git branch --show-current"
+expect_in allow "git branch -a" "$on_feature" "git branch -a"
+expect_in allow "git branch --merged on a feature branch" "$on_feature" "git branch --merged main"
+expect_in allow "git branch --contains on a feature branch" "$on_feature" "git branch --contains abc1234"
+expect_in allow "a start point from a variable is unreadable" "$on_main" 'git checkout -b feature/2-y "$BASE"'
+expect_in allow "no start point in a directory that is not a repo" "/" "git checkout -b feature/2-y"
+expect_in allow "branch creation named in an echo with a feature start" "$on_feature" "echo git checkout -b x feature/1-x"
+expect_in allow "branch creation named in a commit message with a feature start" "$on_feature" "git commit -m 'docs: git checkout -b x feature/1-x is blocked'"
+
+# A local child `<parent>--<codename>` may be cut from its exact parent, and a branch with -- is never pushed.
+on_child="$clone_root/on-child"
+git init -q -b main "$on_child"
+git -C "$on_child" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+git -C "$on_child" checkout -q -b feature/1-x--quill
+expect_in allow "child cut from its parent by checkout -b" "$on_main" "git checkout -b feature/1-x--quill feature/1-x"
+expect_in allow "child cut from its parent by switch -c" "$on_main" "git switch -c feature/1-x--quill feature/1-x"
+expect_in allow "child cut from its parent by git branch" "$on_main" "git branch feature/1-x--quill feature/1-x"
+expect_in allow "child worktree cut from its parent" "$on_main" "git worktree add -b feature/1-x--quill ../wt feature/1-x"
+expect_in deny "child with a mismatched parent" "$on_main" "git checkout -b feature/2-y--quill feature/1-x"
+expect_in deny "child whose parent is only a prefix" "$on_main" "git checkout -b feature/1-x-more--quill feature/1-x"
+expect_in deny "child with an empty suffix" "$on_main" "git checkout -b feature/1-x-- feature/1-x"
+expect_in deny "child worktree with a mismatched parent" "$on_main" "git worktree add -b feature/2-y--quill ../wt feature/1-x"
+expect_in deny "child named for the current branch with no start point" "$on_feature" "git checkout -b feature/1-x--quill"
+expect_in deny "push of a child branch" "$on_main" "git push origin feature/1-x--quill"
+expect_in deny "push -u of a child branch" "$on_main" "git push -u origin feature/1-x--quill"
+expect_in deny "push of a child branch as a refspec" "$on_main" "git push origin feature/1-x--quill:feature/1-x--quill"
+expect_in deny "force push of a child branch" "$on_main" "git push --force origin feature/1-x--quill"
+expect_in deny "push of a child branch in volley-ai" "$ai" "git push origin feature/1-x--quill"
+expect_in deny "bare push on a child branch" "$on_child" "git push"
+expect_in deny "push HEAD on a child branch" "$on_child" "git push -u origin HEAD"
+expect_in allow "push HEAD on a feature branch" "$on_feature" "git push -u origin HEAD"
+expect_in allow "bare push on a feature branch" "$on_feature" "git push"
+expect_in allow "push of a plain feature branch" "$on_main" "git push -u origin feature/1-x"
+expect_in allow "push option value holding --" "$on_main" "git push -o ci--skip origin feature/1-x"
+expect_in allow "child branch named in an echo" "$on_main" "echo git push origin feature/1-x--quill"
+expect_in allow "merge of a child into its parent" "$on_feature" "git merge feature/1-x--quill"
+expect_in allow "delete of a child branch" "$on_feature" "git branch -d feature/1-x--quill"
+
 expect deny "gh pr close after another command" "ls && gh pr close 12 --delete-branch"
 expect allow "gh pr list closed" "gh pr list --state closed"
 expect allow "gh pr view" "gh pr view 12"
@@ -973,7 +1064,7 @@ done
 expect_with_path() {
   local want="$1" label="$2" path="$3" got=allow
 
-  if jq -n --arg cwd "$ai" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: "git push origin main"}}' | PATH="$path" "$hook" | grep -q '"deny"'; then
+  if jq -n --arg cwd "$ai" '{tool_name: "Bash", cwd: $cwd, tool_input: {command: "git push origin main"}}' | PATH="$path" "$hook" | grep '"deny"' >/dev/null; then
     got=deny
   fi
 
