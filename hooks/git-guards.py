@@ -23,7 +23,7 @@ BRANCH_CREATE = re.compile(
     r"git\s+([^;&|]*\s)?(checkout\s+-[bB]|switch\s+-[cC]|branch|worktree\s+add\s+-[bB])\s+\S+",
     re.ASCII,
 )
-MOVES_TO_MAIN = re.compile(r"git\s+([^;&|]*\s)?(checkout|switch)\s+(origin/)?main(\s|\Z)", re.ASCII)
+GIT_COMMAND = re.compile(r"git\s", re.ASCII)
 ALLOWED_START_POINTS = frozenset({"origin/main", "main"})
 # Starting from the current branch is the same as naming no start point.
 CURRENT_BRANCH_WORDS = frozenset({"HEAD", "@"})
@@ -37,8 +37,12 @@ UNTRACKED_FIRST_WORDS = frozenset(
 
 # A git that takes its repository from somewhere other than its directory or its one -C.
 REDIRECTED_GIT = re.compile(
-    r"GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|\Z)|xargs|git\s+(?:-C\s+\S+\s+|-c\s+\S+\s+|--\S+\s+)*-c\s|--git-dir|--work-tree", re.ASCII
+    r"GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|\Z)|xargs"
+    r"|-c\s+['\"]?core\.(worktree|bare|gitdir)|--git-dir|--work-tree",
+    re.ASCII,
 )
+# A -c k=v option sets config only, so it leaves the repository where it was.
+CONFIG_OPTION = re.compile(r"-c\s+\S+\s*", re.ASCII)
 
 CD_COMMAND = re.compile(r"\s*(cd|pushd)(\s|\Z)", re.ASCII)
 FUNCTION_NAME = re.compile(r"\s*[A-Za-z_][A-Za-z0-9_]*\s*\Z", re.ASCII)
@@ -137,7 +141,7 @@ def current_branch(directory):
 def git_options_are_followable(text):
     """True when only a leading -C directory sits between git and push."""
     match = GIT_OPTIONS_BEFORE_PUSH.match(text)
-    between = match.group(1) if match else ""
+    between = CONFIG_OPTION.sub("", match.group(1)) if match else ""
 
     return between.strip() == "" or bool(SINGLE_DIRECTORY_OPTION.match(between.lstrip()))
 
@@ -177,7 +181,7 @@ class Walk:
         self.pattern = pattern
         self.directory = working_directory
         self.matched = 0
-        self.directories = []
+        self.records = []
         self.outside = 0
         self.untracked = False
         self.segment = ""
@@ -276,9 +280,10 @@ class Walk:
         if not self.pattern.search(text):
             return
         self.matched += 1
-        self.directories.append(self.git_directory(text))
+        directory = self.git_directory(text)
+        self.records.append((text, directory))
 
-        if self.runs_outside(text):
+        if not dir_commits_to_main(directory):
             self.outside += 1
 
     def git_directory(self, text):
@@ -299,9 +304,6 @@ class Walk:
             return ""
 
         return directory
-
-    def runs_outside(self, text):
-        return not dir_commits_to_main(self.git_directory(text))
 
 
 def every_branch_creation_runs_in_a_main_repo(command, working_directory):
@@ -324,7 +326,7 @@ def command_rules(command):
         rules = json.loads(result.stdout) if result.returncode == 0 else None
     except (OSError, ValueError):
         return None
-    required = ("push_main", "rebase", "branch_names")
+    required = ("push_main", "rebase", "branch_names", "branch_creations", "head_moves", "push_refspecs")
     valid = (
         isinstance(rules, dict)
         and all(key in rules for key in required)
@@ -352,53 +354,111 @@ def bad_branch_name(name):
     return None
 
 
-def branch_start_reason(creations, command, working_directory):
-    """The deny reason for a branch created from anything but main, or None when every start is main or unreadable."""
-    walk = None
+def is_main_based(name):
+    return name in ALLOWED_START_POINTS
 
-    for creation in creations:
-        start = creation.get("start")
 
-        if start in ALLOWED_START_POINTS or has_unresolvable_text(start or ""):
-            continue
+def starts_at_head(creation):
+    return creation["start"] in (None, *CURRENT_BRANCH_WORDS)
 
-        # A local child `<start>--<suffix>` may be cut from its exact parent, and the push guard keeps it local.
-        if start and creation["name"].startswith(f"{start}--") and len(creation["name"]) > len(start) + 2:
-            continue
 
-        if start is not None and start not in CURRENT_BRANCH_WORDS:
-            why = f"This one starts at {start}."
-        else:
-            # An earlier checkout or switch of main in the same command means HEAD is main by the time this runs.
-            if MOVES_TO_MAIN.search(command):
-                continue
-            walk = walk or Walk(command, BRANCH_CREATE, working_directory).run()
-            current = next((name for name in map(current_branch, walk.directories) if name and name != "main"), None)
+def start_is_readable_and_stacked(creation):
+    """True when the creation names a start point that is not main, not its own parent and not unreadable."""
+    start = creation["start"]
+    name = creation["name"]
 
-            if not current:
-                continue
-            why = f"With no start point it starts at the current branch, {current}."
+    if starts_at_head(creation) or is_main_based(start) or has_unresolvable_text(start):
+        return False
+    is_child_of_start = name.startswith(f"{start}--") and len(name) > len(start) + 2
 
-        return BRANCH_START_REASON.format(why=why, name=creation["name"])
+    return not is_child_of_start
+
+
+def stacked_reason(creation):
+    return BRANCH_START_REASON.format(why=f"This one starts at {creation['start']}.", name=creation["name"])
+
+
+def current_branch_reason(creation, branch):
+    why = f"With no start point it starts at the current branch, {branch}."
+
+    return BRANCH_START_REASON.format(why=why, name=creation["name"])
+
+
+def names_child_branch(pushes):
+    """True when a push names a branch with `--` in it, as a source or a destination."""
+
+    return any("--" in refspec for refspecs in pushes for refspec in refspecs)
+
+
+class HeadTracker:
+    """The branch each directory's HEAD is on as the command runs, read from the repo until a segment moves it."""
+
+    def __init__(self):
+        self.branches = {}
+
+    def branch(self, directory):
+        if directory not in self.branches:
+            self.branches[directory] = current_branch(directory)
+
+        return self.branches[directory]
+
+    def move_to(self, directory, name):
+        self.branches[directory] = "main" if is_main_based(name) else name
+
+
+def pushes_head_of_child(refspecs, head):
+    """True when a push sends HEAD, by naming it or naming nothing, while HEAD is a `--` child."""
+    sources = [refspec.lstrip("+").split(":")[0] for refspec in refspecs]
+
+    return (not refspecs or any(source in CURRENT_BRANCH_WORDS for source in sources)) and "--" in head
+
+
+def segment_reason(facts, directory, heads):
+    """The deny reason for one git segment judged in its own directory against HEAD as it stands, moving HEAD on."""
+
+    for creation in facts["branch_creations"]:
+        head = heads.branch(directory)
+
+        if starts_at_head(creation) and head not in ("", "main"):
+            return current_branch_reason(creation, head)
+
+        if creation["moves_head"]:
+            main_based = is_main_based(creation["start"]) or (starts_at_head(creation) and head == "main")
+            heads.move_to(directory, "main" if main_based else creation["name"])
+
+    for name in facts["head_moves"]:
+        heads.move_to(directory, name)
+
+    for refspecs in facts["push_refspecs"]:
+        if pushes_head_of_child(refspecs, heads.branch(directory)):
+            return CHILD_PUSH_REASON
 
     return None
 
 
-def pushes_child_branch(pushes, command, working_directory):
-    """True when a push names a branch with `--` in it, or pushes the current branch and it has one."""
-    walk = None
+def branch_rule_reason(rules, command, working_directory):
+    """The deny reason from the branch-start and child-push rules, each git segment judged in turn."""
+    creations = rules["branch_creations"]
 
-    for refspecs in pushes:
-        if any("--" in refspec for refspec in refspecs):
-            return True
+    for creation in creations:
+        if start_is_readable_and_stacked(creation):
+            return stacked_reason(creation)
 
-        if not refspecs or any(refspec.lstrip("+") in CURRENT_BRANCH_WORDS for refspec in refspecs):
-            walk = walk or Walk(command, PUSH_TO_MAIN, working_directory).run()
+    if names_child_branch(rules["push_refspecs"]):
+        return CHILD_PUSH_REASON
 
-            if any("--" in current_branch(directory) for directory in walk.directories):
-                return True
+    if not creations and not rules["push_refspecs"]:
+        return None
+    heads = HeadTracker()
 
-    return False
+    for text, directory in Walk(command, GIT_COMMAND, working_directory).run().records:
+        facts = command_rules(text)
+        reason = segment_reason(facts, directory, heads) if facts else None
+
+        if reason:
+            return reason
+
+    return None
 
 
 def verdict(decision, reason):
@@ -426,9 +486,6 @@ def judge(command, working_directory):
             return verdict("deny", PUSH_MAIN_REASON)
         push_ask = PUSH_ASK_REASON
 
-    if pushes_child_branch(rules.get("push_refspecs") or [], command, working_directory):
-        return verdict("deny", CHILD_PUSH_REASON)
-
     # command-rules.py leaves out --abort and --quit, the way out of a rebase in progress.
     if rules["rebase"] is True:
         return verdict("deny", REBASE_REASON)
@@ -442,7 +499,7 @@ def judge(command, working_directory):
                 return verdict("deny", reason)
 
     # The branch rule covers volley-ai and office too: trunk-based work cuts every branch from main.
-    reason = branch_start_reason(rules.get("branch_creations") or [], command, working_directory)
+    reason = branch_rule_reason(rules, command, working_directory)
 
     if reason:
         return verdict("deny", reason)

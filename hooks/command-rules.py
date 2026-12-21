@@ -2,7 +2,7 @@
 """Judges a Bash command by what it runs, for git-guards.py and plugins/git-guards.js.
 
 Reads the command on stdin and prints one JSON object:
-  push_main      a `git push <remote> main|master` runs (the caller then decides by directory), unless --force or --delete
+  push_main      a `git push <remote> main|master` runs, unless --force or --delete
   push_unsure    a push that may reach main, as with --all, a glob or a variable refspec
   rebase         a `git rebase` runs, other than --abort or --quit
   branch_names   the names of the branches a git command creates
