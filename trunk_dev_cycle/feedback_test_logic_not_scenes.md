@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included; a feature edge case such as a throw onto the court from beside it gets none. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included; a feature edge case such as a throw onto the court from beside it gets none. An integration test asserts its one flow's effect, never that one system leaves an unrelated, loosely coupled system alone; the code path is that evidence. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -86,6 +86,19 @@ wiring that is neither a player flow nor pure logic stays untested. When a revie
 untested, I weigh the finding against these test rules before I add a test. Josh, 2026-12-08, on
 `test_a_cleared_save_is_given_the_starting_ball_again`: "this is not a player flow". A reviewer had
 flagged the wiring as untested, and I added the test without weighing it against these rules.
+
+**An integration test asserts its one flow's effect.** I check what the flow does: the ball lands
+on the court, soul is spent. I leave out a negative cross-system check, a claim that one system
+leaves an unrelated system alone. The two systems are loosely coupled. Such a check passes whether
+or not the code that keeps them apart works. It proves little. Where an acceptance criterion
+says one input leaves another system untouched, the evidence is the code path, not an integration
+test that correlates the two. On PR #1759 (drag Sam by touch) that path is the press area yielding
+to a pickable ball grab. Josh, 2026-12-21: "ball drag should be a sep test", then "the coriation
+between ball and sam is weak delete". Corrects: on PR #1759 I wrote `test_finger_drag_ball_off_sam`,
+which put a ball on Sam, finger-dragged it to the court, and asserted the ball landed and Sam's
+height held. A mutation check showed the Sam assertion passed with Sam's give-way removed, because
+the drag lasted one frame. The test proved only the ball carry, which
+`test_finger_drag_carries_ball_to_court` already covers, and it was deleted.
 
 **Tests never rely on assets.** CI checks out without Git LFS, so every art file there is a
 pointer. When a test fails only because its art is missing, I fix it in the test harness:
