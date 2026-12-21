@@ -66,7 +66,7 @@ class CapacityGate(SwapAdvice):
             fail_open("no past cycle completed any work to measure capacity from")
 
         now = current_time()
-        self.remaining = {cycle["number"]: remaining_fraction(cycle, now) for cycle in cycles}
+        self.remaining_fractions = {cycle["number"]: remaining_fraction(cycle, now) for cycle in cycles}
         self.candidates = sorted(cycle["number"] for cycle in cycles if cycle.get("isFuture"))
         upcoming = sorted(cycle["number"] for cycle in cycles if cycle.get("isFuture") or cycle.get("isActive"))
         self.read_counts(upcoming, target["number"])
@@ -220,7 +220,7 @@ class CapacityGate(SwapAdvice):
     def capacity_of(self, number):
         """The full capacity, scaled down for the current cycle by the share of it still to run."""
 
-        return self.capacity * self.remaining.get(number, 1.0)
+        return self.capacity * self.remaining_fractions.get(number, 1.0)
 
     def no_project_cap_of(self, number):
         """The no-project cap is a share of the cycle's capacity, so it shrinks with the current cycle."""
