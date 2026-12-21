@@ -135,7 +135,9 @@ class BulkGate(CapacityGate):
         self.deny_when_the_batch_overflows(target_number)
         new_no_project = sum(1 for member in self.movers if not self.project_of(member)) + len(staying_cleared)
 
-        if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap_of(target_number):
+        cap = self.no_project_cap_of(target_number)
+
+        if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > cap:
             self.deny(self.no_project_cap_reason(target_number))
 
         allow()

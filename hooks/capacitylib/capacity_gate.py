@@ -239,7 +239,9 @@ class CapacityGate(SwapAdvice):
         return self.takes_with_project(number, bool(self.incoming_project))
 
     def takes_with_project(self, number, has_project):
-        return self.has_room(number) and (has_project or self.no_project_count_of(number) < self.no_project_cap_of(number))
+        cap = self.no_project_cap_of(number)
+
+        return self.has_room(number) and (has_project or self.no_project_count_of(number) < cap)
 
     def total_line(self, number):
         rounded_capacity = display_number(jq_round(self.capacity_of(number) * 10) / 10)
