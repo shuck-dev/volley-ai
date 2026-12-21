@@ -277,6 +277,7 @@ class CapacityGate(SwapAdvice):
     def graduation(self):
         """One line per future cycle with room, naming the cycle after it, or the Vault after the last, as its source."""
         lines = []
+        future_full_cap = self.no_project_cap_of(self.candidates[0])
 
         for index, number in enumerate(self.candidates):
             if not self.has_room(number):
@@ -291,7 +292,7 @@ class CapacityGate(SwapAdvice):
 
         return (
             "\nGraduation: refill each upcoming cycle with room from the one after it, highest priority first, then oldest. "
-            f"A no-project issue graduates only while the cycle holds fewer than {self.no_project_cap_of(self.candidates[0])} no-project issues. "
+            f"A no-project issue graduates only while the cycle holds fewer than {future_full_cap} no-project issues. "
             "The current cycle is never refilled. Priority stays as Josh set it.\n" + "\n".join(lines)
         )
 
