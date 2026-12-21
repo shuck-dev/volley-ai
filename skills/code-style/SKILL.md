@@ -49,6 +49,10 @@ helper got `predict_path_arrival` under `max-returns` when the cause was a
 60-line, 9-parameter, two-mode function a reviewer had flagged for a split
 ([[feedback_a_tripped_limit_names_its_cause]]).
 
+The 400-line file cap covers Python as well as GDScript, tests included, in
+volley and volley-ai. I split a file at the cap on a responsibility, so each new
+file holds one job. Josh, 2026-12-21: "400 limit should apply to py too".
+
 ## Assert setup arguments, not exports
 
 `tests/smoke/test_scene_wiring.gd` checks every exported node or resource
