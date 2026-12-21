@@ -116,7 +116,7 @@ function isDirectory(path) {
 }
 
 // Reads a command one simple command at a time, so each git is judged where it runs.
-// hooks/git-guards.py Walk is the twin: change them together.
+// hooks/guardlib/walk.py Walk is the twin: change them together.
 export function walkCommands(command, pattern, workingDirectory) {
   let directory = workingDirectory ?? ""
   let segment = ""

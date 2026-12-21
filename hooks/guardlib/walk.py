@@ -4,6 +4,12 @@ import os
 import re
 import subprocess
 
+from guardlib.quoted_text import (
+    first_path_word,
+    has_unresolvable_text,
+    without_quoted_text,
+)
+
 DIRECT_TO_MAIN_GIT_DIRS = frozenset(
     {"/home/josh/gamedev/volley-ai/.git", "/home/josh/gamedev/office/.git"}
 )
@@ -29,27 +35,10 @@ CONFIG_OPTION = re.compile(r"-c\s+\S+\s*", re.ASCII)
 
 CD_COMMAND = re.compile(r"\s*(cd|pushd)(\s|\Z)", re.ASCII)
 FUNCTION_NAME = re.compile(r"\s*[A-Za-z_][A-Za-z0-9_]*\s*\Z", re.ASCII)
-PATH_WORD = re.compile(
-    r"""\s*(?:-[-A-Za-z0-9]+\s+)*("[^"]*"|'[^']*'|[^\s;&|()]+)""", re.ASCII
-)
 GIT_DIRECTORY_OPTION = re.compile(r".*git\s+-C\s+(.*)", re.ASCII | re.DOTALL)
 GIT_OPTIONS_BEFORE_PUSH = re.compile(r".*git\s+((?:\S+\s+)*)push(?:\s.*)?\Z", re.ASCII | re.DOTALL)
 SINGLE_DIRECTORY_OPTION = re.compile(r"-C\s+\S+\s*\Z", re.ASCII)
 DIRECTORY_OPTION = re.compile(r"\s-C\s", re.ASCII)
-
-
-def first_path_word(text):
-    """The first path word of a command, quotes removed and a leading option skipped."""
-    match = PATH_WORD.match(text)
-
-    if not match:
-        return ""
-    token = match.group(1)
-
-    if len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'":
-        return token[1:-1]
-
-    return token
 
 
 def resolve_dir(base, target):
@@ -109,33 +98,6 @@ def git_options_are_followable(text):
     between = CONFIG_OPTION.sub("", match.group(1)) if match else ""
 
     return between.strip() == "" or bool(SINGLE_DIRECTORY_OPTION.match(between.lstrip()))
-
-
-def without_quoted_text(text):
-    """The text with every quoted span and backslash escape removed."""
-    kept = []
-    quote = ""
-    escaped = False
-
-    for char in text:
-        if escaped:
-            escaped = False
-        elif quote:
-            quote = "" if char == quote else quote
-        elif char == "\\":
-            escaped = True
-        elif char in "'\"":
-            quote = char
-        else:
-            kept.append(char)
-
-    return "".join(kept)
-
-
-def has_unresolvable_text(text):
-    """True when the text holds an expansion or a heredoc the walk cannot resolve."""
-
-    return "$" in text or "`" in text or "<<" in text
 
 
 class Walk:

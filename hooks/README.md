@@ -41,7 +41,7 @@ web tools it guards.
     variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
     leaves those to its permissions. Each push
     is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
-    in `git-guards.py`'s own `Walk`. The walk still reads its text one segment at a time; it fails
+    in `hooks/guardlib/walk.py`'s `Walk`. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
@@ -95,7 +95,7 @@ web tools it guards.
 
   Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`
   pass the gate (`git push --force origin main`, `git push origin main --delete`).
-  The directory walk (`git-guards.py` `Walk`, `plugins/git-guards.js` `walkCommands`) is the one part
+  The directory walk (`hooks/guardlib/walk.py` `Walk`, `plugins/git-guards.js` `walkCommands`) is the one part
   that still reads raw command text, one segment at a time, to place each push and branch creation.
   GitHub's rules on volley main (`pull_request`, `non_fast_forward`, `deletion`) reject direct pushes, force pushes and deletes for everyone, so those pushes fail on the server, and the hook is defence in depth.
 - **pr-skill-gate.sh** (`PostToolUse` / `Skill`, `PreToolUse` / `Bash`): loading

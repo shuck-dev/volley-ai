@@ -2,13 +2,13 @@
 
 import re
 
+from guardlib.quoted_text import has_unresolvable_text
 from guardlib.rules_client import command_rules
 from guardlib.walk import (
     GIT_COMMAND,
     Walk,
     current_branch,
     dir_commits_to_main,
-    has_unresolvable_text,
 )
 
 ALLOWED_START_POINTS = frozenset({"origin/main", "main"})
