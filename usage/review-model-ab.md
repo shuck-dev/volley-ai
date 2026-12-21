@@ -10,7 +10,7 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 6 (PRs #1731 to #1735 on 2026-12-20, #1737 on 2026-12-21). Pairs so far: 8 (2 godot-scene, 6 verifier).
+Battles so far: 7 (PRs #1731 to #1735 on 2026-12-20, #1737 and #1743 on 2026-12-21). Pairs so far: 10 (1 gdscript-conventions, 2 godot-scene, 7 verifier).
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Battles so far: 6 (PRs #1731 to #1735 on 2026-12-20, #1737 on 2026-12-21). Pairs
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 6 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 7 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -30,6 +30,7 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1734, godot-scene, Haiku (Sumac): missed that both mote fields carry the same literal 100 with no shared source. Sonnet (Poplar) raised it. I declined it, since the field scene is shared with the court.
 - #1731, godot-scene, Haiku (Willow): missed the settings cog drawing under the upgrade screen. Sonnet (Alder) raised it as a design question.
 - #1733, verifier: Haiku read the criterion strictly and returned ac_not_met, because an integer font size cannot hold the ratio exactly. Sonnet returned ac_satisfied with the same caveat. The call is Josh's.
+- #1743, gdscript-conventions, Sonnet and Haiku: neither raised the F2 inset-closing press that signals-lifecycle found. signals-lifecycle is a judgment reviewer outside the A/B. The press sits outside the conventions lane, and it does not count as a miss.
 
 ## Ledger
 
@@ -43,6 +44,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-20 | #1734 | verifier | green, AC met | green, AC met | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-20 | #1735 | verifier | green, AC met | green, AC met | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-21 | #1737 | verifier | green, AC met on reading; stubs and the integration test do not show a crouch | green, AC met provisionally; same gaps, also checked the manual crouch key against the autoplay threshold | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-21 | #1743 | gdscript-conventions | 0 findings, 1 question (double turn on the knob, covered by signals-lifecycle) | 0 findings | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-21 | #1743 | verifier | green, AC met by test; reading-only: feel, direction, other handlers on a body click | green, AC met; reading-only: touchpad wheel, body-click feel, scroll over hopper untested | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -78,3 +81,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-20 | Haiku A/B ran on #1731 to #1735 | 14: 4 godot-scene reviewers (Alder, Poplar, Willow, Sumac) and 10 verifiers (Basil, Clove, Dill, Mint, Sage, each with a Haiku twin) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` reads claude-sonnet-5-5 for every Sonnet twin and haiku for every Haiku twin; transcripts not read | Yes by meta only |
 | 2026-12-20 | Gru Sonnet trial start, `/usage` flagged infra-implementer at 11% | 30 infra-implementer runs from the last two days, across 7 sessions | sonnet (`agents/claude/infra-implementer.md`) | claude-sonnet-5-5 in every meta.json; transcripts of the two from the last session (Vic, Wren) also read claude-sonnet-5-5 | Yes |
 | 2026-12-21 | Haiku A/B ran on #1737 | 2 verifiers (Sonnet gate and Haiku twin) | Sonnet for the gate, Haiku for its twin | `meta.json` reads claude-sonnet-5-5 for the gate and haiku for the twin; transcripts not read | Yes by meta only |
+| 2026-12-21 | Haiku A/B ran on #1743 | 4: gdscript-conventions (Sonnet and Haiku) and verifier (Sonnet and Haiku) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for both Sonnet runs and haiku for both Haiku twins; `pickedEffortModel` reads claude-sonnet-5-5 on all four, the Haiku twins included; transcripts not read | Yes by meta `model` only |
