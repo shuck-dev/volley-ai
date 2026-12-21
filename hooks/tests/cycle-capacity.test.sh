@@ -843,8 +843,7 @@ post="$(run_post "$(bulk_move 20 bulk-a)")"
 unset STUB_FAIL
 expect "BulkUpdateIssue: post fails open on an API failure" "" "$post"
 
-# Cycle 19 runs 2026-12-07 to 2026-12-20, 13 days.
-# With 2 days left it holds 2/13 of 18.67 = 2.9, and a no-project cap of 1.
+# Cycle 19 spans 13 days, so with 2 left it holds 2/13 of 18.67 = 2.9 and a no-project cap of 1.
 TOOL=mcp__linear__save_issue
 stub_issue_counts 19:5 20:5 21:5
 part_way="2026-12-18T00:00:00+00:00"
@@ -860,6 +859,18 @@ stub_issue_counts 19:5 20:5 21:5
 expect "a cycle at its start keeps its full capacity" "Cycle 19: 5 of 18.7, room for 14" "$(run_post "$(new_issue 20)")"
 expect "a cycle past its end has no capacity left" "Cycle 19: 5 of 0, room for 0, no project 0 of 0" \
   "$(CYCLE_CAPACITY_NOW="2026-12-25T00:00:00+00:00" run_post "$(new_issue 20)")"
+
+# A cycle whose end is not after its start has no length to scale by, so it keeps its full capacity.
+jq '.data.teams.nodes[0].cycles.nodes |= map(if .number == 19 then .endsAt = .startsAt else . end)' "$STUB_CYCLES" > "$workdir/inverted.json"
+cp "$STUB_CYCLES" "$workdir/cycles-kept.json"
+mv "$workdir/inverted.json" "$STUB_CYCLES"
+expect "a zero-length current cycle keeps its full capacity" "Cycle 19: 5 of 18.7, room for 14" \
+  "$(CYCLE_CAPACITY_NOW="$part_way" run_post "$(new_issue 20)")"
+jq '.data.teams.nodes[0].cycles.nodes |= map(if .number == 19 then .endsAt = "2026-12-01T00:00:00.000Z" else . end)' "$STUB_CYCLES" > "$workdir/inverted.json"
+mv "$workdir/inverted.json" "$STUB_CYCLES"
+expect "an inverted current cycle keeps its full capacity" "Cycle 19: 5 of 18.7, room for 14" \
+  "$(CYCLE_CAPACITY_NOW="$part_way" run_post "$(new_issue 20)")"
+mv "$workdir/cycles-kept.json" "$STUB_CYCLES"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
