@@ -88,13 +88,13 @@ def remaining_fraction(cycle, now):
     try:
         start = datetime.fromisoformat(cycle["startsAt"])
         end = datetime.fromisoformat(cycle["endsAt"])
+
+        if end <= start:
+            return 1.0
+
+        return min(max((end - now) / (end - start), 0.0), 1.0)
     except (KeyError, TypeError, ValueError):
         return 1.0
-
-    if end <= start:
-        return 1.0
-
-    return min(max((end - now) / (end - start), 0.0), 1.0)
 
 
 def measure_capacity(cycles):
