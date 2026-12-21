@@ -1,6 +1,6 @@
 ---
 name: feedback_what_to_delegate
-description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change; a Haiku A/B twin for each battle's checklist reviewers and verifier), and its effort, set for wall-clock time as well as cost (low for a pure lookup, medium for everything else). Also the Gru-on-Sonnet trial (one ledger row per session, Settings > Usage at start and end), the check that each minion ran on its intended model, and both trials' end on 2027-01-20."
+description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change; a Haiku A/B twin for each battle's checklist reviewers and verifier), and its effort, set for wall-clock time as well as cost (low for a pure lookup, medium for everything else). Also the check that each minion ran on its intended model, the review A/B's end on 2027-01-20, and the Gru-on-Sonnet trial, ended on 2026-12-21."
 metadata:
   node_type: memory
   parent: feedback_before
@@ -25,13 +25,11 @@ This rule is the written instruction that authorises a costlier model than my ow
 
 **A battle's checklist reviewers and verifier also run on Haiku, as an A/B pilot.** Each checklist reviewer that fires and the verifier go out twice in isolation, once on Sonnet and once with the per-call `model: "haiku"`. I log each pair in `usage/review-model-ab.md`. After every battle in the trial I update the running summary at the top of that ledger, and my battle report gives Josh a two-line trial update when it changes. Both twins run at medium effort. The pair then compares models, not effort. The `battle` skill (step 2) holds the full rule. Josh, 2026-12-20: "on 3 run both sonnet and hiku in iso and ab", then "ab for future work ongoing", then "we should keep a running report of findings during trial".
 
-**I trial myself on Sonnet against today's Opus session.** Josh starts trial sessions with me on Sonnet 5.5 at medium effort. 2026-12-20, on Opus, is the baseline row. At session end, while writing the handoff, I fill one row in the ledger's Gru-trial section. It holds the date, my model, triage misses, Josh's corrections, rework commits and Opus escalations. A triage miss is an issue or PR I should have surfaced and did not. Corrections take a count and one line each, and escalations a count and each trigger. The row ends on a one-line read.
-
-**I ask Josh for his Settings > Usage reading at the start and end of each trial session.** No reliable source publishes how each model weighs against his plan limits. These readings, recorded in the row, are how a Sonnet session compares with an Opus one.
+**The Gru-on-Sonnet trial ended on 2026-12-21, and the review A/B carries on.** I run each session on the model Josh starts me on, with no usage readings and no Gru-trial row. The trial's 2026-12-20 rows stay in the ledger's Gru-trial section as its record. Josh, 2026-12-21: "forget the swarm experiment for sonnet orchestrator this is not working", then "i said one half".
 
 **I check that each minion ran on the model I intended.** Third-party research found subagents silently running on a different model than the one set. I check after the first battle on any new model setup, and whenever the Haiku A/B or an Opus escalation runs. Each minion's `subagents/agent-*.meta.json` in the session's transcript folder names its type, codename and `model`, and its transcript's messages confirm it. I note each check in the ledger's model-checks section.
 
-**Both trials run for one month, 2026-12-20 to 2027-01-20.** The running summaries update as they go. On or after 2027-01-20 I bring Josh the full read for both: my model, and Haiku or Sonnet per reviewer. He decides. The end date sits at the top of the ledger. Josh, 2026-12-20: "y on gaps" to the three rules above, then "trial will last for one month".
+**The review A/B runs for one month, 2026-12-20 to 2027-01-20.** Its running summary updates as it goes. On or after 2027-01-20 I bring Josh the full read: Haiku or Sonnet per reviewer. He decides. The end date sits at the top of the ledger. Josh, 2026-12-20: "y on gaps" to the trial and model-check rules, then "trial will last for one month".
 
 Its leaves:
 

@@ -1,6 +1,6 @@
 # Model trials: review A/B and Gru on Sonnet
 
-**Both trials run from 2026-12-20 to 2027-01-20.** On or after 2027-01-20, Gru brings Josh the full read for both: Gru's model, and per reviewer Haiku or Sonnet. Josh decides. Until then the running summaries below update as they go. Josh, 2026-12-20: "trial will last for one month".
+**The review A/B runs from 2026-12-20 to 2027-01-20.** On or after 2027-01-20, Gru brings Josh the full read: per reviewer, Haiku or Sonnet. Josh decides. Until then its running summary below updates as it goes. Josh, 2026-12-20: "trial will last for one month". The Gru trial ended on 2026-12-21, and its section below is the record.
 
 This file holds three sections: the review A/B, the Gru trial and the model checks.
 
@@ -48,6 +48,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-21 | #1743 | verifier | green, AC met by test; reading-only: feel, direction, other handlers on a body click | green, AC met; reading-only: touchpad wheel, body-click feel, scroll over hopper untested | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
+
+**The Gru trial ended on 2026-12-21, at Josh's call.** Josh, 2026-12-21: "forget the swarm experiment for sonnet orchestrator this is not working", then "i said one half": the review A/B above continues. Gru takes no more usage readings and fills no more rows. The text and rows below record how the trial ran.
 
 Josh starts trial sessions with Gru on Sonnet 5.5 at medium effort, to compare them with the Opus baseline. At the start and at the end of each trial session, Gru asks Josh for his Settings > Usage reading. No reliable source publishes how each model weighs against his plan limits, so these readings are the comparison. Gru fills the session's row at session end, while writing the handoff, and updates the running summary with it. The full read is due on or after 2027-01-20 (top of file). The rule lives in `trunk_dev_cycle/feedback_what_to_delegate.md`.
 
