@@ -90,6 +90,10 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   makes the worktree); every minion that writes works in its own worktree under
   `/home/josh/gamedev/volley-worktrees/`. All files (.gd, .tres, .tscn) are plain text; minions edit
   them directly, they do not need GodotIQ. Read-only minions run on the main tree.
+- **A minion that runs the game or its scenes sets `XDG_DATA_HOME` first**, to a
+  folder in its scratchpad such as `<scratchpad>/zz_godot_data`, and its brief says
+  so. The run then never touches Josh's real save or settings in
+  `~/.local/share/godot` ([[feedback_playtesting_is_joshs]]).
 - **A minion clears a stale cache with a script.** A fresh worktree needs
   `git lfs pull` and `godot --headless --path <tree> --import`, each run in the
   background. A stale Godot or
@@ -155,7 +159,7 @@ Brief every code-writing minion on this, or point them at this section:
   grep, a small file read and a lint on a few files run in the foreground. Every
   other call goes out with `run_in_background: true`: a commit, a push, every `gh`
   call, `./.ci/run_gut.sh`, a capture, curl to Linear. Minions do the same and run
-  a scratch-file `rm` as its own command, never chained (the `commits` skill,
+  a scratch file's `rm` or a zz folder's `rm -r` as its own command, never chained (the `commits` skill,
   Running commands). Josh, 2026-12-20: "you still run stuff in foreground and i
   get this prompt" ([[feedback_background_long_commands]]).
 
