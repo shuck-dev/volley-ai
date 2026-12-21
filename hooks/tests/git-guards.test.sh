@@ -1102,7 +1102,7 @@ wait
 running=0
 failopen="$clone_root/failopen"
 mkdir -p "$failopen/hooks" "$failopen/bin"
-cp "$(dirname "$hook")/git-guards.py" "$(dirname "$hook")/runner-pipe-guard.py" "$failopen/hooks/"
+cp -R "$(dirname "$hook")/git-guards.py" "$(dirname "$hook")/runner-pipe-guard.py" "$(dirname "$hook")/guardlib" "$failopen/hooks/"
 real_rules="$(dirname "$hook")/command-rules.py"
 
 for tool in env bash jq cat dirname sed grep tr wc git head; do
