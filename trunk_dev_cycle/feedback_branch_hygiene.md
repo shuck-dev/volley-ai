@@ -1,6 +1,6 @@
 ---
 name: feedback_branch_hygiene
-description: "Branch: keeping branches and commits clean from cut to merge. Every branch cut from origin/main, reading the PR's own branch, volley-ai's commits to main, Josh's merge words, the sign-off, and stripping debug logs. Descend here before cutting a branch, committing, or acting on a merge."
+description: "Branch: keeping branches and commits clean from cut to merge. Every branch cut from origin/main, bug bot work on ci/ branches, reading the PR's own branch, volley-ai's commits to main, Josh's merge words, the sign-off, and stripping debug logs. Descend here before cutting a branch, committing, or acting on a merge."
 metadata:
   node_type: memory
   type: feedback
@@ -10,6 +10,7 @@ metadata:
 How a branch is cut, committed to and left behind once it merges. Its leaves:
 
 - [[feedback_branch_from_main]]: every branch is cut from `origin/main`, never from another branch, merged, open or unpushed; a merged branch takes no more commits.
+- [[feedback_bug_bot_is_ci_work]]: bug bot work takes a `ci/<slug>` branch and `ci:` commits, never `feature/`; "next feat" means the next game feature for players.
 - [[feedback_read_the_pr_branch_not_main]]: investigate an open PR on its branch, not main.
 - [[feedback_ai_repo_commits_to_main]]: volley-ai takes commits straight on main, no PRs, and each pushed change outside memory nodes, handoffs and letters gets a battle.
 - [[feedback_merge_word_is_enough]]: "merging" or "continue" is the merge; move on. A report of an approved or ready PR states its state and stops.
