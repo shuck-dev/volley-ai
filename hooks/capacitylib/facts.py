@@ -74,6 +74,7 @@ def holds_date(cycle, date):
 
 def current_time():
     """Now, or the instant CYCLE_CAPACITY_NOW names, which the tests set to hold the clock still."""
+
     override = os.environ.get("CYCLE_CAPACITY_NOW")
 
     return datetime.fromisoformat(override) if override else datetime.now(UTC)
