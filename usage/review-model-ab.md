@@ -10,7 +10,7 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 8 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743 and #1749 on 2026-12-21). Pairs so far: 13 (2 gdscript-conventions, 3 godot-scene, 8 verifier).
+Battles so far: 9 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749 and #1758 on 2026-12-21). Pairs so far: 14 (2 gdscript-conventions, 3 godot-scene, 9 verifier).
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ Battles so far: 8 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743 and #1749 on 2
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 8 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 9 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -51,6 +51,7 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-21 | #1749 | gdscript-conventions | 4 suggestions (poll to signal, duplicated check, unnamed numbers, assert gap) | 2 suggestions (per-frame cost, assert gap) | 4 | 2 | 0 | 0 | 0 |
 | 2026-12-21 | #1749 | godot-scene | 0 findings | 1 question (inset over the lamp) | 0 | 0 | 0 | 0 | 1 |
 | 2026-12-21 | #1749 | verifier | green, AC met; lamp look unverifiable | green, AC met; no test drives the serve through the hold | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-21 | #1758 | verifier | green; AC unread, no Linear tool, mapped the PR body instead | green; AC unread, no Linear tool, and no touch test for the settings menu closing as a finger leaves | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -90,3 +91,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-21 | Haiku A/B ran on #1737 | 2 verifiers (Sonnet gate and Haiku twin) | Sonnet for the gate, Haiku for its twin | `meta.json` reads claude-sonnet-5-5 for the gate and haiku for the twin; transcripts not read | Yes by meta only |
 | 2026-12-21 | Haiku A/B ran on #1743 | 4: gdscript-conventions (Sonnet and Haiku) and verifier (Sonnet and Haiku) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for both Sonnet runs and haiku for both Haiku twins; `pickedEffortModel` reads claude-sonnet-5-5 on all four, the Haiku twins included; transcripts not read | Yes by meta `model` only |
 | 2026-12-21 | Haiku A/B ran on #1749 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
+| 2026-12-21 | Haiku A/B ran on #1758 | 2 verifiers (Sonnet gate and Haiku twin) | Sonnet for the gate, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the gate and haiku for the twin; transcripts not read | Yes by meta only |
