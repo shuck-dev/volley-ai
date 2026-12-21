@@ -1,6 +1,8 @@
 """Pure facts about priorities, cycles and issues that the cycle-capacity gates reason from."""
 
 import math
+import os
+from datetime import UTC, datetime
 
 from capacitylib.linear_access import dig, linear
 
@@ -68,6 +70,31 @@ def holds_date(cycle, date):
     end = (cycle.get("endsAt") or "")[:10]
 
     return start != "" and start <= date[:10] <= end
+
+
+def current_time():
+    """Now, or the instant CYCLE_CAPACITY_NOW names, which the tests set to hold the clock still."""
+    override = os.environ.get("CYCLE_CAPACITY_NOW")
+
+    return datetime.fromisoformat(override) if override else datetime.now(UTC)
+
+
+def remaining_fraction(cycle, now):
+    """The share of an active cycle still to run, 1 for any other cycle or one with no readable dates."""
+
+    if not cycle.get("isActive"):
+        return 1.0
+
+    try:
+        start = datetime.fromisoformat(cycle["startsAt"])
+        end = datetime.fromisoformat(cycle["endsAt"])
+    except (KeyError, TypeError, ValueError):
+        return 1.0
+
+    if end <= start:
+        return 1.0
+
+    return min(max((end - now) / (end - start), 0.0), 1.0)
 
 
 def measure_capacity(cycles):

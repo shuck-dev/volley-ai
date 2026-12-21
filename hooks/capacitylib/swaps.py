@@ -37,7 +37,7 @@ class SwapAdvice:
 
         guidance = self.swap_advice(number, incoming, incoming_weight)
         reason = (
-            f"Cycle {number} is full: {self.count_of(number)} issues against a capacity of {self.capacity:.1f}. "
+            f"Cycle {number} is full: {self.count_of(number)} issues against a capacity of {self.capacity_of(number):.1f}. "
             f"{self.roll_forward_advice(number)}"
         )
         self.deny(reason + (f"\n{guidance}" if guidance else ""))

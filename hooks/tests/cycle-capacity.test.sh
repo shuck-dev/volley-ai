@@ -50,6 +50,8 @@ export STUB_ISSUES="$workdir/issues.json" STUB_ISSUE="$workdir/issue.json" STUB_
 export STUB_RECENT="$workdir/recent.json" STUB_PROJECTS="$workdir/projects.json"
 export STUB_LABELS="$workdir/labels.json" STUB_LOG="$workdir/requests.log"
 export STUB_BULK_ISSUES="$workdir/bulk-issues.json"
+# The clock starts at the first instant of cycle 19, so the current cycle has its whole length left.
+export CYCLE_CAPACITY_NOW="2026-12-07T00:00:00+00:00"
 unset STUB_FAIL STUB_FAIL_RECENT
 
 jq -n '[
@@ -840,6 +842,24 @@ export STUB_FAIL=1
 post="$(run_post "$(bulk_move 20 bulk-a)")"
 unset STUB_FAIL
 expect "BulkUpdateIssue: post fails open on an API failure" "" "$post"
+
+# Cycle 19 runs 2026-12-07 to 2026-12-20, 13 days.
+# With 2 days left it holds 2/13 of 18.67 = 2.9, and a no-project cap of 1.
+TOOL=mcp__linear__save_issue
+stub_issue_counts 19:5 20:5 21:5
+part_way="2026-12-18T00:00:00+00:00"
+post="$(CYCLE_CAPACITY_NOW="$part_way" run_post "$(new_issue 20)")"
+expect "current cycle part-way through scales its capacity" "Cycle 19: 5 of 2.9, room for 0, no project 0 of 1" "$post"
+expect "an upcoming cycle keeps its full capacity" "Cycle 20: 5 of 18.7, room for 14, no project 0 of 6" "$post"
+expect "the last upcoming cycle keeps its full capacity" "Cycle 21: 5 of 18.7, room for 14, no project 0 of 6" "$post"
+expect_absent "the current cycle is never refilled" "Cycle 19 has room" "$post"
+stub_issue_counts 19:1 20:5 21:5
+expect "current cycle with time left shows its remaining room" "Cycle 19: 1 of 2.9, room for 2" \
+  "$(CYCLE_CAPACITY_NOW="$part_way" run_post "$(new_issue 20)")"
+stub_issue_counts 19:5 20:5 21:5
+expect "a cycle at its start keeps its full capacity" "Cycle 19: 5 of 18.7, room for 14" "$(run_post "$(new_issue 20)")"
+expect "a cycle past its end has no capacity left" "Cycle 19: 5 of 0, room for 0, no project 0 of 0" \
+  "$(CYCLE_CAPACITY_NOW="2026-12-25T00:00:00+00:00" run_post "$(new_issue 20)")"
 
 echo "cycle-capacity: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

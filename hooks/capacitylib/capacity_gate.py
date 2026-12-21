@@ -5,12 +5,14 @@ import math
 import os
 
 from capacitylib.facts import (
+    current_time,
     display_number,
     find_target_cycle,
     is_spike,
     jq_round,
     left_for_good,
     measure_capacity,
+    remaining_fraction,
 )
 from capacitylib.linear_access import (
     ProjectResolver,
@@ -63,7 +65,8 @@ class CapacityGate(SwapAdvice):
         if self.capacity is None:
             fail_open("no past cycle completed any work to measure capacity from")
 
-        self.no_project_cap = jq_round(self.capacity * NO_PROJECT_SHARE)
+        now = current_time()
+        self.remaining = {cycle["number"]: remaining_fraction(cycle, now) for cycle in cycles}
         self.candidates = sorted(cycle["number"] for cycle in cycles if cycle.get("isFuture"))
         upcoming = sorted(cycle["number"] for cycle in cycles if cycle.get("isFuture") or cycle.get("isActive"))
         self.read_counts(upcoming, target["number"])
@@ -214,11 +217,21 @@ class CapacityGate(SwapAdvice):
     def no_project_count_of(self, number):
         return self.no_project_counts.get(number, 0)
 
+    def capacity_of(self, number):
+        """The full capacity, scaled down for the current cycle by the share of it still to run."""
+
+        return self.capacity * self.remaining.get(number, 1.0)
+
+    def no_project_cap_of(self, number):
+        """The no-project cap is a share of the cycle's capacity, so it shrinks with the current cycle."""
+
+        return jq_round(self.capacity_of(number) * NO_PROJECT_SHARE)
+
     def has_room(self, number):
-        return self.count_of(number) < self.capacity
+        return self.count_of(number) < self.capacity_of(number)
 
     def room_of(self, number):
-        return max(math.ceil(self.capacity) - self.count_of(number), 0)
+        return max(math.ceil(self.capacity_of(number)) - self.count_of(number), 0)
 
     def takes_issue(self, number):
         """A project issue fits any cycle with room, and a no-project issue also needs the cycle under its cap."""
@@ -226,14 +239,14 @@ class CapacityGate(SwapAdvice):
         return self.takes_with_project(number, bool(self.incoming_project))
 
     def takes_with_project(self, number, has_project):
-        return self.has_room(number) and (has_project or self.no_project_count_of(number) < self.no_project_cap)
+        return self.has_room(number) and (has_project or self.no_project_count_of(number) < self.no_project_cap_of(number))
 
     def total_line(self, number):
-        rounded_capacity = display_number(jq_round(self.capacity * 10) / 10)
+        rounded_capacity = display_number(jq_round(self.capacity_of(number) * 10) / 10)
 
         return (
             f"Cycle {number}: {self.count_of(number)} of {rounded_capacity}, room for {self.room_of(number)}, "
-            f"no project {self.no_project_count_of(number)} of {self.no_project_cap}"
+            f"no project {self.no_project_count_of(number)} of {self.no_project_cap_of(number)}"
         )
 
     def deny(self, reason):
@@ -278,7 +291,7 @@ class CapacityGate(SwapAdvice):
 
         return (
             "\nGraduation: refill each upcoming cycle with room from the one after it, highest priority first, then oldest. "
-            f"A no-project issue graduates only while the cycle holds fewer than {self.no_project_cap} no-project issues. "
+            f"A no-project issue graduates only while the cycle holds fewer than {self.no_project_cap_of(self.candidates[0])} no-project issues. "
             "The current cycle is never refilled. Priority stays as Josh set it.\n" + "\n".join(lines)
         )
 
@@ -294,13 +307,13 @@ class CapacityGate(SwapAdvice):
     def no_project_cap_reason(self, target_number):
         return (
             f"Cycle {target_number} has reached its no-project cap: {self.no_project_count_of(target_number)} no-project "
-            f"issues against a cap of {self.no_project_cap}, 30% of a capacity of {self.capacity:.1f}. "
+            f"issues against a cap of {self.no_project_cap_of(target_number)}, 30% of a capacity of {self.capacity_of(target_number):.1f}. "
             f"Each cycle aims for 70% project issues and 30% no-project issues. {self.roll_forward_advice(target_number)}"
         )
 
     def deny_earlier_cycle_with_room(self, earlier):
         self.deny(
-            f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity:.1f}); "
+            f"Cycle {earlier} has room ({self.count_of(earlier)} issues against a capacity of {self.capacity_of(earlier):.1f}); "
             "file it there."
         )
 
@@ -308,7 +321,7 @@ class CapacityGate(SwapAdvice):
         number = target["number"]
 
         if clearing_project_in_cycle:
-            if self.no_project_count_of(number) < self.no_project_cap:
+            if self.no_project_count_of(number) < self.no_project_cap_of(number):
                 allow()
 
             self.deny(self.no_project_cap_reason(number))

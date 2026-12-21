@@ -135,7 +135,7 @@ class BulkGate(CapacityGate):
         self.deny_when_the_batch_overflows(target_number)
         new_no_project = sum(1 for member in self.movers if not self.project_of(member)) + len(staying_cleared)
 
-        if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap:
+        if new_no_project > 0 and self.no_project_count_of(target_number) + new_no_project > self.no_project_cap_of(target_number):
             self.deny(self.no_project_cap_reason(target_number))
 
         allow()
@@ -155,6 +155,6 @@ class BulkGate(CapacityGate):
 
         self.deny(
             f"Cycle {target_number} is full for this save: {self.count_of(target_number)} issues against a capacity of "
-            f"{self.capacity:.1f}, room for {self.room_of(target_number)}, and it moves {moving} in. "
+            f"{self.capacity_of(target_number):.1f}, room for {self.room_of(target_number)}, and it moves {moving} in. "
             f"Move fewer, or save them one at a time with UpdateIssue, which can take a swap. {self.roll_forward_advice(target_number)}"
         )
