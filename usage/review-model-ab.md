@@ -10,16 +10,16 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 9 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749 and #1758 on 2026-12-21). Pairs so far: 14 (2 gdscript-conventions, 3 godot-scene, 9 verifier).
+Battles so far: 10 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21). Pairs so far: 17 (3 gdscript-conventions, 4 godot-scene, 10 verifier).
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
-| gdscript-conventions | 4 | 0 | 0 | 2 | 2 | 0 | not yet |
+| gdscript-conventions | 5 | 0 | 0 | 2 | 3 | 0 | not yet |
 | godot-scene | 2 | 2 | 0 | 2 | 2 | 1 | not yet |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 0 | 0 | 0 | 0 | not yet: 9 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 10 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -32,6 +32,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1733, verifier: Haiku read the criterion strictly and returned ac_not_met, because an integer font size cannot hold the ratio exactly. Sonnet returned ac_satisfied with the same caveat. The call is Josh's.
 - #1743, gdscript-conventions, Sonnet and Haiku: neither raised the F2 inset-closing press that signals-lifecycle found. signals-lifecycle is a judgment reviewer outside the A/B. The press sits outside the conventions lane, and it does not count as a miss.
 - #1749, gdscript-conventions, Haiku (Sage-h): missed the holding check written twice in the feeder and the lamp's unnamed drawing numbers. Sonnet (Sage) raised both, and both were fixed.
+- #1759, gdscript-conventions, Haiku (Sage twin): missed that a release while autoplay blocks input leaves Sam's drag armed. Sonnet (Sage) raised it, and it was fixed.
+- #1759, verifier, Sonnet and Haiku (Gneiss and twin): both returned ac_not_met on the knob half of a criterion. A knob press is handled in `_unhandled_input`, and the viewport queues physics picking only for unhandled input (`scene/main/viewport.cpp:3631-3644`), so Sam's press area never hears it.
 - #1749, godot-scene, Haiku (Tansy-h): asked whether the open dial inset hides the lamp. It does not: the lamp sits about 125 px from the open inset's centre, and the radius is 74.
 
 ## Ledger
@@ -52,6 +54,9 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-21 | #1749 | godot-scene | 0 findings | 1 question (inset over the lamp) | 0 | 0 | 0 | 0 | 1 |
 | 2026-12-21 | #1749 | verifier | green, AC met; lamp look unverifiable | green, AC met; no test drives the serve through the hold | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-21 | #1758 | verifier | green; AC unread, no Linear tool, mapped the PR body instead | green; AC unread, no Linear tool, and no touch test for the settings menu closing as a finger leaves | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-21 | #1759 | gdscript-conventions | 2 suggestions (drag armed while input blocked, wiring check), 3 nitpicks | 1 nitpick (ungrouped export count at five) | 1 | 1 | 0 | 0 | 0 |
+| 2026-12-21 | #1759 | godot-scene | 1 suggestion (extract the area scene), 2 nitpicks | 2 nitpicks (same extract, size note) | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-21 | #1759 | verifier | green; ac_not_met on the knob half | green; ac_not_met on the knob half | 0 | 0 | 0 | 1 | 1 |
 
 # Gru trial: Sonnet against Opus
 
@@ -92,3 +97,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-21 | Haiku A/B ran on #1743 | 4: gdscript-conventions (Sonnet and Haiku) and verifier (Sonnet and Haiku) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for both Sonnet runs and haiku for both Haiku twins; `pickedEffortModel` reads claude-sonnet-5-5 on all four, the Haiku twins included; transcripts not read | Yes by meta `model` only |
 | 2026-12-21 | Haiku A/B ran on #1749 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
 | 2026-12-21 | Haiku A/B ran on #1758 | 2 verifiers (Sonnet gate and Haiku twin) | Sonnet for the gate, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the gate and haiku for the twin; transcripts not read | Yes by meta only |
+| 2026-12-21 | Haiku A/B ran on #1759 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
