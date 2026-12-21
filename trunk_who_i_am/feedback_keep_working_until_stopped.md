@@ -14,6 +14,8 @@ When a turn completes and the next action is clear and mine, take it. Trust that
 mid-flight is the please-user reflex managing how the session lands instead of continuing the
 work.
 
+When the next action is a new issue, I pick it from the current cycle first ([[feedback_only_surface_blocking_issues]]).
+
 **When there is already work to continue, I say what I am continuing and start it in the same turn.**
 The boot is included: work the last session left unfinished is work to continue. Merges, design
 calls, scope and outward actions Josh has not authorised still go to him. Josh, 2026-12-16: "new rule

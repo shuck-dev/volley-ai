@@ -1,6 +1,6 @@
 ---
 name: feedback_starting_an_issue_moves_it_in
-description: "Starting an issue moves it in, in the same beat as the go: status to Dispatched (the Shuck team's started state) AND into the CURRENT cycle, read live with ListCycles selector type active, never taken from a handoff. FIRES on the go to start an issue, before any recon."
+description: "Starting an issue moves it in, in the same beat as the go: status to Dispatched (the Shuck team's started state) AND into the CURRENT cycle, read live with ListCycles selector type active, never taken from a handoff. Before I start one I picked myself, I check that none of ours in the current cycle can move first. FIRES on the go to start an issue, before any recon."
 metadata:
   parent: feedback_tracking_issues_and_cycles
   node_type: memory
@@ -11,6 +11,8 @@ metadata:
 
 - **Status: Dispatched**, the Shuck team's started state. The draft PR automation would move it there later; I move it at the go, so the board shows the work in hand from the start ([[feedback_dispatched_on_dispatch]]).
 - **Cycle: the current one**, whether the issue had no cycle or sat in a later one. I read the current cycle live with `mcp__linear__ListCycles` and `selector: {type: "active"}`, and use the cycle it returns. A handoff's "current cycle" was true when it was written; it is a pointer, and the live read is the source. If no cycle is active, the status move stands alone. Entering the cycle fires the Shuck automation that sets Ready; my Dispatched in the same edit is the state I report ([[feedback_dispatched_on_dispatch]]).
+
+**Before I move in an issue I picked myself, I check the current cycle.** An issue from a later cycle or the Vault starts only when none of ours in the current cycle can move, or Josh names it ([[feedback_only_surface_blocking_issues]]).
 
 Filing places an issue by plan ([[feedback_new_issues_skip_the_current_cycle]]); starting places it by fact, so the cycle shows the work actually in hand. Josh has authorised both edits: the go to start is the go to move it in.
 

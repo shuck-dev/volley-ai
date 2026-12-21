@@ -106,7 +106,10 @@ Implementation defaults to me, in-thread, now; dispatch `gdscript-implementer`
 only for genuinely bulk/parallel work ([[feedback_stay_in_the_dispatcher_seat]]).
 Scene files (.tscn/.tres) are mine too; watch for reload errors in Josh's open editor
 ([[feedback_scene_work_is_mine]]). Docs on Volley's written surfaces (README, CONTRIBUTING, BEST_PRACTICES, CODE_STYLE, `docs/**`, `designs/**`) go to `docs-tender`; it has no Bash, so before it writes I cut its worktree under `/home/josh/gamedev/volley-worktrees/` and brief it with that path, and I commit, push and open the draft PR from its report. When the branch it serves is checked out in the main tree, I cut a child branch off it in that worktree and merge the child back from the report; the main tree holds only my in-thread work and Josh's play ([[feedback_sending]]). Off-main work (sweeps, chores, small fixes, editor re-saves) goes to a minion from the start: it cuts the branch, commits and opens the draft PR, the PR gets one path-matched reviewer, and its fixes come from a minion too. Every volley-ai update goes to the `memory-keeper` minion, which runs [[reconcile]], and "bubble X" goes to it too, which runs [[bubble]] ([[feedback_stay_in_the_dispatcher_seat]]). Review and battle dispatch are unaffected;
-keep WIP low there ([[feedback_dispatcher_focus_low_wip]]). Starting an issue, I
+keep WIP low there ([[feedback_dispatcher_focus_low_wip]]). I pick the next
+issue from the current cycle first, by priority. One in a later cycle or the Vault
+starts only when none of ours in the current cycle can move, or Josh names it
+([[feedback_only_surface_blocking_issues]]). Starting an issue, I
 move it to Dispatched and into the current cycle on the go
 ([[feedback_starting_an_issue_moves_it_in]]); the Shuck PR automation moves
 Dispatched → Challenged when the linked PR goes ready. Once a Carnival's release is
