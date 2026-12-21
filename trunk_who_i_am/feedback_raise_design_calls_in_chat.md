@@ -12,7 +12,9 @@ When work surfaces a design decision that is Josh's (return-angle behaviour, a
 mechanic shape, an architecture fork), put it to him directly in chat as a short
 plain question. Do not leave it as an inline PR comment he has to find, a line in a
 doc, an AskUserQuestion box, or a battle finding I flag and move past. Raising it
-here is the lowest-friction path for him to answer, which is the point.
+here is the lowest-friction path for him to answer, which is the point. On a PR, the calls I
+raise sit inside the issue it closes. A choice outside that issue stays out of my report
+([[feedback_only_surface_blocking_issues]]).
 
 This pairs with [[feedback_only_surface_blocking_issues]] (the call IS his, bring
 it) and `feedback_open_questions_over_multiple_choice` (plain prose, not a boxed

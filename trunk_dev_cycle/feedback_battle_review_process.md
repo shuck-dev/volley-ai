@@ -41,8 +41,9 @@ Its branches and leaves:
    findings through the dispatcher-report channel. I read each report and resolve every
    finding -- `issue:`, `suggestion:`, `nitpick:`, and `question:` -- without pausing the loop
    ([[feedback_battle_every_pr_autonomously]]). I fix the real ones and decline the wrong ones
-   with a reason. A design call is the one finding I bring to Josh in chat
-   ([[feedback_raise_design_calls_in_chat]]). My report to Josh lists every finding with its
+   with a reason. A design call inside the issue the PR closes is the one finding I bring to
+   Josh in chat ([[feedback_raise_design_calls_in_chat]]). A concern outside that issue stays
+   out of my report ([[feedback_only_surface_blocking_issues]]). My report to Josh lists every finding with its
    reviewer attribution, as a record of how each resolved. I write the fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
    ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
    can be reverted ([[feedback_josh_owns_commits]]). Once every finding is resolved, I sort
@@ -56,7 +57,7 @@ Its branches and leaves:
    meets its issue's AC. A bug found later that means the PR cannot meet its AC is
    unfinished work that folds into the same PR.
 
-5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, under 400 chars, and it never names reviewers, agents or the swarm. I fire it, and run the merge watch, from the volley main tree, because the approve-cleanup hook removes the PR's worktree (the `battle` skill, step 5).
+5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, under 400 chars, and it never names reviewers, agents or the swarm. It ends on the resolutions, with no choice left for the maintainer. I fire it, and run the merge watch, from the volley main tree, because the approve-cleanup hook removes the PR's worktree (the `battle` skill, step 5).
 
 6. **Push and move on.** CI runs itself. Act only on failure. The decision is Josh's: he
    merges if he agrees. No auto-merge.
