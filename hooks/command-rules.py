@@ -8,6 +8,7 @@ Reads the command on stdin and prints one JSON object:
   branch_names   the names of the branches a git command creates
   branch_creations  one {name, start, worktree, moves_head} per branch a git command creates, start being its start point or null
   head_moves     the branch each `git checkout` or `git switch` of an existing branch moves HEAD to
+  tip_changes    how many git commands in the run write to the current branch (commit, merge, cherry-pick, reset, pull and the like)
   push_refspecs  the refspec words after the remote of each `git push`, leaving out refspecs that delete
   block          the reason a gh or git commit rule denies, or null
   delete         {"decision": "none" | "allow" | "ask" | "deny", "reason": text}
@@ -43,7 +44,8 @@ INLINE_SHELL_OUT = re.compile(
 DELETER_WORD = re.compile(r"(^|[^\w])(rm|rmdir|unlink|shred)([^\w]|$)")
 PERL_UNLINK = re.compile(r"(^|[^\w])unlink\b")
 RSYNC_DELETE = re.compile(r"--(del|delete[a-z-]*|remove-(source|sent)-files)(=.*)?")
-GIT_OPTION = re.compile(r"--?[A-Za-z][A-Za-z-]*(=\S+)?")
+# An attached -c<key>=<value> or -C<dir> is one option, as is any flag.
+GIT_OPTION = re.compile(r"--?[A-Za-z][A-Za-z-]*(=\S+)?|-[cC]\S+")
 INTERPRETER = re.compile(r"(python[0-9.]*|node(js)?|deno|bun|ruby|perl)")
 SAFE_WORD = re.compile(r"[A-Za-z0-9_./*?~=+,@:%-]*")
 GIT_VALUE_OPTIONS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace"}
@@ -835,7 +837,7 @@ def head_move(sub, args):
 
     if sub not in ("checkout", "switch") or "--" in args or branch_creation(sub, args):
         return None
-    words = positional_words(args)
+    words = [word for word in args if word == "-" or not word.startswith("-")]
 
     return words[0] if len(words) == 1 else None
 
@@ -848,6 +850,15 @@ def git_subcommands(runs):
             rest = git_args(run.words[1:])
 
             yield (rest[0] if rest else ""), rest[1:]
+
+
+TIP_WRITING_SUBCOMMANDS = frozenset(
+    "commit merge cherry-pick reset pull revert am rebase".split()
+)
+
+
+def tip_changes(runs):
+    return sum(1 for sub, _ in git_subcommands(runs) if sub in TIP_WRITING_SUBCOMMANDS)
 
 
 def branch_creations(runs):
@@ -951,6 +962,7 @@ def judge(text):
         "branch_names": branch_names(runs),
         "branch_creations": branch_creations(runs),
         "head_moves": head_moves(runs),
+        "tip_changes": tip_changes(runs),
         "push_refspecs": push_refspecs(runs),
         "block": block_reason(runs),
         "delete": {"decision": decision, "reason": reason},

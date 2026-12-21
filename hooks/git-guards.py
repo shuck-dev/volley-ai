@@ -34,8 +34,8 @@ UNTRACKED_FIRST_WORDS = frozenset(
 # A git that takes its repository from somewhere other than its directory or its one -C.
 REDIRECTED_GIT = re.compile(
     r"GIT_DIR=|GIT_WORK_TREE=|(^|\s)env(\s|\Z)|xargs"
-    r"|-c\s+['\"]?core\.(worktree|bare|gitdir)|--git-dir|--work-tree",
-    re.ASCII,
+    r"|-c\s*['\"]?(core\.(worktree|bare|gitdir)|include\.path|includeif\.)|--git-dir|--work-tree",
+    re.ASCII | re.IGNORECASE,
 )
 # A -c k=v option sets config only, so it leaves the repository where it was.
 CONFIG_OPTION = re.compile(r"-c\s+\S+\s*", re.ASCII)
@@ -331,7 +331,7 @@ def command_rules(command):
         rules = json.loads(result.stdout) if result.returncode == 0 else None
     except (OSError, ValueError):
         return None
-    required = ("push_main", "rebase", "branch_names", "branch_creations", "head_moves", "push_refspecs")
+    required = ("push_main", "rebase", "branch_names", "branch_creations", "head_moves", "tip_changes", "push_refspecs")
     valid = (
         isinstance(rules, dict)
         and all(key in rules for key in required)
@@ -396,19 +396,31 @@ def names_child_branch(pushes):
 
 
 class HeadTracker:
-    """The branch each directory's HEAD is on as the command runs, read from the repo until a segment moves it."""
+    """Per directory, the branch HEAD is on and whether its tip is still main, as the command runs."""
 
     def __init__(self):
-        self.branches = {}
+        self.names = {}
+        self.at_main = {}
 
     def branch(self, directory):
-        if directory not in self.branches:
-            self.branches[directory] = current_branch(directory)
+        if directory not in self.names:
+            self.names[directory] = current_branch(directory)
+            self.at_main[directory] = self.names[directory] == "main"
 
-        return self.branches[directory]
+        return self.names[directory]
 
-    def move_to(self, directory, name):
-        self.branches[directory] = "main" if is_main_based(name) else name
+    def tip_is_main(self, directory):
+        self.branch(directory)
+
+        return self.at_main[directory]
+
+    def move_to(self, directory, name, tip_is_main):
+        self.names[directory] = name
+        self.at_main[directory] = tip_is_main
+
+    def write_tip(self, directory):
+        if self.branch(directory) != "main":
+            self.at_main[directory] = False
 
 
 def pushes_head_of_child(refspecs, head):
@@ -418,21 +430,27 @@ def pushes_head_of_child(refspecs, head):
     return (not refspecs or any(source in CURRENT_BRANCH_WORDS for source in sources)) and "--" in head
 
 
+def creation_tip_is_main(creation, directory, heads):
+    return is_main_based(creation["start"]) or (starts_at_head(creation) and heads.tip_is_main(directory))
+
+
 def segment_reason(facts, directory, heads):
     """The deny reason for one git segment judged in its own directory against HEAD as it stands, moving HEAD on."""
 
     for creation in facts["branch_creations"]:
         head = heads.branch(directory)
 
-        if starts_at_head(creation) and head not in ("", "main"):
+        if starts_at_head(creation) and head != "" and not heads.tip_is_main(directory):
             return current_branch_reason(creation, head)
 
         if creation["moves_head"]:
-            main_based = is_main_based(creation["start"]) or (starts_at_head(creation) and head == "main")
-            heads.move_to(directory, "main" if main_based else creation["name"])
+            heads.move_to(directory, creation["name"], creation_tip_is_main(creation, directory, heads))
 
     for name in facts["head_moves"]:
-        heads.move_to(directory, name)
+        heads.move_to(directory, name, name == "main")
+
+    if facts["tip_changes"]:
+        heads.write_tip(directory)
 
     for refspecs in facts["push_refspecs"]:
         if pushes_head_of_child(refspecs, heads.branch(directory)):
