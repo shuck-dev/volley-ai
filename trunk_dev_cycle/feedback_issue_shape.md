@@ -1,6 +1,6 @@
 ---
 name: issue-shape-read-the-issues-skill
-description: "FIRES WHEN I am about to call save_issue or draft issue prose in chat. I load the issues skill first, before the save or the draft, not after. The skill holds the title, story-shape, outcome-AC, links and body-cap doctrine; this leaf points to it as the issue-surface instance of name-the-outcome. A refactor's so-that states its architectural reason, never a line cap."
+description: "FIRES WHEN I am about to call save_issue or draft issue prose in chat. I load the issues skill first, before the save or the draft, not after. The skill holds the title, story-shape, outcome-AC, links and body-cap doctrine; this leaf points to it as the issue-surface instance of name-the-outcome. A refactor is a system story (bare verb, no As a developer) with technical-outcome criteria, and its so-that states its architectural reason, never a line cap."
 metadata: 
   node_type: memory
   type: feedback
@@ -10,7 +10,9 @@ metadata:
 
 I load the `issues` skill before any `save_issue` call or issue-prose draft. It is the issue-surface instance of [[feedback_write_from_the_players_experience]]: an issue names the outcome the user observes. The skill carries the mechanics so they fire at draft time, for me and for any minion; this leaf only points.
 
-**Actor:** I open a player-facing story with `As a player,` and internal work for the people building the game (refactors, tooling, code structure) with `As a developer,`. Josh, 2026-12-08, on refactor issues I drafted as "As the team building Volley!,": "just say as a developer".
+**Actor:** I open a player-facing story with `As a player,` and developer-facing tooling or features with `As a developer,`. Josh, 2026-12-08, on issues I drafted as "As the team building Volley!,": "just say as a developer".
+
+**Refactor shape:** I write a refactor as a system story. It opens on a bare action verb (SPLIT, EXTRACT, MOVE, REWRITE, ADD), then the statement, then So that, then the acceptance criteria, with no "As a developer". Example: "SPLIT the feeder's dial, wear and hover into parts of their own. So that each can change and be tested without touching how the feeder serves." Josh, 2026-12-21, rejecting the save of Feeder Split, Soul Mote Flights and One Drop Contract, all drafted "As a developer,": "refactors are system stories not user". Its criteria are technical outcomes, the system's end state: what owns what, what is gone, what a caller no longer needs. Example: "The feeder script holds only serving and the hopper." and "Only the dial node writes the knob's and gauge's state." Josh, the same day, on criteria such as "play and feel stay as they are now": "the ac should be technical outcomes as that is what you are changing".
 
 **Refactor so-that:** I state the architectural reason for the change: each concern has one owner and can change and be tested alone, a new case needs no change elsewhere, ownership is clear. A file near a line cap is a symptom that points at that cause, not the goal ([[feedback_a_tripped_limit_names_its_cause]]). Josh, 2026-12-21, rejecting the save of the drafted Feeder Split, whose so-that read "So that the feeder file stops filling to the line limit and each piece changes alone": "the point is not to prevent line limit but the usual archectural reason you would do this". It became "So that each can change and be tested without touching how the feeder serves."
 

@@ -5,16 +5,16 @@ description: How to shape a Linear issue, the three story shapes, title, outcome
 
 # Writing an issue
 
-An issue is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, or a developer for internal work), so write from whoever's experience the work serves.
+An issue is its so-that: a reason to do work, written from the user's experience. Name the outcome the user gets. The user is usually the player, but it can be any human user (a designer, or a developer for tooling), so write from whoever's experience the work serves. A refactor names the system's outcome instead, as a system story.
 
 Load `voice-technical` before drafting; its rules govern an issue's prose.
 
 ## The three shapes
 
-An issue is a **user story**, a **system story**, or a **bug report**. The user story is the default; the others are for narrower cases below.
+An issue is a **user story**, a **system story**, or a **bug report**. The user story is the default for features, a refactor is a system story, and a bug report is a bug report.
 
 - **User story:** `As a player,` (or `As a developer,`) / `I want X.` / `So that Y.`, then the acceptance criteria.
-- **System story:** a bare action verb opens (`ADD`, `MOVE`, `EXTRACT`, `SPLIT`, `REWRITE`), then the statement, then `So that`, then the acceptance criteria. The verb is bare text, no square brackets.
+- **System story:** a bare action verb opens (`ADD`, `MOVE`, `EXTRACT`, `SPLIT`, `REWRITE`), then the statement, then `So that`, then the acceptance criteria. The verb is bare text, no square brackets. Every refactor takes this shape, with no `As a developer,`. Example: "SPLIT the feeder's dial, wear and hover into parts of their own. So that each can change and be tested without touching how the feeder serves."
 - **Bug report:** Summary, Steps to Reproduce, Expected, Actual, Environment, then the acceptance criteria.
 
 ## Title
@@ -23,7 +23,7 @@ Name what the work is about in a phrase that reads alone on the project list, 25
 
 ## Body
 
-The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer or a developer. Player-facing work opens `As a player,`. Internal work for the people building the game (refactors, tooling, code structure) opens `As a developer,`. Corrects: refactor issues drafted as "As the team building Volley!," (Josh, 2026-12-08: "just say as a developer"). Keep a system story for work whose subject is genuinely the system with no human user to name, so it stays rare. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
+The user story fits discoveries and spikes too, and the actor is any human user: a player, a designer or a developer. Player-facing work opens `As a player,`. Developer-facing tooling and features open `As a developer,` (Josh, 2026-12-08: "just say as a developer"). A refactor or other change to code structure is a system story: it opens on its bare verb. Corrects: Feeder Split, Soul Mote Flights and One Drop Contract, drafted "As a developer," (Josh, 2026-12-21: "refactors are system stories not user"). Beyond refactors, keep a system story for work whose subject is genuinely the system with no human user to name. Punctuate each shape as full sentences. Keep the body under twelve lines: the so-that and its acceptance criteria, with the depth living in linked docs.
 
 A refactor issue's so-that states the architectural reason for the change: each concern has one owner and can change and be tested alone, a new case needs no change elsewhere, ownership is clear. A file near a line cap is a symptom that points at that cause, not the goal ([[feedback_a_tripped_limit_names_its_cause]]). Before: "So that the feeder file stops filling to the line limit and each piece changes alone." After: "So that each can change and be tested without touching how the feeder serves." Corrects: the drafted Feeder Split's so-that (Josh, 2026-12-21: "the point is not to prevent line limit but the usual archectural reason you would do this").
 
@@ -31,7 +31,7 @@ An issue frames its work as a feature or an asset, never as a team's or a discip
 
 ### Acceptance criteria
 
-- Each acceptance criterion is a **checkable outcome**: for a user story, what the player observes ("the character refuses with an animation"); for a system story, the system's observable behaviour or property. The implementation (the class, method, field, save-shape) lives in the linked spike or design doc.
+- Each acceptance criterion is a **checkable outcome**: for a user story, what the player observes ("the character refuses with an animation"); for a system story, the system's observable behaviour or property. The implementation (the class, method, field, save-shape) lives in the linked spike or design doc. A refactor's criteria are technical outcomes, the system's end state, because that is what the refactor changes: what owns what, what is gone, what a caller no longer needs. Example: "The feeder script holds only serving and the hopper." and "Only the dial node writes the knob's and gauge's state." Corrects: refactor criteria such as "play and feel stay as they are now" (Josh, 2026-12-21: "the ac should be technical outcomes as that is what you are changing").
 - Each acceptance criterion is a rule in `voice-technical`'s sense: a condition keyword first (When, While, If, Where) where the criterion has a condition, the agent as the subject (the player, Sam or a named piece, with a place, a mode or the software never the agent of an in-world act), the predicate stating the function, one independent clause, and a count naming the counted noun. Before: "The player sees how many balls the feeder keeps in play, and an upgrade raises that number." After: "Hovering over the feeder shows how many balls it keeps in play." and "Each level of the balls-in-play upgrade adds one ball to that number." Corrects: two independent clauses in one criterion.
 - Phrase each acceptance criterion fresh, as the result. A shared subject or lead-in is said once. Bullets that all open "When the player…" or all restate "Sam can levitate" read as an echo. A condition keyword leads only a criterion that has a condition, and the keyword-first rule above yields to this one. Before: "When the player buys…", "When the player owns…", "When the player opens…". After: "When the feeder or dog is bought, it stands in the court at once." and "The shop shelf has no catalogue button." Corrects: criteria that repeat one lead-in across the bullets (Josh, 2026-12-12: "dont duplicate bullet words").
 - Criteria name only the new behaviour. Behaviour an existing pattern already gives takes no criterion. The upgrade pattern already keeps an upgrade across a reload, shows it as owned on the board and places it in its board grouping. Corrects: SH-704's "After a reload, every bought item is back in place" and "Owned items show as owned on the board", and SH-705's "The upgrade sits in Sam's grouping on the board" (Josh, 2026-12-12: "dont make criteria for functionality that already exists as a pattern").

@@ -12,8 +12,8 @@ The unifying principle under issue-titles, PR bodies, commits, ACs, and design d
 **name what the user gets (the outcome, the so-that), never the parts I built.** Every
 one of those surface-rules is this principle wearing a different hat. The user is usually
 the player, but per [[feedback_issue_shape]] it can be any human user (a
-designer, or a developer for internal work such as refactors, tooling and code
-structure); write from whoever's experience the work serves, not player-only.
+designer, or a developer for tooling); write from whoever's experience the work
+serves, not player-only. A refactor is a system story, named by the system's outcome.
 
 - An issue IS its **so-that**: a reason to do work, not a task and not a tech entity. If
   I can't write an honest so-that, there is no story. The title labels the work; the
@@ -24,13 +24,15 @@ structure); write from whoever's experience the work serves, not player-only.
   reacts, plays. The animation serves the rally; the movement serves inhabiting a place.
 - **ACs are checkable outcomes the player can observe**, two or three, no more. No file
   paths, class/method/field names, no "without reworking gameplay" hedges. The tech
-  lives in the linked spike/design doc, attached via `links`.
+  lives in the linked spike/design doc, attached via `links`. A refactor's ACs are the
+  exception: technical outcomes, the system's end state ([[feedback_issue_shape]]).
 - An **'and' in a title is the tell** I scoped wrong (two things, or a grab-bag, or
   tech-slicing). One entity, peer-sized. We do not point stories, so issues must be
   roughly equal-sized for the count to estimate honestly; slice by player-facing
   capability, not by tech step.
-- **System story is the escape hatch** for irreducibly-internal work with no player
-  outcome; use it rarely, never to relabel a tech task. Most "system" work is the HOW of
+- **A refactor is a system story** ([[feedback_issue_shape]]). Beyond refactors, the
+  system story is for irreducibly-internal work with no player outcome, never to
+  relabel a tech task. Most "system" work is the HOW of
   a user story, not its own issue (the TimeoutManager restructure is a prefactor note
   on the venue-movement story, not a separate issue;
   [[feedback_prefactors_ride_in_the_enabled_issue]]).
