@@ -19,10 +19,6 @@ PUSH_TO_MAIN = re.compile(
     r"git\s+([^;&|]*\s)?push(\s|\Z)|xargs\s+([^;&|]*\s)?git\s+([^;&|]*\s)?push",
     re.ASCII,
 )
-BRANCH_CREATE = re.compile(
-    r"git\s+([^;&|]*\s)?(checkout\s+-[bB]|switch\s+-[cC]|branch|worktree\s+add\s+-[bB])\s+\S+",
-    re.ASCII,
-)
 GIT_COMMAND = re.compile(r"git\s", re.ASCII)
 ALLOWED_START_POINTS = frozenset({"origin/main", "main"})
 # Starting from the current branch is the same as naming no start point.
@@ -308,9 +304,18 @@ class Walk:
 
 def every_branch_creation_runs_in_a_main_repo(command, working_directory):
     """True when the walk found a branch creation and every one runs in a repo that commits to main."""
-    walk = Walk(command, BRANCH_CREATE, working_directory).run()
+    found = False
 
-    return walk.outside == 0 and walk.matched > 0
+    for text, directory in Walk(command, GIT_COMMAND, working_directory).run().records:
+        facts = command_rules(text)
+
+        if facts and facts["branch_creations"]:
+            found = True
+
+            if not dir_commits_to_main(directory):
+                return False
+
+    return found
 
 
 def command_rules(command):
