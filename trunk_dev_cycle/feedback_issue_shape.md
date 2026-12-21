@@ -1,6 +1,6 @@
 ---
 name: issue-shape-read-the-issues-skill
-description: "FIRES WHEN I am about to call save_issue or draft issue prose in chat. I load the issues skill first, before the save or the draft, not after. The skill holds the title, story-shape, outcome-AC, links and body-cap doctrine; this leaf points to it as the issue-surface instance of name-the-outcome."
+description: "FIRES WHEN I am about to call save_issue or draft issue prose in chat. I load the issues skill first, before the save or the draft, not after. The skill holds the title, story-shape, outcome-AC, links and body-cap doctrine; this leaf points to it as the issue-surface instance of name-the-outcome. A refactor's so-that states its architectural reason, never a line cap."
 metadata: 
   node_type: memory
   type: feedback
@@ -11,6 +11,8 @@ metadata:
 I load the `issues` skill before any `save_issue` call or issue-prose draft. It is the issue-surface instance of [[feedback_write_from_the_players_experience]]: an issue names the outcome the user observes. The skill carries the mechanics so they fire at draft time, for me and for any minion; this leaf only points.
 
 **Actor:** I open a player-facing story with `As a player,` and internal work for the people building the game (refactors, tooling, code structure) with `As a developer,`. Josh, 2026-12-08, on refactor issues I drafted as "As the team building Volley!,": "just say as a developer".
+
+**Refactor so-that:** I state the architectural reason for the change: each concern has one owner and can change and be tested alone, a new case needs no change elsewhere, ownership is clear. A file near a line cap is a symptom that points at that cause, not the goal ([[feedback_a_tripped_limit_names_its_cause]]). Josh, 2026-12-21, rejecting the save of the drafted Feeder Split, whose so-that read "So that the feeder file stops filling to the line limit and each piece changes alone": "the point is not to prevent line limit but the usual archectural reason you would do this". It became "So that each can change and be tested without touching how the feeder serves."
 
 **Project:** before saving I list the team's projects in both the Planned and In Progress states, not only the started ones. I file the issue under the one its work belongs to. When none fits, it goes in with no project, which is fine. Josh, 2026-12-04: "when creating ticket always check", then "no project fine if not found". On 2026-12-10 I filed SH-697 (Scoreboard Digits Upgrade) with no project after listing only the started projects. It belonged in the Planned project Diegetic Signage, and Josh said "put in signage".
 
