@@ -48,7 +48,12 @@ web tools it guards.
     groups) and an `rm` with a recursive and a force flag in any spelling deny. An `rm` that is
     non-recursive, has no redirect and has every target's basename holding `zz` (the name for scratch
     files Claude will not commit) qualifies: a line made only of such rm commands is allowed with no
-    prompt, and a zz rm sharing the line with another command asks. Any other rm, `rmdir`,
+    prompt, and a zz rm sharing the line with another command asks. A recursive rm of a minion's own zz scratch also passes with no prompt: `rm -r`, `-R` or `--recursive` (with
+    `-v`, `-i`, `-I` only, never `-f`), alone on the line with no redirect, every target an absolute path inside
+    `/home/josh/gamedev/volley-worktrees/<worktree>/` or a session scratchpad
+    (`/tmp/claude-1000/.../scratchpad/`) whose basename starts with `zz`. A glob, `~`, a variable, a `..`, the worktree
+    or scratchpad root itself, and a target or parent that is a symlink resolving outside those roots ask instead.
+    `rm -rf` stays denied, a chained rm stays denied, and any other `rm -r` asks. Any other rm, `rmdir`,
     `unlink`, `shred` and `find -delete` or `find -exec rm` ask. The hook raises the prompt itself,
     so the user settings need no `Bash(rm:*)` ask rule (and an ask rule there would override the
     hook's zz allow, so it must not exist). A commit message that says rm no longer prompts.

@@ -1,5 +1,6 @@
 """Judges the commands in a run that delete: rm, find -delete, git clean, rsync and inline code."""
 
+import os
 import re
 
 from guardlib.git_facts import git_args
@@ -20,6 +21,11 @@ PERL_UNLINK = re.compile(r"(^|[^\w])unlink\b")
 RSYNC_DELETE = re.compile(r"--(del|delete[a-z-]*|remove-(source|sent)-files)(=.*)?")
 INTERPRETER = re.compile(r"(python[0-9.]*|node(js)?|deno|bun|ruby|perl)")
 SAFE_WORD = re.compile(r"[A-Za-z0-9_./*?~=+,@:%-]*")
+# Scratch a minion makes for itself: a path inside a worktree or a session scratchpad, never the root of either.
+WORKTREE_SCRATCH = re.compile(r"/home/josh/gamedev/volley-worktrees/[^/]+/.+")
+SCRATCHPAD_SCRATCH = re.compile(r"/tmp/claude-1000/(?:[^/]+/)+scratchpad/.+")
+SCRATCH_RM_FLAGS = re.compile(r"-[rRviI]+")
+UNRESOLVED_PATH_PART = re.compile(r"[*?~$`\[\]{}]")
 DELETER_NAMES = {"rmdir", "unlink", "shred"}
 DELETER_COMMANDS = DELETER_NAMES | {"rm"}
 
@@ -93,6 +99,51 @@ def is_zz_rm(command):
     return targets > 0
 
 
+def is_in_scratch_root(path):
+    return bool(WORKTREE_SCRATCH.fullmatch(path) or SCRATCHPAD_SCRATCH.fullmatch(path))
+
+
+def is_scratch_target(word):
+    """An absolute zz-named path inside a worktree or scratchpad, still inside one once symlinks resolve."""
+
+    if UNRESOLVED_PATH_PART.search(word) or not word.startswith("/") or ".." in word.split("/"):
+        return False
+
+    if not word.rsplit("/", 1)[-1].startswith("zz") or not is_in_scratch_root(word):
+        return False
+    resolved = os.path.realpath(word)
+
+    return resolved.rsplit("/", 1)[-1].startswith("zz") and is_in_scratch_root(resolved)
+
+
+def is_scratch_recursive_rm(command):
+    """A recursive rm, without force, of zz-named scratch paths: no redirection, every target a scratch target."""
+    words = command.words
+
+    if words[:1] != ["rm"] or getattr(command, "redirected", False):
+        return False
+    options = []
+    targets = []
+
+    for word in words[1:]:
+        if targets or not word.startswith("-") or word == "-" or word == "--":
+            targets.append(word)
+        else:
+            options.append(word)
+
+    if "--" in targets:
+        return False
+    recursive = any(
+        word == "--recursive" or (SCRATCH_RM_FLAGS.fullmatch(word) and any(letter in "rR" for letter in word))
+        for word in options
+    )
+    plain = all(
+        word in ("--recursive", "--verbose") or SCRATCH_RM_FLAGS.fullmatch(word) for word in options
+    )
+
+    return recursive and plain and bool(targets) and all(is_scratch_target(word) for word in targets)
+
+
 def rm_flags(words):
     """Whether an rm's arguments hold a recursive flag and a force flag, in any spelling."""
     recursive = False
@@ -161,7 +212,12 @@ def inline_deletes(interpreter, code):
 
 def delete_verdict(runs, top_commands):
     rm_runs = [run for run in runs if name_of(run.words) == "rm"]
-    zz_commands = [command for command in top_commands if is_zz_rm(command)]
+    # A recursive scratch rm counts only when it is the whole line, so a chain around it is still a chain.
+    zz_commands = [
+        command
+        for command in top_commands
+        if is_zz_rm(command) or (len(top_commands) == 1 and is_scratch_recursive_rm(command))
+    ]
 
     if rm_runs and len(zz_commands) == len(rm_runs):
         if len(zz_commands) == len(top_commands):

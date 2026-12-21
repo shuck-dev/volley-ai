@@ -89,7 +89,7 @@ cleanup() {
   git -C "$ai" worktree remove --force "$ai_worktree" 2>/dev/null
   git -C "$game" worktree remove --force "$game_worktree" 2>/dev/null
   git -C "$office" worktree remove --force "$office_worktree" 2>/dev/null
-  rm -rf "$clone_root" "$results"
+  rm -rf "$clone_root" "$results" "/tmp/claude-1000/zz-guard-test-$$"
 }
 trap cleanup EXIT
 clone="$clone_root/volley-ai"
@@ -248,6 +248,43 @@ expect_decision ask "zz and non-zz target" "rm /tmp/x/zz_a /tmp/x/b"
 expect_decision ask "zz directory, non-zz file" "rm /tmp/zz/real.txt"
 expect_decision ask "glob without zz in the basename" "rm /tmp/x/*"
 expect_decision ask "rm -r of a zz dir is not allowed" "rm -r /tmp/zz_dir"
+
+# A recursive rm of a minion's own zz scratch folder, alone on the line, in a worktree or a scratchpad.
+wt=/home/josh/gamedev/volley-worktrees/clover-1747
+pad_root="/tmp/claude-1000/zz-guard-test-$$"
+pad="$pad_root/scratchpad"
+mkdir -p "$pad/zz_real" "$pad_root/outside"
+ln -s /etc "$pad/zz_link_out"
+ln -s "$pad_root/outside" "$pad/zz_parent_out"
+expect_decision allow "rm -r of a zz folder in a worktree" "rm -r $wt/tests/zz_touch"
+expect_decision allow "rm -R of a zz folder in a worktree" "rm -R $wt/tests/zz_touch"
+expect_decision allow "rm --recursive of a zz folder in a worktree" "rm --recursive $wt/tests/zz_touch"
+expect_decision allow "rm -rv of a zz folder in a worktree" "rm -rv $wt/zz_touch"
+expect_decision allow "rm -r of a zz folder in a scratchpad" "rm -r $pad/zz_real"
+expect_decision allow "rm -r of two zz folders" "rm -r $wt/zz_a $wt/tests/zz_b"
+expect_decision deny "rm -rf of a zz folder stays denied" "rm -rf $wt/tests/zz_touch"
+expect_decision deny "rm -r -f of a zz folder stays denied" "rm -r -f $wt/tests/zz_touch"
+expect_decision deny "chained rm -r of a zz folder" "rm -r $wt/tests/zz_touch && ls"
+expect_decision deny "two chained rm -r of zz folders" "rm -r $wt/zz_a; rm -r $wt/zz_b"
+expect_decision ask "rm -r of the worktree root" "rm -r $wt"
+expect_decision ask "rm -r of a zz worktree root" "rm -r /home/josh/gamedev/volley-worktrees/zz_wt"
+expect_decision ask "rm -r of the scratchpad root" "rm -r $pad"
+expect_decision ask "rm -r of a folder holding zz but not starting with it" "rm -r $wt/tests/a_zz_touch"
+expect_decision ask "rm -r of a non-zz folder in a worktree" "rm -r $wt/tests/touch"
+expect_decision ask "rm -r of a zz folder in the main tree" "rm -r /home/josh/gamedev/volley/tests/zz_touch"
+expect_decision ask "rm -r of a zz folder in home" "rm -r /home/josh/zz_touch"
+expect_decision ask "rm -r of a zz folder in /tmp" "rm -r /tmp/zz_touch"
+expect_decision ask "rm -r of a relative zz folder" "rm -r tests/zz_touch"
+expect_decision ask "rm -r with .. in the path" "rm -r $wt/../clover-1/zz_touch"
+expect_decision ask "rm -r with a .. out of the worktree" "rm -r $wt/tests/../../../zz_touch"
+expect_decision ask "rm -r with a glob" "rm -r $wt/tests/zz_*"
+expect_decision ask "rm -r with a variable" 'rm -r $WT/tests/zz_touch'
+expect_decision ask "rm -r with a tilde" "rm -r ~/gamedev/volley-worktrees/clover-1747/zz_touch"
+expect_decision ask "rm -r with one bad target among two" "rm -r $wt/zz_a $wt/tests/touch"
+expect_decision ask "rm -r with a redirect" "rm -r $wt/zz_a >/dev/null"
+expect_decision ask "rm -r of a zz symlink pointing out" "rm -r $pad/zz_link_out"
+expect_decision ask "rm -r through a symlinked parent pointing out" "rm -r $pad/zz_parent_out/zz_x"
+
 expect_decision deny "rm -rf of a zz dir" "rm -rf /tmp/zz_dir"
 expect_decision ask "plain non-zz rm falls through" "rm /tmp/x/b"
 expect_decision deny "zz rm chained with a non-zz rm" "rm /tmp/zz_a && rm /tmp/b"
