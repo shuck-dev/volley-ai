@@ -9,7 +9,10 @@ passed=0
 failed=0
 
 decide() {
-  if printf '%s' "$1" | "$hook" | grep -q '"deny"'; then
+  local output
+  output="$(printf '%s' "$1" | "$hook")"
+
+  if grep -q '"deny"' <<<"$output"; then
     echo deny
   else
     echo allow
@@ -98,6 +101,13 @@ if [[ "$reason" == *"$rule_file"* ]]; then
 else
   failed=$((failed + 1))
   echo "FAIL (deny reason): missing the file to read"
+fi
+
+if [[ "$reason" == *"Josh's say-so still files the issue"* ]]; then
+  passed=$((passed + 1))
+else
+  failed=$((failed + 1))
+  echo "FAIL (deny reason): missing that Josh's say-so files the issue"
 fi
 
 rm -rf "$VOLLEY_ISSUE_RULE_STAMP_DIRECTORY"

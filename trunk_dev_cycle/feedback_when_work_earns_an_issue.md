@@ -1,6 +1,6 @@
 ---
 name: feedback_when_work_earns_an_issue
-description: "The decision whether work gets a Linear issue. An issue holds work that waits. Work done now, inside or beside the current work, gets none. An issue: a feature, tune or design work planned for later, a bug Josh reports that the current branch did not cause, a spike or concept, a follow-up I will not do now. No issue: a bug found while working an issue, a prefactor, a sweep, refactor-as-you-go cleanup, a follow-on Josh asks to land next, a chore that is not a sweep, an off-main fix to tooling or CI, a volley-ai or office change. FIRES when I think 'this needs an issue', reach for CreateIssue or save_issue without an id, or claim a chore or sweep."
+description: "The decision whether I propose a Linear issue. Josh's request or yes files the issue whatever the tables say, and after his yes I save without asking again. An issue holds work that waits. Work done now, inside or beside the current work, gets none. An issue: a feature, tune or design work planned for later, a bug Josh reports that the current branch did not cause, a spike or concept, a follow-up I will not do now. No issue: a bug found while working an issue, a prefactor, a sweep, refactor-as-you-go cleanup, a follow-on Josh asks to land next, a chore that is not a sweep, an off-main fix to tooling or CI, a volley-ai or office change. FIRES when I think 'this needs an issue', reach for CreateIssue or save_issue without an id, or claim a chore or sweep."
 metadata:
   parent: feedback_filing_an_issue
   node_type: memory
@@ -8,6 +8,8 @@ metadata:
 ---
 
 **An issue holds work that waits. Work I do now, inside or beside the current work, gets none.** Before I draft an issue, I ask whether the work waits for a later cycle. Work that lands now rides in the PR or branch it belongs to. Josh confirmed this ruleset on 2026-12-17.
+
+**Josh's say-so files the issue, whatever the tables say.** The tables decide only whether I propose an issue. When Josh asks for one or says yes to my draft, I save it, even for work I do now. After his yes I save without asking again. Josh, 2026-12-22: "can do issue if i say so hook too strict". Corrects: on 2026-12-22 Josh said "lets do autoplay button", I drafted an issue, and he said "y". The `CreateIssue` hook then sent me to read this node. I read "work done now gets none" and stalled to ask him again.
 
 **Work that waits gets an issue.**
 

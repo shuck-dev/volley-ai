@@ -129,7 +129,7 @@ web tools it guards.
 - **issue-rule-gate.sh** (`PostToolUse` / `Read`, `PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`): a Read of
   `trunk_dev_cycle/feedback_when_work_earns_an_issue.md` stamps the time, and a Linear issue create (a `CreateIssue`,
   or a `save_issue` with no `id`; an `id` makes an update, and `UpdateIssue` always updates, so both pass) is denied unless that stamp is under an hour old. The deny
-  names the file and its one-line rule, and it fires when the file is absent too. Each stamp is keyed on
+  names the file and says Josh's say-so still files the issue, and it fires when the file is absent too. Each stamp is keyed on
   `session_id` and `agent_id`. Registered in the volley repo's `.claude/settings.json`. Tests:
   `hooks/tests/issue-rule-gate.test.sh`.
 - **reminder-window.sh**: the shared window for reminder hooks, sourced by `code-style-skill-gate.sh` and

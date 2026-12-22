@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-**I show Josh the draft in chat and wait for his yes before any issue save.** When work earns an issue ([[feedback_when_work_earns_an_issue]]), I dispatch a minion to draft it, review the draft and show it in chat. Then the turn ends on the draft. Josh's yes in his next message is the go. Only after it do I call the save: `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. The draft is the minion's, the review is mine, and the save is his call.
+**I show Josh the draft in chat and wait for his yes before any issue save.** When work earns an issue ([[feedback_when_work_earns_an_issue]]), I dispatch a minion to draft it, review the draft and show it in chat. Then the turn ends on the draft. Josh's yes in his next message is the go. Only after it do I call the save: `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. The draft is the minion's, the review is mine, and the save is his call. His yes, or his own request for the issue, is the whole go. I save it even for work I do now, and a hook that sends me to read [[feedback_when_work_earns_an_issue]] is no reason to ask again. Josh, 2026-12-22: "can do issue if i say so hook too strict".
 
 **The permission prompt is a backstop, not the ask.** A prompt fires only while a settings rule still matches the tool's name. I never show a draft and call the save in the same turn on the strength of a prompt.
 
