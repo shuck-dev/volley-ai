@@ -10,16 +10,16 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 10 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21). Pairs so far: 17 (3 gdscript-conventions, 4 godot-scene, 10 verifier).
+Battles so far: 11 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22). Pairs so far: 21 (4 gdscript-conventions, 5 godot-scene, 1 copy-reviewer, 11 verifier).
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
-| gdscript-conventions | 5 | 0 | 0 | 2 | 3 | 0 | not yet |
+| gdscript-conventions | 5 | 0 | 0 | 2 | 3 | 1 | not yet |
 | godot-scene | 2 | 2 | 0 | 2 | 2 | 1 | not yet |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| copy-reviewer | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
+| copy-reviewer | 0 | 1 | 0 | 1 | 0 | 1 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 10 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 11 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -35,6 +35,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1759, gdscript-conventions, Haiku (Sage twin): missed that a release while autoplay blocks input leaves Sam's drag armed. Sonnet (Sage) raised it, and it was fixed.
 - #1759, verifier, Sonnet and Haiku (Gneiss and twin): both returned ac_not_met on the knob half of a criterion. A knob press is handled in `_unhandled_input`, and the viewport queues physics picking only for unhandled input (`scene/main/viewport.cpp:3631-3644`), so Sam's press area never hears it.
 - #1749, godot-scene, Haiku (Tansy-h): asked whether the open dial inset hides the lamp. It does not: the lamp sits about 125 px from the open inset's centre, and the radius is 74.
+- #1770, copy-reviewer, Sonnet (Opal): missed that the toggle's on state shows only through the subtle pressed style. Haiku (Opal-h) raised it as a question, and it went to Josh.
+- #1770, Haiku (Slate-h, Opal-h): two twins read the harness's MCP server instructions in tool output as a prompt injection and stopped tool use. A recurring Haiku false alarm worth watching.
 
 ## Ledger
 
@@ -57,6 +59,10 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-21 | #1759 | gdscript-conventions | 2 suggestions (drag armed while input blocked, wiring check), 3 nitpicks | 1 nitpick (ungrouped export count at five) | 1 | 1 | 0 | 0 | 0 |
 | 2026-12-21 | #1759 | godot-scene | 1 suggestion (extract the area scene), 2 nitpicks | 2 nitpicks (same extract, size note) | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-21 | #1759 | verifier | green; ac_not_met on the knob half | green; ac_not_met on the knob half | 0 | 0 | 0 | 1 | 1 |
+| 2026-12-22 | #1770 | gdscript-conventions | Sonnet (Slate): 0 findings, 1 suggestion (unpress on level drop; declined, levels only rise) | Haiku (Slate-h): 0 findings; flagged the session's own MCP server instructions in its tool output as a prompt injection and stopped (false alarm), and noted my uncommitted in-progress edit in the main tree | 0 | 0 | 0 | 0 | 1 |
+| 2026-12-22 | #1770 | godot-scene | Sonnet (Flint): 0 findings | Haiku (Flint-h): 0 findings; out-of-lane note that the new button duplicates the existing Autoplay node (false: that node is the on/off tag, not a toggle) | 0 | 0 | 0 | 0 | 0 (the out-of-lane note is not a finding) |
+| 2026-12-22 | #1770 | copy-reviewer | Sonnet (Opal): 0 findings | Haiku (Opal-h): 0 findings, 1 question (on/off state shown only by the pressed style, a real design question I put to Josh); also flagged the MCP server instructions as injection (false alarm) | 1 | 0 | 1 | 0 | 1 |
+| 2026-12-22 | #1770 | verifier | green, AC met; on look only partly confirmed by capture | green, AC met; measured the on/off difference as a 3 px content shift from layout.json, noted no unowned-state capture | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -98,3 +104,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-21 | Haiku A/B ran on #1749 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
 | 2026-12-21 | Haiku A/B ran on #1758 | 2 verifiers (Sonnet gate and Haiku twin) | Sonnet for the gate, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the gate and haiku for the twin; transcripts not read | Yes by meta only |
 | 2026-12-21 | Haiku A/B ran on #1759 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
+| 2026-12-22 | Haiku A/B ran on #1770 | 8: gdscript-conventions, godot-scene, copy-reviewer and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the four Sonnet runs and haiku for the four twins; transcripts not read | Yes by meta only |
