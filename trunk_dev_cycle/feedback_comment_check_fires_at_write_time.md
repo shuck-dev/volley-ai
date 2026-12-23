@@ -1,6 +1,6 @@
 ---
 name: feedback_comment_check_fires_at_write_time
-description: "Check the one-line WHY-only comment rule at the moment I write a ## or # comment, not just once at session boot from having read the code-comments skill earlier."
+description: "Check the one-line WHY-only comment rule at the moment I write a ## or # comment or move one with code, not just once at session boot from having read the code-comments skill earlier."
 metadata:
   node_type: memory
   type: feedback
@@ -23,8 +23,8 @@ action point (about to write a `##`/`#` line), the same way
 not rely on having read the text once hours of work earlier.
 
 **How to apply:** at the moment of writing any `##` doc comment or `#` inline
-comment in a `.gd` file (mine, not a dispatched minion's), before finishing the
-Edit: is this one line? Does it name a WHY, not a WHAT? If it runs past one
+comment in a `.gd` file, or moving one with code (mine, not a dispatched
+minion's), before finishing the Edit: is it useful? Is this one line? Does it name a WHY, not a WHAT? If it runs past one
 line, cut it to the sharpest clause or drop it. This is a self-check on my own
 in-thread writes; dispatched implementers get the equivalent gate from the
 code-comments skill loaded into their brief.
