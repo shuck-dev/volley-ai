@@ -20,4 +20,6 @@ When I need to see or measure UI, I run `scripts/dev/capture/capture.sh` in the 
 - `--compare GIT_REF` captures that ref in a temporary worktree and writes `before`, `after` and `compare`.
 - `--overlay` draws the outlines into the images. `LayoutOverlay.attach(host)` in `scripts/dev/layout/` draws rects red, stylebox content rects green and text boxes blue.
 
-The scenario names and the cropped nodes are in `scripts/dev/capture/README.md`. I read them there because they change with the UI. `scripts/dev/*` is excluded from every export. It is on main since PR #1472.
+The scenario names and the cropped nodes are in `scripts/dev/capture/README.md`. I read them there because they change with the UI. Every release export excludes `scripts/dev/*`. Only the WebDev preset keeps it. It is on main since PR #1472.
+
+- [[project_capture_grows_into_prod_playtest]]: the scenarios grow into a playtest option shipped in production builds, so I keep scenario data and staging free of dev-only dependencies.
