@@ -166,8 +166,11 @@ deadline=$((SECONDS + total_timeout))
 
 while :; do
   IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason < <(read_state)
+
   # Only the first read sets this, so a removal older than the watch is never reported.
-  : "${removed_at_start=$removed_at}"
+  if [ -z "${removed_at_start+set}" ]; then
+    removed_at_start="$removed_at"
+  fi
 
   if [[ "$removed_at" > "$removed_at_start" ]]; then
     echo "dequeued: PR #$pr_number left the merge queue at $removed_at (${removal_reason:-no reason given})"
