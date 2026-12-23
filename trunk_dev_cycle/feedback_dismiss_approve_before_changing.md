@@ -38,8 +38,8 @@ I hear of the kick and its reason from `scripts/pr/watch-merge.sh`. I tell Josh 
 why, fix the cause, send the new diff to a reviewer ([[feedback_re_fan_only_on_scope_change]]) and
 approve again on the new head. If the failure needs no change, such as a flaky test, I approve the
 same head again once the check passes. The queue tests the PR combined with the latest main, so it can
-fail a PR whose own checks are green. A kick is expected. A missed kick is the fault. A removal that
-calls for no change, such as Josh taking the PR out himself, keeps the approval.
+fail a PR whose own checks are green. A kick is expected. A missed kick is the fault. A removal with
+no failed check, such as Josh taking the PR out himself, keeps the approval.
 
 Josh, 2026-12-23: "merge kick queue is fine i just want you to know about it", then "also if kicked
 we coud remove zaphod review". Corrects: that day the queue kicked #1765 at 11:21, 11:58 and 12:00
