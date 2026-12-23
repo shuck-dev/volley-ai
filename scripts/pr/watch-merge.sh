@@ -9,7 +9,7 @@
 # A removal from the merge queue since the watch started prints "dequeued:" with its reason and time.
 # The PR's timeline records it, so a removal between two reads is still seen.
 # A PR that merged after such a removal prints both lines and counts as merged.
-# Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
+# Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 3 if it cannot keep watching, 8 if WATCH_TIMEOUT ran out.
 
 set -euo pipefail
 
@@ -104,21 +104,45 @@ remove_captures() {
   done
 }
 
-# Another fetch in the same repository, such as a second watcher or an editor, holds the ref lock for a moment.
-# A failed fetch is therefore retried before the fast-forward is skipped.
-fetch_origin() {
-  local attempt
+# Runs a command up to five times, waiting a second longer after each failure.
+retry() {
+  local label="$1" attempt
+  shift
 
   for attempt in 1 2 3 4 5; do
-    if git -C "$main_tree" fetch origin; then
+    if "$@"; then
       return 0
     fi
 
-    echo "fetch: attempt $attempt failed, retrying" >&2
+    echo "$label: attempt $attempt failed, retrying" >&2
     sleep "$attempt"
   done
 
   return 1
+}
+
+# Prints the state line only when every field the loop needs is there.
+read_complete_state() {
+  local line complete=$'^(OPEN|CLOSED|MERGED)\t[^\t]+\t(MERGEABLE|CONFLICTING|UNKNOWN)\t'
+  line="$(read_state)" || return 1
+  [[ "$line" =~ $complete ]] || return 1
+  printf '%s\n' "$line"
+}
+
+wait_for_event() {
+  local exit_code=0
+  gh event listen --resource "$pr_url" \
+    --event com.github.pull_request.state.changed.v1 \
+    --timeout "$1s" >/dev/null || exit_code=$?
+
+  # Exit 8 is the listener reaching its timeout.
+  [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 8 ]
+}
+
+give_up() {
+  echo "watch failed: could not $1 PR #$pr_number, no longer watching"
+
+  exit 3
 }
 
 on_merged() {
@@ -127,7 +151,8 @@ on_merged() {
   local current_branch
   current_branch="$(git -C "$main_tree" branch --show-current)"
 
-  if ! fetch_origin; then
+  # Another fetch, such as a second watcher's, can hold the ref lock for a moment.
+  if ! retry fetch git -C "$main_tree" fetch origin; then
     echo "main tree: fetch failed, left alone"
   elif [ "$current_branch" != "main" ]; then
     echo "main tree: on '$current_branch', left alone"
@@ -165,7 +190,8 @@ on_merged() {
 deadline=$((SECONDS + total_timeout))
 
 while :; do
-  IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason < <(read_state)
+  state_line="$(retry read read_complete_state)" || give_up "read"
+  IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason <<<"$state_line"
 
   # Only the first read sets this, so a removal older than the watch is never reported.
   if [ -z "${removed_at_start+set}" ]; then
@@ -207,14 +233,5 @@ while :; do
     exit 8
   fi
   wait_seconds=$((remaining < wake_seconds ? remaining : wake_seconds))
-  rc=0
-  gh event listen --resource "$pr_url" \
-    --event com.github.pull_request.state.changed.v1 \
-    --timeout "${wait_seconds}s" >/dev/null || rc=$?
-
-  if [ "$rc" -ne 0 ] && [ "$rc" -ne 8 ]; then
-    echo "gh event listen failed with exit $rc" >&2
-
-    exit "$rc"
-  fi
+  retry listen wait_for_event "$wait_seconds" || give_up "listen for events on"
 done

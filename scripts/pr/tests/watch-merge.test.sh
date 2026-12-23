@@ -28,11 +28,20 @@ if [ "$1 $2" = "api graphql" ]; then
   [ -f "$fixture" ] || fixture="$(printf '%s\n' "$READS"/[0-9]*.json | sort -V | tail -n 1)"
   jq -r "${*: -1}" "$fixture"
 else
+  listen_number=$(($(cat "$READS/listens" 2>/dev/null || echo 0) + 1))
+  echo "$listen_number" >"$READS/listens"
+  [ "$listen_number" -gt "$(cat "$READS/listen-failures" 2>/dev/null || echo 0)" ] || exit 1
   echo "${*: -1}" >>"$READS/timeouts"
   exit 8
 fi
 STUB
-chmod +x "$work/gh"
+
+# Records each back-off instead of waiting it out.
+cat >"$work/sleep" <<'STUB'
+#!/usr/bin/env bash
+echo "$1" >>"$READS/sleeps"
+STUB
+chmod +x "$work/gh" "$work/sleep"
 
 # Writes one read's response: case name, read number, state, mergeable, then removals as time=reason.
 respond() {
@@ -125,6 +134,55 @@ else
   failed=$((failed + 1))
   echo "FAIL (default wake): $(cat "$work/default-wake/timeouts")"
 fi
+
+# Records what a case's stubs saw, as one space-separated line.
+check_log() {
+  local label="$1" log="$2" expected="$3" seen
+  seen="$(paste -sd ' ' "$work/$label/$log")"
+
+  if [ "$seen" = "$expected" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label $log): $seen"
+  fi
+}
+
+# A null PR fails the filter, an empty response prints nothing and a null branch prints a partial line.
+broken='{"data":{"repository":{"pullRequest":null}}}'
+partial='{"data":{"repository":{"pullRequest":{"state":"OPEN","headRefName":null,"mergeable":"MERGEABLE",
+  "timelineItems":{"nodes":[]}}}}}'
+
+for response in broken empty partial; do
+  respond "$response-then-kick" 1 OPEN MERGEABLE
+  respond "$response-then-kick" 3 OPEN MERGEABLE "$new"
+done
+echo "$broken" >"$work/broken-then-kick/2.json"
+: >"$work/empty-then-kick/2.json"
+echo "$partial" >"$work/partial-then-kick/2.json"
+
+for response in broken empty partial; do
+  check "$response-then-kick" 1 "$kicked"
+  check_log "$response-then-kick" sleeps "1"
+done
+
+gave_up="watch failed: could not read PR #1765, no longer watching"
+respond reads-run-out 1 OPEN MERGEABLE
+echo "$broken" >"$work/reads-run-out/2.json"
+check reads-run-out 3 "$gave_up"
+check_log reads-run-out sleeps "1 2 3 4 5"
+
+respond listen-blip 1 OPEN MERGEABLE
+respond listen-blip 2 OPEN MERGEABLE "$new"
+echo 1 >"$work/listen-blip/listen-failures"
+check listen-blip 1 "$kicked"
+check_log listen-blip sleeps "1"
+
+respond listens-run-out 1 OPEN MERGEABLE
+echo 1000 >"$work/listens-run-out/listen-failures"
+check listens-run-out 3 "watch failed: could not listen for events on PR #1765, no longer watching"
+check_log listens-run-out listens "5"
+check_log listens-run-out sleeps "1 2 3 4 5"
 
 respond still-open 1 OPEN MERGEABLE "$old"
 WATCH_TIMEOUT=1 check still-open 8 ""
