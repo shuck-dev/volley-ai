@@ -17,7 +17,7 @@ Its branches and leaves:
 
 - [[project_godot_engine_patterns]]: how I write code within Godot's constraints, quirks and idioms.
 - [[project_ui_or_world_per_element]]: each piece of player-facing state goes on the interface layer or in the world by what reads best, with an in-fiction look in either place.
-- [[project_volley_paddle_racquet]]: vocab for the actor on each side (Sam on the player's side) and the paddle.
+- [[project_volley_paddle_racquet]]: vocab for the actor on each side (Sam on the player's side), the paddle, and touch input (a touch, never a finger).
 - [[project_volley_construct_reality]]: "the construct" and "reality" are the two places; Construction and Reconstruction are the named acts.
 - [[project_people_channel_soul]]: people act and channel soul; soul is the medium they gather and spend.
 - [[project_game_length_and_pacing]]: 10 to 15 hours across three venues, the demo is the first; a 5-minute hook, then strategic upgrades, with buying ending the rally until autoplay.

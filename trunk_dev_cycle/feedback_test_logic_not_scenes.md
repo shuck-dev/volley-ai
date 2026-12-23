@@ -95,7 +95,7 @@ says one input leaves another system untouched, the evidence is the code path, n
 test that correlates the two. On PR #1759 (drag Sam by touch) that path is the press area yielding
 to a pickable ball grab. Josh, 2026-12-21: "ball drag should be a sep test", then "the coriation
 between ball and sam is weak delete". Corrects: on PR #1759 I wrote `test_finger_drag_ball_off_sam`,
-which put a ball on Sam, finger-dragged it to the court, and asserted the ball landed and Sam's
+which put a ball on Sam, touch-dragged it to the court, and asserted the ball landed and Sam's
 height held. A mutation check showed the Sam assertion passed with Sam's give-way removed, because
 the drag lasted one frame. The test proved only the ball carry, which
 `test_finger_drag_carries_ball_to_court` already covers, and it was deleted.

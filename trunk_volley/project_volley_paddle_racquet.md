@@ -1,6 +1,6 @@
 ---
 name: paddle-is-the-character-racquet-is-gear
-description: "Volley vocab; in docs and prose the actor on each side is the named character (the player's side is Sam, who is agender, so any pronoun is correct for Sam and none is preferred. I name Sam wherever a pronoun could be ambiguous); `paddle` is the code's name for that character; racquets and other items are gear they hold"
+description: "Volley vocab; in docs and prose the actor on each side is the named character (the player's side is Sam, who is agender, so any pronoun is correct for Sam and none is preferred. I name Sam wherever a pronoun could be ambiguous); `paddle` is the code's name for that character; racquets and other items are gear they hold; player input from a touch screen is a touch, never a finger. FIRES when naming the actor, the gear or touch input in code, comments, test names, commits, PR text or docs"
 metadata: 
   parent: trunk_volley
   node_type: memory
@@ -19,6 +19,8 @@ metadata:
 **Paddle** = the code's name for that character (`paddle.gd`), the component the engine moves and the entity the gear hangs off. It stays in code and identifiers; in prose the character is named.
 
 **Racquet** = a gear item the character holds. Other gear: grip tape, ankle weights, wrist brace, Cadence (audio-coded). Racquets are equipped, not embodied.
+
+**Touch** = player input from a touch screen: "a second touch", "a touch drag", `test_touch_drag_carries_ball_to_court`. I write touch in code, comments, test names, commits and PR text, never finger. Josh, 2026-12-23, on PR #1774: "call it touch not finger". Corrects: #1774's comment and PR body, which said "a second finger's tap", and the older `test_finger_drag_*` names.
 
 **Narrative register is different.** In narrative docs (`designs/narrative/**`, `designs/characters/**`, story prose) the characters are people. Do not call the protagonist a paddle in narrative prose. The protagonist holds a racquet (gear), levitates a ball, lifts off the ground; they are a person doing those things. "Paddle" reads as mechanic-leak in story fiction.
 
