@@ -101,6 +101,8 @@ calculations not flights". Corrects: `BallFlight` and `test_flight_arrives_...` 
 ball would arrive but read as a ball in flight, renamed `FlightPrediction` and
 `test_predicts_arrival_...` ([[feedback_full_words_no_abbreviations]]).
 
+Touch screen input is named `touch`, never `finger` ([[project_volley_paddle_racquet]], Volley's vocabulary).
+
 ## Maths reads through named parts
 
 In GDScript and shaders alike, I write maths so that a reader sees each part by name. I read
