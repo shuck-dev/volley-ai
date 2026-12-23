@@ -1,6 +1,6 @@
 ---
 name: feedback_only_write_tests_when_asked
-description: "Pure logic ships with tests: up to a normal, an edge and an exceptional case per piece of logic, a ceiling not a quota; a test restating half of another case is cut. Everything else gets tests only when Josh asks or it is the stated deliverable. Tests cover game code only: dev-only tooling under `scripts/dev/` (the capture tool, the layout probe, the dev panel) gets no unit or integration tests, its pure logic included."
+description: "Pure logic ships with tests: up to a normal, an edge and an exceptional case per piece of logic, a ceiling not a quota; a test restating half of another case is cut. Layout maths (where things are drawn, which thing a press lands on) gets the basic cases only, with none for pixel edges, near misses or clamps. Everything else gets tests only when Josh asks or it is the stated deliverable. Tests cover game code only: dev-only tooling under `scripts/dev/` (the capture tool, the layout probe, the dev panel) gets no unit or integration tests, its pure logic included."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -11,6 +11,8 @@ originSessionId: current
 **Pure logic ships with its tests.** When a change adds or reshapes pure logic (a static or `RefCounted` function, no node, no autoload), I write its cases with it: usually a normal, an edge, and an exceptional one per piece of logic. Logic tangled with an autoload gets its arithmetic lifted into a pure function first. Josh, 2026-12-02, on #1313: "for pure logic we want to add testing, usually a normal, edge, and exceptional per logic".
 
 The three cases are a ceiling, not a quota. I write the cases the logic has: where it has no real edge or exceptional input, its tests stop at the cases it has. A test that restates half of another case is cut. Josh, 2026-12-08, on `tests/unit/shop/test_shop_shelf_sellable.gd`, where two of four tests split the mixed case in halves: "is that not just two tests repeated?".
+
+**Layout maths gets the basic cases only.** Layout maths is where things are drawn and which thing a press lands on. Its unit test file holds cases such as pressing a ball, pressing a ball in the second tube and pressing an empty hopper. Pixel edges, near misses and clamps get no case, even one that alone catches a mistake ([[feedback_tests_are_antagonistic_to_themselves]]). I answer a reviewer who asks for one with this rule. Josh, 2026-12-23, on PR #1785: "for layout cover basic cases only". Corrects: `tests/unit/court/test_hopper_layout.gd` grew to seven cases, with presses near a ball's top, bottom and right edges, because I took each test-coverage suggestion that named a mistake no other case caught.
 
 **Tests cover game code only.** Dev-only tooling, anything under `scripts/dev/` (the layout capture tool, the layout probe, the dev panel), gets no unit or integration tests, its pure logic included. A missing test there is not a gap, and a reviewer finding one is answered with this rule. Josh, 2026-12-09: "no dev tests".
 
