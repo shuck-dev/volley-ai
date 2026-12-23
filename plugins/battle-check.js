@@ -59,12 +59,13 @@ function mentions(brief, number) {
 
 // A brief may write the branch bare, as origin/<branch>, as a full ref or in a git range.
 const BRANCH_START = "(^|[^A-Za-z0-9._/-]|\\.\\.)(refs/heads/|(refs/remotes/)?origin/)?"
-// A dot ends the name only as a range or at the end of a sentence.
-const BRANCH_END = "($|[^A-Za-z0-9_/.-]|\\.\\.|\\.($|[^A-Za-z0-9_/.-]))"
+// A dot ends the name only at the end of a sentence, so the base of a range does not count.
+const BRANCH_END = "($|[^A-Za-z0-9_/.-]|\\.($|[^A-Za-z0-9_/.-]))"
 
 // A whole-name match: `chore/foo` is not in `chore/foobar`, and `other/bran` is not in `other/branch`.
 export function namesBranch(brief, branch) {
-  if (!branch) return false
+  // No PR's head is main, but a create without --head can take it from the session directory.
+  if (!branch || branch === "main") return false
 
   const escaped = branch.replace(/[^A-Za-z0-9_]/g, "\\$&")
 

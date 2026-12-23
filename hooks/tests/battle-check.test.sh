@@ -71,8 +71,8 @@ fresh() {
 
 create() {
   local title="$1" number="$2" suffix="${4:-}" out="${5:-https://github.com/shuck-dev/volley/pull/$2}"
-  jq -nc --arg command "git push && gh pr create --draft --title \"$title\" --body \"x\"$suffix" --arg id "create$number" --arg cwd "$work" \
-    '{type: "assistant", cwd: $cwd, gitBranch: "feature/1-x", message: {content: [{type: "tool_use", name: "Bash", id: $id, input: {command: $command}}]}}' >> "$transcript"
+  jq -nc --arg command "git push && gh pr create --draft --title \"$title\" --body \"x\"$suffix" --arg id "create$number" --arg cwd "$work" --arg branch "${CREATE_BRANCH:-feature/1-x}" \
+    '{type: "assistant", cwd: $cwd, gitBranch: $branch, message: {content: [{type: "tool_use", name: "Bash", id: $id, input: {command: $command}}]}}' >> "$transcript"
   jq -nc --arg out "$out" --arg id "create$number" --argjson error "${3:-false}" \
     '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, is_error: $error, content: $out}]}}' >> "$transcript"
 }
@@ -206,7 +206,8 @@ allow|Review `origin/other/branch` in the tree
 allow|Review refs/heads/other/branch
 allow|Review refs/remotes/origin/other/branch
 allow|Run git diff origin/main...origin/other/branch first
-allow|Run git log other/branch..main
+block|Run git log other/branch..main
+block|Run git diff origin/other/branch...origin/child/branch
 block|Review origin/other/branch-two
 block|Review origin/other/bran
 block|Review upstream-fork/other/branch
@@ -221,6 +222,12 @@ expect block "an agent that is not a reviewer naming the branch"
 
 fresh; create "feat: piped" 1360 false "$piped" "draft"
 expect block "a PR with no reviewer at all"
+
+fresh; CREATE_BRANCH=main create "chore: tidy" 21; agent code-quality "Run git diff origin/main...HEAD"
+expect block "no --head: a session on main is not a head branch"
+
+fresh; CREATE_BRANCH=main create "chore: tidy" 21; agent code-quality "Review #21, git diff origin/main...HEAD"
+expect allow "no --head on main: the number still counts"
 
 fresh; agent code-quality "Review feature/1-x"; create "chore: tidy" 21
 expect allow "no --head: reviewer naming the session branch"

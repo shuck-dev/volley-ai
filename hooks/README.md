@@ -137,7 +137,7 @@ web tools it guards.
   default". `pr-skill-gate.sh` and `memory-scan-gate.sh` keep their own 15 minutes: they gate a write, not a reminder.
 - **battle-check.py** (`Stop`): blocks the stop once per PR when this session
   opened it (any title type) and dispatched no reviewer agent naming its number
-  afterwards, or its head branch at any point. The branch counts whole, bare, after `origin/` or in a git range. A reviewer counts when it is started with the Agent tool or sent
+  afterwards, or its head branch at any point. The branch counts whole, bare, after `origin/` or as the tip of a git range. `main` never counts as a head branch. A reviewer counts when it is started with the Agent tool or sent
   the PR by SendMessage. A create piped through `| tail` leaves no URL, so the number falls
   back to the open PR for the create's `--head`/`-H` (`gh pr list --head`, `-R` honoured); with no `--head` it names no number, since the payload cwd is the session's, not where the command ran. A sweep gets its one
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle

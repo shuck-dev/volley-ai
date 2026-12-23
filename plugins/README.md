@@ -69,7 +69,7 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **battle-check.js**: re-prompts once at `session.idle` when a PR opened this
   session (any title type) has no reviewer dispatched; a piped create falls back to
   the open PR for its `--head`/`-H`. A reviewer also counts when its brief names the
-  PR's whole head branch (bare, after `origin/` or in a git range), at any position in the session. Mirrors
+  PR's whole head branch (bare, after `origin/` or as the tip of a git range, never `main`), at any position in the session. Mirrors
   `hooks/battle-check.py`. Tests: `plugins/tests/battle-check.test.js`.
 - **battle-reminder.js**: after a successful `gh pr create`, prepends a "battle it
   now" reminder to the bash result. Mirrors `hooks/battle-reminder.py`. Tests:

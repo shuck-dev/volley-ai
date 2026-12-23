@@ -21,18 +21,19 @@ esac
 chmodSync(join(work, "bin", "gh"), 0o755)
 mkdirSync(join(work, "repo"))
 execFileSync("git", ["init", "-q", "-b", "feature/1-x", join(work, "repo")])
+execFileSync("git", ["init", "-q", "-b", "main", join(work, "repo-on-main")])
 process.env.PATH = `${join(work, "bin")}:${process.env.PATH}`
 
 const { default: plugin, namesBranch } = await import("../battle-check.js")
 
 // Runs one session, then reports whether the idle re-prompt fired.
-async function blocked(steps) {
+async function blocked(steps, repository = "repo") {
   const handlers = {}
   const prompts = []
   let idle
   const idleSeen = new Promise((resolve) => (idle = resolve))
   const context = {
-    directory: join(work, "repo"),
+    directory: join(work, repository),
     tool: { hook: async (name, fn) => { handlers[name] = fn } },
     session: { prompt: async (prompt) => { prompts.push(prompt) } },
     event: {
@@ -83,7 +84,8 @@ describe("battle-check namesBranch", () => {
     [true, "Review refs/heads/other/branch"],
     [true, "Review refs/remotes/origin/other/branch"],
     [true, "Run git diff origin/main...origin/other/branch first"],
-    [true, "Run git log other/branch..main"],
+    [false, "Run git log other/branch..main"],
+    [false, "Run git diff origin/other/branch...origin/child/branch"],
     [false, "Review origin/other/branch-two"],
     [false, "Review origin/other/bran"],
     [false, "Review upstream-fork/other/branch"],
@@ -125,6 +127,14 @@ describe("battle-check branch matching", () => {
 
   it("blocks a reviewer naming a longer session branch when there is no --head", async () => {
     assert.equal(await blocked([["agent", "Review feature/1-xy"], ["create", ...url(21)]]), true)
+  })
+
+  it("blocks a PR opened from a session on main, whose range a brief names", async () => {
+    assert.equal(await blocked([["create", ...url(21)], ["agent", "Run git diff origin/main...HEAD"]], "repo-on-main"), true)
+  })
+
+  it("still counts the number for a PR opened from a session on main", async () => {
+    assert.equal(await blocked([["create", ...url(21)], ["agent", "Review PR 21 against origin/main"]], "repo-on-main"), false)
   })
 
   it("blocks a PR with no reviewer at all", async () => {

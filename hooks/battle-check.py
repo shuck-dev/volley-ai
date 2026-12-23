@@ -276,10 +276,14 @@ def names_number(brief, number):
 def names_branch(brief, branch):
     # A brief may write the branch bare, as origin/<branch>, as a full ref or in a git range.
     start = r"(^|[^A-Za-z0-9._/-]|\.\.)(refs/heads/|(refs/remotes/)?origin/)?"
-    # A dot ends the name only as a range or at the end of a sentence.
-    end = r"($|[^A-Za-z0-9_/.-]|\.\.|\.($|[^A-Za-z0-9_/.-]))"
+    # A dot ends the name only at the end of a sentence, so the base of a range does not count.
+    end = r"($|[^A-Za-z0-9_/.-]|\.($|[^A-Za-z0-9_/.-]))"
 
-    return bool(branch) and re.search(start + re.escape(branch) + end, brief) is not None
+    # No PR's head is main, but a create without --head can take it from the session directory.
+    if not branch or branch == "main":
+        return False
+
+    return re.search(start + re.escape(branch) + end, brief) is not None
 
 
 def is_reviewed(create, reviewer_dispatches):
