@@ -60,6 +60,12 @@ head_to_sha_status() {
 # Sets head_lagging to 1 while the PR head is an ancestor of SHA (the push has not reached the PR yet).
 head_lagging=0
 
+stop_conflicting() {
+  echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
+
+  exit 5
+}
+
 # A watcher for a stale sha has nothing left to report, so it ends here instead of lingering.
 stop_if_stale() {
   local state head mergeable
@@ -99,9 +105,7 @@ stop_if_stale() {
   fi
 
   if [ "$mergeable" = "CONFLICTING" ]; then
-    echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
-
-    exit 5
+    stop_conflicting
   fi
 }
 
@@ -159,7 +163,13 @@ while IFS=$'\t' read -r name _ conclusion; do
 done <<<"$checks"
 
 echo "sha=$sha"
-echo "mergeable=$(gh pr view "$pr_number" -R "$repository" --json mergeable,mergeStateStatus \
+mergeable="$(gh pr view "$pr_number" -R "$repository" --json mergeable,mergeStateStatus \
   --jq '"\(.mergeable) (\(.mergeStateStatus))"')"
+echo "mergeable=$mergeable"
+
+# A conflict can appear while the last checks finish, and a failed check keeps its own exit code.
+if [ "$failed" -eq 0 ] && [[ "$mergeable" == CONFLICTING* ]]; then
+  stop_conflicting
+fi
 
 exit "$failed"

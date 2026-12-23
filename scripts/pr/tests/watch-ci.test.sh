@@ -16,7 +16,7 @@ case "$*" in
   *check-runs*) jq -r "${*: -1}" "$FIXTURE" ;;
   *compare*) echo diverged ;;
   *"--json state"*) echo "${STATE:-OPEN} ${HEAD_SHA:-$SHA} ${MERGEABLE:-MERGEABLE}" ;;
-  *"--json mergeable,mergeStateStatus"*) echo "MERGEABLE (CLEAN)" ;;
+  *"--json mergeable,mergeStateStatus"*) echo "${FINAL_MERGEABLE:-MERGEABLE (CLEAN)}" ;;
 esac
 STUB
 chmod +x "$work/gh"
@@ -96,6 +96,17 @@ STATE=CLOSED check "a closed PR ends cleanly" 0 \
   "closed: PR #1706 is closed, stopped watching 46464bc" "$work/duplicated.json"
 HEAD_SHA=0123456789 MERGEABLE=CONFLICTING check "a superseded sha ends cleanly" 0 \
   "superseded: PR #1706 head is now 0123456, stopped watching 46464bc" "$work/duplicated.json"
+
+FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "a conflict found after green checks fails" 5 "Apply release category labels from PR title=success
+DCO=success
+lint=success
+sha=$sha
+mergeable=CONFLICTING (DIRTY)
+conflicting: PR #1706 conflicts with its base, stopped watching 46464bc" "$work/duplicated.json"
+FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "a failed check outranks a late conflict" 1 "DCO=skipped
+lint=failure
+sha=$sha
+mergeable=CONFLICTING (DIRTY)" "$work/failure.json"
 
 echo "passed=$passed failed=$failed"
 [ "$failed" -eq 0 ]
