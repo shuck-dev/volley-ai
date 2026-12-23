@@ -1,6 +1,6 @@
 ---
 name: reference_github_pr_artifacts
-description: "The GitHub pull request artifact, `gh pr-artifact` from the `github/gh-pr-artifact` extension, is where a UI-changing PR's images live. I publish with `gh pr-artifact publish <pr url> --name \"<name>\" --body-file report.md --attach \"<file>#<alt text>\"`, one `--attach` per file, and `report.md` references each file by name. One artifact per PR under one stable name chosen at the first publish. The same name adds a version, a new name creates a second artifact. The newest version sits on the pushed head. The name allows letters, digits and space, dot, underscore or dash, no comma. The inline body image via `scripts/pr/attach-image` is retired. The pr skill carries the procedure."
+description: "The GitHub pull request artifact, `gh pr-artifact` from the `github/gh-pr-artifact` extension, is where a UI-changing PR's images live. I publish with `gh pr-artifact publish <pr url> --name \"<name>\" --body-file report.md --attach \"<file>#<alt text>\"`, one `--attach` per file, from the folder that holds the images, and `report.md` references each image by the same path as its `--attach`. One artifact per PR under one stable name chosen at the first publish. The same name adds a version, a new name creates a second artifact. The newest version sits on the pushed head. The name allows letters, digits and space, dot, underscore or dash, no comma. The inline body image via `scripts/pr/attach-image` is retired. The pr skill carries the procedure."
 metadata:
   parent: feedback_pr_shape
   node_type: memory
@@ -15,7 +15,9 @@ The `pr` skill carries the procedure. This node holds the mechanics and the corr
 gh pr-artifact publish <pr url> --name "<name>" --body-file report.md --attach "<file>#<alt text>"
 ```
 
-`report.md` references each file by name, as `![alt](file.png)`.
+`report.md` references each image by the same path as its `--attach`, or the link stays broken. I run
+`publish` from the folder that holds the images, so both say `full.png`, then check the saved report's
+image links (the `pr` skill). Josh, 2026-12-23, on PR #1773: "only the second pic loads on artefact".
 
 **One artifact per PR, under one stable name I choose at the first publish.** `publish` creates or updates by name. The same name adds a new version, a new name creates a second artifact. Every refresh republishes under that first name. Josh, 2026-12-20, on PR #1728: "why three different version 1s?".
 
