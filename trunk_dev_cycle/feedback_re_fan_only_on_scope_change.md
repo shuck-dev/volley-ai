@@ -40,8 +40,8 @@ The full set has a real cost. Each dispatch consumes a turn, and a PR with long 
 
 ## The verdict is the bot synthesis review, never a manual stamp
 
-The verdict exists only when a reviewer agent has reviewed and I have posted the round's bot synthesis review. Josh, 2026-05-15: "approved is only re-apply on a review, a signal not a checkbox." After a push, I re-earn the verdict through that push's review and a new synthesis review.
+The verdict exists only when a reviewer agent has reviewed and I have posted the round's bot synthesis review. Josh, 2026-05-15: "approved is only re-apply on a review, a signal not a checkbox." After a pushed diff, I re-earn the verdict through that diff's review and a new synthesis review.
 
 ## How to apply at dispatch time
 
-After each push to an open PR I ask what is in the new range that no reviewer has read. I send that range to one path-matched reviewer, or to every lane it touches when it changes scope. A new PR's first review follows the `battle` skill (When to battle).
+After each diff pushed to an open PR I ask what is in the new range that no reviewer has read. I send that range to one path-matched reviewer, or to every lane it touches when it changes scope. A new PR's first review follows the `battle` skill (When to battle).

@@ -8,7 +8,7 @@ type: feedback
 originSessionId: 60225dfd-277e-4c4b-8ef4-5843bb535764
 ---
 metadata:
-Reviewer dispatch happens when the challenge first opens and after every push to it while it is open. Each push sends a reviewer over the new range alone, and that range decides how many go out ([[feedback_re_fan_only_on_scope_change]]).
+Reviewer dispatch happens when the challenge first opens and after every diff pushed to it while it is open. Each diff sends a reviewer over the new range alone, and that range decides how many go out ([[feedback_re_fan_only_on_scope_change]]).
 
 ## Recognise churn on a long single-PR build
 
@@ -20,7 +20,7 @@ After a push, the organiser computes `git diff <last-reviewed-sha>..<current-hea
 
 **How to apply (organiser):**
 
-1. On a push to an open PR, let the strip happen and dispatch in the same turn. If the PR has merged, send no review.
+1. On a diff pushed to an open PR, let the strip happen and dispatch in the same turn. If the PR has merged, send no review.
 2. Hydrate challenge state and read the last-reviewed SHA (from the last reviewer brief or the bot review).
 3. Diff `last-reviewed..HEAD`. Partition the changed file set by reviewer scope:
    - `.gd` under `scripts/` → code-quality, architecture, gdscript-conventions

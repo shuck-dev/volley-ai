@@ -9,7 +9,7 @@ metadata:
 ---
 
 How a battle resolves into a verdict. The verdict covers the PR's head. Before I fire it, I compare
-the head to the commit the last battle reviewed. Any diff I pushed since then goes to a reviewer
+the head to the commit the last battle reviewed. Any diff since then that no reviewer has read goes to one
 first, and the verdict covers it. A small one takes one reviewer, and a scope change (new behaviour,
 rebuilt scenes, design reversals) takes every lane it touches ([[feedback_re_battle]], [[feedback_re_fan_only_on_scope_change]]). Josh, 2026-12-06: I battled
 #1432 with six reviewers, about a dozen commits then rebuilt the shop from slots back to a table and
