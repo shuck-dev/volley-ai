@@ -30,6 +30,7 @@ if [ "$1 $2" = "api graphql" ]; then
 else
   listen_number=$(($(cat "$READS/listens" 2>/dev/null || echo 0) + 1))
   echo "$listen_number" >"$READS/listens"
+  [ ! -f "$READS/listen-seconds" ] || command -p sleep "$(cat "$READS/listen-seconds")"
   [ "$listen_number" -gt "$(cat "$READS/listen-failures" 2>/dev/null || echo 0)" ] || exit 1
   echo "${*: -1}" >>"$READS/timeouts"
   exit 8
@@ -140,7 +141,7 @@ check_log() {
   local label="$1" log="$2" expected="$3" seen
   seen="$(paste -sd ' ' "$work/$label/$log")"
 
-  if [ "$seen" = "$expected" ]; then
+  if [[ "$seen" =~ ^$expected$ ]]; then
     passed=$((passed + 1))
   else
     failed=$((failed + 1))
@@ -172,17 +173,26 @@ echo "$broken" >"$work/reads-run-out/2.json"
 check reads-run-out 3 "$gave_up"
 check_log reads-run-out sleeps "1 2 3 4 5"
 
-respond listen-blip 1 OPEN MERGEABLE
-respond listen-blip 2 OPEN MERGEABLE "$new"
-echo 1 >"$work/listen-blip/listen-failures"
-check listen-blip 1 "$kicked"
-check_log listen-blip sleeps "1"
+# A listener that fails at once waits out its 60s once, or 59s when a second ticks over meanwhile.
+waited="(59|60)"
 
-respond listens-run-out 1 OPEN MERGEABLE
-echo 1000 >"$work/listens-run-out/listen-failures"
-check listens-run-out 3 "watch failed: could not listen for events on PR #1765, no longer watching"
-check_log listens-run-out listens "5"
-check_log listens-run-out sleeps "1 2 3 4 5"
+for number in 1 2 3 4 5 6; do
+  respond listens-keep-failing "$number" OPEN MERGEABLE
+done
+respond listens-keep-failing 7 OPEN MERGEABLE "$new"
+echo 1000 >"$work/listens-keep-failing/listen-failures"
+WATCH_TIMEOUT=600 check listens-keep-failing 1 "$kicked"
+check_log listens-keep-failing listens "6"
+check_log listens-keep-failing sleeps "$waited $waited $waited $waited $waited $waited"
+
+# This listener fails only after its whole 1s wait, so nothing is left to sleep.
+respond slow-listen-failure 1 OPEN MERGEABLE
+respond slow-listen-failure 2 OPEN MERGEABLE "$new"
+echo 1 >"$work/slow-listen-failure/listen-failures"
+echo 1.1 >"$work/slow-listen-failure/listen-seconds"
+: >"$work/slow-listen-failure/sleeps"
+WATCH_WAKE_SECONDS=1 check slow-listen-failure 1 "$kicked"
+check_log slow-listen-failure sleeps ""
 
 respond since-before-removal 1 OPEN MERGEABLE "$new"
 WATCH_SINCE=2026-12-23T11:30:00Z check since-before-removal 1 "$kicked"

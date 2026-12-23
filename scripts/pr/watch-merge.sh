@@ -126,18 +126,27 @@ read_complete_state() {
   printf '%s\n' "$line"
 }
 
+# The listener only cuts a wait short, so when it fails the rest of the wait is slept out.
 wait_for_event() {
-  local exit_code=0
+  local started_at=$SECONDS exit_code=0 unwaited_seconds
   gh event listen --resource "$pr_url" \
     --event com.github.pull_request.state.changed.v1 \
     --timeout "$1s" >/dev/null || exit_code=$?
 
   # Exit 8 is the listener reaching its timeout.
-  [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 8 ]
+  if [ "$exit_code" -eq 0 ] || [ "$exit_code" -eq 8 ]; then
+    return 0
+  fi
+  echo "listen: failed with exit $exit_code" >&2
+  unwaited_seconds=$(($1 - (SECONDS - started_at)))
+
+  if [ "$unwaited_seconds" -gt 0 ]; then
+    sleep "$unwaited_seconds"
+  fi
 }
 
 give_up() {
-  echo "watch failed: could not $1 PR #$pr_number, no longer watching"
+  echo "watch failed: could not read PR #$pr_number, no longer watching"
 
   exit 3
 }
@@ -198,7 +207,7 @@ if [ -n "${WATCH_SINCE:-}" ]; then
 fi
 
 while :; do
-  state_line="$(retry read read_complete_state)" || give_up "read"
+  state_line="$(retry read read_complete_state)" || give_up
   IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason <<<"$state_line"
 
   # Without WATCH_SINCE the first read sets this, so a removal older than the watch is not reported.
@@ -241,5 +250,5 @@ while :; do
     exit 8
   fi
   wait_seconds=$((remaining < wake_seconds ? remaining : wake_seconds))
-  retry listen wait_for_event "$wait_seconds" || give_up "listen for events on"
+  wait_for_event "$wait_seconds"
 done
