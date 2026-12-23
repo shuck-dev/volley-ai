@@ -5,7 +5,7 @@ set -uo pipefail
 
 # A commit hook exports GIT_DIR and friends, which would point the script's git calls at this repository.
 # shellcheck disable=SC2046 # one variable name per word
-unset $(git rev-parse --local-env-vars) LINEAR_API_KEY
+unset $(git rev-parse --local-env-vars) LINEAR_API_KEY WATCH_REPO WATCH_WAKE_SECONDS
 
 script="$(cd "$(dirname "$0")/.." && pwd)/watch-merge.sh"
 work="$(mktemp -d)"
@@ -46,18 +46,18 @@ respond() {
 }
 
 check() {
-  local label="$1" want_rc="$2" want_out="$3" out rc
+  local label="$1" expected_exit_code="$2" expected_output="$3" output exit_code
   echo 0 >"$work/$label/count"
-  out="$(READS="$work/$label" PATH="$work:$PATH" WATCH_MAIN_TREE="$work/main" WATCH_TIMEOUT="${WATCH_TIMEOUT:-5}" \
+  output="$(READS="$work/$label" PATH="$work:$PATH" WATCH_MAIN_TREE="$work/main" WATCH_TIMEOUT="${WATCH_TIMEOUT:-5}" \
     "$script" 1765 2>/dev/null)"
-  rc=$?
+  exit_code=$?
 
-  if [ "$rc" = "$want_rc" ] && [ "$out" = "$want_out" ]; then
+  if [ "$exit_code" = "$expected_exit_code" ] && [ "$output" = "$expected_output" ]; then
     passed=$((passed + 1))
   else
     failed=$((failed + 1))
-    echo "FAIL ($label): rc=$rc"
-    echo "$out"
+    echo "FAIL ($label): exit_code=$exit_code"
+    echo "$output"
   fi
 }
 
@@ -107,6 +107,10 @@ closed: PR #1765 closed without merging"
 respond kick-for-conflict 1 OPEN MERGEABLE
 respond kick-for-conflict 2 OPEN CONFLICTING "2026-12-23T11:58:39Z=merge_conflict"
 check kick-for-conflict 1 "dequeued: PR #1765 left the merge queue at 2026-12-23T11:58:39Z (merge_conflict)"
+
+respond manual-removal 1 OPEN MERGEABLE
+respond manual-removal 2 OPEN MERGEABLE "2026-12-23T11:58:39Z=manual"
+check manual-removal 1 "dequeued: PR #1765 left the merge queue at 2026-12-23T11:58:39Z (manual)"
 
 respond conflicting 1 OPEN CONFLICTING "$old"
 check conflicting 0 "conflicting: PR #1765 conflicts with its base, stopped watching"
