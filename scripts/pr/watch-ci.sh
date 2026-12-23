@@ -2,9 +2,10 @@
 # Wait for every check on a pushed sha of a PR to finish, then report.
 # Event-driven: a check suite completing wakes the loop, which re-reads the checks.
 # Each check is judged by its latest run, so a run superseded by a newer one of the same name is ignored.
-# Read-only on GitHub. Exits 1 if any check failed, 8 if WATCH_TIMEOUT ran out.
-# It also stops on its own with exit 0 and one line, "merged:", "closed:", "superseded:" or "conflicting:".
+# Read-only on GitHub. Exits 1 if any check failed, 5 on a conflict, 8 if WATCH_TIMEOUT ran out.
+# It also stops on its own with one line, "merged:", "closed:", "superseded:" or "conflicting:".
 # That happens once the PR is merged or closed, its head is no longer SHA, or it conflicts with its base.
+# The first three exit 0, as nothing is left to watch.
 # A mergeable state of UNKNOWN is GitHub still computing, so the wait goes on.
 # A PR head that is an ancestor of SHA is GitHub not yet caught up to the push, so the wait goes on.
 # "superseded:" is only for a head that moved past SHA or away from it.
@@ -100,7 +101,7 @@ stop_if_stale() {
   if [ "$mergeable" = "CONFLICTING" ]; then
     echo "conflicting: PR #$pr_number conflicts with its base, stopped watching $(short_sha "$sha")"
 
-    exit 0
+    exit 5
   fi
 }
 

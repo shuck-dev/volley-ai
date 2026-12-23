@@ -14,7 +14,8 @@ cat >"$work/gh" <<'STUB'
 #!/usr/bin/env bash
 case "$*" in
   *check-runs*) jq -r "${*: -1}" "$FIXTURE" ;;
-  *"--json state"*) echo "OPEN $SHA MERGEABLE" ;;
+  *compare*) echo diverged ;;
+  *"--json state"*) echo "${STATE:-OPEN} ${HEAD_SHA:-$SHA} ${MERGEABLE:-MERGEABLE}" ;;
   *"--json mergeable,mergeStateStatus"*) echo "MERGEABLE (CLEAN)" ;;
 esac
 STUB
@@ -86,6 +87,15 @@ cat >"$work/pending-newer.json" <<'J'
 ]}
 J
 WATCH_TIMEOUT=2 check "a newer pending run keeps the watch waiting" 8 "timed out after 2s with 1 of 1 checks pending" "$work/pending-newer.json"
+
+MERGEABLE=CONFLICTING check "a conflict fails the watch" 5 \
+  "conflicting: PR #1706 conflicts with its base, stopped watching 46464bc" "$work/duplicated.json"
+STATE=MERGED check "a merged PR ends cleanly" 0 \
+  "merged: PR #1706 is merged, stopped watching 46464bc" "$work/duplicated.json"
+STATE=CLOSED check "a closed PR ends cleanly" 0 \
+  "closed: PR #1706 is closed, stopped watching 46464bc" "$work/duplicated.json"
+HEAD_SHA=0123456789 MERGEABLE=CONFLICTING check "a superseded sha ends cleanly" 0 \
+  "superseded: PR #1706 head is now 0123456, stopped watching 46464bc" "$work/duplicated.json"
 
 echo "passed=$passed failed=$failed"
 [ "$failed" -eq 0 ]

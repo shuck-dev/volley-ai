@@ -122,7 +122,7 @@ respond manual-removal 2 OPEN MERGEABLE "2026-12-23T11:58:39Z=manual"
 check manual-removal 1 "dequeued: PR #1765 left the merge queue at 2026-12-23T11:58:39Z (manual)"
 
 respond conflicting 1 OPEN CONFLICTING "$old"
-check conflicting 0 "conflicting: PR #1765 conflicts with its base, stopped watching"
+check conflicting 5 "conflicting: PR #1765 conflicts with its base, stopped watching"
 
 respond default-wake 1 OPEN MERGEABLE
 respond default-wake 2 MERGED UNKNOWN

@@ -6,7 +6,7 @@
 # It never deletes anything outside build/layout-capture/<branch>.
 # Prints "merged:", "closed:", "conflicting:", "watch failed:", or "dequeued:" with reason and time.
 # A PR that merged or closed after a removal prints "dequeued:" first and exits as merged or closed.
-# Exits 0 merged or conflicting, 1 closed or dequeued, 2 bad input, 3 watch failed, 8 timed out.
+# Exits 0 merged, 1 closed or dequeued, 2 bad input, 3 watch failed, 5 conflicting, 8 timed out.
 
 set -euo pipefail
 
@@ -230,7 +230,7 @@ while :; do
   if [ "$mergeable" = "CONFLICTING" ]; then
     echo "conflicting: PR #$pr_number conflicts with its base, stopped watching"
 
-    exit 0
+    exit 5
   fi
 
   remaining=$((deadline - SECONDS))
