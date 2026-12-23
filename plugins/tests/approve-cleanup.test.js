@@ -5,37 +5,31 @@ import { chmodSync, existsSync, mkdirSync, mkdtempSync, writeFileSync, appendFil
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-import plugin, { approvedPr } from "../approve-cleanup.js"
+import plugin, { approvedPrs } from "../approve-cleanup.js"
 
-describe("approve-cleanup approvedPr", () => {
-  it("reads the number from an approve", () => {
-    assert.equal(approvedPr("gh workflow run bot-review.yml -f pr=1550 -f event=APPROVE -f body='Clean.'"), "1550")
-  })
+describe("approve-cleanup approvedPrs", () => {
+  // The same commands are pinned in hooks/tests/approve-cleanup.test.sh.
+  const dismiss = 'gh workflow run bot-review.yml -f pr=21 -f event=DISMISS -f body="Changing the icons."'
+  const approve = 'gh workflow run bot-review.yml -f pr=22 -f event=APPROVE -f body="Reviewed at \\`3bcd\\`; all pass."'
+  const commands = [
+    ["an approve", "gh workflow run bot-review.yml -f pr=1550 -f event=APPROVE -f body='Clean.'", ["1550"]],
+    ["flags in the other order", 'gh workflow run bot-review.yml -f event=APPROVE -f pr=7 -f body="Clean."', ["7"]],
+    ["a request for changes", "gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body=x", []],
+    ["a dismiss", "gh workflow run bot-review.yml -f pr=9 -f event=DISMISS", []],
+    ["another workflow", "gh workflow run test.yml -f pr=9 -f event=APPROVE", []],
+    ["a body quoting an approve", "gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body='gh workflow run bot-review.yml -f event=APPROVE -f pr=1'", []],
+    ["echoed words", 'echo "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"', []],
+    ["a dismiss then an approve", `gh pr ready 21 --undo 2>&1 | grep x; ${dismiss}; ${approve} && gh pr ready 22 2>&1 | grep x`, ["22"]],
+    ["an approve then a dismiss", `${approve} && ${dismiss}`, ["22"]],
+    ["two approves", `gh workflow run bot-review.yml -f pr=21 -f event=APPROVE; ${approve}`, ["21", "22"]],
+    ["an approve split over lines", "gh workflow run bot-review.yml \\\n  -f event=APPROVE \\\n  -f pr=22", ["22"]],
+    ["an approve quoted in code", `python3 -c 'run("gh workflow run bot-review.yml -f pr=21 -f event=APPROVE")'`, []],
+    ["an approve in a heredoc", "cat <<EOF\ngh workflow run bot-review.yml -f pr=21 -f event=APPROVE\nEOF", []],
+  ]
 
-  it("reads the number when the flags come in the other order", () => {
-    assert.equal(approvedPr('gh workflow run bot-review.yml -f event=APPROVE -f pr=7 -f body="Clean."'), "7")
-  })
-
-  it("ignores a request for changes", () => {
-    assert.equal(approvedPr("gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body=x"), null)
-  })
-
-  it("ignores a dismiss", () => {
-    assert.equal(approvedPr("gh workflow run bot-review.yml -f pr=9 -f event=DISMISS"), null)
-  })
-
-  it("ignores another workflow", () => {
-    assert.equal(approvedPr("gh workflow run test.yml -f pr=9 -f event=APPROVE"), null)
-  })
-
-  it("ignores a body that quotes an approve", () => {
-    const command = "gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body='gh workflow run bot-review.yml -f event=APPROVE -f pr=1'"
-    assert.equal(approvedPr(command), null)
-  })
-
-  it("ignores echoing the words", () => {
-    assert.equal(approvedPr('echo "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"'), null)
-  })
+  for (const [name, command, numbers] of commands) {
+    it(`reads ${name}`, async () => assert.deepEqual(await approvedPrs(command), numbers))
+  }
 })
 
 describe("approve-cleanup after an approve", async () => {

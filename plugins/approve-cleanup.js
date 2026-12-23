@@ -1,4 +1,4 @@
-// Removes a PR's clean worktree after a successful bot-review APPROVE, ported from approve-cleanup.sh.
+// Removes each approved PR's clean worktree after a successful bot-review APPROVE, ported from approve-cleanup.sh.
 // It never blocks, so a parse failure, an unrelated command or a failed removal does nothing worse than report.
 // The removal itself is scripts/pr/remove-pr-worktree.sh, shared with the Claude hook.
 
@@ -14,18 +14,25 @@ const run = promisify(execFile)
 const REMOVE_SCRIPT = fileURLToPath(new URL("../scripts/pr/remove-pr-worktree.sh", import.meta.url))
 const RUN_TIMEOUT_MS = 60000
 
-// The body is free text that can quote the command, so its value is blanked before the command is read.
-const BODY = /body=("[^"]*"|'[^']*'|\S*)/g
-const WORKFLOW_RUN = /(^|[;&|(]|\n)\s*([A-Za-z_][A-Za-z0-9_]*=\S*\s+)*gh\s+workflow\s+run\s+bot-review\.yml(\s|$)/
-const APPROVE = /(^|\s)event=["']?APPROVE([^A-Za-z_]|$)/
-const PR_NUMBER = /(^|\s)pr=["']?(\d+)/
+// The Claude hook's parser, so the two read a command the same way.
+const TARGETS_SCRIPT = fileURLToPath(new URL("../hooks/approve-targets.py", import.meta.url))
 
-export function approvedPr(command) {
-  const withoutBody = command.replace(BODY, "body=Q")
+export async function approvedPrs(command) {
+  const parsing = run("python3", [TARGETS_SCRIPT], { timeout: RUN_TIMEOUT_MS })
+  parsing.child.stdin.end(command)
+  const { stdout } = await parsing
 
-  if (!WORKFLOW_RUN.test(withoutBody) || !APPROVE.test(withoutBody)) return null
+  return stdout.split("\n").filter(Boolean)
+}
 
-  return withoutBody.match(PR_NUMBER)?.[2] ?? null
+async function removeWorktree(prNumber) {
+  try {
+    const { stdout } = await run(REMOVE_SCRIPT, [prNumber], { timeout: RUN_TIMEOUT_MS })
+
+    return stdout.trim()
+  } catch (error) {
+    return `${error.stdout ?? ""}${error.stderr ?? ""}`.trim() || "worktree: removal failed"
+  }
 }
 
 export default Plugin.define({
@@ -38,19 +45,13 @@ export default Plugin.define({
 
         if (typeof command !== "string") return
 
-        const prNumber = approvedPr(command)
+        const reports = []
 
-        if (!prNumber) return
-
-        let report
-        try {
-          const { stdout } = await run(REMOVE_SCRIPT, [prNumber], { timeout: RUN_TIMEOUT_MS })
-          report = stdout.trim()
-        } catch (error) {
-          report = `${error.stdout ?? ""}${error.stderr ?? ""}`.trim() || "worktree: removal failed"
+        for (const prNumber of await approvedPrs(command)) {
+          reports.push(`approve-cleanup: PR #${prNumber} approved.\n${await removeWorktree(prNumber)}`)
         }
 
-        prependToResult(event, `[approve-cleanup: PR #${prNumber} approved.\n${report}]\n`)
+        if (reports.length > 0) prependToResult(event, `[${reports.join("\n")}]\n`)
       } catch {}
     })
   },

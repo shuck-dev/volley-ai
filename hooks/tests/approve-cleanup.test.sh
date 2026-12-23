@@ -12,8 +12,9 @@ failed=0
 mkdir -p "$work/bin"
 cat > "$work/bin/gh" <<'STUB'
 #!/usr/bin/env bash
-# Every pr view answers with the head branch the test named.
-echo "$FAKE_HEAD_BRANCH"
+# A pr view answers with that PR's own branch when the test named one, else the shared one.
+own_branch="FAKE_HEAD_$3"
+echo "${!own_branch:-$FAKE_HEAD_BRANCH}"
 STUB
 chmod +x "$work/bin/gh"
 export PATH="$work/bin:$PATH"
@@ -112,6 +113,52 @@ expect "failed approve does nothing" "" "$(jq -n '{tool_name: "Bash", tool_input
 expect "not a bash call" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}}' | run)"
 expect "unparsable input" "" "$(printf 'not json' | run)"
 check "dirty worktree still kept after the quiet cases" "[ -d '$work/trees/feat/dirty' ]"
+
+# The same commands are pinned in plugins/tests/approve-cleanup.test.js.
+dismiss='gh workflow run bot-review.yml -f pr=21 -f event=DISMISS -f body="Changing the icons."'
+# shellcheck disable=SC2016 # the backticks stay literal, as typed
+approve='gh workflow run bot-review.yml -f pr=22 -f event=APPROVE -f body="Reviewed at \`3bcd\`; all pass."'
+export FAKE_HEAD_21=feat/first FAKE_HEAD_22=feat/second
+
+# Both worktrees are made afresh, the command runs, and each is named as kept or removed.
+both_after() {
+  local branch
+
+  for branch in first second; do
+    [ -d "$work/trees/feat/$branch" ] || git -C "$WATCH_MAIN_TREE" worktree add -q "$work/trees/feat/$branch" "feat/$branch"
+  done
+  report="$(tool_call "$1" | run)"
+  left=""
+
+  for branch in first second; do
+    [ ! -d "$work/trees/feat/$branch" ] || left+="$branch "
+  done
+}
+
+add_worktree feat/first
+add_worktree feat/second
+
+both_after "gh pr ready 21 --undo 2>&1 | grep x; $dismiss; $approve && gh pr ready 22 2>&1 | grep x"
+check "dismiss then approve removes only the approved one" "[ \"\$left\" = 'first ' ]"
+expect "dismiss then approve names the approved PR" "PR #22 approved" "$report"
+check "dismiss then approve says nothing of the dismissed PR" "[[ \"\$report\" != *'#21'* ]]"
+
+both_after "$approve && $dismiss"
+check "approve then dismiss removes only the approved one" "[ \"\$left\" = 'first ' ]"
+
+both_after "gh workflow run bot-review.yml -f pr=21 -f event=APPROVE; $approve"
+check "two approves remove both" "[ -z \"\$left\" ]"
+expect "two approves report the first" "PR #21 approved" "$report"
+expect "two approves report the second" "PR #22 approved" "$report"
+
+both_after "$(printf 'gh workflow run bot-review.yml \\\n  -f event=APPROVE \\\n  -f pr=22')"
+check "an approve split over lines" "[ \"\$left\" = 'first ' ]"
+
+both_after "python3 -c 'run(\"gh workflow run bot-review.yml -f pr=21 -f event=APPROVE\")'"
+check "an approve quoted in code is not a run" "[ \"\$left\" = 'first second ' ]"
+
+both_after $'cat <<EOF\ngh workflow run bot-review.yml -f pr=21 -f event=APPROVE\nEOF'
+check "an approve in a heredoc is not a run" "[ \"\$left\" = 'first second ' ]"
 
 # A gh failure reports and the hook still exits 0.
 printf '#!/usr/bin/env bash\nexit 1\n' > "$work/bin/gh"

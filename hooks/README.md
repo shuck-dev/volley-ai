@@ -152,11 +152,11 @@ web tools it guards.
   Tests: `hooks/tests/battle-reminder.test.sh`.
 - **approve-cleanup.sh** (`PostToolUse` / `Bash`): after a successful
   `gh workflow run bot-review.yml` with `event=APPROVE` and `pr=<n>`, runs
-  `scripts/pr/remove-pr-worktree.sh <n>`: restores `.import` churn, removes the
+  `scripts/pr/remove-pr-worktree.sh <n>`, once for each such run in the command: restores `.import` churn, removes the
   PR head branch's clean worktree (double `--force`, the harness locks them) and
   deletes the `worktree-agent-*` branches at its commit. A dirty worktree, the
-  main tree and a branch with no worktree are left alone. The `-f body=` value is
-  blanked before matching. Reports one line per action as `additionalContext`;
+  main tree and a branch with no worktree are left alone. `approve-targets.py` reads
+  each run on its own through `scannerlib`, so quoted text and heredocs never count. Reports one line per action as `additionalContext`;
   never blocks. OpenCode mirror: `plugins/approve-cleanup.js`. Tests:
   `hooks/tests/approve-cleanup.test.sh`.
 - **limit-cause-reminder.sh** (`PostToolUseFailure` / `Bash`): when a failed command's output shows a tripped

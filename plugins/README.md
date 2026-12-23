@@ -77,7 +77,7 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 
 - **approve-cleanup.js**: after a completed bot-review APPROVE, runs
   `scripts/pr/remove-pr-worktree.sh` and prepends its report to the bash result.
-  Mirrors `hooks/approve-cleanup.sh`. Tests: `plugins/tests/approve-cleanup.test.js`.
+  Mirrors `hooks/approve-cleanup.sh` and shares its parser, `hooks/approve-targets.py`. Tests: `plugins/tests/approve-cleanup.test.js`.
 
 - **usage.js**: after a completed `read`, `skill` or `bash` tool call passes a cheap filter, it
   builds a Claude-shaped payload and runs `scripts/memory/usage-hook.sh`, so memory-bank reads,
