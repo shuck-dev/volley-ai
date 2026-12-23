@@ -22,7 +22,7 @@ Its branches and leaves:
 - [[feedback_reviewer_output]]: what a reviewer sends the dispatcher, and the bar a finding clears.
 - [[feedback_synthesize_from_inline_threads]]: I resolve the verdict from the dispatcher reports once every reviewer has reported.
 - [[feedback_verdict]]: how the verdict is reached, and that an approve means verified.
-- [[feedback_re_battle]]: a substantive new diff gets a re-battle scoped to what changed.
+- [[feedback_re_battle]]: every diff pushed to an open PR gets a reviewer on the new range, and a scope change gets a wider re-battle.
 - [[feedback_reply_to_review_comments]]: the fix is the reply; the re-battle verdict closes the loop.
 - [[feedback_agents_commit_like_team]]: each code-writing agent commits its own work, and review happens in the challenge.
 - [[feedback_approved_human_is_a_review]]: Josh's merge is a review; I keep it apart from specialist fan-out when counting coverage.

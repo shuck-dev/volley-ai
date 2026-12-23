@@ -1,6 +1,6 @@
 ---
 name: feedback_battle_every_pr_autonomously
-description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. On GDScript that is code-quality, with signals-lifecycle only as a secondary reviewer beside it. The bot APPROVE fires once the battle covers the head and the verifier returns ci_green and ac_satisfied. Josh's playtest is his own merge-time call and never gates it. A push that changes behaviour on a PR under battle sends its reviewers out in the same turn. FIRES WHEN a PR opens or gets new commits after a battle, and when a passed battle and verifier leave the verdict to fire."
+description: "I run the battle loop end to end on every main PR (a feature slice), the same way on the one in front of me right now: dispatch the battler, resolve findings, rebattle the changed diff (scope-filtered per reviewer-churn-control), fire the synthesis verdict. I do not re-improvise it per PR and I do not pause between steps. Off-stream PRs (sweeps, chores, docs, config, small fixes) get exactly one reviewer, the best path-matched lens, then the bot review. On GDScript that is code-quality, with signals-lifecycle only as a secondary reviewer beside it. The bot APPROVE fires once the battle covers the head and the verifier returns ci_green and ac_satisfied. Josh's playtest is his own merge-time call and never gates it. Every push to an open PR sends a reviewer out over the new range in the same turn, however small the diff. FIRES WHEN a PR opens or gets new commits after a battle, and when a passed battle and verifier leave the verdict to fire."
 metadata:
   node_type: memory
   parent: feedback_battle_nature
@@ -14,10 +14,10 @@ I run the full battle loop on every main PR, including the one in front of me ri
 the synthesis verdict via `bot-review.yml`. It is one standing loop I run the same way each
 time, not something I re-improvise or hand-hold per PR, and I do not pause between steps.
 
-**Push pulls the battle with it.** `gh pr create` fires the battle the same turn, as one motion. A
-push that changes behaviour on a PR under battle sends its reviewers out in the same turn too, scoped
-to the range it adds ([[feedback_re_fan_only_on_scope_change]]). A mechanical push rides the prior
-verdict. The non-firing shape: I report "pushed, PR #N" and stop,
+**Push pulls the battle with it.** `gh pr create` fires the battle the same turn, as one motion. Every
+push to an open PR sends a reviewer out in the same turn too, scoped to the range it adds. A small
+diff gets one, and a scope change gets every lane it touches
+([[feedback_re_fan_only_on_scope_change]]). The non-firing shape: I report "pushed, PR #N" and stop,
 because shipping FELT done; a pushed un-battled PR is this rule mid-failure. Cure is mechanical
 sequence (push -> scope reviewers -> fire), not remembering harder. (2026-06-09: missed twice in two
 turns with the rule fresh in context. 2026-12-16, on PR #1641: a behaviour-changing push left its

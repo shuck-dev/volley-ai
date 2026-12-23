@@ -88,7 +88,7 @@ Reviewers apply no verdict label. Report your verdict to the dispatcher; the dis
 
 ## Re-review protocol
 
-The dispatcher dispatches you at explicit review moments (first open, dispatcher "ready for re-review"), not on every push. On re-run, the dispatcher passes you `last-approved-sha..current-head` as the incremental range.
+The dispatcher dispatches you when a PR first opens, and again on a push to it while it is open. Every pushed diff gets at least one reviewer, however small, and a small one is a quick review. The full path-matched set returns only on a scope change (see `../battle/SKILL.md`, step 3). On re-run, the dispatcher passes you `last-approved-sha..current-head` as the incremental range.
 
 Focus on the incremental diff. If `git diff <last-approved>..<head> -- <your-scope>` is empty, report "approve" to the dispatcher with the failure modes you re-confirmed. If the diff is non-empty, review the incremental only; the prior approval stands for everything up to `<last-approved>`.
 

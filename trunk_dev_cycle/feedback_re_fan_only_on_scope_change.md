@@ -1,49 +1,47 @@
 ---
-name: Re-fan reviewers when scope materially changes, scoped to the changed diff
-description: "Dispatch specialist reviewers in the same turn as a push that introduces new architectural shape, new public surface, or new behaviour. Do NOT re-fan after mechanical fix pushes (comment compression, UID anchor, dropping unused enum value, lint nits, etc.). Triggers before every reviewer fan-out call on an existing PR."
-metadata: 
+name: Every diff pushed to an open PR gets a reviewer, the full set only on a scope change
+description: "Every diff I push to an open PR gets a reviewer on the new range, in the same turn as the push. That includes mechanical fixes and hand edits made while resolving a merge from main. A small diff gets one path-matched reviewer. The full path-matched set goes out again only when the push changes scope. A PR that has merged gets no review. FIRES WHEN I push to a PR that already had its battle, and when I am about to tell Josh a change was too small to review."
+metadata:
   node_type: memory
   parent: feedback_re_battle
   type: feedback
   originSessionId: 56ba4a44-e553-4f5c-bd77-714693445ba7
 ---
 
-Reviewer fan-out is a real cost. Each Agent dispatch consumes a turn, the reviewer posts a Review on the PR, the thread accumulates. Volley PRs with long iteration cycles can end up with 20+ reviews, mostly from my own dispatches, when the actual decision moments were two or three.
+Every diff I push to an open PR gets a reviewer on the new range, in the same turn as the push. That includes mechanical fixes and hand edits made while resolving a merge from main. A small diff only means the reviewer finishes quickly. Size and scope set how many reviewers go out, and the least is one.
 
-## When to re-fan
+Josh, 2026-12-23, on PR #1765: "alway send review on diff, small just means minion will be quick". Corrects: on #1765 I pushed a two-line rename, made while merging main in, onto an approved PR and told Josh it was too small to send for another review. Earlier that day #1767 merged with no review of a hand-written conflict resolution, a new autoplay staging step in `scenario_stager.gd`.
 
-A push that introduces material change sends its reviewers out in the same turn as the push, not
-later. Corrects: on PR #1641 (2026-12-16) a behaviour-changing push left its reviewers for later.
-Material change is:
+**The review is for an open PR.** If the PR merges first, I drop the review. Josh, 2026-12-23: "if merged dont", after I sent a reviewer over #1767's diff once it had merged. A change pushed straight to main in volley-ai or office has no PR, and it keeps its battle ([[feedback_ai_repo_commits_to_main]]).
+
+Josh has not said whether a merge from main with no hand edits needs a reviewer.
+
+## When the full set goes out again
+
+A push that changes scope sends every path-matched reviewer whose surface it touches. Corrects: on PR #1641 (2026-12-16) a behaviour-changing push left its reviewers for later. A scope change is:
 
 - New module, class, public API surface, or signal.
 - New architectural shape (a refactor that moves responsibilities).
 - New behaviour or tunable a player or designer would notice.
 - A fix that changes math, ordering, or invariants (not just naming or formatting).
 
-## When NOT to re-fan
+## When one reviewer is enough
 
-Mechanical fixes that don't change the diff's behaviour-space:
+A small diff that leaves the scope alone gets one path-matched reviewer, scoped to the new range:
 
 - Comment compression / one-line vs multi-line.
 - Adding `uid=` anchors to .tres files.
 - Dropping unused enum values or dead code.
 - Renaming a local variable, adjusting whitespace, gdformat passes.
 - Updating a test to match a recent behaviour change without changing production.
-- Tiny PR-comment dismissals or follow-up nits the prior reviewers already raised.
+- Follow-up nits the prior reviewers already raised.
 
-For these, the prior review verdict still stands. Don't re-fan; just push and let the prior bot synthesis review ride the next push through CI.
+The full set has a real cost. Each dispatch consumes a turn, and a PR with long iteration cycles once ended up with 20 or more reviews when the decision moments were two or three. One scoped reviewer keeps that cost low and still reads every diff.
 
 ## The verdict is the bot synthesis review, never a manual stamp
 
-The reviewer verdict only exists when a reviewer Agent actually reviews and the organiser posts the round's bot synthesis review. **Never fake a verdict by hand.** Sharpened 2026-05-15: Josh "approved is only re-apply on a review, a signal not a checkbox." A faked verdict lies about the signal source.
-
-For pushes that invalidate the prior verdict:
-- If the push is material, dispatch a fresh reviewer pass; verdict re-earned through real review and a new synthesis review.
-- If the push is mechanical (the cases listed above), the PR can ride to Josh's manual merge without a fresh AI pass. Skip the AI sign-off; do not fake it.
+The verdict exists only when a reviewer agent has reviewed and I have posted the round's bot synthesis review. Josh, 2026-05-15: "approved is only re-apply on a review, a signal not a checkbox." After a push, I re-earn the verdict through that push's review and a new synthesis review.
 
 ## How to apply at dispatch time
 
-Before any reviewer Agent dispatch on an existing PR, ask: "what's in this diff that the prior reviewers haven't already seen?" If the answer is "nothing material," skip the fan-out. The PR proceeds without re-earning a fresh synthesis review; Josh's manual merge is the approval, and that is his to make.
-
-For new PRs (first review pass), fan-out is the right move. The rule scopes only to RE-fanning.
+After each push to an open PR I ask what is in the new range that no reviewer has read. I send that range to one path-matched reviewer, or to every lane it touches when it changes scope. A new PR's first review follows the `battle` skill (When to battle).

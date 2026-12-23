@@ -16,4 +16,4 @@ Coupling is one reason a draft stays draft *longer*, not the trigger to draft (e
 - The dispatcher switches the PR ready with `gh pr ready` once the bot APPROVE is on it, never before.
 - Battle a draft as normal; draft state does not block review (this session battled #911/#914 as drafts).
 - Every draft branches from `main`; work that builds on an open draft waits in the plan and starts from `main` once that draft has merged, as the `pr` skill sets out (Branching from main).
-- No "call it ready or another round?" question, ever: the ready-flip is automatic once the bot APPROVE lands. The only dispatcher call left is whether a new diff needs a re-fan ([[feedback_reviewer_churn_control]]), not whether to mark ready.
+- No "call it ready or another round?" question, ever: the ready-flip is automatic once the bot APPROVE lands. Every new diff gets a reviewer, so the only dispatcher call left is whether it needs one or a wider re-fan ([[feedback_re_fan_only_on_scope_change]]).

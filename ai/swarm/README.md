@@ -158,10 +158,10 @@ Three kinds, three responses. **Kind A**, worktree against worktree before eithe
 
 Only two. Gru does not call standups.
 
-1. **A review moment.** The Dandori Challenge opens, or the author reports "ready for re-review" after a revision round. Gru writes the PR body in-thread (first open only) and dispatches the scope-filtered reviewer fan-out.
+1. **A review moment.** The Dandori Challenge opens, or a push lands on it while it is open. Gru writes the PR body in-thread (first open only) and dispatches the scope-filtered reviewer fan-out.
 2. **A work unit closes.** Gru scrubs the scratchpad and promotes keepers.
 
-Intermediate pushes clear the bot synthesis review (native dismiss-stale) but do not trigger re-dispatch; the next review moment does. Everything between the two sync points is parallel. Minions do not wait for each other unless a task frontmatter explicitly declares `blocked_by`.
+Every push clears the bot synthesis review (native dismiss-stale) and sends a reviewer over the new range. Everything between the two sync points is parallel. Minions do not wait for each other unless a task frontmatter explicitly declares `blocked_by`.
 
 ## PR verdicts and merge
 
@@ -189,8 +189,7 @@ flowchart TD
     Verdicts --> Synth[Organiser posts one bot synthesis review]
     Synth --> Wait{Push?}
     Wait -- yes --> Strip[Native dismiss-stale clears the bot approval]
-    Strip --> ReadyAgain[Author signals ready for re-review]
-    ReadyAgain --> Scope
+    Strip --> Scope
     Wait -- no --> Josh[Josh reviews and merges by hand]
 ```
 
@@ -213,14 +212,14 @@ flowchart LR
 
 ### Reviewer dispatch discipline
 
-Review happens at declared review moments, not on every push. A review moment is the Dandori Challenge first opening, or the author (minion or Josh) reporting "ready for re-review" after a revision round. Mid-flight WIP pushes clear the bot synthesis review; Gru lets that happen and waits.
+Review happens at review moments. A review moment is the Dandori Challenge first opening, or any push to it while it is open. Every pushed diff gets a reviewer on the new range, however small. A merged PR gets no review.
 
 On a review moment, Gru:
 
 1. Hydrates PR state with `gh pr view <N> --json headRefOid,labels,state,mergeStateStatus,isDraft`.
 2. Reads the last-approved SHA from prior reviewer comments or label events.
 3. Diffs `<last-approved>..<current-head>` and partitions the changed file set by reviewer scope (the table lives in [`.claude/skills/reviewers/SKILL.md`](../../.claude/skills/reviewers/SKILL.md)).
-4. Dispatches only the reviewers whose scope was touched. Each prompt includes the SHA range so the review is incremental.
+4. Dispatches only the reviewers whose scope was touched, and one path-matched reviewer when the diff is small and leaves the scope alone. Each prompt includes the SHA range so the review is incremental.
 5. A reviewer whose scope-filtered diff is empty approves immediately with "no changes in scope since `<sha>`".
 
 Reviewers always read the Dandori Challenge's diff via `gh pr diff <N>`, not the working tree. The working tree in any worktree may be on a different branch. On the first open the range is the full diff; on re-review the range is `<last-approved>..<head>`.
