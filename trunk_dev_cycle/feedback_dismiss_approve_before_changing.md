@@ -23,7 +23,8 @@ The body is optional and defaults to "Changes requested". The workflow dismisses
 and has merged, so the workflow runs from main. I go through the workflow because a PreToolUse hook
 blocks my writes to the comments and reviews endpoints, so a
 `gh api -X PUT .../reviews/<id>/dismissals` from my session never reaches GitHub. I read the
-approval state with `gh pr view <n> --json reviews`.
+approval state with `gh pr view <n> --json reviews`. If I put the PR back to draft instead, then
+`bot-withdraw-approval.yml` withdraws the approval by itself (the `battle` skill, step 6).
 
 Josh, 2026-12-12: "new rule, remove bot review approve if changes are being made". Corrects: #1516
 merged on its bot APPROVE while a follow-up refactor (1399723a) was still being written, so the

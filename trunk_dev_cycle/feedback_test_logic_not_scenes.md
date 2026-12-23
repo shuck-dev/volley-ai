@@ -98,7 +98,12 @@ between ball and sam is weak delete". Corrects: on PR #1759 I wrote `test_finger
 which put a ball on Sam, touch-dragged it to the court, and asserted the ball landed and Sam's
 height held. A mutation check showed the Sam assertion passed with Sam's give-way removed, because
 the drag lasted one frame. The test proved only the ball carry, which
-`test_finger_drag_carries_ball_to_court` already covers, and it was deleted.
+`test_touch_drag_carries_ball_to_court` already covers, and it was deleted.
+
+**An integration test covers the flow it names, and stops there.** Closing the board is not part of
+buying an upgrade, so each is a separate test. Josh, 2026-12-23, on PR #1774: "this flow is wrong,
+closing it not a part of buying an upgrade test_tap_buys_upgrade_and_closes_board(". Corrects: that
+test, now split into `test_tap_buys_upgrade` and `test_tap_opens_and_closes_upgrade_board`.
 
 **Tests never rely on assets.** CI checks out without Git LFS, so every art file there is a
 pointer. When a test fails only because its art is missing, I fix it in the test harness:

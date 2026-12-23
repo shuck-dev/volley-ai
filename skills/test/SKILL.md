@@ -26,6 +26,8 @@ A case earns its place only if:
 
 **An integration test asserts its one flow's effect.** I leave out a negative cross-system check, a claim that one system leaves an unrelated system alone. The two systems are loosely coupled. Such a check proves little. Where an acceptance criterion says one input leaves another system untouched, the evidence is the code path, such as the press area yielding to a pickable ball grab. Josh, 2026-12-21, on PR #1759: "the coriation between ball and sam is weak delete". `test_finger_drag_ball_off_sam` asserted Sam's height held while a touch drag moved a ball off him, and that assertion passed with Sam's give-way removed (`feedback_test_logic_not_scenes`).
 
+**An integration test covers the flow it names, and stops there.** Closing the board is not part of buying an upgrade, so `test_tap_buys_upgrade_and_closes_board` became `test_tap_buys_upgrade` and `test_tap_opens_and_closes_upgrade_board`. Josh, 2026-12-23, on PR #1774: "this flow is wrong, closing it not a part of buying an upgrade" (`feedback_test_logic_not_scenes`).
+
 **Tests never rely on assets.** CI checks out without Git LFS, so art there is pointer files. When a test fails only because its art is missing, I fix the test harness: `tests/hooks/missing_art_tracker.gd` and the Leak gate in `.github/workflows/test.yml` and `.ci/run_gut.sh`. CI stays without LFS, and every scene stays under test (`feedback_test_logic_not_scenes`). Game code a test reaches draws without art. I draw its shapes procedurally, or guard the draw call on a loaded texture, because a draw from pointer art errors in CI and fails Tests (volley #1638).
 
 Cut on sight:
