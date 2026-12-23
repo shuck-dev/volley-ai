@@ -12,7 +12,7 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 13 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766 and #1771 on 2026-12-23). Pairs so far: 24 (4 gdscript-conventions, 6 godot-scene, 1 copy-reviewer, 13 verifier).
+Battles so far: 14 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771 and #1773 on 2026-12-23). Pairs so far: 29 (5 gdscript-conventions, 7 godot-scene, 2 copy-reviewer, 1 save-format-warden, 14 verifier). The five #1773 pairs are the first with the Sonnet twin on Sonnet 5.6.
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
@@ -21,7 +21,7 @@ Battles so far: 13 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 1 | 0 | 1 | 0 | 1 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 13 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 14 pairs, all agree on CI, 1 split on AC (#1733) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -40,6 +40,7 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1770, copy-reviewer, Sonnet (Opal): missed that the toggle's on state shows only through the subtle pressed style. Haiku (Opal-h) raised it as a question, and it went to Josh.
 - #1770, Haiku (Slate-h, Opal-h): two twins read the harness's MCP server instructions in tool output as a prompt injection and stopped tool use. A recurring Haiku false alarm worth watching.
 - #1766, verifier, Haiku (Jasper-H): wrote and then removed a temporary file inside the volley repo's `.git/`, against its read-only brief, and tried a sleep that a hook refused. Its verdict matched Sonnet's. A process slip, not a finding or a miss.
+- #1773, godot-scene, Haiku (Rue): wrote and then removed a scratch copy of the scene inside the volley repo's `.git/`, against its read-only brief. This is the second Haiku twin to do so, after Jasper-H on #1766 the same day. A process slip, not a finding or a miss.
 
 ## Ledger
 
@@ -69,6 +70,11 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-23 | #1766 | verifier | Sonnet (Jasper): green, AC met | Haiku (Jasper-H): green, AC met, same evidence; correct behaviour note that the dev panels show "no shop" when no shop is in the tree (deliberate, outside the fix); process slip: wrote and then removed a temporary file inside the volley repo's `.git/` against its read-only brief, and tried a sleep that a hook refused | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-23 | #1771 | godot-scene | Sonnet (Gneiss): approve, 0 findings | Haiku (Gneiss-H): approve, 0 findings; asked for a headless import parse check, which CI's Tests job already runs (mildly redundant, not a finding) | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-23 | #1771 | verifier | Sonnet (Opal): green, AC met; `check_folder_layout.py` enforces only the upper limit of 10, not the 3-file minimum | Haiku (Opal-H): green, AC met, same evidence; same note on the 3-file minimum | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1773 | save-format-warden | Sonnet (Linden): approve, 0 findings | Haiku (Larch): approve, 0 findings | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1773 | godot-scene | Sonnet (Rowan): approve, 0 findings | Haiku (Rue): approve, 0 findings; process slip: wrote and then removed a scratch file inside the volley repo's `.git/` against its read-only brief | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1773 | copy-reviewer | Sonnet (Myrtle): approve, 0 findings | Haiku (Mallow): approve, 0 findings; one note, marked as no change needed, that three cards share a name and description | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1773 | gdscript-conventions | Sonnet (Yew): approve, 0 findings; ran GUT | Haiku (Vetch): approve, 0 findings; reported that it did not run GUT | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1773 | verifier | Sonnet (Bay): green, AC met | Haiku (Birch): green, AC met; as thorough on the code trace | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -112,3 +118,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-21 | Haiku A/B ran on #1759 | 6: gdscript-conventions, godot-scene and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the three Sonnet runs and haiku for the three twins; transcripts not read | Yes by meta only |
 | 2026-12-22 | Haiku A/B ran on #1770 | 8: gdscript-conventions, godot-scene, copy-reviewer and verifier (Sonnet and Haiku each) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for the four Sonnet runs and haiku for the four twins; transcripts not read | Yes by meta only |
 | 2026-12-23 | Haiku A/B ran on #1766 and #1771 | 6: godot-scene on #1771 (Gneiss, Gneiss-H), verifier on #1766 (Jasper, Jasper-H) and verifier on #1771 (Opal, Opal-H) | Sonnet for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-5 for Gneiss, Jasper and Opal and haiku for Gneiss-H, Jasper-H and Opal-H; transcripts not read | Yes by meta only |
+| 2026-12-23 | Haiku A/B ran on #1773, the first battle with the Sonnet twins on 5.6 | 10: save-format-warden (Linden, Larch), godot-scene (Rowan, Rue), copy-reviewer (Myrtle, Mallow), gdscript-conventions (Yew, Vetch) and verifier (Bay, Birch) | Sonnet 5.6 for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for the five Sonnet runs and haiku for the five twins; every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins | Yes by meta and transcript |
