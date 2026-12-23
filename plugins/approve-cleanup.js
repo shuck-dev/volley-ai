@@ -18,6 +18,9 @@ const RUN_TIMEOUT_MS = 60000
 const TARGETS_SCRIPT = fileURLToPath(new URL("../hooks/approve-targets.py", import.meta.url))
 
 export async function approvedPrs(command) {
+  // Nearly every bash call ends here, so Python only starts for one that names the workflow.
+  if (!command.includes("bot-review.yml")) return []
+
   const parsing = run("python3", [TARGETS_SCRIPT], { timeout: RUN_TIMEOUT_MS })
   parsing.child.stdin.end(command)
   const { stdout } = await parsing

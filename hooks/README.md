@@ -156,7 +156,8 @@ web tools it guards.
   PR head branch's clean worktree (double `--force`, the harness locks them) and
   deletes the `worktree-agent-*` branches at its commit. A dirty worktree, the
   main tree and a branch with no worktree are left alone. `approve-targets.py` reads
-  each run on its own through `scannerlib`, so quoted text and heredocs never count. Reports one line per action as `additionalContext`;
+  each run on its own through `scannerlib`, so quoted text and heredocs never count. A run after `||`, inside a
+  `then` or `else` branch or aimed at another repository with `-R`/`--repo` is skipped. Reports one line per action as `additionalContext`;
   never blocks. OpenCode mirror: `plugins/approve-cleanup.js`. Tests:
   `hooks/tests/approve-cleanup.test.sh`.
 - **limit-cause-reminder.sh** (`PostToolUseFailure` / `Bash`): when a failed command's output shows a tripped

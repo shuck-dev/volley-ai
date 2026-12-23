@@ -160,6 +160,27 @@ check "an approve quoted in code is not a run" "[ \"\$left\" = 'first second ' ]
 both_after $'cat <<EOF\ngh workflow run bot-review.yml -f pr=21 -f event=APPROVE\nEOF'
 check "an approve in a heredoc is not a run" "[ \"\$left\" = 'first second ' ]"
 
+run_22='gh workflow run bot-review.yml -f pr=22 -f event=APPROVE'
+
+while IFS='#' read -r left_after command; do
+  both_after "${command//RUN/$run_22}"
+  check "$command" "[ \"\$left\" = '$left_after' ]"
+done <<'CASES'
+first second #gh pr checks 22 || RUN
+first second #if gh pr checks 22 --required; then RUN; fi
+first second #if false; then echo no; RUN; fi
+first second #if true; then echo yes; else RUN; fi
+first second #if true; then if true; then echo in; fi; RUN; fi
+first #if true; then echo yes; fi; RUN
+first #gh pr ready 22 || true; RUN
+first #if RUN; then echo sent; fi
+first second #RUN -R shuck-dev/other
+first second #RUN --repo=other/volley
+first second #RUN -Rshuck-dev/volley-ai
+first #RUN -R shuck-dev/volley
+first #RUN --repo=shuck-dev/volley
+CASES
+
 # A gh failure reports and the hook still exits 0.
 printf '#!/usr/bin/env bash\nexit 1\n' > "$work/bin/gh"
 approve_call 12 | "$hook" >/dev/null

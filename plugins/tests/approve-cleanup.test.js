@@ -27,6 +27,27 @@ describe("approve-cleanup approvedPrs", () => {
     ["an approve in a heredoc", "cat <<EOF\ngh workflow run bot-review.yml -f pr=21 -f event=APPROVE\nEOF", []],
   ]
 
+  const run = "gh workflow run bot-review.yml -f pr=22 -f event=APPROVE"
+  const conditional = [
+    [`gh pr checks 22 || ${run}`, []],
+    [`if gh pr checks 22 --required; then ${run}; fi`, []],
+    [`if false; then echo no; ${run}; fi`, []],
+    [`if true; then echo yes; else ${run}; fi`, []],
+    [`if true; then if true; then echo in; fi; ${run}; fi`, []],
+    [`if true; then echo yes; fi; ${run}`, ["22"]],
+    [`gh pr ready 22 || true; ${run}`, ["22"]],
+    [`if ${run}; then echo sent; fi`, ["22"]],
+    [`${run} -R shuck-dev/other`, []],
+    [`${run} --repo=other/volley`, []],
+    [`${run} -Rshuck-dev/volley-ai`, []],
+    [`${run} -R shuck-dev/volley`, ["22"]],
+    [`${run} --repo=shuck-dev/volley`, ["22"]],
+  ]
+
+  for (const [command, numbers] of conditional) {
+    it(`reads ${command}`, async () => assert.deepEqual(await approvedPrs(command), numbers))
+  }
+
   for (const [name, command, numbers] of commands) {
     it(`reads ${name}`, async () => assert.deepEqual(await approvedPrs(command), numbers))
   }

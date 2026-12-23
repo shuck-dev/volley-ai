@@ -13,6 +13,9 @@ quiet() { exit 0; }
 
 command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
 
+# Nearly every Bash call ends here, so Python only starts for one that names the workflow.
+[[ "$command" == *bot-review.yml* ]] || quiet
+
 # The parser reads each run in the command on its own, so one run's event never meets another's PR.
 pr_numbers="$(python3 "$(dirname "$0")/approve-targets.py" <<<"$command")" || quiet
 
