@@ -1,4 +1,4 @@
-"""The four prose rules, each finding its hits in text that markdown.py has already reduced to prose."""
+"""The three prose rules, each finding its hits in text that markdown.py has already reduced to prose."""
 
 import re
 from dataclasses import dataclass
@@ -27,18 +27,6 @@ FILLER = [
     (phrase("needless", "to", "say"), "Cut it and state the fact."),
     (phrase("at", "the", "end", "of", "the", "day"), "Cut it and state the point."),
 ]
-# A hyphenated compound such as "Godot-managed" is an adjective, and "as handled" names GUT's and Godot's error state.
-VAGUE_VERB = [
-    re.compile(r"(?<![\w-])(?<!\bas )(?:handles|handled|manages|managed)(?![\w-])", re.IGNORECASE),
-    phrase("deals", "with"),
-    phrase("takes", "care", "of"),
-]
-# "handles" is a noun after one of these words or before one of those, as in "the drag handles are larger".
-BEFORE_NOUN = re.compile(
-    r"\b(?:the|a|an|two|three|four|both|each|these|those|its|their|no|drag|resize|corner|edge|selection|file|grab)[ \t\n]+\Z",
-    re.IGNORECASE,
-)
-AFTER_NOUN = re.compile(r"[ \t\n]*(?:\Z|[.,;:)?]|(?:are|is|was|were|on|of|at|to|for|from|with|and|or|appear)\b)", re.IGNORECASE)
 SENTENCE_START = re.compile(r"(?:\A|[.!?:]|\n[ \t]*\n|(?:\A|\n)#+[^\n]*\n|(?:\A|\n)[ \t]*(?:[-*+]|\d+[.)]|#+)(?:[ \t]+\[[ xX]\])?)[ \t\n]*\Z")
 NARRATION = phrase("this", "(?:document|doc|section|spike|PR)", "(?:describes|covers|explores|explains|sets[ \t\n]+out)")
 
@@ -60,13 +48,6 @@ def snippet_of(text, start, end):
     return " ".join(text[max(line_start, start - SNIPPET_CHARACTERS) : min(line_end, end + SNIPPET_CHARACTERS)].split())
 
 
-def is_noun(prose, match):
-    if match.group().lower() != "handles":
-        return False
-
-    return bool(BEFORE_NOUN.search(prose[: match.start()]) or AFTER_NOUN.match(prose, match.end()))
-
-
 def matches_of(prose):
     """Yields a rule name, a match and the advice for every hit."""
 
@@ -77,11 +58,6 @@ def matches_of(prose):
     for pattern, advice in FILLER:
         for match in pattern.finditer(prose):
             yield "filler", match, advice
-
-    for pattern in VAGUE_VERB:
-        for match in pattern.finditer(prose):
-            if not is_noun(prose, match):
-                yield "vague verb", match, 'Say what the code does, such as "saves", "clamps" or "rejects".'
 
     for match in NARRATION.finditer(prose):
         # Mid-sentence, "this doc covers" contrasts one document with another.

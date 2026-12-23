@@ -196,8 +196,6 @@ web tools it guards.
   - an exclamation mark that ends a word, except `Volley!` and a commit type's `!`;
   - filler: "it is worth noting", "it is important to note", "in order to", "for the purposes of",
     "needless to say", "at the end of the day";
-  - "handles", "handled", "manages", "managed", "deals with", "takes care of", except the noun
-    "handles", a hyphenated compound and "as handled";
   - "this document/doc/section/spike/PR describes/covers/explores/explains/sets out" at the start of a sentence.
   Skipped: fenced and indented code, code spans, HTML comments and tags, `<pre>` and `<code>`, link
   targets, URLs, images, quoted text, `>` lines and the lines that continue them, a paragraph with an

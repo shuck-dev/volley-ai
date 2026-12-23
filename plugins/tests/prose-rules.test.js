@@ -15,7 +15,7 @@ describe("prose-rules plugin", () => {
   })
 
   it("throws for an issue description with a hit", async () => {
-    await assert.rejects(before("linear_CreateIssue", { title: "ok", description: "The dial handles input." }), /vague verb/)
+    await assert.rejects(before("linear_CreateIssue", { title: "ok", description: "Moved it in order to reach it." }), /filler/)
   })
 
   it("passes clean text", async () => {
