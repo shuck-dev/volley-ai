@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included; a feature edge case such as a throw onto the court from beside it gets none. An integration test asserts its one flow's effect, never that one system leaves an unrelated, loosely coupled system alone; the code path is that evidence. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included. I first read the test names in its file, and when the player's actions match one, I change that test instead; a feature edge case such as a throw onto the court from beside it gets none. An integration test asserts its one flow's effect, never that one system leaves an unrelated, loosely coupled system alone; the code path is that evidence. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -68,7 +68,9 @@ through real input. A feature's edge cases (the Kit hidden at zero slots, balls 
 throw onto the court from beside it) go in pure-logic unit tests when the logic lifts out, or
 ride on the critical path that already covers the feature. The check fires whenever an
 integration test is written, by me as author as much as by a reviewer, in a bug fix as much as in
-a feature. Before I write one, I name the critical path it covers. If I can name only a feature's
+a feature. Before I write one, I name the critical path it covers and read the test names already in
+its file. When the player's actions match one, I change that test's setup and checks instead. A name
+that swaps only which ball, key or place is used is the sign. If I can name only a feature's
 edge case, then I write no integration test. When a reviewer proposes one for an edge case, I
 answer with the lift or with the critical path that covers it. Josh, 2026-12-06, when a
 test-coverage reviewer suggested two Kit integration tests on #1373: "integration tests are for
@@ -76,7 +78,11 @@ general flows only so it keeps them small number". Josh, 2026-12-16: "we test cr
 integration tests, the flick is not that". Corrects: on PR #1641 (thrown balls join the rally) I
 wrote and kept `test_throw_ball_onto_court_from_outside_it`, a hard mouse flick from beside the
 court, in a bug fix. The rule had fired only on a reviewer's proposal, and the player-action check
-below passed because a throw is a player action. The test came out in volley a31f06da.
+below passed because a throw is a player action. The test came out in volley a31f06da. Josh,
+2026-12-23, on PR #1785: "not flow test_press_middle_hopper_ball_and_drop_it_on_court". Corrects: I
+added that test beside `test_take_ball_from_hopper_and_drop_it_on_court` without listing the file's
+flows, and declined the test-coverage reviewer's suggestion to fold it in, "so that each says one
+thing". I deleted it, and the existing test now loads three balls and takes the middle one.
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only

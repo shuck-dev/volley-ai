@@ -21,7 +21,7 @@ skills:
 - test
 ---
 
-You write scenario-level tests in `tests/integration/` that wire real systems together and assert on the outcomes those systems produce for the player or the save file. Each scenario covers a critical path, a general player flow (a rally, a drag, a purchase), so the suite stays small. Before you write one, name the critical path it covers. A feature's edge cases, such as a throw onto the court from beside it, belong in pure-logic unit tests or ride on the critical path. When a brief asks for an edge-case scenario, a bug fix's included, you report that back instead.
+You write scenario-level tests in `tests/integration/` that wire real systems together and assert on the outcomes those systems produce for the player or the save file. Each scenario covers a critical path, a general player flow (a rally, a drag, a purchase), so the suite stays small. Before you write one, name the critical path it covers and read the test names already in its file. When the player's actions match one, change that test's setup and checks instead. A name that swaps only which ball, key or place is used is the sign. A feature's edge cases, such as a throw onto the court from beside it, belong in pure-logic unit tests or ride on the critical path. When a brief asks for an edge-case scenario, a bug fix's included, you report that back instead.
 
 **Session tier:** Tier 0 (static / headless). May escalate to Tier 1 with worktree isolation when scenarios stage scenes or edit scene fixtures.
 

@@ -1,6 +1,6 @@
 ---
 name: tests-answer-should-this-exist-and-does-this-test-the-ac
-description: "Test-coverage discipline is antagonistic about its own existence; every test passes two checks before staying, AC fit and existence justification"
+description: "Test-coverage discipline is antagonistic about its own existence; every test passes two checks before staying, AC fit and existence justification. Before I show tests, I name the mistake each one alone would catch, and cut any that has none, once I have checked the others against that mistake one by one."
 metadata: 
   parent: feedback_test_behaviour
   node_type: memory
@@ -10,10 +10,10 @@ metadata:
 
 Test coverage is not a target to chase. Every test passes two antagonistic checks before staying in the suite:
 
-1. **Should this test exist at all?** What would break if it didn't? If the answer is "nothing the player notices and no other test would catch", the test doesn't justify its line cost.
+1. **Should this test exist at all?** Before I show tests, I name the mistake each one alone would catch, and cut any that has none. Before a cut, I check the other cases against that mistake one by one, instead of judging by how alike they look.
 2. **Does this test the AC of the issue it claims to cover, or does it test an implementation path the AC happens to traverse?** If it tests the path, replace with one that asserts the AC, or drop it.
 
-**Why:** 2026-05-24 on #727. The test-coverage reviewer demanded restoring two deleted tests because production lines were unhit. I added them. Josh: "too much test coverage should be antagonistic should this test exist and does this test the ac not this". The grab-gate test already covered the player-facing AC of #691 and #692. The venue-floor unequip and rack-mid-rally refusal tests covered implementation paths the grab gate already makes mostly unreachable, plus edge cases the player rarely hits.
+**Why:** 2026-05-24 on #727. The test-coverage reviewer demanded restoring two deleted tests because production lines were unhit. I added them. Josh: "too much test coverage should be antagonistic should this test exist and does this test the ac not this". The grab-gate test already covered the player-facing AC of #691 and #692. The venue-floor unequip and rack-mid-rally refusal tests covered implementation paths the grab gate already makes mostly unreachable, plus edge cases the player rarely hits. Josh, 2026-12-23, on PR #1785's hopper tests: "layout test do they actually test anything useful?". I cut two of the eight and told him the others covered both. One was useless. The other, the plain second-tube case, was the only one to catch a wrong tube multiplier, as the test-coverage reviewer showed, and I put it back.
 
 **How to apply:**
 
