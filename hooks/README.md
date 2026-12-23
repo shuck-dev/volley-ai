@@ -181,7 +181,9 @@ web tools it guards.
   (`python3 - <<EOF`, `node`, `awk`) or redirected into a code file is code:
   only the em-dash check reads it, and a commit or PR later in the same
   command is still scanned. A shell heredoc (`bash <<EOF`) stays prose, since
-  it can hold a commit. A bullet inside a blockquote is a list marker and
+  it can hold a commit. Outside heredocs, an interpreter's stdin dash
+  (`python3 - "$1"`), its inline `-c`/`-e` script, a `jq` or `awk` program and
+  `$(( ))` arithmetic are code too. A bullet inside a blockquote is a list marker and
   passes; prose hyphens in the same line still count. In Edit and Write, inline code spans and fenced
   blocks are code, so only the em-dash check reads them. Edit scans only
   `new_string`, never `old_string` (matching a dash to remove it is the cure,

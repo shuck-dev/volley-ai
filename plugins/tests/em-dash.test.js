@@ -27,7 +27,25 @@ const DIAL_EDIT = [
   "EOF",
 ].join("\n")
 
+const MISFIRE = [
+  `edit() { python3${DASH}"$1" <<'E'`,
+  `to_home = _home${DASH}body.global_position`,
+  `face(_home.x${DASH}body.global_position.x)`,
+  "E",
+  "}",
+  "edit walker && git commit -s -m 'refactor: set the depth on a step'",
+].join("\n")
+
 const CASES = [
+  ["allow", "stdin dash before a quoted argument, gdscript in the heredoc", bash(MISFIRE)],
+  ["deny", "spaced hyphen in a commit after that heredoc", bash(`${MISFIRE}\ngit commit -s -m 'fix the dog${DASH}it floats'`)],
+  ["allow", "stdin dash before a word argument", bash(`python3${DASH}walker && git commit -m 'tidy'`)],
+  ["allow", "subtraction in a python -c script", bash(`python3 -c 'print(a${DASH}b)' && git commit -m 'tidy'`)],
+  ["allow", "subtraction in a node -e script", bash(`node -e "f(a${DASH}b)" && git commit -m tidy`)],
+  ["allow", "subtraction in a jq program", bash(`jq -r '.a${DASH}.b' f.json && git commit -m 'tidy'`)],
+  ["allow", "shell arithmetic", bash(`echo $((total${DASH}1)) && git commit -m tidy`)],
+  ["deny", "interpreter named inside a commit message", bash(`git commit -m 'drop python${DASH}it was slow'`)],
+  ["deny", "interpreter named inside a PR body", bash(`gh pr create --title x --body 'use node${DASH}then stop'`)],
   ["allow", "stdin dash after a flag feeding a heredoc", bash(`python3 -I${DASH}notes.md <<'EOF'\nx = 1\nEOF\ngit commit -m 'tidy the hook'`)],
   ["allow", "stdin dash after a flag before a commit", bash(`git diff | git apply -p1${DASH}&& git commit -m 'apply patch'`)],
   ["allow", "stdin dash as a body file", bash(`cat body | gh pr edit 12 --body-file -`)],

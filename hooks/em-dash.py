@@ -39,6 +39,14 @@ DASH_AFTER_FLAG = re.compile(rf"(^|{SPACE})(-(?:[^\W_]|-)+){SPACE}+-({SPACE}|$)"
 DASH_BEFORE_REDIRECT = re.compile(rf"(^|{SPACE})-{SPACE}*(<|\||$)")
 
 CODE_INTERPRETER = re.compile(r"python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[\w.-]*")
+# An interpreter counts only where a command starts, so a message that merely names one stays prose.
+COMMAND_START = r"(?:^|[;&|({\n])[ \t]*(?:[A-Za-z_]\w*=[^ \t\n;&|]*[ \t]+|timeout[ \t]+[0-9a-z.]+[ \t]+)*(?:[^ \t\n;&|'\"]*/)?"
+FLAGS = r"(?:[ \t]+-[^ \t\n'\"]+)*"
+QUOTED = r"""(?:'[^']*'|"(?:\\.|[^"\\])*")"""
+STDIN_DASH = re.compile(rf"({COMMAND_START}(?:{CODE_INTERPRETER.pattern}){FLAGS})[ \t]+-(?=[ \t\n]|$)")
+INLINE_SCRIPT = re.compile(rf"({COMMAND_START}(?:{CODE_INTERPRETER.pattern}){FLAGS}[ \t]+-[A-Za-z]*[ce][ \t]+){QUOTED}")
+FILTER_PROGRAM = re.compile(rf"({COMMAND_START}(?:jq|awk|gawk|mawk){FLAGS}[ \t]+)'[^']*'")
+ARITHMETIC = re.compile(r"\$\(\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)\)")
 CODE_TARGET = re.compile(
     rf">>?{SPACE}*{NON_SPACE}*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
 )
@@ -130,6 +138,15 @@ def prose_text(path, text):
     return strip_markdown_code(text)
 
 
+def strip_shell_code(command):
+    """Drops the code a command carries outside heredocs: stdin dashes, inline scripts and arithmetic."""
+    command = STDIN_DASH.sub(r"\1", command)
+    command = INLINE_SCRIPT.sub(r"\1code", command)
+    command = FILTER_PROGRAM.sub(r"\1code", command)
+
+    return ARITHMETIC.sub("code", command)
+
+
 def strip_shell_dashes(text):
     lines = []
 
@@ -192,7 +209,7 @@ def check_bash(command):
 
     if any_line(PROSE_COMMAND, prose):
         check_scan(command, skip_hyphen=True)
-        check_scan(strip_shell_dashes(prose))
+        check_scan(strip_shell_dashes(strip_shell_code(prose)))
     elif any_line(WRITES_FILE, command):
         check_scan(command, skip_hyphen=True)
 

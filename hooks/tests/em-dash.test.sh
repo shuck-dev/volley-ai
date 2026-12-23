@@ -9,7 +9,7 @@ expect() {
   local want="$1" label="$2" input="$3"
   local got=allow
 
-  if printf '%s' "$input" | "$hook" | grep -q '"deny"'; then
+  if grep -q '"deny"' < <(printf '%s' "$input" | "$hook"); then
     got=deny
   fi
 
@@ -171,6 +171,25 @@ expect_open "malformed json" '{not json'
 expect_open "json that is not an object" '[]'
 expect_open "non-string content" '{"tool_name": "Write", "tool_input": {"file_path": "a.md", "content": 7}}'
 expect_open "non-string command" '{"tool_name": "Bash", "tool_input": {"command": ["git", "commit"]}}'
+
+misfire="edit() { python3 - \"\$1\" <<'E'
+to_home = _home - body.global_position
+face(_home.x - body.global_position.x)
+E
+}
+edit walker && git commit -s -m 'refactor: set the depth on a step'"
+expect allow "stdin dash before a quoted argument, gdscript in the heredoc" "$(bash_call "$misfire")"
+expect deny "spaced hyphen in a commit after that heredoc" "$(bash_call "$misfire
+git commit -s -m 'fix the dog - it floats'")"
+expect allow "stdin dash before a word argument" "$(bash_call "python3 - walker && git commit -m 'tidy'")"
+expect allow "subtraction in a python -c script" "$(bash_call "python3 -c 'print(a - b)' && git commit -m 'tidy'")"
+expect allow "subtraction in a node -e script" "$(bash_call 'node -e "f(a - b)" && git commit -m tidy')"
+expect allow "subtraction in a jq program" "$(bash_call "jq -r '.a - .b' f.json && git commit -m 'tidy'")"
+# The single-quoted text is the literal input under test, so it must not expand.
+# shellcheck disable=SC2016
+expect allow "shell arithmetic" "$(bash_call 'echo $((total - 1)) && git commit -m tidy')"
+expect deny "interpreter named inside a commit message" "$(bash_call "git commit -m 'drop python - it was slow'")"
+expect deny "interpreter named inside a PR body" "$(bash_call "gh pr create --title x --body 'use node - then stop'")"
 
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
