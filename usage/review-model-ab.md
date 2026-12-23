@@ -12,16 +12,16 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 15 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773 and #1779 on 2026-12-23). Pairs so far: 34 (7 gdscript-conventions, 9 godot-scene, 2 copy-reviewer, 1 save-format-warden, 15 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
+Battles so far: 16 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773, #1779 and #1780 on 2026-12-23). Pairs so far: 39 (8 gdscript-conventions, 10 godot-scene, 2 copy-reviewer, 2 save-format-warden, 17 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
-| gdscript-conventions | 6 | 1 | 0 | 3 | 4 | 2 | not yet |
+| gdscript-conventions | 7 | 1 | 0 | 3 | 5 | 3 | not yet |
 | godot-scene | 2 | 2 | 0 | 2 | 2 | 1 | not yet |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 1 | 0 | 1 | 0 | 1 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 0 | 0 | 1 | 0 | 0 | 1 | not yet: 15 pairs, all agree on CI, 1 split on AC (#1733) |
+| verifier | 1 | 0 | 1 | 0 | 1 | 2 | not yet: 17 pairs, all agree on CI, 3 split on AC (#1733 and twice on #1780) |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -44,6 +44,11 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1773 second round, gdscript-conventions, Sonnet (Yew): missed that the card's `icon_uid` docstring named only the unbought card, though the icon is also the fallback for an owned level with none of its own. Haiku (Vetch) raised it, and it was fixed in 5017f32a.
 - #1779, gdscript-conventions, Haiku (Maple-h): missed that the `reach_for` docstring said "Runs until" for a function that moves one step. Sonnet (Maple) raised it, and it was fixed. Haiku's one nitpick, the mouth ball's rest position, was false, because the ball is hidden until the dog moves.
 - #1779, gdscript-conventions, Haiku (Maple-h): reported the harness's MCP server instructions as an untrusted-content sighting, the same false alarm as on #1770. It finished its review this time.
+- #1780, verifier, Haiku (Alder-h): passed "leaves a throw alone" as met. Sonnet (Alder) traced `held_ball.gd` and found that a ball thrown while Sam is at levitation capacity is never marked in flight, so the dog can catch it. It went to Josh, who kept the behaviour, and the PR body was corrected. The first case in the trial where the Haiku verifier alone would have passed a false claim.
+- #1780, gdscript-conventions, Haiku (Maple-h): missed that the dog's class header still described only fetching. Sonnet (Maple) raised it, and it was fixed.
+- #1780, save-format-warden, Sonnet (Larch): flagged, outside its lane, that a ball on Sam's stack counted as in the air. Three judgment reviewers found the same bug. Haiku (Larch-h) did not mention it. It sits outside the save lane, so it does not count as a miss.
+- #1780, save-format-warden, Haiku (Larch-h): its first run stopped before reviewing, because it took the harness's MCP server instructions for a prompt injection. That is the third battle with this false alarm, after #1770 and #1779. It ran again with a line in both briefs saying where that text comes from, and finished.
+- #1780 second round, verifier, Haiku (Alder-h): returned a false ac_not_met. It said a ball thrown while Sam is at levitation capacity can never be caught, because the throw stays in flight. It had not read `scripts/items/drag/held_ball.gd:69`, which starts the flight only while Sam has room. Gru traced it, and the behaviour matches Josh's decision.
 
 ## Ledger
 
@@ -83,6 +88,11 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-23 | #1779 | gdscript-conventions | 1 nitpick (`reach_for` docstring) | 1 nitpick (mouth ball rest position) | 1 | 1 | 0 | 0 | 1 |
 | 2026-12-23 | #1779 | godot-scene | 0 findings | 0 findings | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-23 | #1779 | verifier | green, AC met for this PR's share; two playtest notes on depth | green, AC met for this PR's share; could not read the plan document | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1780 | gdscript-conventions | Sonnet (Maple): 1 suggestion (class header out of date, fixed) | Haiku (Maple-h): 1 suggestion (rename the catch test, declined, since the name states the rule under test); outside its lane, the untested height boundary, fixed | 1 | 1 | 0 | 0 | 1 |
+| 2026-12-23 | #1780 | godot-scene | Sonnet (Birch): approve, 0 findings | Haiku (Birch-h): approve, 0 findings | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1780 | save-format-warden | Sonnet (Larch): approve, 0 findings; flagged the stack bug outside its lane | Haiku (Larch-h): approve, 0 findings on its second run; the first stopped on the injection false alarm | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-23 | #1780, at 5a7d84f0 | verifier | Sonnet (Alder): green, ac_not_met (a throw while Sam is at capacity can be caught, and the PR body denied it) | Haiku (Alder-h): green, AC met; did not check the artifact, as the command was outside its allowed list | 1 | 1 | 0 | 0 | 0 |
+| 2026-12-23 | #1780, second round, at 6a8fcf8c | verifier | Sonnet (Alder): green, AC met; traced `release_at_rest`, a throw at capacity never starts its flight, so the dog may catch it; ran the suite (320 of 320) and confirmed the artifact's commit | Haiku (Alder-h): green, ac_not_met (a throw while Sam is at levitation capacity can never be caught; false) | 0 | 0 | 0 | 0 | 1 |
 
 # Gru trial: Sonnet against Opus
 
@@ -129,3 +139,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-23 | Haiku A/B ran on #1773, the first battle with the Sonnet twins on 5.6 | 10: save-format-warden (Linden, Larch), godot-scene (Rowan, Rue), copy-reviewer (Myrtle, Mallow), gdscript-conventions (Yew, Vetch) and verifier (Bay, Birch) | Sonnet 5.6 for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for the five Sonnet runs and haiku for the five twins; every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins | Yes by meta and transcript |
 | 2026-12-23 | Haiku A/B ran on #1773's second round | 4, resumed from the first round: gdscript-conventions (Yew, Vetch) and godot-scene (Rowan, Rue) | Sonnet 5.6 for the first of each pair, Haiku for its twin | every assistant message after the resume reads claude-sonnet-5-6 for Yew and Rowan and claude-haiku-5-5 for Vetch and Rue | Yes by transcript |
 | 2026-12-23 | Haiku A/B ran on #1779 | 6: gdscript-conventions (Maple, Maple-h), godot-scene (Birch, Birch-h) and verifier (Flint, Flint-h) | Sonnet 5.6 for the first of each pair, Haiku for its twin | every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins, apart from one claude-opus-5-6 entry in each of the six, not looked into | Yes by transcript |
+| 2026-12-23 | Haiku A/B ran on #1780 | 11 runs: gdscript-conventions (Maple, Maple-h), godot-scene (Birch, Birch-h), save-format-warden (Larch, and Larch-h twice) and verifier (Alder, Alder-h, two rounds) | Sonnet 5.6 for the first of each pair, Haiku for its twin | every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins | Yes by meta and transcript |
