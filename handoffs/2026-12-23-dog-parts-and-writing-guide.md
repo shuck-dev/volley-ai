@@ -10,7 +10,7 @@ This follows `2026-12-23-levitation-cards-and-upgrade-folders.md` from the same 
 ## Open PRs
 | PR | What | State | Next |
 |---|---|---|---|
-| #1778 (ci: stop the writing checks from blocking a merge) | Docs prose, British spelling and codespell run in their own job. Comments still block, because Josh said so. | Reviewed, CI green, `zaphod-approved`, still a draft at 15:08 | A background command marks it ready and watches the merge. If it is still a draft: `gh pr ready 1778`, then `watch-merge.sh 1778` |
+| #1778 (ci: stop the writing checks from blocking a merge) | Docs prose, British spelling and codespell run in their own job. Comments still block, because Josh said so. | Reviewed, CI green, `zaphod-approved`, ready | Josh merges |
 
 Merged today: #1765, #1766, #1767, #1771, #1772, #1773, #1774, #1775, #1776, #1777.
 
@@ -31,12 +31,12 @@ Merged today: #1765, #1766, #1767, #1771, #1772, #1773, #1774, #1775, #1776, #17
 ## The writing guide
 - Josh said my writing swaps words in a bad sentence and does not go back to what the thing does. Research: `scratchpads/research/2026-12-23-claude-sentence-patterns.md`.
 - `skills/voice-technical/SKILL.md` is changed and live, last at `277f03f`, reviewed. New rules: write from the thing, put the action after the noun and then who did it, repeat the name, keep the cause with its fact.
-- Next, approved by Josh: split the guide into `voice-technical`, a new `voice-docs` and a review file, moving text only. Sorrel was drafting it into `scratchpads/plans/2026-12-23-voice-split/`, and the folder did not exist yet at 15:08. Josh sees where everything went before it goes live. After that, cut the sentence rules down with Josh, a few at a time.
+- Next, approved by Josh: split the guide into `voice-technical`, a new `voice-docs` and a review file, moving text only. The draft is done in `scratchpads/plans/2026-12-23-voice-split/`, with `zz-check-output.txt` showing that no old sentence was lost: 7,028 words in `voice-technical`, 1,523 in `voice-docs` and 3,155 in `review.md`, from 11,102. It is not live and has no reviewer yet. Waiting on Josh's yes. Then Sorrel lands it with the new link targets for `docs-and-writing`, `copy-reviewer`, `docs-tender`, `memory-keeper`, the `reviewers` skill and four nodes (`feedback_doc_wording_comments_update_voice_technical`, `feedback_features_belong_to_everyone`, `feedback_state_what_things_literally_do`, `feedback_state_positive_shape`). After that, cut the sentence rules down with Josh, a few at a time.
 - When Josh comments on a sentence, the rule says only what he said.
 - My full redraft was a mistake and is not live. It is on `docs/voice-technical-rewrite`, with no PR.
 
 ## In flight / uncommitted
-- Minions: Sorrel (memory-keeper) on the split draft. No others.
+- Minions: none running.
 - `stash@{0}` "sh-744-levitation-cards" merged in #1773 and can be dropped.
 - Volley worktrees: `capture-1767` and `moss-souls` are clean and merged, so they can go. `larkspur-1710` holds only an untracked `zz-msg.txt`. `teasel-pysplit-old` is clean, detached and old. I had offered to remove the first two and Josh had not answered.
 - volley-ai worktrees: `gru-voice` (the redraft) and `bracken-prose` (`feat/prose-rules-hook`, dropped by Josh). Remove the `plugins/node_modules` link in `bracken-prose` as a link, because it points at the real folder in the main tree.
