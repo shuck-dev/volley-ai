@@ -24,7 +24,7 @@ against its AC, replying to comments alone does not earn it ([[feedback_approve_
 and a reviewer who approves while flagging a global-state or production-vs-test concern is reporting
 a block-worthy caveat, which the organiser weighs ([[feedback_reviewer_caveat_in_approve]]). When I
 decide to change a PR that carries a bot APPROVE, I dismiss that approval before I write the change
-([[feedback_dismiss_approve_before_changing]]).
+([[feedback_dismiss_approve_before_changing]]). A merge queue kick for failed checks dismisses it too.
 
 The organiser computes the verdict from the SEVERITY of the findings, never from the reviewer's
 headline phrase. The headline cuts both ways and is not the reviewer's to set: an approve can hide a
