@@ -274,10 +274,12 @@ def names_number(brief, number):
 
 
 def names_branch(brief, branch):
-    escaped = re.escape(branch)
-    pattern = r"(^|[^A-Za-z0-9._/-])" + escaped + r"($|[^A-Za-z0-9_/-]|\.($|[^A-Za-z0-9_/.-]))"
+    # A brief may write the branch bare, as origin/<branch>, as a full ref or in a git range.
+    start = r"(^|[^A-Za-z0-9._/-]|\.\.)(refs/heads/|(refs/remotes/)?origin/)?"
+    # A dot ends the name only as a range or at the end of a sentence.
+    end = r"($|[^A-Za-z0-9_/.-]|\.\.|\.($|[^A-Za-z0-9_/.-]))"
 
-    return bool(branch) and re.search(pattern, brief) is not None
+    return bool(branch) and re.search(start + re.escape(branch) + end, brief) is not None
 
 
 def is_reviewed(create, reviewer_dispatches):

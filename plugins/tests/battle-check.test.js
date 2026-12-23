@@ -76,6 +76,26 @@ describe("battle-check namesBranch", () => {
   it("rejects a prefix of the branch", () => assert.ok(!namesBranch("Review other/bran", "other/branch")))
   it("rejects a different owner", () => assert.ok(!namesBranch("Review another/branch", "other/branch")))
   it("treats regex characters literally", () => assert.ok(!namesBranch("Review otherXbranch", "other.branch")))
+
+  // The same briefs are pinned in hooks/tests/battle-check.test.sh.
+  const briefs = [
+    [true, "Review `origin/other/branch` in the tree"],
+    [true, "Review refs/heads/other/branch"],
+    [true, "Review refs/remotes/origin/other/branch"],
+    [true, "Run git diff origin/main...origin/other/branch first"],
+    [true, "Run git log other/branch..main"],
+    [false, "Review origin/other/branch-two"],
+    [false, "Review origin/other/bran"],
+    [false, "Review upstream-fork/other/branch"],
+    [false, "Review myorigin/other/branch"],
+    [false, "Review origin/other/branch.v2"],
+    [false, "Review other/branch.v2"],
+    [false, "Review origin/other/branch/part"],
+  ]
+
+  for (const [named, brief] of briefs) {
+    it(`${named ? "counts" : "ignores"}: ${brief}`, () => assert.equal(namesBranch(brief, "other/branch"), named))
+  }
 })
 
 describe("battle-check branch matching", () => {
@@ -105,6 +125,10 @@ describe("battle-check branch matching", () => {
 
   it("blocks a reviewer naming a longer session branch when there is no --head", async () => {
     assert.equal(await blocked([["agent", "Review feature/1-xy"], ["create", ...url(21)]]), true)
+  })
+
+  it("blocks a PR with no reviewer at all", async () => {
+    assert.equal(await blocked([["create", ...piped]]), true)
   })
 
   it("still allows a reviewer naming the PR number after the create", async () => {

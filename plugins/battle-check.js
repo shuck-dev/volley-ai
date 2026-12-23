@@ -57,14 +57,18 @@ function mentions(brief, number) {
   return new RegExp("(^|[^0-9])" + number + "([^0-9]|$)").test(brief)
 }
 
-// A whole-token match: `chore/foo` is not in `chore/foobar`, and `other/bran` is not in `other/branch`.
-// A trailing dot ends the token only at the end of a sentence.
+// A brief may write the branch bare, as origin/<branch>, as a full ref or in a git range.
+const BRANCH_START = "(^|[^A-Za-z0-9._/-]|\\.\\.)(refs/heads/|(refs/remotes/)?origin/)?"
+// A dot ends the name only as a range or at the end of a sentence.
+const BRANCH_END = "($|[^A-Za-z0-9_/.-]|\\.\\.|\\.($|[^A-Za-z0-9_/.-]))"
+
+// A whole-name match: `chore/foo` is not in `chore/foobar`, and `other/bran` is not in `other/branch`.
 export function namesBranch(brief, branch) {
   if (!branch) return false
 
   const escaped = branch.replace(/[^A-Za-z0-9_]/g, "\\$&")
 
-  return new RegExp("(^|[^A-Za-z0-9._/-])" + escaped + "($|[^A-Za-z0-9_/-]|\\.($|[^A-Za-z0-9_/.-]))").test(brief)
+  return new RegExp(BRANCH_START + escaped + BRANCH_END).test(brief)
 }
 
 // The text a reviewer was briefed with, so JSON escapes like \n do not abut a branch name.

@@ -29,7 +29,10 @@ oldpath="$PATH"
 export PATH="$work/bin:$PATH"
 
 decide() {
-  if jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test"}' | "$hook" | grep -q '"block"'; then
+  local output
+  output="$(jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test"}' | "$hook")"
+
+  if grep -q '"block"' <<<"$output"; then
     echo block
   else
     echo allow
@@ -120,7 +123,9 @@ expect block "test title"
 fresh; create "chore: tidy" 21
 expect block "sweep with no reviewer"
 
-if jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test2"}' | "$hook" | grep -q "off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (block reason gives an off-stream PR one reviewer)"; fi
+reason="$(jq -n --arg path "$transcript" '{transcript_path: $path, session_id: "test2"}' | "$hook")"
+
+if grep -q "off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer" <<<"$reason"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL (block reason gives an off-stream PR one reviewer)"; fi
 
 fresh; create "chore: tidy" 21; agent code-quality "Sweep, reviewed #21"
 expect allow "sweep answered by a reviewer naming it"
@@ -189,6 +194,33 @@ expect block "reviewer naming only a branch-name prefix"
 
 fresh; agent code-quality "Review branch other/branch-two"; create "feat: piped" 1360 false " --head other/branch | tail -1" "draft"
 expect block "reviewer naming a longer branch"
+
+# The same briefs are pinned in plugins/tests/battle-check.test.js.
+piped=" --head other/branch | tail -1"
+
+while IFS='|' read -r want brief; do
+  fresh; create "feat: piped" 1360 false "$piped" "draft"; agent code-quality "$brief"
+  expect "$want" "brief: $brief"
+done <<'BRIEFS'
+allow|Review `origin/other/branch` in the tree
+allow|Review refs/heads/other/branch
+allow|Review refs/remotes/origin/other/branch
+allow|Run git diff origin/main...origin/other/branch first
+allow|Run git log other/branch..main
+block|Review origin/other/branch-two
+block|Review origin/other/bran
+block|Review upstream-fork/other/branch
+block|Review myorigin/other/branch
+block|Review origin/other/branch.v2
+block|Review other/branch.v2
+block|Review origin/other/branch/part
+BRIEFS
+
+fresh; create "feat: piped" 1360 false "$piped" "draft"; agent general-purpose "Review origin/other/branch"
+expect block "an agent that is not a reviewer naming the branch"
+
+fresh; create "feat: piped" 1360 false "$piped" "draft"
+expect block "a PR with no reviewer at all"
 
 fresh; agent code-quality "Review feature/1-x"; create "chore: tidy" 21
 expect allow "no --head: reviewer naming the session branch"
