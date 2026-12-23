@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Wait until a PR is merged or closed, or the merge queue removes it unmerged.
-# On merge it fetches, fast-forwards a clean main tree and deletes the merged branch's layout captures (build/layout-capture/<branch>).
-# It then removes the PR's worktree and prints the linked Linear issue's state.
+# On merge it fast-forwards a clean main tree, deletes the branch's layout captures and its worktree.
+# It then prints the linked Linear issue's state.
 # It is read-only on GitHub, never forces, never deletes a branch and never runs git in a dirty tree.
 # It never deletes anything outside build/layout-capture/<branch>.
-# It also stops with exit 0 when the PR turns CONFLICTING with its base ("conflicting:").
-# A push to main raises no state event on the PR, so the periodic re-read below is what notices it.
-# A removal from the merge queue since the watch started prints "dequeued:" with its reason and time.
-# The PR's timeline records it, so a removal between two reads is still seen.
-# A PR that merged after such a removal prints both lines and counts as merged.
-# Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 3 if it cannot keep watching, 8 if WATCH_TIMEOUT ran out.
+# Prints "merged:", "closed:", "conflicting:", "watch failed:", or "dequeued:" with reason and time.
+# A PR that merged or closed after a removal prints "dequeued:" first and exits as merged or closed.
+# Exits 0 merged or conflicting, 1 closed or dequeued, 2 bad input, 3 watch failed, 8 timed out.
 
 set -euo pipefail
 
@@ -25,7 +22,7 @@ main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
 # shellcheck source=worktree-helpers.sh
 source "$(dirname "${BASH_SOURCE[0]}")/worktree-helpers.sh"
-# No event covers a PR leaving the merge queue, and a queue run lasts about a minute.
+# No state event covers a queue removal or a new conflict, and a queue run lasts about a minute.
 # The wait therefore wakes to re-read, while merge and close still arrive as events.
 wake_seconds="${WATCH_WAKE_SECONDS:-60}"
 pr_url="https://github.com/$repository/pull/$pr_number"
