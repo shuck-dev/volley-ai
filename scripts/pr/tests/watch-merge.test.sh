@@ -5,7 +5,7 @@ set -uo pipefail
 
 # A commit hook exports GIT_DIR and friends, which would point the script's git calls at this repository.
 # shellcheck disable=SC2046 # one variable name per word
-unset $(git rev-parse --local-env-vars) LINEAR_API_KEY WATCH_REPO WATCH_WAKE_SECONDS
+unset $(git rev-parse --local-env-vars) LINEAR_API_KEY WATCH_REPO WATCH_SINCE WATCH_WAKE_SECONDS
 
 script="$(cd "$(dirname "$0")/.." && pwd)/watch-merge.sh"
 work="$(mktemp -d)"
@@ -183,6 +183,16 @@ echo 1000 >"$work/listens-run-out/listen-failures"
 check listens-run-out 3 "watch failed: could not listen for events on PR #1765, no longer watching"
 check_log listens-run-out listens "5"
 check_log listens-run-out sleeps "1 2 3 4 5"
+
+respond since-before-removal 1 OPEN MERGEABLE "$new"
+WATCH_SINCE=2026-12-23T11:30:00Z check since-before-removal 1 "$kicked"
+
+respond since-after-removal 1 OPEN MERGEABLE "$new"
+respond since-after-removal 2 MERGED UNKNOWN "$new" "$at_merge"
+WATCH_SINCE=2026-12-23T12:00:00Z check since-after-removal 0 "$merged"
+
+respond since-malformed 1 OPEN MERGEABLE "$new"
+WATCH_SINCE="2026-12-23 11:30" check since-malformed 2 ""
 
 respond still-open 1 OPEN MERGEABLE "$old"
 WATCH_TIMEOUT=1 check still-open 8 ""

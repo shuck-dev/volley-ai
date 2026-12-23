@@ -189,11 +189,22 @@ on_merged() {
 
 deadline=$((SECONDS + total_timeout))
 
+# A restart passes WATCH_SINCE, such as 2026-12-23T11:00:00Z, to report removals made after it.
+if [ -n "${WATCH_SINCE:-}" ]; then
+  # Times are compared as text, so only GitHub's own format orders correctly.
+  if [[ ! "$WATCH_SINCE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]]; then
+    echo "WATCH_SINCE must look like 2026-12-23T11:00:00Z, got '$WATCH_SINCE'" >&2
+
+    exit 2
+  fi
+  removed_at_start="$WATCH_SINCE"
+fi
+
 while :; do
   state_line="$(retry read read_complete_state)" || give_up "read"
   IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason <<<"$state_line"
 
-  # Only the first read sets this, so a removal older than the watch is never reported.
+  # Without WATCH_SINCE the first read sets this, so a removal older than the watch is not reported.
   if [ -z "${removed_at_start+set}" ]; then
     removed_at_start="$removed_at"
   fi
