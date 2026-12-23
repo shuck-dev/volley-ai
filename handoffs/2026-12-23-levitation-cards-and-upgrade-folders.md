@@ -25,6 +25,6 @@ Once #1771 merges: switch to main and fast-forward, recut `feature/1600-more-bal
 ## In flight / uncommitted
 - `stash@{0}` "sh-744-levitation-cards": the two new .tres files plus the manager and menu-scene edits, written for the old flat paths.
 - Worktrees: `moss-souls` (#1761 has merged, so it can go), `larkspur-1710` (bug bot preflight, untracked `zz-msg.txt`), `teasel-pysplit-old` (stale, detached).
-- Memory-keeper was appending today's A/B ledger rows (#1771 godot-scene, #1766 and #1771 verifiers) when I wrote this. I didn't confirm it landed: check `usage/review-model-ab.md` for 2026-12-23 rows.
+- Today's A/B ledger rows (#1771 godot-scene, #1766 and #1771 verifiers) landed in volley-ai as `e263969`. None had a real finding, a miss or a false finding.
 - Landed today: memory node `project_capture_grows_into_prod_playtest` (golden `ed62dad`).
 - The Haiku verifier on #1766 wrote and then removed a temp file inside the main tree's `.git/`, against its read-only brief. I logged it in the ledger brief as a process slip to watch.
