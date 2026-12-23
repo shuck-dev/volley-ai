@@ -52,7 +52,7 @@ Vague technical prose comes from two faults: a sentence leaves a slot empty (who
 
 **The predicate states the function, not a by-product.** In a sentence about a part of the system, the predicate (the verb phrase that says what the subject does) states the part's function: its role in the mechanism. A by-product, a consequence that follows from that role, takes a separate sentence after it. A cause stays with its fact. A by-product is a different fact, so it gets a separate sentence. Before: "The feeder and the dog extend that time." After: "The feeder and the dog complete the loop. Together, they keep Sam rallying between sessions." Corrects: a predicate stating a by-product instead of the subject's function.
 
-**Open with the keyword that names the condition.** Put the condition before the effect so that a reader skips a rule that does not apply. The effect takes the stress position (How information flows and sounds). Before: "Meanwhile, the game shows the pool's total in a notification at each launch with soul in the pool." After: "When a session starts with soul still in the pool, the game announces the total." Corrects: a condition trailing into the stress position, which leaves the sentence ending on a qualifier instead of its point.
+**Open with the keyword that names the condition.** Put the condition before the effect so that a reader skips a rule that does not apply. The effect takes the stress position (How information flows and sounds). Where two conditions apply, the second may follow the effect: "While autoplay is on, the rally ends when the ball passes Sam." Before: "Meanwhile, the game shows the pool's total in a notification at each launch with soul in the pool." After: "When a session starts with soul still in the pool, the game announces the total." Corrects: a condition trailing into the stress position, which leaves the sentence ending on a qualifier instead of its point.
 
 | Keyword | Condition | Example |
 |---|---|---|
@@ -61,7 +61,7 @@ Vague technical prose comes from two faults: a sentence leaves a slot empty (who
 | If ... then | An edge case or failure | If the pool is full, then rallies played away earn nothing. |
 | Where | An owned upgrade or optional feature | Where the player owns the dog, the dog returns balls to the feeder. |
 
-Keywords combine: "While autoplay is on, the rally ends when the ball passes Sam." Sources: [EARS, Easy Approach to Requirements Syntax](https://alistairmavin.com/ears/) for the keywords; [Google developer style guide](https://developers.google.com/style), [clause order](https://developers.google.com/style/clause-order) for the condition first.
+Keywords combine, as in the two-condition example above the table. Sources: [EARS, Easy Approach to Requirements Syntax](https://alistairmavin.com/ears/) for the keywords; [Google developer style guide](https://developers.google.com/style), [clause order](https://developers.google.com/style/clause-order) for the condition first.
 
 **A temporal adverbial asserts an order.** An introductory adverbial of time ("After X,", "Once X,", "When X,") states that X comes first. Use it only when X is a precondition of the main clause. Two independent events take separate sentences with no temporal link. Before: "After a notification, the player collects it from Sam." After: "The player collects the pool from Sam at any time. A notification reports the pool when a session starts." Corrects: an introductory temporal adverbial implying a precondition that does not exist.
 
