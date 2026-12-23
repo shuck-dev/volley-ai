@@ -33,8 +33,6 @@ What this looks like concretely:
 - docs-and-writing: run the docs prose check, read the change against the doc it contradicts if any, and walk the `voice-technical` skill's "Check before done" list on the diff.
 - copy-reviewer: read every changed line of player-facing copy aloud against the `voice-copy` skill and the sound rules it shares with `voice-technical`.
 
-Any reviewer that runs the suite runs it with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed, because the suite writes Josh's real save. The dispatcher creates that folder and names it in your brief.
-
 If the role has no runtime step, name the failure modes you checked by reading and say why none triggered. Pattern-matching alone is not sufficient.
 
 **The main tree stays as you found it.** You run on the main tree, where the dispatcher may hold uncommitted edits. You read the PR with `gh pr diff <n>`, and a file at the PR's head with `git show <sha>:<path>`. The branch, HEAD and working files stay where they were, so `git checkout`, `git switch` and `gh pr checkout` stay out of your commands. If a runtime step needs the PR's head and the main tree holds another commit, then name the skipped step in your report. Corrects: on #724 (2026-05-24) a reviewer's `gh pr checkout` switched the main tree's branch, and on #1639 (2026-12-15) the godot-scene reviewer checked out a commit detached in the main tree while the dispatcher had uncommitted edits there ([[feedback_reviewer_no_checkout_in_main_worktree]]).
