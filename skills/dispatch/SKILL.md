@@ -134,8 +134,9 @@ Brief every code-writing minion on this, or point them at this section:
 2. **Move it in.** On the go, before any recon, the issue goes to Dispatched and into the current cycle, read live with `ListCycles` for the current cycle, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_an_issue_moves_it_in]]). Skip the cycle if none is active. The save sets status and cycle only, and the issue keeps the priority it has ([[feedback_priority_is_joshs]]).
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as issue comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
-   origin/main`, resolve, re-run `./.ci/run_gut.sh` (as the `test` skill
-   sets out, Runtime checks run through the suite), push. The fetch, the suite, the
+   origin/main`, resolve, re-run `./.ci/run_gut.sh` and commit, both
+   with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed,
+   then push. The fetch, the suite, the
    commit and the push each run in the background
    ([[feedback_background_long_commands]]).
 5. **Open the challenge as a draft** (`gh pr create --draft`). Stays draft until

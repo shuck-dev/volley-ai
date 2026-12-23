@@ -56,19 +56,19 @@ Why the branch is the number's only home: a closing verb in a body (`closes`/`fi
 
 ## Hooks
 
-Let lefthook fire on commit. The pre-commit runs the full GUT suite, so I run every `git commit` with `run_in_background: true` ([[feedback_background_long_commands]]). In volley I also run it with `XDG_DATA_HOME` set to a scratch folder until "Tests Leak Shared State" is fixed (the `test` skill, Runtime checks run through the suite). If a hook fails, fix the underlying issue and create a new commit; do not amend, do not `--no-verify`.
+Let lefthook fire on commit. The pre-commit runs the full GUT suite, so I run every `git commit` with `run_in_background: true` ([[feedback_background_long_commands]]). In volley I also run it with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed. If a hook fails, fix the underlying issue and create a new commit; do not amend, do not `--no-verify`.
 
-To run the repo's checks outside a commit, I run the standard lefthook hooks, not my own invocation of a `.ci/` script with my own file list. Lefthook carries the real globs and exclusions (`addons/`, `build/`, `docs/private/`). A custom call checks the wrong files and reports noise. `lefthook run pre-commit` checks the staged files. `--command <name>` runs one command within it, `--file <path>` names a file and `--all-files` takes the whole repo, and each keeps the command's globs and exclusions: `lefthook run pre-commit --command comment-sentences --all-files`. `./.ci/run_gut.sh` is the suite runner lefthook itself calls, and I run it directly. Josh, 2026-12-13: "thats fine just note to run standard lefthook instead of custom". Corrects: `.ci/check_comments.py $(git ls-files '*.gd')`, which swept in the third-party `addons/gut` files that lefthook and CI exclude and reported a check failure that was not one ([[feedback_run_checks_through_lefthook]]).
+To run the repo's checks outside a commit, I run the standard lefthook hooks, not my own invocation of a `.ci/` script with my own file list. Lefthook carries the real globs and exclusions (`addons/`, `build/`, `docs/private/`). A custom call checks the wrong files and reports noise. `lefthook run pre-commit` checks the staged files. `--command <name>` runs one command within it, `--file <path>` names a file and `--all-files` takes the whole repo, and each keeps the command's globs and exclusions: `lefthook run pre-commit --command comment-sentences --all-files`. `./.ci/run_gut.sh` is the suite runner lefthook itself calls, and I run it directly. In volley I run both with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed. Josh, 2026-12-13: "thats fine just note to run standard lefthook instead of custom". Corrects: `.ci/check_comments.py $(git ls-files '*.gd')`, which swept in the third-party `addons/gut` files that lefthook and CI exclude and reported a check failure that was not one ([[feedback_run_checks_through_lefthook]]).
 
 ## Tests after every code change
 
-Run `./.ci/run_gut.sh` with `run_in_background: true` after every code change, with `XDG_DATA_HOME` set to a scratch folder until "Tests Leak Shared State" is fixed (the `test` skill, Runtime checks run through the suite). Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
+Run `./.ci/run_gut.sh` with `run_in_background: true` after every code change, with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed. Iterate until green. Lefthook fires GUT on `git commit`; that is the gate, not a manual sweep.
 
 ## ggut runtime expectations
 
 The full GUT suite runs under a few seconds. Post-Vector-Squared budget is a hard 2 seconds, with a CI gate enforcing it. Never set multi-minute Bash timeouts on a `ggut` invocation; if the suite isn't done in 5 seconds something is wrong (test hang, init-order deadlock, infinite loop in production). Investigate the hang, don't extend the timeout. If the test count makes you suspicious, recall: 488 tests in under 2s is the post-rework normal.
 
-I keep the hard cap on the suite itself: `XDG_DATA_HOME=<scratch folder> timeout 5 ./.ci/run_gut.sh`, run in the background (Running commands). If it hits the timeout, that's a real hang, not a slow suite.
+I keep the hard cap on the suite itself: `timeout 5 ./.ci/run_gut.sh`, run in the background (Running commands), with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed. If it hits the timeout, that's a real hang, not a slow suite.
 
 ## Push and merge
 

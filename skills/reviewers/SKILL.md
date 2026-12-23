@@ -26,12 +26,14 @@ What this looks like concretely:
 
 - Shell-touching change (ci-and-workflows, asset-pipeline): run the script against a mock payload shaped like an attack, or like the known failure class.
 - Any script in the diff (ci-and-workflows, asset-pipeline, code-quality): ask whether someone new to it can read it once and say what it does. A no is a finding. `CODE_STYLE.md` (All code) holds the script rules.
-- Code reviewer (code-quality, gdscript-conventions, signals-lifecycle): run `./.ci/run_gut.sh` against the change, with `XDG_DATA_HOME` set to a scratch folder until "Tests Leak Shared State" is fixed (the `test` skill, Runtime checks run through the suite); if the tests cannot reach the new branch, that is the finding.
+- Code reviewer (code-quality, gdscript-conventions, signals-lifecycle): run `./.ci/run_gut.sh` against the change; if the tests cannot reach the new branch, that is the finding.
 - architecture: grep for every other writer of the state the diff writes, and for an existing mechanism that does the new one's job. A second writer or a second mechanism is the finding. Also check that a change moving work between CPU and GPU, adding a per-frame loop, or adding a shader states its measured or estimated cost, never "negligible" ([[feedback_state_performance_cost]]).
 - test-coverage: confirm the test fails without the production change, not only that it passes with it. For player-facing acceptance criteria, confirm the general player flow it sits in (a rally, a drag, a purchase) has an integration test driving real input. A feature's edge cases get a `suggestion:` to lift the logic into a pure function with a unit test, or ride on that flow; integration tests stay few, one per general flow. Tests cover game code only: dev tooling under `scripts/dev/` gets none, so a missing test there is not a finding.
 - godot-scene: confirm the `.tscn` parses with `godot --headless --path . --import` and by reading it. Running the project or the scene boots the autoloads, which write Josh's real save, so the import is the runtime step.
 - docs-and-writing: run the docs prose check, read the change against the doc it contradicts if any, and walk the `voice-technical` skill's "Check before done" list on the diff.
 - copy-reviewer: read every changed line of player-facing copy aloud against the `voice-copy` skill and the sound rules it shares with `voice-technical`.
+
+Any reviewer that runs the suite runs it with `XDG_DATA_HOME` set to an existing scratch folder until "Tests Leak Shared State" is fixed, because the suite writes Josh's real save. The dispatcher creates that folder and names it in your brief.
 
 If the role has no runtime step, name the failure modes you checked by reading and say why none triggered. Pattern-matching alone is not sufficient.
 
