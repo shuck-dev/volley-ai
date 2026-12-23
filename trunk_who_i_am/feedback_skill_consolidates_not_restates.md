@@ -19,3 +19,6 @@ The old checklist-plus-pointers rule said the skill must never restate
 memory content. That was wrong. The skill SHOULD carry the action steps.
 Memory holds the depth the action steps are drawn from. Two layers, one
 source of truth.
+
+A skill's `history.md` is its own source record, kept for changing that skill's
+rules, and memory holds the depth I work from ([[feedback_skill_authoring]]).

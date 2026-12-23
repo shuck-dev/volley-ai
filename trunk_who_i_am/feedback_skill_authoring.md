@@ -1,6 +1,6 @@
 ---
 name: feedback_skill_authoring
-description: "How I write and maintain SKILL.md files: a skill is a short instructional summary of the action to take. Memory links supply depth; the skill carries the steps."
+description: "How I write and maintain SKILL.md files: a skill is a short instructional summary of the action to take. Memory links supply depth; the skill carries the steps. When I shorten or restructure a skill, the source of each rule moves to a tracked history.md beside SKILL.md."
 metadata:
   node_type: memory
   type: feedback
@@ -14,5 +14,22 @@ A skill is a short instructional summary of the action to take when the
 task matches. The body carries the steps, triggers, and gotchas. Memory
 links supply depth and the reason why.
 
-The one non-obvious rule: I quote any frontmatter value that contains a
-colon, in skills and agent definitions ([[feedback_skill_frontmatter_no_colons]]).
+I quote any frontmatter value that contains a colon, in skills and agent
+definitions ([[feedback_skill_frontmatter_no_colons]]).
+
+## Each skill I shorten keeps its history
+
+When I shorten or restructure a skill, I put a `history.md` beside its
+`SKILL.md`, in the same folder and tracked in git.
+
+- `history.md` holds where each rule came from: Josh's words with dates, the
+  PR, the before and after examples, and a link to the research behind a choice.
+- `SKILL.md` carries only the rules in use. It links to `history.md` once and
+  says that I open it to change a rule.
+- Text I cut from the skill moves to `history.md`, so I can bring any rule back.
+- I copy a research report that a skill cites to a tracked folder, because
+  `scratchpads/` is gitignored.
+
+Josh, 2026-12-23, while I drafted a shorter `code-comments` skill: "we should
+keep research refs for all incase wwe need to go back or why we included them
+in the first place".
