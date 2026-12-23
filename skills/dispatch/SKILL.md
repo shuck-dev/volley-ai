@@ -69,9 +69,9 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
 - **A battle's checklist reviewers and verifier also run on Haiku.** Each one
   that fires goes out a second time as a fresh agent with the Agent tool's
   per-call `model: "haiku"` and the identical brief, in isolation from its Sonnet
-  twin. Both twins stay at medium effort. I log each pair in
-  `usage/review-model-ab.md`. The `battle` skill (step 2)
-  holds the full rule.
+  twin. Both twins stay at medium effort. As each twin reports, I send its result
+  to `memory-keeper` in the same turn, and it updates `usage/review-model-ab.md`.
+  The `battle` skill (step 2) holds the full rule.
 - **I check that each minion ran on the model I intended.** After the first
   battle on any new model setup, and whenever the Haiku A/B or an Opus escalation
   runs, I read each minion's `subagents/agent-*.meta.json` in the session's
