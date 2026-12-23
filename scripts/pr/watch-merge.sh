@@ -106,7 +106,7 @@ retry() {
   local label="$1" attempt
   shift
 
-  for attempt in 1 2 3 4 5; do
+  for attempt in 1 2 3 4; do
     if "$@"; then
       return 0
     fi
@@ -115,7 +115,7 @@ retry() {
     sleep "$attempt"
   done
 
-  return 1
+  "$@"
 }
 
 # Prints the state line only when every field the loop needs is there.

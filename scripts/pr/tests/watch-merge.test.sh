@@ -171,7 +171,7 @@ gave_up="watch failed: could not read PR #1765, no longer watching"
 respond reads-run-out 1 OPEN MERGEABLE
 echo "$broken" >"$work/reads-run-out/2.json"
 check reads-run-out 3 "$gave_up"
-check_log reads-run-out sleeps "1 2 3 4 5"
+check_log reads-run-out sleeps "1 2 3 4"
 
 # A listener that fails at once waits out its 60s once, or 59s when a second ticks over meanwhile.
 waited="(59|60)"
