@@ -8,6 +8,8 @@ This file holds three sections: the review A/B, the Gru trial and the model chec
 
 In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-conventions`, `godot-scene`, `asset-pipeline`, `copy-reviewer`, `save-format-warden`) and the `verifier` run twice in isolation: once on Sonnet, once with the per-call `model: "haiku"`. The rule lives in the `battle` skill, step 2. Gru updates the running summary after every battle in the trial and appends one row per pair to the ledger below.
 
+**Sonnet version.** Sonnet twins run on Sonnet 5.6 in sessions started after the override of 2026-12-23, and on Sonnet 5.5 before it (`trunk_dev_cycle/feedback_what_to_delegate.md`).
+
 ## Running summary
 
 Battles so far: 13 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766 and #1771 on 2026-12-23). Pairs so far: 24 (4 gdscript-conventions, 6 godot-scene, 1 copy-reviewer, 13 verifier).

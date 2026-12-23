@@ -1,6 +1,6 @@
 ---
 name: feedback_what_to_delegate
-description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change; a Haiku A/B twin for each battle's checklist reviewers and verifier), and its effort, set for wall-clock time as well as cost (low for a pure lookup, medium for everything else). Also the check that each minion ran on its intended model, the review A/B's end on 2027-01-20, and the Gru-on-Sonnet trial, ended on 2026-12-21."
+description: "What is mine to dispatch versus do in-thread: scope, WIP, agent choice, and the model a minion runs on (Opus by per-call override for a design call, a plan across three or more systems, a bug unsolved after two passes, a review of a design, rule or plan, and a core feature change; a Haiku A/B twin for each battle's checklist reviewers and verifier), and its effort, set for wall-clock time as well as cost (low for a pure lookup, medium for everything else). Also the check that each minion ran on its intended model, the review A/B's end on 2027-01-20, and the Gru-on-Sonnet trial, ended on 2026-12-21. Holds a TEMPORARY settings.json override that pins the minions' sonnet alias to Sonnet 5.6: FIRES after a Claude Code update, to check whether it can be removed."
 metadata:
   node_type: memory
   parent: feedback_before
@@ -28,6 +28,14 @@ This rule is the written instruction that authorises a costlier model than my ow
 **The Gru-on-Sonnet trial ended on 2026-12-21, and the review A/B carries on.** I run each session on the model Josh starts me on, with no usage readings and no Gru-trial row. The trial's 2026-12-20 rows stay in the ledger's Gru-trial section as its record. Josh, 2026-12-21: "forget the swarm experiment for sonnet orchestrator this is not working", then "i said one half".
 
 **I check that each minion ran on the model I intended.** Third-party research found subagents silently running on a different model than the one set. I check after the first battle on any new model setup, and whenever the Haiku A/B or an Opus escalation runs. Each minion's `subagents/agent-*.meta.json` in the session's transcript folder names its type, codename and `model`, and its transcript's messages confirm it. I note each check in the ledger's model-checks section.
+
+**Temporary, from 2026-12-23: `sonnet` is pinned to Sonnet 5.6 on this machine.** My minions ask for `model: sonnet`, and on Claude Code 2.1.357 that alias still resolves to `claude-sonnet-5-5`. Josh approved an override in the `env` block of `/home/josh/.claude/settings.json`: `ANTHROPIC_DEFAULT_SONNET_MODEL` set to `claude-sonnet-5-6`, with `ANTHROPIC_DEFAULT_SONNET_MODEL_NOTE` beside it. A `--model sonnet` test run then ran on 5.6. The override covers `sonnet` in every project here, and it would hold the minions back when a newer Sonnet arrives. `/model` changes only the main session. `memory-keeper` and `sleeper` run on `opus`, which the override leaves alone.
+
+After a Claude Code update, I check whether the plain alias has caught up:
+
+1. I take both lines out of `settings.json`. Unsetting the variable in the shell is not enough, because `settings.json` sets it again.
+2. I run `env -u ANTHROPIC_API_KEY -u ANTHROPIC_DEFAULT_SONNET_MODEL claude -p "ok" --model sonnet --output-format json` and read the model under `modelUsage`. The API key is unset because it has no credit and fails the run.
+3. If it says 5.6 or newer, the lines stay out. I then delete this section and its clause in the description. If it still says 5.5, I put both lines back.
 
 **The review A/B runs for one month, 2026-12-20 to 2027-01-20.** Its running summary updates as it goes. On or after 2027-01-20 I bring Josh the full read: Haiku or Sonnet per reviewer. He decides. The end date sits at the top of the ledger. Josh, 2026-12-20: "y on gaps" to the trial and model-check rules, then "trial will last for one month".
 
