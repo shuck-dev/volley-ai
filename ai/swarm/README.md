@@ -187,7 +187,7 @@ flowchart TD
     Scope --> Fanout[Dispatch touched reviewers in parallel]
     Fanout --> Verdicts[Approves silent; blocks post inline findings]
     Verdicts --> Synth[Organiser posts one bot synthesis review]
-    Synth --> Wait{Push?}
+    Synth --> Wait{Diff pushed?}
     Wait -- yes --> Strip[Native dismiss-stale clears the bot approval]
     Strip --> Scope
     Wait -- no --> Josh[Josh reviews and merges by hand]
@@ -275,7 +275,7 @@ This layer is a **directive, not a fence**. PostToolUse `additionalContext` is p
 
 **Secret exfiltration via test output.** A minion running tests sees test output, which could contain values read from environment variables or local `.env`. Audited 2026-04-21: no `.env*` files are present in the repo, and the only environment variable test code reads is `COVERAGE_FILE`, which is a path, not a secret. The standing rule remains that local `.env` does not carry production secrets and tests do not read them.
 
-**Re-review drift.** Reviewer verdicts re-run on every follow-up push, per the PR-verdicts section. The ruleset's native dismiss-stale-reviews-on-push clears the bot synthesis review's approval on every new commit, forcing Gru to re-dispatch reviewers and re-post the verdict. The maintainer merges by hand; that gate is theirs alone.
+**Re-review drift.** Every diff pushed to an open PR gets a reviewer, per the PR-verdicts section. The ruleset's native dismiss-stale-reviews-on-push also clears the bot synthesis review's approval, so Gru posts the verdict again on the new head. The maintainer merges by hand; that gate is theirs alone.
 
 **Author attribution collapses to Josh.** DCO sign-off signs every commit as Josh; role attribution lives in the commit subject, not the author field. Git-blame cannot identify which minion produced which line directly. Acceptable for now: the subject tag is stable, the role is searchable, and audit trails live in the Dandori Challenge rather than blame.
 
