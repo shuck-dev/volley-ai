@@ -7,6 +7,7 @@
 # Prints "merged:", "closed:", "conflicting:", "watch failed:", or "dequeued:" with reason and time.
 # A PR that merged or closed after a removal prints "dequeued:" first and exits as merged or closed.
 # Exits 0 merged, 1 closed or dequeued, 2 bad input, 3 watch failed, 5 conflicting, 8 timed out.
+# WATCH_SINCE is UTC, so a BST time with a Z added is an hour late and hides that hour's kicks.
 
 set -euo pipefail
 
