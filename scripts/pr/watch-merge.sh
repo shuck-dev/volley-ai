@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
-# Wait until a PR is merged or closed, or leaves the merge queue unmerged.
+# Wait until a PR is merged or closed, or the merge queue removes it unmerged.
 # On merge it fetches, fast-forwards a clean main tree and deletes the merged branch's layout captures (build/layout-capture/<branch>).
 # It then removes the PR's worktree and prints the linked Linear issue's state.
 # It is read-only on GitHub, never forces, never deletes a branch and never runs git in a dirty tree.
 # It never deletes anything outside build/layout-capture/<branch>.
 # It also stops with exit 0 when the PR turns CONFLICTING with its base ("conflicting:").
-# A push to main raises no event on the PR, so the periodic re-read below is what notices it.
+# A push to main raises no state event on the PR, so the periodic re-read below is what notices it.
+# A removal from the merge queue since the watch started prints "dequeued:" with its reason and time.
+# The PR's timeline records it, so a removal between two reads is still seen.
+# A PR that merged after such a removal prints both lines and counts as merged.
 # Exits 0 on merged or conflicting, 1 on closed or dequeued unmerged, 8 if WATCH_TIMEOUT ran out.
 
 set -euo pipefail
@@ -22,21 +25,29 @@ main_tree="${WATCH_MAIN_TREE:-/home/josh/gamedev/volley}"
 total_timeout="${WATCH_TIMEOUT:-86400}"
 # shellcheck source=worktree-helpers.sh
 source "$(dirname "${BASH_SOURCE[0]}")/worktree-helpers.sh"
-# No event covers a PR leaving the merge queue or turning conflicting, so the wait wakes now and then to re-read both.
-# Merge and close still arrive as events.
-wake_seconds="${WATCH_WAKE_SECONDS:-600}"
+# No event covers a PR leaving the merge queue, and a queue run lasts about a minute.
+# The wait therefore wakes to re-read, while merge and close still arrive as events.
+wake_seconds="${WATCH_WAKE_SECONDS:-60}"
 pr_url="https://github.com/$repository/pull/$pr_number"
 owner="${repository%%/*}"
 name="${repository##*/}"
 
+# A successful merge also records a removal, with reason "merged", which can precede the merge itself.
 read_state() {
   # shellcheck disable=SC2016 # GraphQL variables, not shell
   gh api graphql -f owner="$owner" -f name="$name" -F number="$pr_number" -f query='
     query($owner: String!, $name: String!, $number: Int!) {
       repository(owner: $owner, name: $name) {
-        pullRequest(number: $number) { state isInMergeQueue headRefName mergeable }
+        pullRequest(number: $number) {
+          state headRefName mergeable
+          timelineItems(last: 10, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
+            nodes { ... on RemovedFromMergeQueueEvent { createdAt reason } }
+          }
+        }
       }
-    }' --jq '.data.repository.pullRequest | [.state, .isInMergeQueue, .headRefName, .mergeable] | @tsv'
+    }' --jq '.data.repository.pullRequest
+      | ([.timelineItems.nodes[] | select(.reason != "merged")] | last) as $removal
+      | [.state, .headRefName, .mergeable, $removal.createdAt, $removal.reason] | @tsv'
 }
 
 linear_state() {
@@ -152,10 +163,19 @@ on_merged() {
 }
 
 deadline=$((SECONDS + total_timeout))
-was_queued=0
 
 while :; do
-  IFS=$'\t' read -r state queued head_branch mergeable < <(read_state)
+  IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason < <(read_state)
+  # Only the first read sets this, so a removal older than the watch is never reported.
+  : "${removed_at_start=$removed_at}"
+
+  if [[ "$removed_at" > "$removed_at_start" ]]; then
+    echo "dequeued: PR #$pr_number left the merge queue at $removed_at (${removal_reason:-no reason given})"
+
+    if [ "$state" = "OPEN" ]; then
+      exit 1
+    fi
+  fi
 
   case "$state" in
     MERGED)
@@ -176,13 +196,6 @@ while :; do
     exit 0
   fi
 
-  if [ "$queued" = "true" ]; then
-    was_queued=1
-  elif [ "$was_queued" -eq 1 ]; then
-    echo "dequeued: PR #$pr_number left the merge queue unmerged"
-
-    exit 1
-  fi
   remaining=$((deadline - SECONDS))
 
   if [ "$remaining" -le 0 ]; then
