@@ -101,18 +101,18 @@ remove_captures() {
   done
 }
 
-# Runs a command up to five times, waiting a second longer after each failure.
+# Runs a command, waiting out each delay in turn after a failure, and once more after the last.
 retry() {
-  local label="$1" attempt
-  shift
+  local label="$1" delays="$2" delay
+  shift 2
 
-  for attempt in 1 2 3 4; do
+  for delay in $delays; do
     if "$@"; then
       return 0
     fi
 
-    echo "$label: attempt $attempt failed, retrying" >&2
-    sleep "$attempt"
+    echo "$label: failed, retrying in ${delay}s" >&2
+    sleep "$delay"
   done
 
   "$@"
@@ -146,7 +146,9 @@ wait_for_event() {
 }
 
 give_up() {
-  echo "watch failed: could not read PR #$pr_number, no longer watching"
+  # A watch with no removal to start from resumes from its own start time.
+  local since="${removed_at_start:-$watch_started_at}"
+  echo "watch failed: could not read PR #$pr_number, no longer watching, restart with WATCH_SINCE=$since"
 
   exit 3
 }
@@ -158,7 +160,7 @@ on_merged() {
   current_branch="$(git -C "$main_tree" branch --show-current)"
 
   # Another fetch, such as a second watcher's, can hold the ref lock for a moment.
-  if ! retry fetch git -C "$main_tree" fetch origin; then
+  if ! retry fetch "1 2 3 4" git -C "$main_tree" fetch origin; then
     echo "main tree: fetch failed, left alone"
   elif [ "$current_branch" != "main" ]; then
     echo "main tree: on '$current_branch', left alone"
@@ -194,6 +196,7 @@ on_merged() {
 }
 
 deadline=$((SECONDS + total_timeout))
+watch_started_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # A restart passes WATCH_SINCE, such as 2026-12-23T11:00:00Z, to report removals made after it.
 if [ -n "${WATCH_SINCE:-}" ]; then
@@ -207,7 +210,8 @@ if [ -n "${WATCH_SINCE:-}" ]; then
 fi
 
 while :; do
-  state_line="$(retry read read_complete_state)" || give_up
+  # The delays add up to over three minutes, to ride out a short network drop.
+  state_line="$(retry read "5 10 20 40 60 60" read_complete_state)" || give_up
   IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason <<<"$state_line"
 
   # Without WATCH_SINCE the first read sets this, so a removal older than the watch is not reported.

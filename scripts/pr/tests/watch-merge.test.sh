@@ -42,7 +42,12 @@ cat >"$work/sleep" <<'STUB'
 #!/usr/bin/env bash
 echo "$1" >>"$READS/sleeps"
 STUB
-chmod +x "$work/gh" "$work/sleep"
+# Fixes the time a watch starts.
+cat >"$work/date" <<'STUB'
+#!/usr/bin/env bash
+echo 2026-12-23T10:00:00Z
+STUB
+chmod +x "$work/gh" "$work/sleep" "$work/date"
 
 # Writes one read's response: case name, read number, state, mergeable, then removals as time=reason.
 respond() {
@@ -164,14 +169,23 @@ echo "$partial" >"$work/partial-then-kick/2.json"
 
 for response in broken empty partial; do
   check "$response-then-kick" 1 "$kicked"
-  check_log "$response-then-kick" sleeps "1"
+  check_log "$response-then-kick" sleeps "5"
 done
 
-gave_up="watch failed: could not read PR #1765, no longer watching"
-respond reads-run-out 1 OPEN MERGEABLE
+gave_up="watch failed: could not read PR #1765, no longer watching, restart with WATCH_SINCE="
+respond reads-run-out 1 OPEN MERGEABLE "$old"
 echo "$broken" >"$work/reads-run-out/2.json"
-check reads-run-out 3 "$gave_up"
-check_log reads-run-out sleeps "1 2 3 4"
+check reads-run-out 3 "${gave_up}2026-12-23T11:21:22Z"
+check_log reads-run-out sleeps "5 10 20 40 60 60"
+
+respond no-removal-yet 1 OPEN MERGEABLE
+echo "$broken" >"$work/no-removal-yet/2.json"
+check no-removal-yet 3 "${gave_up}2026-12-23T10:00:00Z"
+
+mkdir "$work/never-read"
+echo "$broken" >"$work/never-read/1.json"
+check never-read 3 "${gave_up}2026-12-23T10:00:00Z"
+WATCH_SINCE=2026-12-23T09:00:00Z check never-read 3 "${gave_up}2026-12-23T09:00:00Z"
 
 # A listener that fails at once waits out its 60s once, or 59s when a second ticks over meanwhile.
 waited="(59|60)"
