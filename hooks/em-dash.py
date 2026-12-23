@@ -39,17 +39,11 @@ DASH_AFTER_FLAG = re.compile(rf"(^|{SPACE})(-(?:[^\W_]|-)+){SPACE}+-({SPACE}|$)"
 DASH_BEFORE_REDIRECT = re.compile(rf"(^|{SPACE})-{SPACE}*(<|\||$)")
 
 CODE_INTERPRETER = re.compile(r"python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|jq|sed|godot[\w.-]*")
-# An interpreter counts only where a command starts, so a message that merely names one stays prose.
-COMMAND_START = r"(?:^|[;&|({\n])[ \t]*(?:[A-Za-z_]\w*=[^ \t\n;&|]*[ \t]+|timeout[ \t]+[0-9a-z.]+[ \t]+)*(?:[^ \t\n;&|'\"]*/)?"
-FLAGS = r"(?:[ \t]+-[^ \t\n'\"]+)*"
-QUOTED = r"""(?:'[^']*'|"(?:\\.|[^"\\])*")"""
-STDIN_DASH = re.compile(rf"({COMMAND_START}(?:{CODE_INTERPRETER.pattern}){FLAGS})[ \t]+-(?=[ \t\n]|$)")
-INLINE_SCRIPT = re.compile(rf"({COMMAND_START}(?:{CODE_INTERPRETER.pattern}){FLAGS}[ \t]+-[A-Za-z]*[ce][ \t]+){QUOTED}")
-FILTER_PROGRAM = re.compile(rf"({COMMAND_START}(?:jq|awk|gawk|mawk){FLAGS}[ \t]+)'[^']*'")
-ARITHMETIC = re.compile(r"\$\(\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)\)")
 CODE_TARGET = re.compile(
     rf">>?{SPACE}*{NON_SPACE}*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)({SPACE}|[);]|$)"
 )
+# Past any flags, the lone "-" that has an interpreter read its script from stdin.
+STDIN_DASH = re.compile(rf"^((?:{SPACE}+-{NON_SPACE}+)*){SPACE}+-(?={SPACE})")
 HEREDOC_OPEN = re.compile(r"(^|[^<])<<-?" + SPACE + r"*[\"']?([A-Za-z_][A-Za-z0-9_]*)[\"']?")
 HEREDOC_MARK = re.compile(r"(?:^|[^<])<<[^<]")
 SEGMENT_START = re.compile(r"^.*[;&|({]")
@@ -138,15 +132,6 @@ def prose_text(path, text):
     return strip_markdown_code(text)
 
 
-def strip_shell_code(command):
-    """Drops the code a command carries outside heredocs: stdin dashes, inline scripts and arithmetic."""
-    command = STDIN_DASH.sub(r"\1", command)
-    command = INLINE_SCRIPT.sub(r"\1code", command)
-    command = FILTER_PROGRAM.sub(r"\1code", command)
-
-    return ARITHMETIC.sub("code", command)
-
-
 def strip_shell_dashes(text):
     lines = []
 
@@ -180,6 +165,19 @@ def opens_code_heredoc(line):
     return bool(CODE_INTERPRETER.fullmatch(word) or CODE_TARGET.search(line))
 
 
+def strip_stdin_dash(line):
+    """Drops the stdin "-" of an interpreter on the line that opens its heredoc."""
+    word = command_word(line)
+
+    if not CODE_INTERPRETER.fullmatch(word.rsplit("/", 1)[-1]):
+        return line
+
+    segment = SEGMENT_START.match(line.split("<<", 1)[0])
+    end = line.index(word, segment.end() if segment else 0) + len(word)
+
+    return line[:end] + STDIN_DASH.sub(r"\1", line[end:])
+
+
 def strip_code_heredocs(command):
     """Drops the body of each code heredoc. A shell heredoc (bash <<EOF) can hold a commit, so its body stays."""
     kept = []
@@ -197,6 +195,7 @@ def strip_code_heredocs(command):
 
         if opening and opens_code_heredoc(line):
             delimiter = opening.group(2)
+            kept[-1] = strip_stdin_dash(line)
 
     return drop_trailing_newlines(kept)
 
@@ -209,7 +208,7 @@ def check_bash(command):
 
     if any_line(PROSE_COMMAND, prose):
         check_scan(command, skip_hyphen=True)
-        check_scan(strip_shell_dashes(strip_shell_code(prose)))
+        check_scan(strip_shell_dashes(prose))
     elif any_line(WRITES_FILE, command):
         check_scan(command, skip_hyphen=True)
 

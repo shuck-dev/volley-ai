@@ -61,23 +61,14 @@ const CODE_INTERPRETER = /^(python[0-9.]*|node|deno|bun|awk|gawk|mawk|perl|ruby|
 const CODE_TARGET = />>?\s*[^\s]*\.(gd|tscn|tres|cfg|json|yml|yaml|sh|gdshader|py|js|ts|awk|toml|ini)([\s);]|$)/
 const HEREDOC_OPEN = /(^|[^<])<<-?\s*["']?([A-Za-z_][A-Za-z0-9_]*)["']?/
 
-// An interpreter counts only where a command starts, so a message that merely names one stays prose.
-const INTERPRETER = CODE_INTERPRETER.source.slice(1, -1)
-const COMMAND_START = String.raw`(?:^|[;&|({\n])[ \t]*(?:[A-Za-z_]\w*=[^ \t\n;&|]*[ \t]+|timeout[ \t]+[0-9a-z.]+[ \t]+)*(?:[^ \t\n;&|'"]*/)?`
-const FLAGS = String.raw`(?:[ \t]+-[^ \t\n'"]+)*`
-const QUOTED = String.raw`(?:'[^']*'|"(?:\\.|[^"\\])*")`
-const STDIN_DASH = new RegExp(String.raw`(${COMMAND_START}${INTERPRETER}${FLAGS})[ \t]+-(?=[ \t\n]|$)`, "g")
-const INLINE_SCRIPT = new RegExp(String.raw`(${COMMAND_START}${INTERPRETER}${FLAGS}[ \t]+-[A-Za-z]*[ce][ \t]+)${QUOTED}`, "g")
-const FILTER_PROGRAM = new RegExp(String.raw`(${COMMAND_START}(?:jq|awk|gawk|mawk)${FLAGS}[ \t]+)'[^']*'`, "g")
-const ARITHMETIC = /\$\(\((?:[^()\n]|\((?:[^()\n]|\([^()\n]*\))*\))*\)\)/g
-
-// The code a command carries outside heredocs: stdin dashes, inline scripts and arithmetic.
-function stripShellCode(command) {
-  return command
-    .replace(STDIN_DASH, "$1")
-    .replace(INLINE_SCRIPT, "$1code")
-    .replace(FILTER_PROGRAM, "$1code")
-    .replace(ARITHMETIC, "code")
+// Drops the lone "-" that has an interpreter read its script from stdin, on the line that opens its heredoc.
+function stripStdinDash(line) {
+  const head = line.slice(0, line.indexOf("<<"))
+  const segment = head.split(/[;&|({]/).pop()
+  const word = segment.trim().split(/\s+/).filter((part) => !part.includes("="))[0] ?? ""
+  if (!CODE_INTERPRETER.test(word.split("/").pop())) return line
+  const end = line.indexOf(word, head.length - segment.length) + word.length
+  return line.slice(0, end) + line.slice(end).replace(/^((?:[ \t]+-[^ \t]+)*)[ \t]+-(?=[ \t])/, "$1")
 }
 
 function stripCodeHeredocs(text) {
@@ -98,7 +89,10 @@ function stripCodeHeredocs(text) {
     const segment = line.slice(0, line.indexOf("<<")).split(/[;&|({]/).pop()
     const words = segment.trim().split(/\s+/).filter((word) => !word.includes("="))
     const first = (words[0] ?? "").split("/").pop()
-    if (CODE_INTERPRETER.test(first) || CODE_TARGET.test(line)) delimiter = open[2]
+    if (CODE_INTERPRETER.test(first) || CODE_TARGET.test(line)) {
+      delimiter = open[2]
+      kept[kept.length - 1] = stripStdinDash(line)
+    }
   }
   return kept.join("\n")
 }
@@ -119,7 +113,7 @@ export function checkEvent(event) {
     if (!command) return null
     const prose = stripCodeHeredocs(command)
     if (PROSE_COMMAND.test(prose)) {
-      return checkScan(command, true) ?? checkScan(stripShellDashes(stripShellCode(prose)), false)
+      return checkScan(command, true) ?? checkScan(stripShellDashes(prose), false)
     }
     if (CODE_REDIRECT.test(command)) return checkScan(command, true)
     return null

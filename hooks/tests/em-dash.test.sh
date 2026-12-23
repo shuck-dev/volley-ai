@@ -181,15 +181,35 @@ edit walker && git commit -s -m 'refactor: set the depth on a step'"
 expect allow "stdin dash before a quoted argument, gdscript in the heredoc" "$(bash_call "$misfire")"
 expect deny "spaced hyphen in a commit after that heredoc" "$(bash_call "$misfire
 git commit -s -m 'fix the dog - it floats'")"
-expect allow "stdin dash before a word argument" "$(bash_call "python3 - walker && git commit -m 'tidy'")"
-expect allow "subtraction in a python -c script" "$(bash_call "python3 -c 'print(a - b)' && git commit -m 'tidy'")"
-expect allow "subtraction in a node -e script" "$(bash_call 'node -e "f(a - b)" && git commit -m tidy')"
-expect allow "subtraction in a jq program" "$(bash_call "jq -r '.a - .b' f.json && git commit -m 'tidy'")"
-# The single-quoted text is the literal input under test, so it must not expand.
-# shellcheck disable=SC2016
-expect allow "shell arithmetic" "$(bash_call 'echo $((total - 1)) && git commit -m tidy')"
+expect allow "stdin dash before a word argument" "$(bash_call "python3 -I - walker <<'E'
+x = 1
+E
+git commit -m 'tidy'")"
+expect deny "prose before an interpreter heredoc on one line" "$(bash_call "git commit -m 'drop node - slow' && node - a <<'E'
+x = 1
+E")"
+expect deny "commit body line starting with an interpreter" "$(bash_call "git commit -m 'fix: the bar
+
+python - it was slow'")"
+expect deny "commit body line starting with godot" "$(bash_call "git commit -m 'fix: the bar
+
+godot-scene - now parses'")"
+expect deny "interpreter after a parenthesis in a commit" "$(bash_call "git commit -m 'move it (node - not resource)'")"
+expect deny "interpreter line in a commit heredoc" "$(bash_call "git commit -F - <<'EOF'
+fix: the bar
+
+node - the rest follows.
+EOF")"
+expect deny "interpreter cell in a PR body table" "$(bash_call "gh pr create --title x --body '| tool | use |
+| jq - filters |'")"
+expect deny "interpreter line in a PR body heredoc" "$(bash_call "gh pr create --title x --body \"\$(cat <<'EOF'
+deno - removed
+EOF
+)\"")"
+expect deny "interpreter line in a markdown heredoc" "$(bash_call "cat > notes.md <<'EOF'
+ruby - the old language
+EOF")"
 expect deny "interpreter named inside a commit message" "$(bash_call "git commit -m 'drop python - it was slow'")"
-expect deny "interpreter named inside a PR body" "$(bash_call "gh pr create --title x --body 'use node - then stop'")"
 
 echo "em-dash hook: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]
