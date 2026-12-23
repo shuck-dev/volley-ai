@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Bans U+2014 and the spaced-hyphen prose connector; hooks/README.md lists the surfaces."""
+"""Bans U+2014 and the spaced-hyphen prose connector, then runs proselib; hooks/README.md lists the surfaces."""
 
 import json
+import os
 import re
 import sys
 import traceback
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from proselib import deny_reason
 
 EM_DASH = "\u2014"
 SPACE = r"[ \t\n\r\f\v]"
@@ -227,7 +232,9 @@ def main():
     reason = None
 
     try:
-        check_event(json.load(sys.stdin))
+        payload = json.load(sys.stdin)
+        check_event(payload)
+        reason = deny_reason(payload)
     except Deny as denial:
         reason = str(denial)
     # Fails open so a parser bug never blocks a tool call, and leaves a trace.

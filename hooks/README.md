@@ -187,6 +187,25 @@ web tools it guards.
   `new_string`, never `old_string` (matching a dash to remove it is the cure,
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
+- **prose-rules.py** and **proselib/**: the simple prose rules for PR and Linear issue text. `em-dash.py`
+  calls them after its dash checks, so they need no registration of their own; `prose-rules.py` runs them
+  alone for `plugins/prose-rules.js`. They read the title and body of `gh pr create` and `gh pr edit`
+  (`--body`, `-b`, `--body-file`, `-F`, and a `$(cat <<EOF)` body), split with `scannerlib`, and the title
+  and description of `save_issue`, `CreateIssue` and `UpdateIssue`, taking only the added lines of a patch.
+  Each deny quotes the hit and says what to write:
+  - an exclamation mark that ends a word, except `Volley!` and a commit type's `!`;
+  - filler: "it is worth noting", "it is important to note", "in order to", "for the purposes of",
+    "needless to say", "at the end of the day";
+  - "handles", "handled", "manages", "managed", "deals with", "takes care of", except the noun
+    "handles", a hyphenated compound and "as handled";
+  - "this document/doc/section/spike/PR describes/covers/explores/explains/sets out" at the start of a sentence.
+  Skipped: fenced and indented code, code spans, HTML comments and tags, `<pre>` and `<code>`, link
+  targets, URLs, images, quoted text, `>` lines and the lines that continue them, a paragraph with an
+  unpaired double quote, and on `gh pr edit` everything below a `---` line, which may be dependabot's.
+  Not read, on purpose: a body in a variable or from another substitution, `--body-file -`, a body file
+  the same line may write or a relative one after `cd`, and a patch hunk with an odd number of fences.
+  A patch line added inside a fence that its hunk does not show is read as prose. Tests:
+  `hooks/tests/prose-rules.test.sh` and `plugins/tests/prose-rules.test.js`.
 - **caps.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
   `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via

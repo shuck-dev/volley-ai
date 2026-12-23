@@ -34,6 +34,8 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **em-dash.js** — bans U+2014 and the spaced-hyphen prose connector on prose
   surfaces (bash prose-writing commands, edit `newString`, write `content`,
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.
+- **prose-rules.js**: runs `hooks/prose-rules.py` on bash commands and Linear issue saves, and throws
+  its deny reason. `hooks/README.md` lists the rules. Tests: `plugins/tests/prose-rules.test.js`.
 - **caps.js** — the four output-length caps: Linear issue body (600), Linear
   comment (300), synthesis verdict body (300), reviewer inline comment (300).
   The issue tools are save_issue, CreateIssue and UpdateIssue (a description
