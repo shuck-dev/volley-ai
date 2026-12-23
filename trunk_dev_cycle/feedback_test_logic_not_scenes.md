@@ -100,7 +100,10 @@ height held. A mutation check showed the Sam assertion passed with Sam's give-wa
 the drag lasted one frame. The test proved only the ball carry, which
 `test_touch_drag_carries_ball_to_court` already covers, and it was deleted.
 
-**An integration test covers the flow it names, and stops there.** Closing the board is not part of
+**An integration test covers the flow it names, and stops there.** A step that is not part of the
+player's action gets its own test, and a name joining two actions with "and" is the sign to check.
+`test_buy_ball_and_drop_it_on_court` and `test_tap_opens_and_closes_shop` pass that check, because
+their steps belong to one flow. Closing the board is not part of
 buying an upgrade, so each is a separate test. Josh, 2026-12-23, on PR #1774: "this flow is wrong,
 closing it not a part of buying an upgrade test_tap_buys_upgrade_and_closes_board(". Corrects: that
 test, now split into `test_tap_buys_upgrade` and `test_tap_opens_and_closes_upgrade_board`.
