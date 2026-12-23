@@ -164,7 +164,7 @@ done <<<"$checks"
 
 echo "sha=$sha"
 mergeable="$(gh pr view "$pr_number" -R "$repository" --json mergeable,mergeStateStatus \
-  --jq '"\(.mergeable) (\(.mergeStateStatus))"')"
+  --jq '"\(.mergeable) (\(.mergeStateStatus))"')" || mergeable=UNKNOWN
 echo "mergeable=$mergeable"
 
 # A conflict can appear while the last checks finish, and a failed check keeps its own exit code.

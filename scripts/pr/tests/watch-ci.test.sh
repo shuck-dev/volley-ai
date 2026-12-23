@@ -16,7 +16,10 @@ case "$*" in
   *check-runs*) jq -r "${*: -1}" "$FIXTURE" ;;
   *compare*) echo diverged ;;
   *"--json state"*) echo "${STATE:-OPEN} ${HEAD_SHA:-$SHA} ${MERGEABLE:-MERGEABLE}" ;;
-  *"--json mergeable,mergeStateStatus"*) echo "${FINAL_MERGEABLE:-MERGEABLE (CLEAN)}" ;;
+  *"--json mergeable,mergeStateStatus"*)
+    [ "${FINAL_MERGEABLE:-}" != unreadable ] || exit 1
+    echo "${FINAL_MERGEABLE:-MERGEABLE (CLEAN)}"
+    ;;
 esac
 STUB
 chmod +x "$work/gh"
@@ -107,6 +110,12 @@ FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "a failed check outranks a late conf
 lint=failure
 sha=$sha
 mergeable=CONFLICTING (DIRTY)" "$work/failure.json"
+
+FINAL_MERGEABLE=unreadable check "a failed last read leaves green checks passing" 0 "Apply release category labels from PR title=success
+DCO=success
+lint=success
+sha=$sha
+mergeable=UNKNOWN" "$work/duplicated.json"
 
 echo "passed=$passed failed=$failed"
 [ "$failed" -eq 0 ]
