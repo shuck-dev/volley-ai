@@ -34,7 +34,9 @@ checks, I dismiss its bot approval in the same turn, in the background, with the
 
     gh workflow run bot-review.yml -f pr=<n> -f event=DISMISS -f body="..."
 
-I hear of the kick and its reason from `scripts/pr/watch-merge.sh`. I tell Josh it was kicked and
+I hear of the kick and its reason from `scripts/pr/watch-merge.sh`. In a new session on an approved
+PR, I start it with `WATCH_SINCE` set to the UTC time of the current bot approval, such as
+`2026-12-23T11:00:00Z`, so it still reports a kick from while nothing was watching. I tell Josh it was kicked and
 why, fix the cause, send the new diff to a reviewer ([[feedback_re_fan_only_on_scope_change]]) and
 approve again on the new head. If the failure needs no change, such as a flaky test, I approve the
 same head again once the check passes. The queue tests the PR combined with the latest main, so it can
