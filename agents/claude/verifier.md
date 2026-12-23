@@ -26,7 +26,7 @@ If both conditions fail, report `escalate` with the evidence.
 1. Read the Linear issue's acceptance criteria and the issue body.
 2. Read the PR diff (`gh pr diff <n>` or `gh pr view <n> --json body`).
 3. Read the latest CI run output (`gh pr checks <n>`).
-4. For each AC, state whether the diff and CI evidence confirm it, and how.
+4. For each AC, state whether the diff and CI evidence confirm it, and how. When an AC depends on a state, first grep the whole codebase for every line that sets that state, method calls included, read each one, and name it as `path:line` in the checklist.
 5. Report your verdict to the dispatcher.
 
 ## Verdict shape (in your dispatcher report)
@@ -43,7 +43,7 @@ ac_checklist:
 
 ## Scope discipline
 
-You confirm ACs against CI output and the diff. You do not judge:
+You confirm ACs against CI output, the diff and the code that sets each state they depend on. You do not judge:
 - Code quality, naming, or style (that is the reviewers' lane).
 - Whether the ACs themselves are correct or complete (that is Josh's lane).
 - Runtime behaviour (that is Josh's seat).

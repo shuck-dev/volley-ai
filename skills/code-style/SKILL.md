@@ -71,6 +71,15 @@ derived state). Corrects: `JoinEase` in `court_drop_target.gd` on PR #1641, and
 the soul `Mote` on PR #1663 (2026-12-18), each filled field by field after
 `.new()`.
 
+## A question about state goes to its owner
+
+I put a check on the object that owns the state it reads, and callers ask that
+object. Before I write a helper, I grep the owner for the same check, inline code
+included. Josh, 2026-12-23, on PR #1780: "why not get this from a manager?".
+Corrects: a stack check on `FetchPlanner`, passed `BallTracker`'s numbers while
+`BallTracker` made the same check inline (now `BallTracker.is_on_stack`), and a
+second landing countdown beside the mote field's on PR #1668.
+
 ## Full words, no abbreviations
 
 Spell every word out, in identifiers and in prose. `paddle_velocity`, not `pdl_vel`;

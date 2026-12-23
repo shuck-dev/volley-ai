@@ -1,6 +1,6 @@
 ---
 name: reference_layout_capture_tool
-description: "The layout capture tool, `scripts/dev/capture/capture.sh` in the volley repo (dev-only, from PR #1472), screenshots UI scenarios on Xvfb with a throwaway XDG_DATA_HOME and writes layout.json measurements in 1920x1080 canvas units. I run it without a per-run go from Josh, and before showing him any UI layout I capture it and measure alignment with `--query`. A PR's captures go to `--out build/layout-capture/<branch>` in the volley tree, where `watch-merge.sh` deletes them on merge. A UI-changing PR's artifact carries a cropped capture of the change, a GIF when it animates (the pr skill). Scenario and crop names live in the tool's README."
+description: "The layout capture tool, `scripts/dev/capture/capture.sh` in the volley repo (dev-only, from PR #1472), screenshots UI scenarios on Xvfb with a throwaway XDG_DATA_HOME and writes layout.json measurements in 1920x1080 canvas units. I run it without a per-run go from Josh, and before showing him any UI layout I capture it and measure alignment with `--query`. A PR's captures go to `--out build/layout-capture/<branch>` in the volley tree, where `watch-merge.sh` deletes them on merge. The artifact of a PR with a visible change carries a cropped capture of the change, a GIF when it animates (the pr skill). Scenario and crop names live in the tool's README."
 metadata:
   parent: feedback_verifying_work
   node_type: memory

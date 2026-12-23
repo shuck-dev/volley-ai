@@ -1,6 +1,6 @@
 ---
 name: reference_github_pr_artifacts
-description: "The GitHub pull request artifact, `gh pr-artifact` from the `github/gh-pr-artifact` extension, is where a UI-changing PR's images live. I publish with `gh pr-artifact publish <pr url> --name \"<name>\" --body-file report.md --attach \"<file>#<alt text>\"`, one `--attach` per file, from the folder that holds the images, and `report.md` references each image by the same path as its `--attach`. One artifact per PR under one stable name chosen at the first publish. The same name adds a version, a new name creates a second artifact. The newest version sits on the PR's head. A push that changes the look gets a fresh capture. Otherwise I republish the same images with `--commit <full head sha>` on the final head before the PR goes ready. The name allows letters, digits and space, dot, underscore or dash, no comma. The inline body image via `scripts/pr/attach-image` is retired. The pr skill carries the procedure."
+description: "The GitHub pull request artifact, `gh pr-artifact` from the `github/gh-pr-artifact` extension, is where the images of a PR's visible change live. I publish with `gh pr-artifact publish <pr url> --name \"<name>\" --body-file report.md --attach \"<file>#<alt text>\"`, one `--attach` per file, from the folder that holds the images, and `report.md` references each image by the same path as its `--attach`. One artifact per PR under one stable name chosen at the first publish. The same name adds a version, a new name creates a second artifact. The newest version sits on the PR's head. A push that changes the look gets a fresh capture. Otherwise I republish the same images with `--commit <full head sha>` on the final head before the PR goes ready. The name allows letters, digits and space, dot, underscore or dash, no comma. The inline body image via `scripts/pr/attach-image` is retired. The pr skill carries the procedure."
 metadata:
   parent: feedback_pr_shape
   node_type: memory
@@ -9,7 +9,7 @@ metadata:
 
 The `pr` skill carries the procedure. This node holds the mechanics and the corrections behind them.
 
-**A UI-changing PR's images live in one GitHub pull request artifact.** I publish it with the `github/gh-pr-artifact` extension, a public-preview feature, one `--attach` per file:
+**The images of a PR's visible change live in one GitHub pull request artifact.** I publish it with the `github/gh-pr-artifact` extension, a public-preview feature, one `--attach` per file:
 
 ```
 gh pr-artifact publish <pr url> --name "<name>" --body-file report.md --attach "<file>#<alt text>"
