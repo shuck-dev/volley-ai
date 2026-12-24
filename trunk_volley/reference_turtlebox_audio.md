@@ -1,6 +1,6 @@
 ---
 name: reference_turtlebox_audio
-description: "Turtlebox sells audio assets for Volley! on Bandcamp and itch.io. Only a purchased asset carries the commercial permission, and Josh does the buying. The credit to Turtlebox lands in the same PR as the file. Before the first asset ships, I ask Josh to confirm the CC BY-SA 4.0 share-alike question with the artist. FIRES WHEN I look for a sound or music source, or add a Turtlebox file."
+description: "Turtlebox sells audio assets for Volley! on Bandcamp and itch.io. Only a purchased asset carries the commercial permission, and Josh does the buying. The asset keeps its own licence, CC BY-SA 4.0, edited versions included, and its entry in assets/third_party.json lands in the same PR as the file. FIRES WHEN I look for a sound or music source, or add a Turtlebox file."
 metadata:
   parent: trunk_volley
   node_type: memory
@@ -18,7 +18,7 @@ All assets purchsed through Bandcamp / Itchio includes permission to use commerc
 **How to apply:**
 
 - I use only purchased assets, because the commercial permission comes with the purchase. Josh does the buying.
-- I credit every asset used to Turtlebox, with the link and the licence. Sound credits live in `assets/third_party.json` (the `freesound` skill, Credit the sound).
-- The credit lands in the same PR as the file. Volley's repo is public, so committing a file there redistributes it.
+- I credit every asset used to Turtlebox, with the link and the licence. Its entry in `assets/third_party.json` records the source, author and licence (the `freesound` skill, Credit the sound).
+- The entry lands in the same PR as the file. Volley's repo is public, so committing a file there redistributes it.
 
-**Open: does share-alike apply?** The terms grant commercial use and also name CC BY-SA 4.0, whose share-alike clause can apply to edited versions. This is my reading, not Josh's and not a legal one. Before the first Turtlebox asset ships, I ask Josh to confirm it with the artist.
+**A third-party asset keeps its own licence, and so does an edited version of one.** For Turtlebox that is CC BY-SA 4.0, edits included. "All rights reserved" in volley's `ASSETS-LICENSE.md` covers only Volley's own assets, to stop full clones of the game with its art. Josh, 2026-12-24: "yes any third party will not be all rights reserved, that is for preventing full clones on full art".

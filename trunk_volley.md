@@ -26,6 +26,6 @@ Its branches and leaves:
 - [[project_only_powerful_items_get_names]]: ordinary items take a descriptor heading; only powerful items get names.
 - [[feedback_visual_work_starts_from_reference]]: visual work starts from a reference agreed with Josh; I build to it and judge motion from a frame strip. The frames are for checking my own work. Josh judges by playing, from what I tell him to switch on and try.
 - [[reference_freesound_search]]: the corrections behind my Freesound searches (every duration, every results page, the `&amp;page=N` link). The `freesound` skill carries the procedure.
-- [[reference_turtlebox_audio]]: Turtlebox, a paid source of audio assets, with its terms, the credit it needs and an open licence question.
+- [[reference_turtlebox_audio]]: Turtlebox, a paid source of audio assets, with its terms, the credit it needs and the licence its assets keep, edits included.
 - [[project_temporary_art]]: the game uses only PNGs; temporary art is `<name>.tmp.png` in its final location, drawn from a `.tmp.svg` beside it.
 - [[project_overlay_reserved_for_dev_ui]]: "overlay" names dev UI only.
