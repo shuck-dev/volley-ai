@@ -11,6 +11,8 @@ metadata:
 
 **The archive goes through the `issueArchive` GraphQL mutation.** The Linear tools have no archive action. That call is a carve-out in [[feedback_fall_back_to_linear_api]].
 
+**This node covers a single dropped issue.** In a sweep, an issue that sits in a project is archived only once that project's status is Completed ([[feedback_sweep_archives_completed_projects_only]]). That boundary is Gru's reading, not Josh's words.
+
 **Retiring an issue closes its linked open PRs on GitHub, under Josh's account.**
 
 **A parent issue stays open when its last sub-issue closes.** The Shuck team's Linear setting `autoCloseParentIssues` is off, since 2026-12-21. A parent whose sub-issues are all done stays open until someone closes it. Josh, 2026-12-21: "there is an option to skip sub issue closing, only that should work".
