@@ -53,7 +53,7 @@ cat >"$work/duplicated.json" <<'J'
 {"id":6,"name":"Apply release category labels from PR title","status":"completed","conclusion":"success"}
 ]}
 J
-check "superseded cancelled runs are dropped" 0 "Apply release category labels from PR title=success
+check "watch-ci passes when cancelled runs are superseded" 0 "Apply release category labels from PR title=success
 DCO=success
 lint=success
 sha=$sha
@@ -66,7 +66,7 @@ cat >"$work/latest-cancelled.json" <<'J'
 {"id":3,"name":"lint","status":"completed","conclusion":"cancelled"}
 ]}
 J
-check "a latest cancelled run still fails" 1 "DCO=cancelled
+check "watch-ci fails when latest run is cancelled" 1 "DCO=cancelled
 lint=cancelled
 sha=$sha
 mergeable=MERGEABLE (CLEAN)" "$work/latest-cancelled.json"
@@ -77,7 +77,7 @@ cat >"$work/failure.json" <<'J'
 {"id":2,"name":"DCO","status":"completed","conclusion":"skipped"}
 ]}
 J
-check "a failure fails, skipped passes" 1 "DCO=skipped
+check "watch-ci fails when check fails beside skipped check" 1 "DCO=skipped
 lint=failure
 sha=$sha
 mergeable=MERGEABLE (CLEAN)" "$work/failure.json"
@@ -89,29 +89,29 @@ cat >"$work/pending-newer.json" <<'J'
 {"id":2,"name":"lint","status":"in_progress","conclusion":null}
 ]}
 J
-WATCH_TIMEOUT=2 check "a newer pending run keeps the watch waiting" 8 "timed out after 2s with 1 of 1 checks pending" "$work/pending-newer.json"
+WATCH_TIMEOUT=2 check "watch-ci keeps waiting when newer run is pending" 8 "timed out after 2s with 1 of 1 checks pending" "$work/pending-newer.json"
 
-MERGEABLE=CONFLICTING check "a conflict fails the watch" 5 \
+MERGEABLE=CONFLICTING check "watch-ci fails when PR conflicts" 5 \
   "conflicting: PR #1706 conflicts with its base, stopped watching 46464bc" "$work/duplicated.json"
-STATE=MERGED check "a merged PR ends cleanly" 0 \
+STATE=MERGED check "watch-ci exits 0 when PR is merged" 0 \
   "merged: PR #1706 is merged, stopped watching 46464bc" "$work/duplicated.json"
-STATE=CLOSED check "a closed PR ends cleanly" 0 \
+STATE=CLOSED check "watch-ci exits 0 when PR is closed" 0 \
   "closed: PR #1706 is closed, stopped watching 46464bc" "$work/duplicated.json"
-HEAD_SHA=0123456789 MERGEABLE=CONFLICTING check "a superseded sha ends cleanly" 0 \
+HEAD_SHA=0123456789 MERGEABLE=CONFLICTING check "watch-ci exits 0 when sha is superseded" 0 \
   "superseded: PR #1706 head is now 0123456, stopped watching 46464bc" "$work/duplicated.json"
 
-FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "a conflict found after green checks fails" 5 "Apply release category labels from PR title=success
+FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "watch-ci fails when conflict appears after green checks" 5 "Apply release category labels from PR title=success
 DCO=success
 lint=success
 sha=$sha
 mergeable=CONFLICTING (DIRTY)
 conflicting: PR #1706 conflicts with its base, stopped watching 46464bc" "$work/duplicated.json"
-FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "a failed check outranks a late conflict" 1 "DCO=skipped
+FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "watch-ci exits 1 over 5 when late conflict follows failed check" 1 "DCO=skipped
 lint=failure
 sha=$sha
 mergeable=CONFLICTING (DIRTY)" "$work/failure.json"
 
-FINAL_MERGEABLE=unreadable check "a failed last read leaves green checks passing" 0 "Apply release category labels from PR title=success
+FINAL_MERGEABLE=unreadable check "watch-ci passes green checks when last mergeable read fails" 0 "Apply release category labels from PR title=success
 DCO=success
 lint=success
 sha=$sha
