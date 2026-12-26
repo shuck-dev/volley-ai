@@ -12,11 +12,11 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 21 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773, #1779, #1780, #1785 and #1789 on 2026-12-23, #1793, #1795 and #1796 on 2026-12-26). Pairs so far: 49 (10 gdscript-conventions, 14 godot-scene, 1 asset-pipeline, 2 copy-reviewer, 2 save-format-warden, 20 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
+Battles so far: 22 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773, #1779, #1780, #1785 and #1789 on 2026-12-23, #1793, #1795, #1796 and #1800 on 2026-12-26). Pairs so far: 50 (11 gdscript-conventions, 14 godot-scene, 1 asset-pipeline, 2 copy-reviewer, 2 save-format-warden, 20 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
-| gdscript-conventions | 15 | 1 | 0 | 4 | 12 | 3 | not yet; an over-weighted block on #1796 |
+| gdscript-conventions | 16 | 1 | 0 | 5 | 12 | 3 | not yet; an over-weighted block on #1796; both caught the one real finding on #1800 |
 | godot-scene | 3 | 2 | 0 | 3 | 2 | 2 | not yet; a wrong block on #1789 |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 1 | 0 | 1 | 0 | 1 | not yet |
@@ -60,6 +60,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1795, godot-scene, Haiku (Rowan-H): said it had not read `BEST_PRACTICES.md`, `CODE_STYLE.md` or the skill files its definition names. A process slip, not a finding or a miss.
 - #1796, gdscript-conventions, Haiku (Aspen-H): missed that `face_x` ignored the wall shape's offset, that the two `centre_drift` names no longer fit, the unclear `returned_from` docstring and the method order. Sonnet (Aspen) raised all four. Haiku blocked on the unguarded cast in `face_x`, which was over-weighted: the same cast already stands in `Court.floor_top`, and it stays.
 - #1796, verifier, Sonnet (Oak) and Haiku (Oak-H): both returned ac_not_met on the return-angle band, for opposite reasons. Sonnet failed the partner case, because only the flattest angle is read, and passed the wall. Haiku failed the wall, which has one return and no band, and passed the partner case, though it noted that the maximum angle is unused. Sonnet's reading was the useful one: it led Gru to measure the partner's returns. Josh accepted the build, and Gru reworded the criterion. It was a question of wording, as on #1733, so neither side counts a miss or a false finding.
+- #1800, gdscript-conventions, Haiku (Larch): did not run GUT, though the reviewers skill asks for it. It said the branch was not checked out, but the main tree was on the PR head at the time. Sonnet (Maple) ran it, 344 of 344. A process slip, not a finding or a miss.
+- #1800, gdscript-conventions, Haiku (Larch): reported a sighting of the harness's MCP server instructions, with the sentence about them in its brief, and finished its review.
 
 ## Ledger
 
@@ -114,7 +116,7 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-26 | #1796, at b9808930 | gdscript-conventions | Sonnet (Aspen): approve, 4 suggestions (look interval as a tunable setting, two `centre_drift` names, `face_x` ignoring the shape's offset, `returned_from` docstring), 1 nitpick (method order), all real | Haiku (Aspen-H): changes needed, 4 findings: the look interval, real; the `face_x` cast, over-weighted as a block; tests on the two public entry points, declined, since they need a Ball node; the `INF` default for `wall_x`, declined | 5 | 4 | 0 | 0 | 0 |
 | 2026-12-26 | #1796, at b9808930 | godot-scene | Sonnet (Rowan): approve, 1 suggestion (`face_x` ignores the shape's offset, fixed) | Haiku (Rowan-H): approve, 2 suggestions (the same offset; a crash on a non-rectangle shape, declined), 1 note (no test asserts the wall's value) | 1 | 0 | 0 | 0 | 0 |
 | 2026-12-26 | #1796, at 34e638e7 | verifier | Sonnet (Oak): green, ac_not_met on the partner case (only the flattest angle is read); wall case met | Haiku (Oak-H): green, ac_not_met on the wall case (one return, no band); partner case met | 0 | 0 | 0 | 0 | 0 |
-| 2026-12-26 | #1800, at f76d500d | gdscript-conventions | Sonnet (Maple): approve, 1 suggestion (the `hit()` docstring at `ball_rally.gd:28` says "returning true when a payout is due", which describes what `TierRewardHandler` does with the result, not what `hit()` decides), real, being fixed | Haiku (Larch): pending | pending | pending | pending | 0 | pending |
+| 2026-12-26 | #1800, at f76d500d | gdscript-conventions | Sonnet (Maple): approve, 1 suggestion (the `hit()` docstring at `ball_rally.gd:28` says "returning true when a payout is due", which describes what `TierRewardHandler` does with the result, not what `hit()` decides), real, fixed in f90cd44c; ran GUT, 344 of 344 | Haiku (Larch): approve, 2 suggestions (the same docstring; a miss resets the pace twice, in `rally.miss()` and `Ball.enter_out_rest()`, true but harmless, declined, since `miss()` must be complete on its own for the simulation and other callers of `enter_out_rest()` need its reset), 1 nitpick (say in the `pay_out` docstring where `consolidation_bonus` comes from, declined, since it would couple the docstring to its caller); did not run GUT | 1 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
