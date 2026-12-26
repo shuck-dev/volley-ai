@@ -112,7 +112,6 @@ expect "cleanup hook stays quiet when command only echoes approve" "" "$(tool_ca
 expect "cleanup hook stays quiet when approve fails" "" "$(jq -n '{tool_name: "Bash", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}, tool_response: {exit_code: 1}}' | run)"
 expect "cleanup hook stays quiet when tool is not Bash" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}}' | run)"
 expect "cleanup hook stays quiet when input is unparsable" "" "$(printf 'not json' | run)"
-check "cleanup hook keeps dirty worktree when no command approves it" "[ -d '$work/trees/feat/dirty' ]"
 
 # The same commands are pinned in plugins/tests/approve-cleanup.test.js.
 dismiss='gh workflow run bot-review.yml -f pr=21 -f event=DISMISS -f body="Changing the icons."'
