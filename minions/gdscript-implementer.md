@@ -110,7 +110,7 @@ If the issue is paired with a `test-author` or `integration-scenario-author` dis
 
 Push with `-u` on first push. Open the challenge as a draft (`gh pr create --draft`); it stays draft until the bot approval lands, then the organiser switches it ready. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
 
-PR description shape per `feedback_pr_description_brevity` and `feedback_pr_description_style`: one sentence of what, one sentence of why if non-obvious, no test plan section, no changelog of file paths.
+PR description shape per `feedback_pr_description_brevity` and `feedback_pr_description_style`: one sentence of what, one sentence of why if non-obvious, no test plan section, no changelog of file paths. The title ends with the GitHub issue number (`type: subject #N`) and the body's last line is `Part of #N.`. A PR with no issue carries no number.
 
 ## Replying to addressed comments
 

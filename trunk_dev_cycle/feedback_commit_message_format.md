@@ -22,7 +22,7 @@ with `.github/`: shared build/tooling infrastructure, not project content a huma
 global DCO check):
 - Subject is `type: subject`, type in {fix, feat, chore, docs, refactor, test, style, perf, build,
   ci}, optional `!` for breaking changes. No scope parens: `fix(ci):` is rejected, just `fix:`.
-- No `SH-N` issue prefix in the subject (Linear syncs via branch/PR, not the commit).
+- No `SH-N` issue prefix in the subject (Linear syncs via the PR link, not the commit).
 - No `[Codename]` tag anywhere in the subject.
 - **Total message length (every line combined, including all trailers) must be under 300 chars.**
   I keep the subject terse, and any real detail goes in the PR body.
@@ -39,8 +39,8 @@ which is where reviewers actually read it. Splitting the hooks keeps that opinio
 from being forced on other contributors while still catching it locally for Josh's own commits.
 
 **How to apply:** Before writing a commit message with trailers, budget the subject at roughly
-100-120 chars if this machine's lefthook-local.yml is active. That budget is for branch commits; a
-PR title takes at most 50 ([[feedback_pr_description_brevity]]). If a fuller explanation feels
+100-120 chars if this machine's lefthook-local.yml is active. That budget is for branch commits. A
+PR title takes at most 50 before its issue number ([[feedback_pr_description_brevity]]). If a fuller explanation feels
 necessary, that's a signal it belongs in the PR description (`gh pr create --body`), not the commit.
 Never reference `.ci/local/` contents or Josh's personal rules in tracked-repo comments or commit
 messages; that detail stays out of git entirely.
