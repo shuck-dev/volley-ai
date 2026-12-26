@@ -49,7 +49,7 @@ jq -nrR '
   def text: if type=="string" then . else [.[]? | select(.type=="text") | .text] | join(" ") end;
   def turn:
     if .type=="attachment" and .attachment.type=="queued_command" and .attachment.origin.kind=="human" then
-      {time: .attachment.timestamp, who: "user (queued)", text: (.attachment.prompt | text)}
+      {time: (.attachment.timestamp // .timestamp), who: "user (queued)", text: (.attachment.prompt | text)}
     elif (.type=="user" or .type=="assistant") and .isMeta!=true then
       {time: .timestamp, who: .type, text: (.message.content | text)}
     else empty end;
@@ -58,4 +58,5 @@ jq -nrR '
   | "\(.time[11:19]) \(.who): \(.text[0:900])"' "$file" | tail -30
 echo
 echo "== background agent endings"
-grep -o '<summary>[^<]*</summary>' "$file" | tail -6
+# A session with no background agents has no endings, so no match is not a failure.
+{ grep -o '<summary>[^<]*</summary>' "$file" || true; } | tail -6

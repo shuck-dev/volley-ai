@@ -21,6 +21,9 @@ pre-commit:
     deleted-lines-test:
       glob: "{scripts/memory/deleted-lines.sh,scripts/memory/test-deleted-lines.sh,hooks/deleted-lines-report.py}"
       run: scripts/memory/test-deleted-lines.sh
+    last-session-tail-test:
+      glob: "scripts/memory/{last-session-tail.sh,test-last-session-tail.sh}"
+      run: scripts/memory/test-last-session-tail.sh
     hook-tests:
       glob: "hooks/**"
       run: printf '%s\n' hooks/tests/*.test.sh | xargs -P 4 -n 1 bash
