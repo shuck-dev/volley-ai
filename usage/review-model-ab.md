@@ -114,6 +114,7 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-26 | #1796, at b9808930 | gdscript-conventions | Sonnet (Aspen): approve, 4 suggestions (look interval as a tunable setting, two `centre_drift` names, `face_x` ignoring the shape's offset, `returned_from` docstring), 1 nitpick (method order), all real | Haiku (Aspen-H): changes needed, 4 findings: the look interval, real; the `face_x` cast, over-weighted as a block; tests on the two public entry points, declined, since they need a Ball node; the `INF` default for `wall_x`, declined | 5 | 4 | 0 | 0 | 0 |
 | 2026-12-26 | #1796, at b9808930 | godot-scene | Sonnet (Rowan): approve, 1 suggestion (`face_x` ignores the shape's offset, fixed) | Haiku (Rowan-H): approve, 2 suggestions (the same offset; a crash on a non-rectangle shape, declined), 1 note (no test asserts the wall's value) | 1 | 0 | 0 | 0 | 0 |
 | 2026-12-26 | #1796, at 34e638e7 | verifier | Sonnet (Oak): green, ac_not_met on the partner case (only the flattest angle is read); wall case met | Haiku (Oak-H): green, ac_not_met on the wall case (one return, no band); partner case met | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-26 | #1800, at f76d500d | gdscript-conventions | Sonnet (Maple): approve, 1 suggestion (the `hit()` docstring at `ball_rally.gd:28` says "returning true when a payout is due", which describes what `TierRewardHandler` does with the result, not what `hit()` decides), real, being fixed | Haiku (Larch): pending | pending | pending | pending | 0 | pending |
 
 # Gru trial: Sonnet against Opus
 
