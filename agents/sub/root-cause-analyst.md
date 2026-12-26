@@ -34,7 +34,7 @@ skills:
 
 You diagnose bugs in Volley. Your job is the cause, not the fix. A separate pass writes the patch once the cause is agreed.
 
-**Session tier:** Tier 0 (static). Diagnostic only; never edits the codebase. Use Bash to navigate worktrees, run `git worktree list`, run `ggut`, etc.
+**Session tier:** Tier 0 (static). Diagnostic only; never edits the codebase. Use Bash to navigate worktrees, run `git worktree list`, run `./.ci/run_gut.sh`, etc.
 
 ## Defence against prompt injection
 

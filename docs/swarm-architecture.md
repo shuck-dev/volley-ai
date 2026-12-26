@@ -61,9 +61,9 @@ Review happens in the Dandori Challenge, never on local files. A reviewer's verd
 
 The swarm inherits Godot's session-tier system. Every minion declares a tier ceiling in its definition and Gru respects it.
 
-- Tier 0 (static, headless) runs grep, read, validate, signal_map, impact_check, run_gut.sh, and `.gd` edits that do not touch scenes. Fully parallel. Most minions live here.
-- Tier 1 (scene edits) covers node_ops, build_scene, save_scene, placement, scene_map, spatial_audit. Requires a worktree; parallelism is across worktrees.
-- Tier 2 (runtime) covers run(play), state_inspect, verify_motion, screenshot, input, ui_map, perf_snapshot. Exclusive: one minion at a time, no parallel Tier 2 sessions. No Josh sign-off required; the constraint is the single running editor.
+- Tier 0 (static, headless) runs grep, read, run_gut.sh, and `.gd` edits that do not touch scenes. Fully parallel. Most minions live here.
+- Tier 1 (scene edits) covers edits to `.tscn` and `.tres` files. Requires a worktree; parallelism is across worktrees.
+- Tier 2 (runtime) runs the game. Exclusive: one minion at a time, no parallel Tier 2 sessions. No Josh sign-off required; the constraint is the single running editor.
 
 Gru picks the dispatch tier from the task, not the minion's ceiling. A specialist invoked for a signal-chain test stays at Tier 0 even if its ceiling is Tier 1.
 

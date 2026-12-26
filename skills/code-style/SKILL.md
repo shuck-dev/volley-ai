@@ -144,9 +144,9 @@ spelling).
 - Every `[ext_resource type="Script" ...]` line in a `.tres` or `.tscn` carries
   `uid=`. Survives renames. Flag a new resource that ships without one; the
   `.gd`-only reviewers never see this.
-- Files renamed via plain rename (not `file_ops`) lose their `uid://` anchor.
-  Flag any `.gd.uid` / `.tscn.uid` change that doesn't correspond to an
-  intentional move.
+- A rename that leaves its `.uid` file behind loses the file's `uid://`
+  anchor. Flag any `.gd.uid` / `.tscn.uid` change that doesn't correspond to
+  an intentional move.
 - A hand-written UID uses Godot's 34-character alphabet, `a` to `y` and `0` to
   `8`, and fits a signed 64-bit int: 13 characters at most, no higher than
   `uid://d4n4ub6itg400` (`godot/core/io/resource_uid.cpp:51-53`). I generate one

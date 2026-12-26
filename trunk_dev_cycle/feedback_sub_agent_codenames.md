@@ -3,14 +3,14 @@ metadata:
   node_type: memory
 name: feedback_sub_agent_codenames
 parent: feedback_codenames
-description: swarm agent roles are fixed (issue-writer, pr-describer, etc.) but codenames rotate every work unit and are picked to fit the specific case's personality; on-demand research agents topic-sticky
+description: swarm agent roles are fixed (pr-describer, save-format-warden, etc.) but codenames rotate every work unit and are picked to fit the specific case's personality; on-demand research agents topic-sticky
 type: feedback
 originSessionId: 63a922cb-9834-46c0-b48d-fd28a7512bb9
 ---
 metadata:
 Every sub-agent dispatched via the `Agent` tool gets a human-readable codename prefixed in the description. Two tiers, both rotating.
 
-**Tier 1; first-class roster** (roles listed in `ai/swarm/README.md`; 12 slots like issue-writer, pr-describer, refactor-planner, save-format-warden, etc.):
+**Tier 1; first-class roster** (roles listed in `ai/swarm/README.md`; 12 slots like pr-describer, refactor-planner, save-format-warden, etc.; issue writing goes to a general-purpose minion briefed with the `issues` skill):
 - Roles are permanent. Codenames rotate per work unit (each issue/research-thread/challenge/design drop).
 - When a work unit opens, pick a fresh name for each agent involved, chosen to fit the **specific case's personality**. A whimsical tutorial-copy challenge might see Slartibartfast as pr-describer; a tense save-migration challenge might see Marvin instead. Same role (pr-describer), different name, chosen for flavour.
 - When the work unit closes and `ai/swarm/` scrubs (see `feedback_scrub_agents_on_completion.md`), all names release. Next work unit picks anew.
@@ -29,7 +29,7 @@ Every sub-agent dispatched via the `Agent` tool gets a human-readable codename p
 **How to apply:**
 - Put the name at the front of the agent `description`: `"Dipper: draft SH-42"`, `"Marvin: why does speed-bar drift on reload"`.
 - **When dispatching a fresh agent, tag the source universe in the user-facing sentence for fun.** Example: "Dispatching **Hornfels** (Outer Wilds chief astronomer) on ...". Keeps the pool legible to Josh without him having to recall which show every name came from. Short, one parenthetical, never in the agent's own prompt.
-- Pick names that fit the *case*, not just the role. When dispatching an issue-writer, read the subject matter first; melancholy feature, comic one, security-heavy, exploratory; and pick accordingly.
+- Pick names that fit the *case*, not just the role. When dispatching a general-purpose minion briefed with the `issues` skill, read the subject matter first; melancholy feature, comic one, security-heavy, exploratory; and pick accordingly.
 - Across one work unit, a given role gets one name. Don't reassign mid-unit; that destroys the handle.
 - **Names are unique within a swarm.** No name appears twice in the current active cast; not across roles, not across Tier 1 and Tier 2 dispatches. Each handle resolves to exactly one agent while the swarm is live. Reuse only becomes legal after the swarm scrubs.
 - Avoid themes reserved for other things: Linear cycles use alphabetical puppets. Do not cross the streams.

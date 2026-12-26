@@ -17,9 +17,9 @@ Twelve roles, grouped by what they produce. The **impl pool** writes artefacts: 
 | [`design-doc-reader`](../../.claude/agents/analysts/design-doc-reader.md) | Issue-to-design resolution at session start and branch switch; AC summary |
 | [`test-author`](../../.claude/agents/authors/test-author.md) | GUT unit tests per `tests/TESTING.md` |
 | [`integration-scenario-author`](../../.claude/agents/authors/integration-scenario-author.md) | Cross-system flows in `tests/integration/` |
-| [`refactor-planner`](../../.claude/agents/analysts/refactor-planner.md) | Sequenced plans backed by `impact_check`, `dependency_graph`, `signal_map` |
+| [`refactor-planner`](../../.claude/agents/analysts/refactor-planner.md) | Sequenced plans grounded in a full-repo grep survey of every reference to the target |
 | [`researcher`](../../.claude/agents/analysts/researcher.md) | local Godot source and docs, web, and context7 findings; written to scratchpad, not chat |
-| [`root-cause-analyst`](../../.claude/agents/analysts/root-cause-analyst.md) | Symptom to cause; rules out Godot quirks first via `trace_flow` and `signal_map` |
+| [`root-cause-analyst`](../../.claude/agents/analysts/root-cause-analyst.md) | Symptom to cause; rules out Godot quirks first, then traces the execution path by reading source and following signal and call chains by hand |
 
 ### Reviewer pool
 
@@ -47,7 +47,7 @@ Roles are the slots. Codenames are the people filling them today.
 - Names are unique within a live swarm. No handle resolves to two agents at once.
 - Off limits: famous puppets (Linear cycles already march A to Z through those) and real public figures.
 
-A tense save-integrity bug reads one way: **Marvin** as root-cause-analyst, gloomy and forensic; **Stan** as save-format-warden, suspicious by trade; **Basil** as test-author, writing the failing repro. A warm narrative copy Dandori Challenge reads another: **Mabel** as issue-writer, **Martha** as docs-tender. The cast tells you what the case feels like before you read a word of it.
+A tense save-integrity bug reads one way: **Marvin** as root-cause-analyst, gloomy and forensic; **Stan** as save-format-warden, suspicious by trade; **Basil** as test-author, writing the failing repro. A warm narrative copy Dandori Challenge reads another: **Mabel** as a general-purpose minion briefed with the `issues` skill, **Martha** as docs-tender. The cast tells you what the case feels like before you read a word of it.
 
 ## Scratchpad layout
 
@@ -101,9 +101,9 @@ PRs open as drafts so Linear transitions the issue to In Progress without pullin
 
 The swarm inherits the session-tier system from `.claude/skills/dispatch/SKILL.md`. Every minion declares a tier ceiling in its `.claude/agents/*.md` body; Gru respects it and never elevates silently.
 
-- **Tier 0 (static / headless)** runs `run_gut.sh`, `validate`, `file_context`, `signal_map`, `impact_check`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: `ticket-writer`, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
-- **Tier 1 (scene edits)** covers `node_ops`, `build_scene`, `save_scene`, `placement`, `scene_map`, `spatial_audit`. Dispatch requires `isolation: "worktree"`; parallelism is across worktrees. Minions that may escalate here: `integration-scenario-author` when scenarios stage scenes, `test-author` when tests need scene fixtures.
-- **Tier 2 (runtime)** covers `run(play)`, `state_inspect`, `verify_motion`, `screenshot`, `input`, `ui_map`, `perf_snapshot`. By request only. The minion files a `RUNTIME REQUEST` per the format in `.claude/skills/dispatch/SKILL.md` and waits for Josh's approval before `run(play)` fires. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
+- **Tier 0 (static / headless)** runs `run_gut.sh`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: `ticket-writer`, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
+- **Tier 1 (scene edits)** covers edits to `.tscn` and `.tres` files. Dispatch requires `isolation: "worktree"`; parallelism is across worktrees. Minions that may escalate here: `integration-scenario-author` when scenarios stage scenes, `test-author` when tests need scene fixtures.
+- **Tier 2 (runtime)** runs the game. By request only. The minion files a `RUNTIME REQUEST` per the format in `.claude/skills/dispatch/SKILL.md` and waits for Josh's approval before the game runs. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
 
 Gru picks the dispatch tier from the task, not from the minion's ceiling. An `integration-scenario-author` invoked for a signal-chain test stays at Tier 0; the same minion writing a scene-fixture test dispatches at Tier 1 with a worktree.
 
@@ -125,9 +125,9 @@ Before spinning up a worktree Gru re-reads each candidate issue's Linear state a
 
 Gru reads the issue and casts fresh every time. The briefing comes first, then the minion choice. What follows is not a rulebook; it is illustrative reference, the shapes that tend to recur so a new reader has something concrete to picture. The strand lists are examples of what has worked, not templates Gru reaches for.
 
-A bug usually wants four hands in parallel: `root-cause-analyst` on the symptom, `test-author` producing a failing repro, `researcher` checking the Godot issue tracker and context7, `design-doc-reader` confirming the AC actually describes the broken behaviour. They converge on a diff. A save-integrity regression might look like **Marvin** digging into `trace_flow` output on the failing load path, **Basil** writing the GUT case that reproduces it, **Zephyr** scanning upstream Godot for related reports, and **Martha** confirming the design said what the test now asserts.
+A bug usually wants four hands in parallel: `root-cause-analyst` on the symptom, `test-author` producing a failing repro, `researcher` checking the Godot issue tracker and context7, `design-doc-reader` confirming the AC actually describes the broken behaviour. They converge on a diff. A save-integrity regression might look like **Marvin** tracing the failing load path by hand, **Basil** writing the GUT case that reproduces it, **Zephyr** scanning upstream Godot for related reports, and **Martha** confirming the design said what the test now asserts.
 
-A story often wants a similar shape with the reader swapped out: `design-doc-reader` on the AC, `refactor-planner` on the blast radius if three or more files are touched, `test-author` on the unit cases, `integration-scenario-author` on the cross-system flow. A new scoring modifier might read as **Ford** listing the AC bullets that must pass, **Cassius** running `impact_check` on `ScoreTracker` and sequencing the edits, **Hector** writing the unit tests, and **Dipper** writing the integration scenario that proves the modifier survives a save round-trip.
+A story often wants a similar shape with the reader swapped out: `design-doc-reader` on the AC, `refactor-planner` on the blast radius if three or more files are touched, `test-author` on the unit cases, `integration-scenario-author` on the cross-system flow. A new scoring modifier might read as **Ford** listing the AC bullets that must pass, **Cassius** surveying every reference to `ScoreTracker` and sequencing the edits, **Hector** writing the unit tests, and **Dipper** writing the integration scenario that proves the modifier survives a save round-trip.
 
 An audit is read-only, no worktrees. `researcher` fans out four times across different facets (point load, owners, dates, linked designs). `design-doc-reader` opens each linked design. `devils-advocate` reviews the synthesis and names what the plan is lying about. A mid-cycle health check might cast **Trillian**, **Eddie**, **Zephyr**, and **Aunt Beast** each on one facet; **Stanford** on the linked designs; **Bill** on the synthesis, flagging the project that has no acceptance criteria at all.
 

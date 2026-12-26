@@ -103,8 +103,8 @@ Per write-capable minion dispatched with `isolate: true`:
 HARD RULES:
 - DEFAULT is `isolate: true` for all write-capable authors. Every writer gets a
   worktree so parallel writers never collide. Minions edit .gd, .tres, and .tscn
-  files directly; they do not need GodotIQ. Read-only minions (reviewers,
-  analysts) NEVER get a worktree -- it is pure cost for them.
+  files directly. Read-only minions (reviewers, analysts) NEVER get a worktree
+  -- it is pure cost for them.
 - LFS: worktrees share .git/lfs; verify LFS-tracked asset writes behave before
   relying on isolated minions touching assets/. Until verified, isolated minions
   stay off LFS paths.

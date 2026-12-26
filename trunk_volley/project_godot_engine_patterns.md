@@ -1,6 +1,6 @@
 ---
 name: project_godot_engine_patterns
-description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Four sub-branches: scene authoring (authored rest transforms, subsystems as their own scenes, real bounds over Node2D scale, the UID alphabet), rendering (the Compatibility renderer, whole screen pixels for pixel grids, 2D shaders), GDScript idioms (`@abstract` classes for interfaces, autoloads read directly, exports, setup() asserts, a packed-array constant quirk, a Slider drag lost on hide) and the toolchain (the local engine source and addon gate on a bump, fold reimport and the stale editor cache, editor writes sorted into stale saves and normalisations). Distinct from godotiq tooling and from gameplay/canon."
+description: "Branch: how to write code correctly within Godot/GDScript, its constraints, quirks, and idioms. Four sub-branches: scene authoring (authored rest transforms, subsystems as their own scenes, real bounds over Node2D scale, the UID alphabet), rendering (the Compatibility renderer, whole screen pixels for pixel grids, 2D shaders), GDScript idioms (`@abstract` classes for interfaces, autoloads read directly, exports, setup() asserts, a packed-array constant quirk, a Slider drag lost on hide) and the toolchain (the local engine source and addon gate on a bump, fold reimport and the stale editor cache, editor writes sorted into stale saves and normalisations). Distinct from gameplay/canon."
 metadata:
   node_type: memory
   type: project

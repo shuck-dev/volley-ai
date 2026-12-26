@@ -36,7 +36,7 @@ Two supporting layers keep Gru and the minions current.
 
 **Lucy** is the continuity layer: the long-term notes and conventions the crew draws on. In practical terms, that is the skills library, the memory store, the top-level `CLAUDE.md`, and everything under `ai/`. Every fresh Gru session opens with Lucy's briefing on what is in flight, what Josh decided recently, and what the Lair currently allows.
 
-**Nefario** is the tool layer: the instruments the minions use to get anything done. In practical terms, that is GodotIQ (the Godot-aware tooling), the MCP servers, and the file and shell and web tools (Bash, Read, Write, WebSearch, WebFetch). Nefario hands each minion the right instrument for its trade and keeps the workshop in working order.
+**Nefario** is the tool layer: the instruments the minions use to get anything done. In practical terms, that is the MCP servers and the file and shell and web tools (Bash, Read, Write, WebSearch, WebFetch). Nefario hands each minion the right instrument for its trade and keeps the workshop in working order.
 
 ## The cycle
 
@@ -94,7 +94,7 @@ The players who get to play what the release brings them. The reason any of this
 - **Minions.** Specialist AI helpers, dispatched one per task.
 - **Gru Sisters.** Margo, Edith, Agnes. Dispatched on every Ride and Carnival.
 - **Lucy.** Continuity layer: skills, memory, `CLAUDE.md`, `ai/` docs.
-- **Nefario.** Tool layer: GodotIQ, MCP, Bash, Read, Write, WebSearch, WebFetch.
+- **Nefario.** Tool layer: MCP, Bash, Read, Write, WebSearch, WebFetch.
 - **The public.** Players of the shipped game.
 
 ## Glossary
@@ -112,7 +112,7 @@ The players who get to play what the release brings them. The reason any of this
 | Edith Gru | Break-it lens. Wrong-hold inputs, rough corners. |
 | Agnes Gru | Vibe lens. First-time-player fun check. |
 | Lucy | Continuity layer: skills, memory, `CLAUDE.md`, `ai/` docs. |
-| Nefario | Tool layer: GodotIQ, MCP, Bash, Read, Write, WebSearch, WebFetch. |
+| Nefario | Tool layer: MCP, Bash, Read, Write, WebSearch, WebFetch. |
 | The public | Players who get the shipped game. |
 | Mission | A bundle of Linear issues dispatched as one coordinated push. |
 | Mission codename | Opaque *Despicable Me* flavoured name, formally prefixed "Operation". |
