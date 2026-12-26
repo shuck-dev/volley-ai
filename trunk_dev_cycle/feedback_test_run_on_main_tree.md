@@ -26,10 +26,7 @@ holding the branch must be freed first so the main tree can claim it.
 5. Tell Josh the tree is ready and what to look at; he drives
    ([[feedback_ride_definition_and_lifecycle]]).
 
-**Worktree-under-root:** Worktrees at `.claude/worktrees/**` sit inside the
-project root. Godot scans them and reports "Class X hides a global script class"
-for duplicate `class_name` across worktrees. Place a `.gdignore` at
-`.claude/.gdignore`; Godot skips any subtree containing it.
+Worktrees live outside the project root: [[feedback_worktree_isolation_killed]].
 
 This rule covers the dispatcher's test setup hands. Minion dispatch uses
 worktree isolation for new code; the main-tree rule is for the surface Josh

@@ -1,6 +1,6 @@
 ---
 name: project_gdscript_idioms
-description: "Branch: the GDScript idioms Volley writes engine code with. The effect system for interface contracts, autoloads read directly, clustered exports, asserts on setup() arguments with exports left to the scene wiring test, a typed constant array of packed arrays that reads back garbage, and a Slider that ends a drag on hide without drag_ended."
+description: "Branch: the GDScript idioms Volley writes engine code with. `@abstract` classes for interface contracts, autoloads read directly, clustered exports, asserts on setup() arguments with exports left to the scene wiring test, a typed constant array of packed arrays that reads back garbage, and a Slider that ends a drag on hide without drag_ended."
 metadata:
   node_type: memory
   type: project
@@ -9,7 +9,7 @@ metadata:
 
 The GDScript idioms Volley writes its engine code with, and the language quirks they route around. Descend here when structuring a script. Its leaves and rules:
 
-- [[project_godot_interface_via_effect_pattern]]: Volley's interface-contract idiom uses the effect system's `assert(false, "must override")` base-method pattern.
+- [[project_godot_interface_via_abstract]]: Volley writes an interface contract as an `@abstract class_name` with `@abstract func` contract methods.
 - [[feedback_read_autoloads_directly]]: new code reads autoloads by global name, no injection seam (tests/TESTING.md).
 - Clustered `@export` tunables follow volley's `BEST_PRACTICES.md`: `@export_group` for values one node owns, a `Resource` with a `.tres` when they are shared, swapped as a set or saved.
 - Every `@export` is a scene wire, and `tests/smoke/test_scene_wiring.gd` checks each one, per volley's `BEST_PRACTICES.md` (No singleton groups). I put `assert` on `setup()` arguments, which nothing else checks, and leave exports to the test. Source: the 2026-12-10 docs change, after an export assert in #1485's tests.
