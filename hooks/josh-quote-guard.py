@@ -37,10 +37,14 @@ def unmatched(quotes, paths):
 
 def report(day, words, messages):
     missing = f'No message from Josh on {day} contains "{words[:80]}".'
+
+    if not messages:
+        return f"{missing} He sent nothing that day."
+
     suggestion = closest(words, messages)
 
     if not suggestion:
-        return f"{missing} He sent nothing that day."
+        return f"{missing} Nothing he sent that day is close to it."
 
     return f'{missing} The closest he sent that day, to paste:\nJosh, {day}: "{suggestion}"'
 

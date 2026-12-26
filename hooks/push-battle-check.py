@@ -25,7 +25,7 @@ PROSE_REVIEWERS = {"memory-reviewer"}
 PUSH_WINDOW_SECONDS = 15 * 60
 # A hash with any `~N` or `^` suffixes, as in `abc1234~1..def5678`.
 REVISION = r"([0-9a-f]{7,40}(?:[~^][0-9]*)*)"
-COMMIT_RANGE = re.compile(rf"\b{REVISION}(?:\.\.\.?|\s+to\s+){REVISION}(?![0-9A-Za-z])")
+COMMIT_RANGE = re.compile(rf"\b{REVISION}`?(?:\.\.\.?|\s+to\s+)`?{REVISION}(?![0-9A-Za-z])")
 # A suffixed hash names another commit, so it counts only through a range.
 COMMIT_HASH = re.compile(r"\b[0-9a-f]{7,40}\b(?![~^])")
 GIT_TIMEOUT_SECONDS = 10

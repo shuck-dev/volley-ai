@@ -147,8 +147,9 @@ web tools it guards.
   or office touches `skills/`, `agents/`, `minions/`, `hooks/`, `plugins/` or `scripts/` and no reviewer brief in
   the session names it, by hash or inside a range written `a..b` or `a to b`, where either end may carry `~N` or `^`. A `memory-reviewer` brief counts for a commit whose tooling changes are all in `skills/`, `agents/` or `minions/`. Only a `git push` subcommand counts, read by `guardlib`'s shell parser. A push is the session's when its `origin/main` reflog
   entry lands within 15 minutes after a `git push` command of the session or one of its minions. It reuses
-  `battle-check.py`'s reviewer list and stamps. Gaps: a push run only from inside a script is not seen, and
-  another session's push inside that window is counted. Not registered in any settings file, and no OpenCode
+  `battle-check.py`'s reviewer list and stamps. Gaps: a push run only from inside a script is not seen,
+  another session's push inside that window is counted, and a hash counts as reviewed wherever a brief names it, one it
+  says to ignore included. Not registered in any settings file, and no OpenCode
   twin. Fails open. Tests: `hooks/tests/push-battle-check.test.sh`.
 - **battle-reminder.py** (`PostToolUse` / `Bash`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
@@ -313,9 +314,10 @@ web tools it guards.
 - **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a quote checker. A brief or message that quotes
   Josh as `Josh, <date or ISO time>[, any context]: "<words>"` is denied unless the words appear in something he
   sent that UTC day: a typed message, one queued mid-turn, or an `AskUserQuestion` answer or note. Only
-  whitespace may differ, and part of a message is enough, cut at word boundaries. A `...` passes when each
-  piece beside it has three words or more and all sit in order in one message. The deny prints the closest
-  message of that day, or a stretch of a long one, ready to paste. It searches every transcript of the volley project and
+  whitespace and one added full stop or comma at the end may differ, and part of a message is enough, cut at word
+  boundaries. A `...` passes when each piece beside it has three words or more and all sit in order in one message.
+  The deny prints the closest message of that day, or a stretch of a long one, ready to paste, when one shares at
+  least half the quote's words in a row. It searches every transcript of the volley project and
   the calling session's own. The time is used only to find the day. Context opens with a comma or a bracket.
   A quote is skipped when its `Josh,` header starts inside backticks or a code block. Words after the closing
   quote are not part of it.
@@ -327,8 +329,7 @@ web tools it guards.
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not
   count. A keeper whose launch brief has a line starting `Ledger:` keeps the review A/B ledger (one row per
   twin result) and is not capped. Only the launch brief is read, so a follow-up cannot exempt itself. Fails open.
-  The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`. To back both changes out, revert
-  6e58753 before 9feb69f.
+  The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with

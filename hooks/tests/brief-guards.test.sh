@@ -104,6 +104,7 @@ long_message="$(printf 'filler%s ' {1..80})then hang the green lantern by the we
 human 2001-04-07T23:42:00.000Z "$long_message"
 human 2001-04-07T23:43:00.000Z 'open the ".oak" drawer tonight'
 human 2001-04-07T23:44:00.000Z 'set pump="slow" at dusk'
+human 2001-04-07T23:45:00.000Z "raise it by 3.5 feet, then paint the - post"
 
 quote allow "exact words" 'Josh, 2001-04-07: "and the lamp too"'
 quote allow "the on PR form" 'Josh, 2001-04-07, on PR #12: "and the lamp too"'
@@ -176,6 +177,13 @@ quote deny "a cut first word" 'Josh, 2001-04-07: "int the north fence"' "int the
 quote deny "a cut contraction" 'Josh, 2001-04-07: "I can"' 'contains \"I can\"'
 quote allow "a whole contraction" 'Josh, 2001-04-07: "I can'"'"'t reach"'
 
+quote deny "a cut name with an underscore" 'Josh, 2001-04-07: "_fence"' "_fence"
+quote deny "a cut number" 'Josh, 2001-04-07: "raise it by 3"' "raise it by 3"
+quote allow "a whole number" 'Josh, 2001-04-07: "raise it by 3.5 feet"'
+quote allow "an added full stop" 'Josh, 2001-04-07: "paint the north fence."'
+quote allow "an added comma" 'Josh, 2001-04-07: "close the hatch," so shut it.'
+quote deny "punctuation is no word of a piece" 'Josh, 2001-04-07: "paint the - ..."' "paint the"
+
 quote allow "pieces in order" 'Josh, 2001-04-07: "paint the north ... the rain arrives"'
 quote allow "a single character ellipsis" 'Josh, 2001-04-07: "paint the north … the rain arrives"'
 quote allow "a leading and trailing ellipsis" 'Josh, 2001-04-07: "... before the rain ..."'
@@ -194,7 +202,12 @@ suggestion() {
     jq -r '.hookSpecificOutput.permissionDecisionReason' | grep '^Josh,'
 }
 
-quote allow "the suggestion can be pasted" "$(suggestion 'Josh, 2001-04-07: "close the hatch today"')"
+quote deny "an unrelated message is not offered" 'Josh, 2001-04-07: "tar the whole roof"' "Nothing he sent that day is close to it."
+offered="$(suggestion 'Josh, 2001-04-07: "close the hatch today"')"
+quote allow "the suggestion can be pasted" "$offered"
+
+if [ -n "$offered" ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: no suggestion was offered"; fi
+
 pasted="$(suggestion 'Josh, 2001-04-07: "then hang the green lamp"')"
 quote allow "a long suggestion can be pasted" "$pasted"
 

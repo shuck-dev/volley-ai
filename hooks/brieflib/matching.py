@@ -4,15 +4,16 @@ import re
 from difflib import SequenceMatcher
 
 ELLIPSIS = re.compile(r"\.{3,}|…")
+ADDED_STOP = re.compile(r"(?<=\w)[.,]\Z")
 # A shorter piece beside a `...` is found in almost any message.
 SEGMENT_WORDS = 3
 SHOWN_CHARACTERS = 300
 
 
 def whole_words(fragment):
-    """A pattern finding the fragment without cutting a word, `can` out of `can't` included."""
-    start = r"(?<!\w)(?<!\w['’])" if fragment[0].isalnum() else ""
-    end = r"(?!['’]?\w)" if fragment[-1].isalnum() else ""
+    """A pattern finding the fragment without cutting a word, so not `can` in `can't` or `3` in `3.5`."""
+    start = r"(?<!\w)(?<!\w['’])" if re.match(r"\w", fragment) else ""
+    end = r"(?!['’]?\w)(?![.,]\d)" if re.search(r"\w\Z", fragment) else ""
 
     return re.compile(start + re.escape(fragment) + end)
 
@@ -38,6 +39,9 @@ def holds(message, quote):
     if not plain_words(quote):
         return False
 
+    # A writer closes a quote with a full stop or comma he never typed.
+    quote = ADDED_STOP.sub("", quote)
+
     if whole_words(quote).search(message):
         return True
 
@@ -45,9 +49,9 @@ def holds(message, quote):
         return False
 
     pieces = [piece.strip() for piece in ELLIPSIS.split(quote) if piece.strip()]
-    long_enough = all(len(piece.split()) >= SEGMENT_WORDS for piece in pieces)
+    long_enough = all(len(plain_words(piece)) >= SEGMENT_WORDS for piece in pieces)
 
-    return bool(pieces) and long_enough and holds_in_order(message, pieces)
+    return long_enough and holds_in_order(message, pieces)
 
 
 def plain_words(text):
@@ -55,10 +59,10 @@ def plain_words(text):
 
 
 def closeness(quote, message):
+    """The longest run of words the two share, then how alike they are overall."""
     matcher = SequenceMatcher(None, plain_words(quote), plain_words(message), autojunk=False)
-    shared = sum(block.size for block in matcher.get_matching_blocks())
 
-    return shared, matcher.ratio()
+    return matcher.find_longest_match().size, matcher.ratio()
 
 
 def excerpt(quote, message):
@@ -80,9 +84,15 @@ def excerpt(quote, message):
 
 
 def closest(quote, messages):
-    """What to paste from the message nearest the quote, or None when there is no message."""
+    """What to paste from the message nearest the quote, or None when none shares half its words in a row."""
 
     if not messages:
         return None
 
-    return excerpt(quote, max(messages, key=lambda message: closeness(quote, message)))
+    nearest = max(messages, key=lambda message: closeness(quote, message))
+    shared_run, _ = closeness(quote, nearest)
+
+    if shared_run < max(2, len(plain_words(quote)) / 2):
+        return None
+
+    return excerpt(quote, nearest)
