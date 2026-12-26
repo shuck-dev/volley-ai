@@ -308,12 +308,14 @@ web tools it guards.
 - **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a quote checker. A brief or message that quotes
   Josh as `Josh, <date or ISO time>[, any context]: "<words>"` is denied unless the words appear in something he
   sent that UTC day: a typed message, one queued mid-turn, or an `AskUserQuestion` answer or note. Only
-  whitespace may differ, and part of a message is enough. It searches every transcript of the volley project and
+  whitespace may differ, and part of a message is enough, cut at word boundaries. A `...` passes when each
+  piece beside it has three words or more and all sit in order in one message. The deny prints the closest
+  message of that day, or a stretch of a long one, ready to paste. It searches every transcript of the volley project and
   the calling session's own. The time is used only to find the day. Context opens with a comma or a bracket.
   Anything inside backticks or a code block is ignored, and words after the closing quote are not part of it.
   It passes a quote dated before the oldest transcript, a quote that never closes, a minion's own calls and any
   error. Gaps: a claim with no quote passes, a second quote sharing one header is not read, a one-word quote
-  matches any message holding those letters, and words from a session of another project are not found.
+  matches any message holding that word, and words from a session of another project are not found.
 - **followup-cap.py** (`PreToolUse` / `SendMessage`): a `memory-keeper` takes six follow-ups. The seventh, to its
   agent id or its name, is denied with "Send a fresh memory-keeper". The agent is found through the `Agent`
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not

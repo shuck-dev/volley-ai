@@ -99,6 +99,9 @@ answered 2001-04-07T09:15:00.000Z many '["Red crates", "Green crates"]'
 answered 2001-04-07T09:16:00.000Z other '"from another tool"'
 answered 2001-04-07T09:17:00.000Z q '"refused outright"' true
 human 2001-04-07T23:40:00.000Z "close the hatch tonight"
+human 2001-04-07T23:41:00.000Z "I can't reach the loft... not yet"
+long_message="$(printf 'filler%s ' {1..80})then hang the green lantern by the well $(printf 'padding%s ' {1..80})"
+human 2001-04-07T23:42:00.000Z "$long_message"
 
 quote allow "exact words" 'Josh, 2001-04-07: "and the lamp too"'
 quote allow "the on PR form" 'Josh, 2001-04-07, on PR #12: "and the lamp too"'
@@ -165,6 +168,40 @@ expect allow "a transcript path that is gone, so nothing to look up" "" josh-quo
 
 VOLLEY_TRANSCRIPTS_DIR="$work/nowhere" expect allow "no transcripts at all" "" josh-quote-guard.py Agent \
   "$(brief 'Josh, 2001-04-07: "tar the roof"')" '{"transcript_path": "/nonexistent"}'
+
+quote deny "a cut last word" 'Josh, 2001-04-07: "and the lamp to"' "and the lamp to"
+quote deny "a cut first word" 'Josh, 2001-04-07: "int the north fence"' "int the north fence"
+quote deny "a cut contraction" 'Josh, 2001-04-07: "I can"' 'contains \"I can\"'
+quote allow "a whole contraction" 'Josh, 2001-04-07: "I can'"'"'t reach"'
+
+quote allow "pieces in order" 'Josh, 2001-04-07: "paint the north ... the rain arrives"'
+quote allow "a single character ellipsis" 'Josh, 2001-04-07: "paint the north … the rain arrives"'
+quote allow "a leading and trailing ellipsis" 'Josh, 2001-04-07: "... before the rain ..."'
+quote allow "his own ellipsis" 'Josh, 2001-04-07: "loft... not yet"'
+quote deny "a two-word piece" 'Josh, 2001-04-07: "paint the ... arrives, then stop"' "paint the"
+quote deny "a short piece alone" 'Josh, 2001-04-07: "... the lamp"' "the lamp"
+quote deny "pieces out of order" 'Josh, 2001-04-07: "the rain arrives ... paint the north"' "the rain arrives"
+quote deny "pieces from two messages" 'Josh, 2001-04-07: "paint the north ... and the lamp"' "paint the north"
+quote deny "nothing but an ellipsis" 'Josh, 2001-04-07: "..."' 'contains \"...\"'
+
+quote deny "the closest message is offered" 'Josh, 2001-04-07: "close the hatch today"' 'Josh, 2001-04-07: \"close the hatch tonight\"'
+quote deny "a day with nothing said" 'Josh, 2001-05-01: "and the lamp too"' "He sent nothing that day."
+
+suggestion() {
+  decide josh-quote-guard.py Agent "$(brief "$1")" |
+    jq -r '.hookSpecificOutput.permissionDecisionReason' | grep '^Josh,'
+}
+
+quote allow "the suggestion can be pasted" "$(suggestion 'Josh, 2001-04-07: "close the hatch today"')"
+pasted="$(suggestion 'Josh, 2001-04-07: "then hang the green lamp"')"
+quote allow "a long suggestion can be pasted" "$pasted"
+
+if [ "${#pasted}" -lt 340 ] && grep -qF "then hang the green lantern" <<<"$pasted"; then
+  passed=$((passed + 1))
+else
+  failed=$((failed + 1))
+  echo "FAIL: a long message is cut to the matching stretch, got $pasted"
+fi
 
 printf 'x\n' > "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"
 chmod 000 "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"

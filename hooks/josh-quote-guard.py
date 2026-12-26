@@ -3,6 +3,7 @@
 
 from brieflib.answer import run_guard
 from brieflib.history import oldest_day, said_on, transcript_paths
+from brieflib.matching import closest, holds
 from brieflib.quotes import find_quotes
 
 BRIEF_FIELDS = {"Agent": "prompt", "SendMessage": "message"}
@@ -23,14 +24,25 @@ def checkable_quotes(quotes, paths):
 
 
 def unmatched(quotes, paths):
+    """Each quote no message holds, as (day, words, that day's messages)."""
     said = said_on({day for day, _ in quotes}, paths)
     collapsed = {day: [collapse_whitespace(text) for text in texts] for day, texts in said.items()}
 
     return [
-        (day, collapse_whitespace(words))
+        (day, collapse_whitespace(words), collapsed[day])
         for day, words in quotes
-        if not any(collapse_whitespace(words) in text for text in collapsed[day])
+        if not any(holds(text, collapse_whitespace(words)) for text in collapsed[day])
     ]
+
+
+def report(day, words, messages):
+    missing = f'No message from Josh on {day} contains "{words[:80]}".'
+    suggestion = closest(words, messages)
+
+    if not suggestion:
+        return f"{missing} He sent nothing that day."
+
+    return f'{missing} The closest he sent that day, to paste:\nJosh, {day}: "{suggestion}"'
 
 
 def reason_for(payload):
@@ -56,9 +68,9 @@ def reason_for(payload):
     if not misses:
         return None
 
-    listed = " ".join(f'No message from Josh on {day} contains "{words[:80]}".' for day, words in misses)
+    listed = "\n".join(report(*miss) for miss in misses)
 
-    return f"josh-quote-guard: {listed} Quote his words exactly, or write them as your own."
+    return f"josh-quote-guard: quote his words exactly.\n{listed}"
 
 
 if __name__ == "__main__":
