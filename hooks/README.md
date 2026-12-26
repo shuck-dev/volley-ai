@@ -203,10 +203,12 @@ web tools it guards.
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
   names are already fully qualified, so this uses exact tool-name matches
-  rather than the loose `/linear/i` regex the OpenCode plugin needed. It also
+  rather than the loose `/linear/i` regex the OpenCode plugin needed. An issue body also holds at most 4
+  acceptance criteria: the unindented `- ` or `* ` items under an "Acceptance criteria" heading or bold line, up
+  to the next heading or bold line. A body over both limits gets one message naming both. It also
   runs on `PostToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`: after a body edit
   (`description`, a `patch` operation, or the old `patch` field), it measures the saved description in the response
-  and blocks with a cut-it-back instruction when it exceeds 600, since a patch
+  and blocks with a fix-it instruction when it exceeds 600 characters or 4 criteria, since a patch
   carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
   body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
   operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved

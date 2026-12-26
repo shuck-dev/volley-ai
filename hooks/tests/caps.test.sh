@@ -135,5 +135,36 @@ TOOL=Bash
 inline_command="gh api repos/o/r/pulls/1/reviews -X POST -d '{\"body\":\"$(printf 'b%.0s' $(seq 1 330))\"}'"
 expect "caps hook denies inline review comment when it is over cap" "An inline review comment is 330 chars" "$(pre "$(jq -n --arg command "$inline_command" '{command: $command}')" | run)"
 
+# The acceptance criteria limit, on a full description before the call and on the saved body after a patch.
+TOOL=mcp__linear__UpdateIssue
+export STUB_DESCRIPTION=""
+items() { local index; for index in $(seq 1 "$2"); do printf '%s kite %s flies\n' "$1" "$index"; done; }
+with_criteria() { printf '## Acceptance criteria\n\n%s\n' "$(items - "$1")"; }
+full_input() { jq -n --arg description "$1" '{description: $description}'; }
+way_out="Merge criteria that describe one behaviour first; split only if the work is really separate."
+over_message="Issue body has 5 acceptance criteria; the limit is 4. $way_out"
+saved_over_message="saved issue body now has 5 acceptance criteria; the limit is 4."
+filler="$(printf 'x%.0s' $(seq 1 600))"
+both="$(printf '%s\n\n%s' "$(with_criteria 5)" "$filler")"
+
+expect "caps hook passes save when criteria count is at limit" "" "$(pre "$(full_input "$(with_criteria 4)")" | run)"
+expect "caps hook denies save when criteria count is over limit" "$over_message" "$(pre "$(full_input "$(with_criteria 5)")" | run)"
+expect "caps hook denies replace operation when criteria count is over limit" "$over_message" "$(pre "$(operation_input replace "$(with_criteria 5)")" | run)"
+expect "caps hook counts star bullets under bold title with colon" "$over_message" "$(pre "$(full_input "$(printf '**Acceptance criteria:**\n\n%s\n' "$(items '*' 5)")")" | run)"
+expect "caps hook counts checkboxes under bold title followed by colon" "$over_message" "$(pre "$(full_input "$(printf '**Acceptance criteria**:\n%s\n%s\n' "$(items '- [ ]' 3)" "$(items '* [x]' 2)")")" | run)"
+expect "caps hook passes save when extra items are nested" "" "$(pre "$(full_input "$(printf '%s\n%s\n' "$(with_criteria 4)" "$(items '  -' 3)")")" | run)"
+expect "caps hook passes save when long list follows next heading" "" "$(pre "$(full_input "$(printf '%s\n\n## Notes\n\n%s\n' "$(with_criteria 2)" "$(items - 5)")")" | run)"
+expect "caps hook passes save when long list follows next bold line" "" "$(pre "$(full_input "$(printf '%s\n\n**Notes**\n\n%s\n' "$(with_criteria 2)" "$(items - 5)")")" | run)"
+expect "caps hook passes save when body has no criteria section" "" "$(pre "$(full_input "$(items - 5)")" | run)"
+expect "caps hook passes save when only state changes on issue over criteria limit" "" "$(post '{"id": "SH-1", "state": "Done"}' "$(as_object "$(with_criteria 5)")" | run)"
+expect "caps hook blocks patch when saved criteria count is over limit" "$saved_over_message" "$(post "$patch" "$(as_text "$(printf '## Acceptance criteria\n\n%s\n' "$(items '*' 5)")")" | run)"
+expect "caps hook passes patch when saved criteria count is at limit" "" "$(post "$patch" "$(as_text "$(with_criteria 4)")" | run)"
+reason="$(pre "$(full_input "$both")" | run)"
+expect "caps hook names length when body breaks both limits" "the cap is 600" "$reason"
+expect "caps hook names criteria when body breaks both limits" "$over_message" "$reason"
+reason="$(post "$patch" "$(as_text "$both")" | run)"
+expect "caps hook names length when patched body breaks both limits" "the cap is 600" "$reason"
+expect "caps hook names criteria when patched body breaks both limits" "$saved_over_message" "$reason"
+
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

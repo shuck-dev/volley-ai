@@ -126,3 +126,94 @@ describe("caps plugin", async () => {
     assert.deepEqual(fullBodies(undefined), [])
   })
 })
+
+describe("caps plugin", async () => {
+  const handlers = {}
+  await plugin.setup({ tool: { hook: async (name, fn) => { handlers[name] = fn } } })
+
+  const items = (marker, count) => Array.from({ length: count }, (_, index) => `${marker} kite ${index + 1} flies`).join("\n")
+  const withCriteria = (count) => `## Acceptance criteria\n\n${items("-", count)}`
+  const save = (description) => () => handlers["execute.before"]({ tool: "linear_UpdateIssue", input: { description } })
+  const wayOut = "Merge criteria that describe one behaviour first; split only if the work is really separate."
+  const overMessage = `Issue body has 5 acceptance criteria; the limit is 4. ${wayOut}`
+  const savedOverMessage = "saved issue body now has 5 acceptance criteria; the limit is 4."
+  const both = `${withCriteria(5)}\n\n${"x".repeat(600)}`
+  const holds = (part) => (error) => error.message.includes(part)
+  const patch = { id: "SH-1", patch: "replace a line" }
+
+  async function after(input, description) {
+    const event = {
+      tool: "linear_UpdateIssue",
+      status: "completed",
+      input,
+      result: { content: JSON.stringify({ id: "SH-1", description }) },
+    }
+    await handlers["execute.after"](event)
+
+    return event.result.content
+  }
+
+  it("passes save when criteria count is at limit", () => {
+    assert.doesNotThrow(save(withCriteria(4)))
+  })
+
+  it("denies save when criteria count is over limit", () => {
+    assert.throws(save(withCriteria(5)), holds(overMessage))
+  })
+
+  it("denies replace operation when criteria count is over limit", () => {
+    assert.throws(save([{ type: "replace", value: withCriteria(5) }]), holds(overMessage))
+  })
+
+  it("counts star bullets under bold title with colon", () => {
+    assert.throws(save(`**Acceptance criteria:**\n\n${items("*", 5)}`), holds(overMessage))
+  })
+
+  it("counts checkboxes under bold title followed by colon", () => {
+    assert.throws(save(`**Acceptance criteria**:\n${items("- [ ]", 3)}\n${items("* [x]", 2)}`), holds(overMessage))
+  })
+
+  it("passes save when extra items are nested", () => {
+    assert.doesNotThrow(save(`${withCriteria(4)}\n${items("  -", 3)}`))
+  })
+
+  it("passes save when long list follows next heading", () => {
+    assert.doesNotThrow(save(`${withCriteria(2)}\n\n## Notes\n\n${items("-", 5)}`))
+  })
+
+  it("passes save when long list follows next bold line", () => {
+    assert.doesNotThrow(save(`${withCriteria(2)}\n\n**Notes**\n\n${items("-", 5)}`))
+  })
+
+  it("passes save when body has no criteria section", () => {
+    assert.doesNotThrow(save(items("-", 5)))
+  })
+
+  it("passes save when only state changes on issue over criteria limit", async () => {
+    assert.doesNotMatch(await after({ id: "SH-1", state: "Done" }, withCriteria(5)), /\[caps:/)
+  })
+
+  it("blocks patch when saved criteria count is over limit", async () => {
+    assert.ok((await after(patch, `## Acceptance criteria\n\n${items("*", 5)}`)).includes(savedOverMessage))
+  })
+
+  it("passes patch when saved criteria count is at limit", async () => {
+    assert.doesNotMatch(await after(patch, withCriteria(4)), /\[caps:/)
+  })
+
+  it("names length when body breaks both limits", () => {
+    assert.throws(save(both), holds("the cap is 600"))
+  })
+
+  it("names criteria when body breaks both limits", () => {
+    assert.throws(save(both), holds(overMessage))
+  })
+
+  it("names length when patched body breaks both limits", async () => {
+    assert.ok((await after(patch, both)).includes("the cap is 600"))
+  })
+
+  it("names criteria when patched body breaks both limits", async () => {
+    assert.ok((await after(patch, both)).includes(savedOverMessage))
+  })
+})

@@ -1,14 +1,21 @@
-// Output-length caps on Linear issues, comments, synthesis verdicts and inline review comments.
-// Denies a call over its cap and warns when a body edit leaves the saved issue over the cap.
+// Caps on Linear bodies and their criteria, synthesis verdicts and inline review comments.
+// Denies a call over a cap and warns when a body edit leaves the saved issue over one.
 
 import { Plugin } from "@opencode/plugin"
 
 import { prependToResult } from "./lib/tool-result.js"
 
 const ISSUE_CAP = 600
+const CRITERIA_CAP = 4
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
+
+const CRITERIA_WAY_OUT =
+  "Merge criteria that describe one behaviour first; split only if the work is really separate."
+
+const SECTION_BOUNDARY = /^(?:#{1,6}[ \t]|(\*\*|__)(?:(?!\1).)+\1:?[ \t]*$)/
+const CRITERIA_TITLE = /^(?:#{1,6}[ \t]+(?:\*\*|__)?|\*\*|__)acceptance criteria:?(?:\*\*|__)?:?[ \t]*$/i
 
 // A leading letter before CreateIssue, UpdateIssue, PostComment or EditComment makes another tool.
 // The tool names are case-sensitive, as the hook's exact names are, so BulkUpdateIssue passes.
@@ -25,6 +32,44 @@ export function fullBodies(description) {
     .filter((operation) => operation?.type === "replace" && typeof operation.value === "string")
     .map((operation) => operation.value)
 }
+
+// Counts unindented list items under an "Acceptance criteria" heading or bold line.
+export function countCriteria(body) {
+  let count = 0
+  let inside = false
+
+  for (const line of body.split(/\r?\n/)) {
+    if (SECTION_BOUNDARY.test(line)) inside = CRITERIA_TITLE.test(line)
+    else if (inside && (line.startsWith("- ") || line.startsWith("* "))) count += 1
+  }
+
+  return count
+}
+
+// One message naming each limit broken, or an empty string.
+function limitProblems(length, count, lengthMessage, criteriaMessage) {
+  const problems = []
+
+  if (length > ISSUE_CAP) problems.push(lengthMessage(length))
+  if (count > CRITERIA_CAP) problems.push(criteriaMessage(count))
+
+  return problems.join(" ")
+}
+
+const issueMessage = (length) =>
+  `Issue body is ${length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
+
+const criteriaMessage = (count) =>
+  `Issue body has ${count} acceptance criteria; the limit is ${CRITERIA_CAP}. ${CRITERIA_WAY_OUT}`
+
+const savedMessage = (length) =>
+  `The saved issue body is now ${length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
+  `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
+  `Never route the overflow into a comment or a second issue.`
+
+const savedCriteriaMessage = (count) =>
+  `The saved issue body now has ${count} acceptance criteria; the limit is ${CRITERIA_CAP}. ` +
+  `The edit already landed: save the full description again within the limit. ${CRITERIA_WAY_OUT}`
 
 function editsBody(args) {
   return args.description != null || args.patch != null
@@ -76,13 +121,12 @@ export default Plugin.define({
 
       // Linear issue body cap (only when description is being set).
       if (/linear/i.test(tool) && ISSUE_SAVE_TOOL.test(tool)) {
-        const worst = Math.max(0, ...fullBodies(args.description).map((body) => body.length))
+        const bodies = fullBodies(args.description)
+        const length = Math.max(0, ...bodies.map((body) => body.length))
+        const count = Math.max(0, ...bodies.map(countCriteria))
+        const reason = limitProblems(length, count, issueMessage, criteriaMessage)
 
-        if (worst > ISSUE_CAP) {
-          throw new Error(
-            `Issue body is ${worst} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
-          )
-        }
+        if (reason) throw new Error(reason)
 
         return
       }
@@ -149,12 +193,10 @@ export default Plugin.define({
         const result = event.result
         const body = savedIssueBody(result)
 
-        if (typeof body !== "string" || body.length <= ISSUE_CAP) return
-        const warning =
-          `[caps: The saved issue body is now ${body.length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
-          `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
-          `Never route the overflow into a comment or a second issue.]\n`
-        prependToResult(event, warning)
+        if (typeof body !== "string") return
+        const reason = limitProblems(body.length, countCriteria(body), savedMessage, savedCriteriaMessage)
+
+        if (reason) prependToResult(event, `[caps: ${reason}]\n`)
       } catch {}
     })
   },

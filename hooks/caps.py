@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Output-length caps on Linear bodies, synthesis verdicts and reviewer inline comments.
+"""Caps on Linear bodies and their criteria, synthesis verdicts and reviewer inline comments.
 An UpdateIssue patch reads the saved description back from Linear when LINEAR_API_KEY is set.
 """
 
@@ -10,6 +10,7 @@ import re
 import sys
 
 ISSUE_CAP = 600
+CRITERIA_CAP = 4
 COMMENT_CAP = 300
 SYNTH_CAP = 300
 INLINE_CAP = 300
@@ -28,6 +29,10 @@ ISSUE_MESSAGE = (
     "genuine design depth goes in the linked doc or a Linear document, and build details drop. "
     "Never route the overflow into a comment or a second issue."
 )
+CRITERIA_WAY_OUT = (
+    "Merge criteria that describe one behaviour first; split only if the work is really separate."
+)
+CRITERIA_MESSAGE = "Issue body has {count} acceptance criteria; the limit is {cap}. " + CRITERIA_WAY_OUT
 COMMENT_MESSAGE = (
     "Comment body is {length} chars; the cap is {cap}. Collapse to the clause that matters; "
     "push depth into the issue body, the linked doc, or the git log."
@@ -47,6 +52,15 @@ SAVED_MESSAGE = (
     "Never route the overflow into a comment or a second issue."
 )
 
+SAVED_CRITERIA_MESSAGE = (
+    "The saved issue body now has {count} acceptance criteria; the limit is {cap}. "
+    "The edit already landed: save the full description again within the limit. " + CRITERIA_WAY_OUT
+)
+
+SECTION_BOUNDARY = re.compile(r"#{1,6}[ \t]|(\*\*|__)(?:(?!\1).)+\1:?[ \t]*$")
+CRITERIA_TITLE = re.compile(
+    r"(?:#{1,6}[ \t]+(?:\*\*|__)?|\*\*|__)acceptance criteria:?(?:\*\*|__)?:?[ \t]*", re.IGNORECASE
+)
 SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
@@ -135,6 +149,33 @@ def full_bodies(container):
     ]
 
 
+def count_criteria(body):
+    """Unindented list items under an "Acceptance criteria" heading or bold line."""
+    count = 0
+    inside = False
+
+    for line in body.splitlines():
+        if SECTION_BOUNDARY.match(line):
+            inside = CRITERIA_TITLE.fullmatch(line) is not None
+        elif inside and line.startswith(("- ", "* ")):
+            count += 1
+
+    return count
+
+
+def limit_problems(length, count, length_message, criteria_message):
+    """One message naming each limit broken, or an empty string."""
+    problems = []
+
+    if length > ISSUE_CAP:
+        problems.append(length_message.format(length=length, cap=ISSUE_CAP))
+
+    if count > CRITERIA_CAP:
+        problems.append(criteria_message.format(count=count, cap=CRITERIA_CAP))
+
+    return " ".join(problems)
+
+
 def is_present(value):
     """jq's `//` treats null and false as absent."""
 
@@ -217,10 +258,9 @@ def check_saved_issue(payload):
     if not saved and payload["tool_name"] != "mcp__linear__save_issue" and needs_read_back(tool_input):
         saved = read_description(linear.issue_id_of(tool_input))
 
-    if len(saved) > ISSUE_CAP:
-        return block(SAVED_MESSAGE.format(length=len(saved), cap=ISSUE_CAP))
+    reason = limit_problems(len(saved), count_criteria(saved), SAVED_MESSAGE, SAVED_CRITERIA_MESSAGE)
 
-    return None
+    return block(reason) if reason else None
 
 
 def check_body(tool_input, field, cap, message):
@@ -233,12 +273,12 @@ def check_body(tool_input, field, cap, message):
 
 
 def check_description(container):
-    worst = max((len(body) for body in full_bodies(container)), default=0)
+    bodies = full_bodies(container)
+    length = max((len(body) for body in bodies), default=0)
+    count = max((count_criteria(body) for body in bodies), default=0)
+    reason = limit_problems(length, count, ISSUE_MESSAGE, CRITERIA_MESSAGE)
 
-    if worst > ISSUE_CAP:
-        return deny(ISSUE_MESSAGE.format(length=worst, cap=ISSUE_CAP))
-
-    return None
+    return deny(reason) if reason else None
 
 
 def check_command(command):
