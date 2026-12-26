@@ -84,6 +84,8 @@ The Shuck team's automations move a linked issue on PR state: draft open to Disp
 - `contributes` ("Contributes to"): every other PR of a multi-PR issue. It drives the open and ready moves; completing the issue stays with the `closes` PR.
 - `links` ("Related to"): a reference; the issue's status stays where it is.
 
+**A PR that fixes a defect in an already-merged feature links the feature's source issue too**, so the regression can be traced. I run the same mutation a second time with the source issue's UUID and `linkKind: links`, which leaves that issue's status where it is. Josh, 2026-12-26, asked whether to keep the rule "A fix PR links its source issue": "y on both". Corrects: PR #668 (2026-05-14) fixed the zero paddle return angle that SH-316 shipped and never linked SH-316, so the regression could not be traced.
+
 Every multi-PR issue carries exactly one `closes`: the PR whose merge finishes the work. To change a link's kind, delete the link (`attachmentDelete` with its attachment id) and run the mutation again with the new `linkKind`; a second link to the same URL is rejected as a duplicate. Linear applies the PR's current state when the link lands, so relinking an already-merged PR as `closes` moves the issue to Completed on the spot. Why: SH-560's two PRs both merged as `contributes` and the issue stayed in Challenged until #1316 was relinked as `closes` (2026-12-03).
 
 Read the link back to confirm its kind (`attachments { nodes { url metadata } }` on the issue; `metadata.linkKind`), and read the issue's state after a merge to confirm it moved.

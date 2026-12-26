@@ -18,7 +18,7 @@ I name a test by what it tests, and the kind of test decides the shape. Josh, 20
 
 Its leaves:
 
-- [[feedback_test_names_every_test]]: every test name, unit, node or integration, is literal, reads as a plain sentence, states a quantity as its number, and keeps only the words that carry meaning.
+- [[feedback_test_names_every_test]]: every test name, unit, node or integration, is literal, reads as a plain sentence, states a quantity as its number and only when that number is the behaviour, and keeps only the words that carry meaning.
 - [[feedback_test_names_integration]]: an integration test names the player's flow, starting at the action, and carries only the flow under test.
 - [[feedback_test_names_unit]]: a unit test leads with its statement, names the object under test in the game's own words, and claims no more than it sets up. A sweep renames existing tests to the shape.
 
