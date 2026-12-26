@@ -1,14 +1,18 @@
 # Model trials: review A/B and Gru on Sonnet
 
-**The review A/B runs from 2026-12-20 to 2027-01-20.** On or after 2027-01-20, Gru brings Josh the full read: per reviewer, Haiku or Sonnet. Josh decides. Until then its running summary below updates as it goes. Josh, 2026-12-20: "trial will last for one month". The Gru trial ended on 2026-12-21, and its section below is the record.
-
-This file holds three sections: the review A/B, the Gru trial and the model checks.
+**Both trials have ended.** The review A/B ran from 2026-12-20 to 2026-12-26, and the Gru trial ended on 2026-12-21. Their sections below are the record and take no new rows. The model checks carry on.
 
 # Review A/B: Sonnet and Haiku
 
-In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-conventions`, `godot-scene`, `asset-pipeline`, `copy-reviewer`, `save-format-warden`) and the `verifier` run twice in isolation: once on Sonnet, once with the per-call `model: "haiku"`. The rule lives in the `battle` skill, step 2. Each pair takes one row in the ledger below. When either twin reports, Gru sends its result to `memory-keeper` in the same turn. It writes the row at once with the other half marked pending, then commits and pushes. The second twin's report finishes the row, and the running summary is updated once the pair is complete.
+**The review A/B ended on 2026-12-26, at Josh's call.** Josh, 2026-12-26: "ok end haiku test". He said it right after Gru's update that Haiku matched Sonnet on both #1800 checks but was not ready to replace it. The planned end was 2027-01-20, so no full read is due on that date. Josh switched no reviewer to Haiku. Gru reads that as every reviewer staying on Sonnet, which is not in Josh's words.
 
-**Sonnet version.** Sonnet twins run on Sonnet 5.6 in sessions started after the override of 2026-12-23, and on Sonnet 5.5 before it (`trunk_dev_cycle/feedback_what_to_delegate.md`).
+**How it ran.** In every battle from 2026-12-20 to 2026-12-26, each checklist reviewer that fired (`gdscript-conventions`, `godot-scene`, `asset-pipeline`, `copy-reviewer`, `save-format-warden`) and the `verifier` ran twice in isolation: once on Sonnet, once with the per-call `model: "haiku"`. Both twins had the identical brief and medium effort, so each pair compared models. The judgment reviewers and the implementers stayed out. Each pair took one row in the ledger below, written as each twin reported.
+
+**What Josh asked for.** Josh, 2026-12-20: "on 3 run both sonnet and hiku in iso and ab", then "not now" to replaying old PRs, then "ab for future work ongoing", then "we should keep a running report of findings during trial", then "trial will last for one month". Josh, 2026-12-23: "minion should update as you go so nothing is lost", after #1780's pairs were left unwritten until the PR was finished.
+
+**Why a trial.** The model-choice research (`scratchpads/research/2026-12-20-swarm-model-choice.md`) found no review data for Haiku 5.5 and weak review recall for Haiku 4.5.
+
+**Sonnet version.** Sonnet twins ran on Sonnet 5.6 in sessions started after the override of 2026-12-23, and on Sonnet 5.5 before it (`trunk_dev_cycle/feedback_what_to_delegate.md`).
 
 ## Running summary
 
@@ -121,9 +125,9 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 
 # Gru trial: Sonnet against Opus
 
-**The Gru trial ended on 2026-12-21, at Josh's call.** Josh, 2026-12-21: "forget the swarm experiment for sonnet orchestrator this is not working", then "i said one half": the review A/B above continues. Gru takes no more usage readings and fills no more rows. The text and rows below record how the trial ran.
+**The Gru trial ended on 2026-12-21, at Josh's call.** Josh, 2026-12-21: "forget the swarm experiment for sonnet orchestrator this is not working", then "i said one half": the review A/B above carried on until 2026-12-26. Gru takes no more usage readings and fills no more rows. The text and rows below record how the trial ran.
 
-Josh starts trial sessions with Gru on Sonnet 5.5 at medium effort, to compare them with the Opus baseline. At the start and at the end of each trial session, Gru asks Josh for his Settings > Usage reading. No reliable source publishes how each model weighs against his plan limits, so these readings are the comparison. Gru fills the session's row at session end, while writing the handoff, and updates the running summary with it. The full read is due on or after 2027-01-20 (top of file). The rule lives in `trunk_dev_cycle/feedback_what_to_delegate.md`.
+Josh starts trial sessions with Gru on Sonnet 5.5 at medium effort, to compare them with the Opus baseline. At the start and at the end of each trial session, Gru asks Josh for his Settings > Usage reading. No reliable source publishes how each model weighs against his plan limits, so these readings are the comparison. Gru fills the session's row at session end, while writing the handoff, and updates the running summary with it. The full read was planned for 2027-01-20.
 
 Josh uses three accounts, each with its own session and weekly limits. Every usage reading names its account, and readings from different accounts do not compare. A comparison is valid only between sessions on the same account. Josh, 2026-12-20: "im using 3 different accounts".
 
@@ -148,7 +152,7 @@ Sonnet sessions so far: 1. Opus sessions so far: 1 (the baseline).
 
 # Model checks
 
-Subagents have been found running on a different model than the one set. That finding is from third-party research. Gru checks that each minion ran on its intended model at three points: after the first battle on any new model setup, whenever the Haiku A/B runs and whenever an Opus escalation runs. Each minion's `subagents/agent-*.meta.json`, under `/home/josh/.claude/projects/-home-josh-gamedev-volley/<session>/`, names its `agentType`, its codename in `description`, and its `model`. The `"model"` on each assistant message in the matching `.jsonl` transcript confirms it. Gru logs one row per check.
+Subagents have been found running on a different model than the one set. That finding is from third-party research. Gru checks that each minion ran on its intended model at two points: after the first battle on any new model setup and whenever an Opus escalation runs. Each minion's `subagents/agent-*.meta.json`, under `/home/josh/.claude/projects/-home-josh-gamedev-volley/<session>/`, names its `agentType`, its codename in `description`, and its `model`. The `"model"` on each assistant message in the matching `.jsonl` transcript confirms it. Gru logs one row per check.
 
 | Date | Trigger | Minions checked | Intended model | Ran on | Match |
 |---|---|---|---|---|---|
