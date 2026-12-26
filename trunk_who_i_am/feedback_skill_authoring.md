@@ -27,9 +27,15 @@ When I shorten or restructure a skill, I put a `history.md` beside its
 - `SKILL.md` carries only the rules in use. It links to `history.md` once and
   says that I open it to change a rule.
 - Text I cut from the skill moves to `history.md`, so I can bring any rule back.
-- I copy a research report that a skill cites to a tracked folder, because
-  `scratchpads/` is gitignored.
+- A skill or its `history.md` names each research report it cites by the
+  report's path under `scratchpads/`. The report stays there, gitignored and
+  uncommitted, because it is running content.
 
 Josh, 2026-12-23, while I drafted a shorter `code-comments` skill: "we should
 keep research refs for all incase wwe need to go back or why we included them
 in the first place".
+
+Josh, 2026-12-26, settling whether those research reports get committed: "the
+ai repo holds the shape not running content". The skill and its `history.md`
+are the shape, and the report is running content that stays in the scratchpad
+([[feedback_minion_reports_saved_to_scratchpads]]).

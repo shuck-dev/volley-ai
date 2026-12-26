@@ -20,3 +20,5 @@ A minion with a Write tool writes its own file and names the path in its report.
 The challenge keeps reviewer and verifier reports. My synthesis carries reviewer findings onto the PR, and a verifier's verdict holds for one HEAD.
 
 Josh, 2026-12-08: "minion output should be put not committed into volley ai in scratchpads in subfolder under there type so next grus can reference without handoff". That day I had inlined Malachite's save-state audit and the refactor planner's BallManager break-up plan into the handoff as an appendix. They now sit at `scratchpads/audits/2026-12-08-save-state.md` and `scratchpads/plans/2026-12-08-ballmanager-break-up.md`, beside `scratchpads/research/2026-12-08-lfs-survey.md`.
+
+Josh, 2026-12-26, settling this rule against his 2026-12-23 call to keep the research behind each skill: "the ai repo holds the shape not running content". A report is running content, so it stays uncommitted in the scratchpad. A skill or its `history.md` names the report by its scratchpad path ([[feedback_skill_authoring]]).
