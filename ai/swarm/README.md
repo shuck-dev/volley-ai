@@ -6,7 +6,7 @@ This folder is where the swarm lives while it works. The README you are reading 
 
 ## The two pools
 
-Twelve roles, grouped by what they produce. The **impl pool** writes artefacts: issues, code, tests, plans, research, analysis. The **reviewer pool** applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable. Per-agent specs live in `.claude/agents/*.md`; this table is the index.
+Ten roles and a general-purpose minion, grouped by what they produce. The **impl pool** writes artefacts: issues, code, tests, plans, research, analysis. The **reviewer pool** applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable. Per-agent specs live in `.claude/agents/*.md`; this table is the index.
 
 ### Impl pool
 
