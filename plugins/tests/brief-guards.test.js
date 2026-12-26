@@ -10,7 +10,6 @@ import followupCap from "../followup-cap.js"
 import quoteGuard from "../josh-quote-guard.js"
 import { briefsOf } from "../lib/brief-guard.js"
 import { claudeRows } from "../lib/claude-transcript.js"
-import briefShape from "../memory-brief-shape.js"
 
 // The plugins are off unless this is set, and each reads it at setup.
 process.env.VOLLEY_BRIEF_PLUGINS = "1"
@@ -130,7 +129,7 @@ describe("brief plugins off switch", () => {
     return names
   }
 
-  for (const plugin of [quoteGuard, followupCap, briefShape, deletedLines]) {
+  for (const plugin of [quoteGuard, followupCap, deletedLines]) {
     it(`${plugin.id} does nothing unless switched on`, async () => {
       assert.deepEqual(await registered(plugin, undefined), [])
       assert.deepEqual(await registered(plugin, "0"), [])
@@ -159,15 +158,6 @@ describe("followup-cap plugin", async () => {
     const dispatch = await guardFor(followupCap, [gru("09:00:00", ledger), gru("09:01:00", ...resumes(9, "ses_l"))])
     await assert.doesNotReject(dispatch("subagent", { sessionID: "ses_l", prompt: "one more row" }))
   })
-})
-
-describe("memory-brief-shape plugin", async () => {
-  const dispatch = await guardFor(briefShape, SESSION)
-  const keeper = (prompt, agent = "memory-keeper") => dispatch("subagent", { agent, prompt })
-
-  it("denies a brief with no parts", () => assert.rejects(keeper("Land this."), /takes this shape/))
-  it("passes both parts", () => assert.doesNotReject(keeper("Josh's words: none\nMine: land this")))
-  it("leaves other agents", () => assert.doesNotReject(keeper("Land this.", "verifier")))
 })
 
 describe("brief tool calls", () => {

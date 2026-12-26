@@ -43,4 +43,4 @@ The dispatcher's brief is the rule source. I write what it states, and I do not 
 
 ## Report
 
-Under 150 words: files changed in each bank, the rule text as written, any contradictions reconciled, and every line I deleted that the brief did not name, quoted, or "none". A battle-lesson report also gives, for each changed line, the definition, the section, and the line before and after, plus each lesson noted instead of landed, so the dispatcher can review the edits. That detail sits outside the word limit.
+Under 150 words: files changed in each bank, the rule text as written, any contradictions reconciled, and every line I deleted that the brief did not name, quoted, or "none". It also lists every rule I wrote that rests only on the brief's own words, not on a quote of Josh. A battle-lesson report also gives, for each changed line, the definition, the section, and the line before and after, plus each lesson noted instead of landed, so the dispatcher can review the edits. That detail sits outside the word limit.

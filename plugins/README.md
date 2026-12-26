@@ -11,7 +11,7 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 
 ## Files
 
-- **josh-quote-guard.js**, **followup-cap.js**, **memory-brief-shape.js**: run the Python hooks of the same
+- **josh-quote-guard.js**, **followup-cap.js**: run the Python hooks of the same
   name on each `subagent`, `task` and `swarm_dispatch` brief. `lib/claude-transcript.js` writes the session in
   Claude Code's transcript shape, so both harnesses accept and reject the same briefs. A `subagent` call with a
   `sessionID` is the follow-up. Synthetic messages, automations and the prompts our plugins send (swarm reports,
@@ -19,7 +19,7 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   messages from him. The session
   context holds no compacted messages, so a quote from before a compaction is denied. A child session's own
   dispatches pass. Tests: `plugins/tests/brief-guards.test.js` and `hooks/tests/brief-guards.test.sh`.
-- The four plugins here (the three guards and `deleted-lines-report.js`) are **off** unless OpenCode starts with
+- The three plugins here (the two guards and `deleted-lines-report.js`) are **off** unless OpenCode starts with
   `VOLLEY_BRIEF_PLUGINS=1`, until their battle passes. The switch is in `lib/brief-switch.js`, read at setup.
 - **deleted-lines-report.js**: when a `memory-keeper` child session finishes, runs `deleted-lines-report.py` and
   adds the list to the parent session as a synthetic message. Not yet confirmed on a live session.

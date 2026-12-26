@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Covers josh-quote-guard.py, followup-cap.py and memory-brief-shape.py, which plugins/ runs unchanged.
+# Covers josh-quote-guard.py and followup-cap.py, which plugins/ runs unchanged.
 # The single-quoted programs are jq, whose variables the shell must leave alone.
 # shellcheck disable=SC2016
 set -uo pipefail
@@ -204,49 +204,6 @@ expect allow "a ledger keeper is not capped" "" followup-cap.py SendMessage "$(m
 expect allow "a ledger keeper by name" "" followup-cap.py SendMessage "$(message ledger)"
 expect deny "Ledger: in mid-line is not the marker" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message am)"
 expect deny "a marker in a follow-up does not exempt" "had 8 follow-ups" followup-cap.py SendMessage '{"to": "am", "message": "Ledger: now"}'
-
-keeper() { jq -nc --arg text "$1" '{subagent_type: "memory-keeper", prompt: $text}'; }
-
-shape() {
-  local want="$1" label="$2" text="$3" contains="${4:-}"
-  expect "$want" "$label" "$contains" memory-brief-shape.py Agent "$(keeper "$text")"
-}
-
-good="Josh, 2031-04-07T09:08Z: \"and the lamp too\""
-
-shape allow "quotes and mine" "Josh's words:
-- $good
-- Josh, 2031-04-07T09:09Z: \"two
-lines\"
-Mine:
-Add the lamp rule."
-shape allow "none" "Josh's words: none
-Mine: add it"
-shape allow "markdown headings, curly apostrophe" "## Josh’s words:
-none.
-**Mine:** add it"
-shape allow "bold header, qualified mine" "**Josh's words:**
-$good
-Mine (approved proposal): add it"
-shape allow "dated words from a node" "Josh's words:
-- Josh, 2031-03-02: \"the kettle lives on the left shelf\"
-Mine: add it"
-shape deny "no Josh part" "Mine: add it" "no \`Josh's words:\` part"
-shape deny "no Mine part" "Josh's words: none" "no \`Mine:\` part"
-shape deny "empty Mine" "Josh's words: none
-Mine:" "is empty"
-shape deny "paraphrase" "Josh's words: he wants a fence
-Mine: add it" "other than verbatim"
-shape deny "commentary after a quote" "Josh's words:
-$good (meaning the lamp)
-Mine: add it" "other than verbatim"
-shape deny "quote without timestamp" "Josh's words:
-- \"and the lamp too\"
-Mine: add it" "takes this shape"
-shape deny "empty Josh part" "Josh's words:
-Mine: add it" "other than verbatim"
-expect allow "another agent needs no shape" "" memory-brief-shape.py Agent "$(brief "do it")"
-expect allow "follow-ups need no shape" "" memory-brief-shape.py SendMessage '{"to": "a", "message": "do it"}'
 
 echo "brief-guards: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

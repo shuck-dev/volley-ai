@@ -317,9 +317,7 @@ web tools it guards.
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not
   count. A keeper whose launch brief has a line starting `Ledger:` keeps the review A/B ledger (one row per
   twin result) and is not capped. Only the launch brief is read, so a follow-up cannot exempt itself. Fails open.
-- **memory-brief-shape.py** (`PreToolUse` / `Agent`): a `memory-keeper` brief needs a `Josh's words:` part,
-  holding only quotes in the form above or `none`, then a non-empty `Mine:` part. The deny shows the shape.
-  Fails open. The three brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
+  The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
 - **deleted-lines-report.py** (`SubagentStop` / `memory-keeper`, `UserPromptSubmit`, `PostToolUse` /
   `Agent|SendMessage`, `Stop`): runs `scripts/memory/deleted-lines.sh` on every commit hash the report names, in
   both memory banks, and gives the dispatcher the list. `SubagentStop` context reaches only the subagent, so that
