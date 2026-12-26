@@ -14,5 +14,5 @@ Distinct from [[feedback_agent_worktree_path_outside_main]]: that is Godot's fil
 
 **How to apply:**
 - For file work that must land on a SPECIFIC existing branch (adding to an open PR, e.g. #745), do it in-thread in the correct worktree. A worktree-isolated agent cannot reliably target an existing branch's worktree, and forcing two worktrees on one branch is its own mess.
-- After ANY worktree-isolated agent finishes, run `git -C /home/josh/gamedev/volley status` and clean strays with explicit paths (`git restore <path>`, `rm <stray>`), never `git add -A`.
+- After ANY worktree-isolated agent finishes, run `git -C /home/josh/gamedev/volley status` and clean strays with explicit paths, never `git add -A`. An edited tracked file takes `git restore <path>`. The git-guards hook refuses an `rm` of an untracked stray unless it is zz-named, so I give Josh that command to run with `!` ([[feedback_temporary_files_carry_zz]]).
 - Brief fan-out agents to use their worktree's absolute path, but still verify and clean the main tree after; the brief alone has not been enough.
