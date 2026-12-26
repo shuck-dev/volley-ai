@@ -211,7 +211,7 @@ expect deny "guard denies commit when -n follows -s" "git commit -s -n -m 'skip 
 expect deny "guard denies commit when it takes --no-verify" "git commit --no-verify -m 'skip hooks'"
 expect deny "guard denies commit with --no-verify when it follows another command" "git add . && git commit -s --no-verify -m x"
 
-expect allow "guard allows rm -f when file names hold -r" "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"
+expect allow "guard allows rm -f when file names hold -pr" "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"
 expect deny "guard denies rm when flags are -fr" "rm -fr build"
 expect deny "guard denies rm when -r and -f are separate" "rm -r -f build"
 expect deny "guard denies rm when flags are --recursive --force" "rm --recursive --force build"
@@ -320,7 +320,7 @@ expect_decision ask "guard asks about rm when empty quotes split it" "r''m foo"
 expect_decision ask "guard asks about rm when backslash precedes it" '\rm foo'
 expect_decision ask "guard asks about rm when called by path" "/bin/rm foo"
 expect_decision ask "guard asks about rm when wrapped in sudo" "sudo rm foo"
-expect_decision none "guard passes word when it only ends in rm" "echo format"
+expect_decision none "guard passes word when it only contains rm" "echo format"
 expect_decision none "guard passes find when it has no -delete" "find . -name x"
 # git clean, rsync that removes files, a move into /dev/null and inline deleting code ask too.
 # A dry run is not a delete.

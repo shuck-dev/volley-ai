@@ -242,7 +242,7 @@ const rmCases = [
   ["ask", "rm -r when zz folder is outside worktree and scratchpad", "rm -r /tmp/zz_dir"],
   ["ask", "rm when target is not zz", "rm /tmp/x/b"],
   ["ask", "rm when single target is not zz", "rm notes.txt"],
-  ["ask", "rm -f when file names hold -r", "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"],
+  ["ask", "rm -f when file names hold -pr", "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"],
   ["ask", "rm when one quoted target is not zz", 'rm "/tmp/b" /tmp/zz_a'],
   ["allow", "rm when zz target is quoted", 'rm "/tmp/zz_a"'],
   ["ask", "rm when zz target holds space", 'rm "/tmp/zz a"'],
@@ -317,7 +317,7 @@ const rmCases = [
   ["ask", "rm when backslash precedes it", "\\rm foo"],
   ["ask", "rm when called by path", "/bin/rm foo"],
   ["ask", "rm when wrapped in sudo", "sudo rm foo"],
-  ["none", "word when it only ends in rm", "echo format"],
+  ["none", "word when it only contains rm", "echo format"],
   ["none", "find when it has no -delete", "find . -name x"],
   ["ask", "git clean -fd", "git clean -fd"],
   ["ask", "git clean when it has no flags", "git clean"],
@@ -638,7 +638,7 @@ describe("git guard", () => {
   ]
 
   for (const [label, source] of broken) {
-    it(`allows rm and push to main when rules script ${label}`, () => {
+    it(`passes rm and push to main when rules script ${label}`, () => {
       const script = join(scripts, `${label.replaceAll(" ", "-")}.py`)
       writeFileSync(script, `${source}\n`)
 
@@ -647,7 +647,7 @@ describe("git guard", () => {
     })
   }
 
-  it("allows rm and push to main when python3 is not on PATH", () => {
+  it("passes rm and push to main when python3 is not on PATH", () => {
     const saved = process.env.PATH
     process.env.PATH = scripts
 

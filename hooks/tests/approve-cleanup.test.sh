@@ -100,7 +100,7 @@ expect "cleanup hook reports no worktree when branch has none" "worktree: none f
 export FAKE_HEAD_BRANCH=feat/maintree
 git -C "$WATCH_MAIN_TREE" switch -q -c feat/maintree
 expect "cleanup hook leaves branch alone when main tree has it checked out" "checked out in the main tree, left alone" "$(approve_call 11 | run)"
-check "cleanup hook keeps main tree on branch when it has it checked out" "[ \"\$(git -C '$WATCH_MAIN_TREE' branch --show-current)\" = feat/maintree ]"
+check "cleanup hook keeps main tree on branch when that branch is approved" "[ \"\$(git -C '$WATCH_MAIN_TREE' branch --show-current)\" = feat/maintree ]"
 git -C "$WATCH_MAIN_TREE" switch -q main
 
 export FAKE_HEAD_BRANCH=feat/dirty
@@ -112,7 +112,7 @@ expect "cleanup hook stays quiet when command only echoes approve" "" "$(tool_ca
 expect "cleanup hook stays quiet when approve fails" "" "$(jq -n '{tool_name: "Bash", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}, tool_response: {exit_code: 1}}' | run)"
 expect "cleanup hook stays quiet when tool is not Bash" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}}' | run)"
 expect "cleanup hook stays quiet when input is unparsable" "" "$(printf 'not json' | run)"
-check "cleanup hook keeps dirty worktree when earlier cases stayed quiet" "[ -d '$work/trees/feat/dirty' ]"
+check "cleanup hook keeps dirty worktree when no command approves it" "[ -d '$work/trees/feat/dirty' ]"
 
 # The same commands are pinned in plugins/tests/approve-cleanup.test.js.
 dismiss='gh workflow run bot-review.yml -f pr=21 -f event=DISMISS -f body="Changing the icons."'
@@ -164,7 +164,10 @@ run_22='gh workflow run bot-review.yml -f pr=22 -f event=APPROVE'
 
 while IFS='#' read -r left_after command; do
   both_after "${command//RUN/$run_22}"
-  check "cleanup hook keeps worktrees ${left_after}when command is $command" "[ \"\$left\" = '$left_after' ]"
+  kept="only first worktree"
+
+  if [ "$left_after" = "first second " ]; then kept="both worktrees"; fi
+  check "cleanup hook keeps $kept when command is $command" "[ \"\$left\" = '$left_after' ]"
 done <<'CASES'
 first second #gh pr checks 22 || RUN
 first second #if gh pr checks 22 --required; then RUN; fi

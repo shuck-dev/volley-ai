@@ -106,7 +106,7 @@ lint=success
 sha=$sha
 mergeable=CONFLICTING (DIRTY)
 conflicting: PR #1706 conflicts with its base, stopped watching 46464bc" "$work/duplicated.json"
-FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "watch-ci exits 1 over 5 when late conflict follows failed check" 1 "DCO=skipped
+FINAL_MERGEABLE="CONFLICTING (DIRTY)" check "watch-ci reports failed check when conflict appears after it" 1 "DCO=skipped
 lint=failure
 sha=$sha
 mergeable=CONFLICTING (DIRTY)" "$work/failure.json"

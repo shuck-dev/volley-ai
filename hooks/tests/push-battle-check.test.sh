@@ -73,7 +73,7 @@ push
 short="tooling@${hook_commit:0:7}"
 
 expect block "push check blocks stop when tooling push is unreviewed" "$short"
-expect block "push check blocks first stop when stamps are fresh" "$short" once
+expect block "push check blocks first stop when it has not blocked yet" "$short" once
 expect allow "push check allows second stop when first stop already blocked" "" once
 
 command_row() {

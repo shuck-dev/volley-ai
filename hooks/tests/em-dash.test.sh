@@ -145,8 +145,8 @@ linear_call() {
 }
 
 for field in body description title content; do
-  expect deny "guard denies spaced hyphen when in Linear $field" "$(linear_call mcp__linear__save_issue "$field" "the wall - it floats")"
-  expect deny "guard denies em dash when in Linear $field" "$(linear_call mcp__linear__save_comment "$field" "the wall ${em} it floats")"
+  expect deny "guard denies Linear $field when it holds spaced hyphen" "$(linear_call mcp__linear__save_issue "$field" "the wall - it floats")"
+  expect deny "guard denies Linear $field when it holds em dash" "$(linear_call mcp__linear__save_comment "$field" "the wall ${em} it floats")"
 done
 expect allow "guard allows Linear body when it has no dash" "$(linear_call mcp__linear__save_issue body "the wall floats")"
 expect allow "guard allows Linear title when words are hyphenated" "$(linear_call mcp__linear__save_issue title "single-screen garden")"
