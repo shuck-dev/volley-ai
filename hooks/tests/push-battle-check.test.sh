@@ -72,6 +72,22 @@ expect block "an unreviewed tooling push" "$short"
 expect block "the first stop with these stamps" "$short" once
 expect allow "it blocks once" "" once
 
+command_row() {
+  bash_call "$3" > "$transcript"
+  expect "$1" "$2" "${4:-}"
+}
+
+command_row block "git -C push" "git -C $repository push -q" "$short"
+command_row block "a wrapped push" "timeout 30 git push" "$short"
+command_row block "a push after a commit" "git commit -m x; git push origin main" "$short"
+command_row block "a push after a quoted message" 'git commit -m "tidy the shed" && git push' "$short"
+command_row allow "a stash push" "git stash push -q"
+command_row allow "push in a commit message" 'git commit -m "fix: run git push later"'
+command_row allow "push in a heredoc message" $'git commit -F - <<\'EOF\'\nthen git push\nEOF'
+command_row allow "push in echoed text" 'echo "git push"'
+command_row allow "push in a comment" "git status # git push"
+command_row allow "a branch named push" "git checkout push"
+
 { bash_call "git push"; agent verifier "Check ${hook_commit:0:7}."; } > "$transcript"
 expect block "a verifier is no reviewer" "$short"
 

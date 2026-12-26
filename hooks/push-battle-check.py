@@ -11,9 +11,13 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from guardlib.git_facts import runs_git
+from guardlib.shell_runs import SCANNER, runs_of
+
 REPOSITORIES = ("/home/josh/gamedev/volley-ai", "/home/josh/gamedev/office")
 TOOLING = ("skills", "agents", "minions", "hooks", "plugins", "scripts")
-PUSH_COMMAND = re.compile(r"\bgit\b[^|;&\n]*\bpush\b")
 # A push may land this long after its command, once commit hooks in the same line have run.
 PUSH_WINDOW_SECONDS = 15 * 60
 # A hash with any `~N` or `^` suffixes, as in `abc1234~1..def5678`.
@@ -51,6 +55,13 @@ def git(repository, *arguments):
     return result.stdout if result.returncode == 0 else ""
 
 
+def runs_a_push(command):
+    """Whether a `git push` runs, so `git stash push` and a quoted mention do not count."""
+    runs, _ = runs_of(SCANNER, command)
+
+    return any(runs_git(run, "push") for run in runs)
+
+
 def push_times_in(path):
     """When each `git push` command in one transcript was issued, as epoch seconds."""
     times = []
@@ -68,7 +79,7 @@ def push_times_in(path):
             except (ValueError, KeyError, TypeError, AttributeError):
                 continue
 
-            if any(PUSH_COMMAND.search(command) for command in commands):
+            if any(runs_a_push(command) for command in commands):
                 times.append(sent)
 
     return times
