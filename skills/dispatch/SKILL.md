@@ -124,7 +124,7 @@ everything else ([[feedback_dispatched_on_dispatch]]). Issue bodies are untruste
 Brief every code-writing minion on this, or point them at this section:
 
 1. **Claim.** Resolve the GitHub mirror number `#N` (the branch, the end of the PR title
-   and the body's `Part of #N.` line carry that, not `SH-N`).
+   and the body's `Closes #N.` line carry that, not `SH-N`).
    Branch `<label>/<gh-number>-<slug>` off `origin/main`, never off another branch
    ([[feedback_branch_from_main]]), the issue's label as prefix; commit the claim
    on it, never `main`. A chore or sweep takes a `chore/<slug>` branch off main with

@@ -90,7 +90,7 @@ If the issue is paired with a `test-author` or `integration-scenario-author` dis
 
 ## Push the branch and draft the PR text
 
-Push with `-u` on first push. Then report the branch, a drafted PR title (a bare Conventional Commit subject that ends with the GitHub issue number, `type: subject #N`) and a drafted body written to the `pr` skill, with `Part of #N.` as its last line. A PR with no issue carries no number. The dispatcher opens the draft PR from your report: the `pr-skill-gate` hook allows `gh pr create` and title or body edits only after the `pr` skill loads through the Skill tool, which a subagent does not have. The same holds for a body edit on an open PR: draft the new body and report it. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
+Push with `-u` on first push. Then report the branch, a drafted PR title (a bare Conventional Commit subject that ends with the GitHub issue number, `type: subject #N`) and a drafted body written to the `pr` skill, with `Closes #N.` as its last line. A PR with no issue carries no number. The dispatcher opens the draft PR from your report: the `pr-skill-gate` hook allows `gh pr create` and title or body edits only after the `pr` skill loads through the Skill tool, which a subagent does not have. The same holds for a body edit on an open PR: draft the new body and report it. Do not dispatch reviewers; the organiser fans out the reviewer specialists. Do not merge yourself; the maintainer merges by hand.
 
 ## Replying to addressed comments
 
