@@ -22,7 +22,7 @@ serves, not player-only. A refactor is a system story, named by the system's out
   state mid-rally, walk the venue on a break), not how it looks as scenery ("feels
   alive" is a spectator's mush) and not the mechanism. This is a GAME; the player acts,
   reacts, plays. The animation serves the rally; the movement serves inhabiting a place.
-- **ACs are checkable outcomes the player can observe**, two or three, no more. No file
+- **ACs are checkable outcomes the player can observe**, at most 4 per issue ([[feedback_issue_shape]]). No file
   paths, class/method/field names, no "without reworking gameplay" hedges. The tech
   lives in the linked spike/design doc, attached via `links`. A refactor's ACs are the
   exception: technical outcomes, the system's end state ([[feedback_issue_shape]]).
