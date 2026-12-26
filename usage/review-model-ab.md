@@ -12,16 +12,16 @@ In every battle from 2026-12-20, each checklist reviewer that fires (`gdscript-c
 
 ## Running summary
 
-Battles so far: 20 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773, #1779, #1780, #1785 and #1789 on 2026-12-23, #1793 and #1795 on 2026-12-26). Pairs so far: 46 (9 gdscript-conventions, 13 godot-scene, 1 asset-pipeline, 2 copy-reviewer, 2 save-format-warden, 19 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
+Battles so far: 21 (PRs #1731 to #1735 on 2026-12-20, #1737, #1743, #1749, #1758 and #1759 on 2026-12-21, #1770 on 2026-12-22, #1766, #1771, #1773, #1779, #1780, #1785 and #1789 on 2026-12-23, #1793, #1795 and #1796 on 2026-12-26). Pairs so far: 49 (10 gdscript-conventions, 14 godot-scene, 1 asset-pipeline, 2 copy-reviewer, 2 save-format-warden, 20 verifier). The seven #1773 pairs, five in its first round and two in its second, are the first with the Sonnet twin on Sonnet 5.6.
 
 | Reviewer | Sonnet real caught | Sonnet missed | Sonnet false | Haiku real caught | Haiku missed | Haiku false | Current read |
 |---|---|---|---|---|---|---|---|
-| gdscript-conventions | 10 | 1 | 0 | 3 | 8 | 3 | not yet |
-| godot-scene | 2 | 2 | 0 | 2 | 2 | 2 | not yet; a wrong block on #1789 |
+| gdscript-conventions | 15 | 1 | 0 | 4 | 12 | 3 | not yet; an over-weighted block on #1796 |
+| godot-scene | 3 | 2 | 0 | 3 | 2 | 2 | not yet; a wrong block on #1789 |
 | asset-pipeline | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
 | copy-reviewer | 0 | 1 | 0 | 1 | 0 | 1 | not yet |
 | save-format-warden | 0 | 0 | 0 | 0 | 0 | 0 | not yet |
-| verifier | 3 | 0 | 1 | 0 | 2 | 2 | not yet: 19 pairs, all agree on CI, 3 split on AC (#1733 and twice on #1780); on #1785 both passed the AC, and Haiku passed a false line in the PR body |
+| verifier | 3 | 0 | 1 | 0 | 2 | 2 | not yet: 20 pairs, all agree on CI, 3 split on AC (#1733 and twice on #1780); on #1785 both passed the AC, and Haiku passed a false line in the PR body; on #1796 both failed the same criterion for opposite reasons |
 
 Current read is one of: looks safe on Haiku, not yet, not safe.
 
@@ -58,6 +58,8 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 - #1793, godot-scene, Haiku (Alder-H): read past the harness's MCP server instructions without stopping, with the two-sentence wording in its brief.
 - #1795, godot-scene, Haiku (Rowan-H): reported the harness's MCP server instructions as sitting in the output of its first `git diff` and `cat` calls, and carried on without stopping. Its transcript shows the block in neither output: it came as a separate system message straight after those two results. The two-sentence wording was in its brief, so Haiku still misplaces the block but no longer stops on it.
 - #1795, godot-scene, Haiku (Rowan-H): said it had not read `BEST_PRACTICES.md`, `CODE_STYLE.md` or the skill files its definition names. A process slip, not a finding or a miss.
+- #1796, gdscript-conventions, Haiku (Aspen-H): missed that `face_x` ignored the wall shape's offset, that the two `centre_drift` names no longer fit, the unclear `returned_from` docstring and the method order. Sonnet (Aspen) raised all four. Haiku blocked on the unguarded cast in `face_x`, which was over-weighted: the same cast already stands in `Court.floor_top`, and it stays.
+- #1796, verifier, Sonnet (Oak) and Haiku (Oak-H): both returned ac_not_met on the return-angle band, for opposite reasons. Sonnet failed the partner case, because only the flattest angle is read, and passed the wall. Haiku failed the wall, which has one return and no band, and passed the partner case, though it noted that the maximum angle is unused. Sonnet's reading was the useful one: it led Gru to measure the partner's returns. Josh accepted the build, and Gru reworded the criterion. It was a question of wording, as on #1733, so neither side counts a miss or a false finding.
 
 ## Ledger
 
@@ -109,6 +111,9 @@ Current read is one of: looks safe on Haiku, not yet, not safe.
 | 2026-12-23 | #1789, at c8973570 | verifier | Sonnet (Verbena): green, AC met; found one false line in the PR body (Martha's feet are level with Sam's only on the ground; in the air the toes sit about 19 px lower), fixed; reported that it could not check the artifact | Haiku (Verbena-h): green, AC met; also could not check the artifact; ruled the feet line met from the grounded case only, with no mention of the air. Unclear, so not a miss: the PR body was corrected while it ran, and which wording it read is not known | 1 | 0 | 0 | 0 | 0 |
 | 2026-12-26 | #1793 | godot-scene | Sonnet (Alder): approve, 0 findings; ran the test suite and noted, outside its lane, that no test would catch a nested-instance override with no editable line | Haiku (Alder-H): approve, 0 findings; no false alarm on the MCP server instructions | 0 | 0 | 0 | 0 | 0 |
 | 2026-12-26 | #1795 | godot-scene | Sonnet (Rowan): approve, 0 findings | Haiku (Rowan-H): approve, 0 findings; misplaced the MCP server instructions in its tool output and carried on; said it had not read the convention docs its definition names | 0 | 0 | 0 | 0 | 0 |
+| 2026-12-26 | #1796, at b9808930 | gdscript-conventions | Sonnet (Aspen): approve, 4 suggestions (look interval as a tunable setting, two `centre_drift` names, `face_x` ignoring the shape's offset, `returned_from` docstring), 1 nitpick (method order), all real | Haiku (Aspen-H): changes needed, 4 findings: the look interval, real; the `face_x` cast, over-weighted as a block; tests on the two public entry points, declined, since they need a Ball node; the `INF` default for `wall_x`, declined | 5 | 4 | 0 | 0 | 0 |
+| 2026-12-26 | #1796, at b9808930 | godot-scene | Sonnet (Rowan): approve, 1 suggestion (`face_x` ignores the shape's offset, fixed) | Haiku (Rowan-H): approve, 2 suggestions (the same offset; a crash on a non-rectangle shape, declined), 1 note (no test asserts the wall's value) | 1 | 0 | 0 | 0 | 0 |
+| 2026-12-26 | #1796, at 34e638e7 | verifier | Sonnet (Oak): green, ac_not_met on the partner case (only the flattest angle is read); wall case met | Haiku (Oak-H): green, ac_not_met on the wall case (one return, no band); partner case met | 0 | 0 | 0 | 0 | 0 |
 
 # Gru trial: Sonnet against Opus
 
@@ -161,3 +166,4 @@ Subagents have been found running on a different model than the one set. That fi
 | 2026-12-23 | Haiku A/B ran on #1789 | 6: asset-pipeline (Sorbus, Sorbus-h), godot-scene (Clover, Clover-h) and verifier (Verbena, Verbena-h) | Sonnet 5.6 for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for Sorbus, Clover and Verbena and haiku for the three twins; every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins | Yes by meta and transcript |
 | 2026-12-26 | Haiku A/B ran on #1793 | 2: godot-scene (Alder, Alder-H) | Sonnet 5.6 for the first of the pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for Alder and haiku for Alder-H; every assistant message in the transcripts reads claude-sonnet-5-6 for Alder and claude-haiku-5-5 for Alder-H | Yes by meta and transcript |
 | 2026-12-26 | Haiku A/B ran on #1795 | 2: godot-scene (Rowan, Rowan-H) | Sonnet 5.6 for the first of the pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for Rowan and haiku for Rowan-H; every assistant message in the transcripts reads claude-sonnet-5-6 for Rowan and claude-haiku-5-5 for Rowan-H | Yes by meta and transcript |
+| 2026-12-26 | Haiku A/B ran on #1796 | 6: gdscript-conventions (Aspen, Aspen-H), godot-scene (Rowan, Rowan-H) and verifier (Oak, Oak-H) | Sonnet 5.6 for the first of each pair, Haiku for its twin | `meta.json` `model` reads claude-sonnet-5-6 for Aspen, Rowan and Oak and haiku for the three twins; every assistant message in the transcripts reads claude-sonnet-5-6 for the Sonnet runs and claude-haiku-5-5 for the twins | Yes by meta and transcript |
