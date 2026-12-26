@@ -2,7 +2,7 @@
 name: project_people_channel_soul
 description: "In Volley's fiction people act and channel soul as a resource they gather and spend. Write people as the grammatical agent (players channel soul to X); soul is the medium people wield, channel, and spend through their actions."
 metadata: 
-  parent: trunk_volley
+  parent: project_canon_and_fiction
   node_type: memory
   type: project
   originSessionId: 5f05a52d-00d0-4a9c-a342-9027c165d0ba

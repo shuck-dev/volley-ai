@@ -12,7 +12,7 @@ Twelve roles, grouped by what they produce. The **impl pool** writes artefacts: 
 
 | Role | Produces |
 |---|---|
-| [`ticket-writer`](../../.claude/agents/authors/ticket-writer.md) | Linear issues in standard format: Backlog status, Fibonacci points, correct labels |
+| A general-purpose minion briefed with the `issues` skill | Linear issues in standard format: Backlog status, Fibonacci points, correct labels |
 | [`docs-tender`](../../.claude/agents/authors/docs-tender.md) | Repo docs upkeep: `README`, `ai/*.md`, `designs/**`, `CONTRIBUTING`, `SECURITY` |
 | [`design-doc-reader`](../../.claude/agents/analysts/design-doc-reader.md) | Issue-to-design resolution at session start and branch switch; AC summary |
 | [`test-author`](../../.claude/agents/authors/test-author.md) | GUT unit tests per `tests/TESTING.md` |
@@ -41,7 +41,7 @@ Claude Code caches the agent registry at session start. A new `.claude/agents/*.
 
 Roles are the slots. Codenames are the people filling them today.
 
-- Roles are permanent. `ticket-writer` is always `ticket-writer`, every swarm, forever.
+- Roles are permanent. `docs-tender` is always `docs-tender`, every swarm, forever.
 - Codenames rotate per work unit. Gru picks a name whose personality matches the case, then releases it when the unit closes.
 - The name pool: *Gravity Falls*, *Hitchhiker's Guide to the Galaxy*, *Oddworld*, *Omori*, *Outer Wilds* (Hearthians and Nomai), and Volley's own cast (Martha today, more as they land).
 - Names are unique within a live swarm. No handle resolves to two agents at once.
@@ -101,7 +101,7 @@ PRs open as drafts so Linear transitions the issue to In Progress without pullin
 
 The swarm inherits the session-tier system from `.claude/skills/dispatch/SKILL.md`. Every minion declares a tier ceiling in its `.claude/agents/*.md` body; Gru respects it and never elevates silently.
 
-- **Tier 0 (static / headless)** runs `run_gut.sh`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: `ticket-writer`, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
+- **Tier 0 (static / headless)** runs `run_gut.sh`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: a general-purpose minion briefed with the `issues` skill, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
 - **Tier 1 (scene edits)** covers edits to `.tscn` and `.tres` files. Dispatch requires `isolation: "worktree"`; parallelism is across worktrees. Minions that may escalate here: `integration-scenario-author` when scenarios stage scenes, `test-author` when tests need scene fixtures.
 - **Tier 2 (runtime)** runs the game. By request only. The minion files a `RUNTIME REQUEST` per the format in `.claude/skills/dispatch/SKILL.md` and waits for Josh's approval before the game runs. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
 

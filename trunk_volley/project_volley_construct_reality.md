@@ -2,7 +2,7 @@
 name: the construct and reality as places; Construction as an act
 description: Volley vocab; "the construct" and "reality" are the two places (lowercase); "Construction" and "Reconstruction" are the named acts/phases (capitalised)
 metadata:
-  parent: trunk_volley
+  parent: project_canon_and_fiction
   node_type: memory
   type: project
   originSessionId: current

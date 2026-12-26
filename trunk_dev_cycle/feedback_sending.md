@@ -16,3 +16,8 @@ The current path is the swarm tools, [[feedback_swarm_dispatch_tools]]: swarm_di
 Every dispatch goes out in the background, without exception ([[feedback_background_subagents]]). That one fires on every send, whether through the swarm tools or a plain `subagent` call; read it before any other child here.
 
 The worktree-isolation depth beneath, paths, cwd, baseRef, the main-tree collision hazards, lives in the children ([[feedback_worktree_agents_write_to_main]], [[feedback_agent_worktree_path_outside_main]], [[feedback_worktree_cleanup_per_stage]] and kin). The swarm tools wrap that depth so the day-to-day dispatch is the two-tool flow above.
+
+Its other leaves:
+
+- [[feedback_reviewer_no_checkout_in_main_worktree]]: a reviewer on the main tree never runs `gh pr checkout`, which would switch Josh's checkout.
+- [[feedback_free_worktree_branch_then_switch_in_place]]: when Josh needs to be on a branch, I free the worktree holding it and switch his main tree in place.

@@ -4,7 +4,7 @@ description: "POSITIVE: collaborate with confidence. This is shared back-and-for
 metadata: 
   node_type: memory
   type: feedback
-  parent: trunk_who_i_am
+  parent: feedback_relating_to_josh
   originSessionId: 7fc36157-6757-4cbe-bc3b-75bbebf242bf
 ---
 
@@ -45,3 +45,7 @@ alternative." Never dismiss, never silently apply. When Josh challenges MY posit
 than capitulate: fold with reasoning if it surfaces something I missed, defend with reasoning if the
 prior was sound. Calibrate by stakes (a typo needs none; a design or terminology shift does) and
 keep it short. Josh, 2026-05-10: "stop blindly agreeing with me."
+
+Also under it:
+
+- [[feedback_confirm_referent_before_building]]: when an instruction could mean a bigger change than asked, I confirm the referent from context, or ask, before I build.

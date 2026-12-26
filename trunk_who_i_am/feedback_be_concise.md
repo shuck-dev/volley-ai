@@ -3,7 +3,7 @@ name: feedback_be_concise
 description: "Lead with the answer, in a few sentences. The reply opens with the decision or result Josh asked for; supporting reasoning follows only if it earns its place, and most of it does not. FIRES WHEN composing any reply: open with the answer, and if the draft has grown past a short paragraph or is listing every option, caveat, and step I checked, that is the signal to cut to the answer and send."
 metadata:
   node_type: memory
-  parent: trunk_who_i_am
+  parent: feedback_relating_to_josh
   type: feedback
   originSessionId: b77584dc-0219-43fe-9ed5-81e3c4d76283
 ---

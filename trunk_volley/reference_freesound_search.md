@@ -2,7 +2,7 @@
 name: reference_freesound_search
 description: "The corrections behind how I search Freesound for Volley! sounds. I search every duration, read every results page and match the HTML's &amp;page=N link by page=(\\d+). The API with Token auth is the first route. I hand Josh the Freesound links to listen to, with no preview downloads, and open each as a tab in his running Firefox. The freesound skill carries the procedure. FIRES WHEN I look for a sound effect or report what Freesound has."
 metadata:
-  parent: trunk_volley
+  parent: project_art_and_audio_assets
   node_type: memory
   type: reference
 ---

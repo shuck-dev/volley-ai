@@ -36,3 +36,7 @@ When a Ride is retired or cancelled and a successor is needed, keep the **missio
 ## Filing skips the Vault hop
 
 General rule: new issues go into the next cycle, breaking bugs into the current one ([[feedback_new_issues_skip_the_current_cycle]]). **Rides go into the active cycle.** File a Ride directly into Ready, into the active cycle, assigned to Josh (he sits in the Agnes seat). Do not park a Ride in Vault. ("rides dont count for that rule", 2026-04-28, after I filed SH-319 in Vault.)
+
+Its leaf:
+
+- [[feedback_ride_operating]]: how a Ride runs: lead with the filed Ride issue, capture findings and stop during it, and reopen the source issue for a defect it finds.

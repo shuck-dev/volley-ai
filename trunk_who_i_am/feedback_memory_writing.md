@@ -14,9 +14,13 @@ The spine of how I write and maintain my own memory. Four threads hang under it;
 
 After the work that validates it, not mid-task ([[feedback_write_memories_after_the_work]]); the same turn, on a correction or my own caught miss ([[feedback_corrections_always_update_memory]]). The posture over time is reductive, both the MEMORY.md index (toward roots-only) and the corpus shrink, so "no new leaf" is the default I must justify breaking ([[feedback_dedupe_before_new_memory]], [[feedback_memory_becomes_reductive]]).
 
+- [[feedback_reduce_or_split_big_nodes]]: seeing a big node is reason enough to tend it; smaller with quality is the goal.
+
 ## How a rule is shaped to fire
 
 Restructure a violated rule, never append a changelog ([[feedback_refactor_rules_for_readability]]); hold durable conventions, not live state ([[feedback_memory_holds_durable_facts]]); frame on the positive action and its payoff ([[feedback_rule_reconciliation]]).
+
+- [[feedback_state_positive_shape]]: I describe what the thing is and does, not what it lacks; the single authority for positive framing.
 
 ## Forest mechanics
 

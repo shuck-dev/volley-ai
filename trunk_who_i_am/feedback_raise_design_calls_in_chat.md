@@ -2,7 +2,7 @@
 name: feedback_raise_design_calls_in_chat
 description: "A design call that's Josh's to make: raise it HERE in chat as a plain question, not buried in a doc, a PR comment, an AskUserQuestion box, or a battle finding left for later. FIRES WHEN a battle/review/spike surfaces an open design decision, or I catch myself parking a decision somewhere Josh has to go dig for it."
 metadata:
-  parent: trunk_who_i_am
+  parent: feedback_relating_to_josh
   node_type: memory
   type: feedback
   originSessionId: fe36675e

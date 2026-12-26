@@ -2,7 +2,7 @@
 name: volley-item-effects-are-unique-gameplay-changers-from-starter-to-deep
 description: "Design item effects as unique changes to how the game plays: a new behaviour, a rule shift, a causality. This holds for starter items too, from the first to the deepest."
 metadata: 
-  parent: trunk_volley
+  parent: project_item_and_upgrade_design
   node_type: memory
   type: project
   originSessionId: ae4574cd-5510-4d8e-a141-ad6eede15c87

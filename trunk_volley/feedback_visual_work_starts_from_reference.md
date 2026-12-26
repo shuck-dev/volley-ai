@@ -2,7 +2,7 @@
 name: feedback_visual_work_starts_from_reference
 description: "Visual work (art, VFX, animation, UI look) starts from a reference: real footage, a game that does it well, or a VFX breakdown, gathered and agreed with Josh before I build. I build to the reference, not to my description-level idea of the thing, and I judge motion from a frame strip across the effect, not a single still. Frame captures and contact sheets are for checking my own work. Josh judges visual and motion work by playing the game himself. When a variant is ready, I tell him in chat what to switch on and what to try in the game, with no GIF. A PR that changes anything the player sees in the game still carries an image of the change in its artifact, a GIF when the change animates (the pr skill). FIRES when a unit needs anything the player sees, before the first shape, particle or keyframe, and when a visual variant is ready to hand over."
 metadata:
-  parent: trunk_volley
+  parent: project_art_and_audio_assets
   node_type: memory
   type: feedback
 ---

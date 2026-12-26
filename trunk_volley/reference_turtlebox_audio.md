@@ -2,7 +2,7 @@
 name: reference_turtlebox_audio
 description: "Turtlebox sells audio assets for Volley! on Bandcamp and itch.io. Only a purchased asset carries the commercial permission, and Josh does the buying. The asset keeps its own licence, CC BY-SA 4.0, edited versions included, and its entry in assets/third_party.json lands in the same PR as the file. FIRES WHEN I look for a sound or music source, or add a Turtlebox file."
 metadata:
-  parent: trunk_volley
+  parent: project_art_and_audio_assets
   node_type: memory
   type: reference
 ---

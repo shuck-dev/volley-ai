@@ -39,3 +39,8 @@ Josh, 2026-12-26, settling whether those research reports get committed: "the
 ai repo holds the shape not running content". The skill and its `history.md`
 are the shape, and the report is running content that stays in the scratchpad
 ([[feedback_minion_reports_saved_to_scratchpads]]).
+
+Its other leaves:
+
+- [[feedback_skill_consolidates_not_restates]]: a skill's body is a short summary of the action, and memory holds the depth, so the two serve different purposes.
+- [[feedback_skill_renders_owning_branch]]: a skill carries its actionable instructions itself and stands as a usable instruction set on its own.

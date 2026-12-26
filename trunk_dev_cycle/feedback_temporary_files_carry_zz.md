@@ -2,7 +2,7 @@
 name: feedback_temporary_files_carry_zz
 description: "Every temporary file I or a minion create that is not meant to be committed carries zz in its filename (zz_pr_body_1533.md, tests/integration/test_zz_scratch_dog.gd), so the git-guards hook lets an rm of only zz files run without a prompt and asks on any other rm. A scratch folder's name starts with zz, it sits in the minion's worktree or the session scratchpad, and it goes with `rm -r <absolute path>` alone on the line, never rm -rf. I run the cleanup as its own Bash command with absolute paths, never chained with && or ;, and every minion does the same through the `commits` skill. Files meant to be committed never carry zz, and saved reports in volley-ai scratchpads/ are kept, not temporary. FIRES when creating a scratch test, debug trace, check render, PR-body draft or scratchpad working file or folder, and when about to remove one."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_files_i_create
   node_type: memory
   type: feedback
 ---

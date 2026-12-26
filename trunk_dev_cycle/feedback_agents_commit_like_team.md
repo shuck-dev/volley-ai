@@ -13,3 +13,7 @@ Swarm agents behave like team members: each code-writing agent produces its own 
 Per-agent commits give a readable history and surface which agent produced each change, which matters when one agent's outputs keep needing rework. The merge is Josh-only; agents never merge.
 
 The commit shape itself (DCO sign-off, bare conventional subject, no squash-before-merge) lives in the `commits` skill (`.claude/skills/commits/SKILL.md`), which is the authority. Flagged 2026-04-21.
+
+Its leaf:
+
+- [[feedback_josh_owns_commits]]: I drive, so I commit: small, frequent commits without being asked, each a step we could revert on its own, pushed when a PR opens or updates.

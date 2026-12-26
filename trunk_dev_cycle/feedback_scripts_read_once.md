@@ -2,7 +2,7 @@
 name: feedback_scripts_read_once
 description: "I write every script so someone new to it can read it once and say what it does. The rules live in the All code section of volley's CODE_STYLE.md. Every script review asks that read-once question, and a no is a finding. FIRES WHEN writing or reviewing a workflow, a shell or Python script, or a check under `.ci/`."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_files_i_create
   node_type: memory
   type: feedback
 ---

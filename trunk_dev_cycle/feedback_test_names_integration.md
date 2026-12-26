@@ -1,0 +1,21 @@
+---
+name: feedback_test_names_integration
+description: "FIRES WHEN naming an integration test. An integration test names the player's flow in plain words, starting at the action, with the player implied, articles dropped, and no stated expectation or `when` (test_buy_ball_and_drop_it_on_court, test_let_go_before_paying_and_get_soul_back). It carries only the flow under test: a precondition the test merely sets up (a held key, an owned upgrade, autoplay switched on) is setup and stays out of the name unless pressing it IS the thing tested, and so does the standing condition the whole test class exists for (test_serve_ball in test_autoplaying.gd, not test_press_autoplay_key_and_serve_ball or test_serve_ball_with_autoplay_on)."
+metadata:
+  node_type: memory
+  type: feedback
+  parent: feedback_test_names_flat_condition_outcome
+  originSessionId: 8f4fd896-bb88-4628-ba4c-a8131cc0567b
+---
+
+## Integration tests name the player's flow
+
+**I name the flow the player drives, starting at the action.** The name reads as what the player does, in order, in plain words: `test_buy_ball_and_drop_it_on_court`, `test_buy_two_balls_and_drop_both_on_court`, `test_let_go_before_paying_and_get_soul_back`. Josh, 2026-12-12, on these names:
+
+- **The player is implied.** Every integration test is the player acting, so the name leaves the player out. Josh: "player in name is redundant".
+- **Articles drop**, as in every test name ([[feedback_test_names_every_test]]). "Buy ball", not "buy a ball". Josh: "for stuff like this a can drop".
+- **The name states no expectation and no `when`.** The checks inside the test carry what should hold. Josh, of a name ending "both stay on court": it "still expects". The flow's own last step ("get soul back") stays, because the player does it.
+
+**The name carries only the flow under test.** A precondition the test merely sets up (a held key, an owned upgrade, autoplay switched on) is setup. It stays out of the name unless pressing it IS the thing tested. Josh, 2026-12-21, on PR #1737 in `tests/integration/test_autoplaying.gd`: I named two tests `test_press_autoplay_key_and_serve_ball` and `test_press_autoplay_key_and_return_low_ball`. He said first that the key press should be a helper ("press key is given"). Then he said "name wrong you are not testing pressing the key". They became `test_serve_ball_with_autoplay_on` and `test_serve_low_ball_with_autoplay_on`. `test_press_autoplay_key` keeps its name because it tests the press.
+
+**The class's standing condition is a given too.** The condition the whole test class exists for stays out of every name in that class. In `test_autoplaying.gd` every test runs with autoplay on. Josh, the same day: "autoplay on is the same thing also a given". The final names are `test_press_autoplay_key`, `test_serve_ball` and `test_serve_low_ball`.

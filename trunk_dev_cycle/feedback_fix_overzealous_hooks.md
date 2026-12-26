@@ -2,7 +2,7 @@
 name: feedback_fix_overzealous_hooks
 description: "The first time a hook blocks or warns wrongly, I upgrade the hook. I state the misfire in one line and send infra-implementer to fix the hook and its tests in the same turn, rather than explaining around it in chat or rewording past it. A second explanation-in-chat for the same hook means this rule failed. A block on a real violation is still mine to fix in the content. A guard I write or change catches the important, recognisable cases and leans soft: a command it cannot read passes unless it visibly does something dangerous. FIRES when any hook fires on something it should not (a PreToolUse deny or ask, a Stop block, a PostToolUse warning), and when I write, change or brief a fix to a guard."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_checks_and_limits
   node_type: memory
   type: feedback
 ---

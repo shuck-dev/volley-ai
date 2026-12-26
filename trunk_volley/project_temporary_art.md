@@ -2,7 +2,7 @@
 name: project_temporary_art
 description: "The game uses only PNGs; an SVG is source art only. Scenes, resources and code load `<name>.tmp.png`, and every .tmp.svg uses Godot's skip importer, so it is never imported as a texture nor shipped. I draw temporary art as `<name>.tmp.svg` in the final asset's location and export `<name>.tmp.png` beside it with rsvg-convert, at @2x the on-screen size, or at 1x for a nine-slice StyleBoxTexture piece. The project rule is volley's docs/process/art/tech-pipeline.md, Sprites, Temporary art. Drawn art replaces the PNG with a git mv to <name>.png that keeps the .import uid; resources reference art by uid, and a release check fails while any .tmp. asset (PNG or SVG) remains. FIRES when I am about to create, import or reference any art file (an .svg, a .png, a texture in a scene, theme or resource), when a feature needs art that does not exist, or when drawn art arrives."
 metadata:
-  parent: trunk_volley
+  parent: project_art_and_audio_assets
   node_type: memory
   type: project
 ---

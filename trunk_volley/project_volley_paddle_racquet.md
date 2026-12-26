@@ -2,7 +2,7 @@
 name: paddle-is-the-character-racquet-is-gear
 description: "Volley vocab; in docs and prose the actor on each side is the named character (the player's side is Sam, who is agender, so any pronoun is correct for Sam and none is preferred. I name Sam wherever a pronoun could be ambiguous); `paddle` is the code's name for that character; racquets and other items are gear they hold; player input from a touch screen is a touch, never a finger. FIRES when naming the actor, the gear or touch input in code, comments, test names, commits, PR text or docs"
 metadata: 
-  parent: trunk_volley
+  parent: project_canon_and_fiction
   node_type: memory
   type: project
   originSessionId: 9066ef19-7b82-42a7-aaa1-b62fb15b6ebb

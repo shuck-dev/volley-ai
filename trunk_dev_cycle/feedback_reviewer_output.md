@@ -13,3 +13,7 @@ the FORM a finding takes ([[feedback_reviewer_output_form]]), the BAR it must cl
 it is worth reporting ([[feedback_reviewers_post_consequential_findings]]), and the rule
 that every finding lands in the dispatcher report [[feedback_review_findings_live_inline]].
 The dispatcher's side (how reviewers are briefed and fanned) lives under dispatch, not here.
+
+Its branch:
+
+- [[feedback_comment_discipline]]: findings reach me through the dispatcher report, and the PR carries only my bot-review synthesis verdict.

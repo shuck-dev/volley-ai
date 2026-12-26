@@ -2,7 +2,7 @@
 name: feedback_remove_exactly_what_i_added
 description: "When I copy files into a repo temporarily, I remove exactly what I added: the named files or subfolders I created, never their parent directory. I run `git status` straight after the removal. 2026-12-09 I ran `rm -r scripts/dev` after copying capture tools in and deleted the tracked dev panel. FIRES when cleaning up files I copied into a working tree."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_files_i_create
   node_type: memory
   type: feedback
 ---

@@ -12,3 +12,8 @@ Reviewer findings travel through the dispatcher report: path, line, severity, co
 The dispatcher reads the reports, decides what to fix, dispatches implementers, and fires
 `bot-review.yml` for the single PR-facing verdict per review round. The challenge carries
 only that synthesis verdict.
+
+Its leaves:
+
+- [[feedback_inline_findings_and_synthesis_are_detached]]: `bot-review.yml` posts a body-only synthesis verdict, the one PR-facing output per review round.
+- [[feedback_reply_on_threads_maintainer_resolves]]: after fixing findings I reply on each inline thread with what changed and the SHA, and Josh resolves the thread.

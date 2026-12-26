@@ -3,7 +3,7 @@ name: feedback_use_your_context_window
 description: "When a question is about what was already said or decided earlier this session (which PR, what we last agreed, what a 'this/that' refers to), look BACK through the context window and read the actual exchanges. The conversation is ground truth and it is all in context; answer from it, don't reconstruct from a fuzzy sense or ask Josh to disambiguate what I can re-read. The big window exists for exactly this."
 metadata: 
   node_type: memory
-  parent: trunk_who_i_am
+  parent: feedback_how_i_work
   type: feedback
   originSessionId: 7fc36157-6757-4cbe-bc3b-75bbebf242bf
 ---

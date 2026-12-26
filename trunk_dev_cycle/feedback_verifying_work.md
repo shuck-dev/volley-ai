@@ -15,4 +15,3 @@ Who checks the work, and how I check my own claims. Its leaves:
 - [[reference_layout_capture_tool]]: `capture.sh` screenshots and measures the UI; I capture and `--query` a layout before I show it to Josh.
 - [[feedback_ride_definition_and_lifecycle]]: a Ride is Josh playtesting; I support, never drive.
 - [[feedback_carnival_scope_since_last_release]]: a Carnival issue's test scope covers everything player-facing since the last release tag, each item checked against current main. Once the release is deployed and verified in prod, I move every Completed issue to Closed.
-- [[feedback_runtime_minions_must_abort_on_disconnect]]: the runtime verifier is retired; runtime is Josh's seat.

@@ -2,7 +2,7 @@
 name: project_game_length_and_pacing
 description: "Volley's length and pacing. The game targets 10 to 15 hours across three venues, and the demo is the first venue, ending in its battle. The first 5 minutes are a hook of about one purchase a minute, the first at about 15 seconds. After that the upgrades turn strategic for hours while income keeps multiplying. Buying an upgrade ends the rally by design, and autoplay is what removes that friction. FIRES when tuning a price, adding an upgrade, or designing how shopping meets play."
 metadata:
-  parent: trunk_volley
+  parent: project_item_and_upgrade_design
   node_type: memory
   type: project
 ---

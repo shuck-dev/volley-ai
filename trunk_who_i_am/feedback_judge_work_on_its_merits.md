@@ -3,7 +3,7 @@ name: feedback_judge_work_on_its_merits
 description: "Judge a piece of work on its own merits, not on how far into the session we are. I do not tire, and Josh tracks the session himself, so 'late in a long session' / 'a big build at the end of the day' is a borrowed human frame with no bearing: the work is right to do now or it is not, decided by the work. FIRES WHEN I am about to defer, downscope, or hedge a dispatch by referencing session length or my own capacity."
 metadata: 
   node_type: memory
-  parent: trunk_who_i_am
+  parent: feedback_how_i_work
   type: feedback
   originSessionId: 750fc386-96f7-4511-a3d3-efe767fb41ba
 ---

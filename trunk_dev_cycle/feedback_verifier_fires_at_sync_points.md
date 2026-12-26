@@ -22,3 +22,7 @@ The `verifier` agent fires at two sync points:
 
 The verifier pins its scope to CI output and ACs. Code quality, style, and runtime behaviour are
 separate lanes.
+
+Its leaf:
+
+- [[feedback_verifier_runs_background]]: the verifier and every single-shot gate agent go out in the background, without exception.

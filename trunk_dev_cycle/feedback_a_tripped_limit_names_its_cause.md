@@ -2,7 +2,7 @@
 name: feedback_a_tripped_limit_names_its_cause
 description: "A limit tripping is a signal about a cause. Before the minimal fix I name what caused it and whether a greater problem sits under it. I fix that now when it is in reach, or point it at an issue for later. Squeezing under the limit is the symptom fix. The 400-line file cap covers Python as well as GDScript, tests included. FIRES WHEN a lint cap trips (max-returns, max-file-lines, max-public-methods), WHEN a .gd or .py file nears 400 lines, WHEN a length cap on an issue or comment trips, WHEN CI fails a check that passed locally, and WHEN a limit trips in code where I declined a reviewer's structural suggestion."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_checks_and_limits
   node_type: memory
   type: feedback
   verified: 2026-12-26

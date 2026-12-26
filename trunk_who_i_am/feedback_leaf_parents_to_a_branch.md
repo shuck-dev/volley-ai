@@ -14,7 +14,7 @@ leaf hung straight off a trunk is the flat-dump shape the forest exists to repla
 **Why:** the trunk is the root of a tree, not a bucket. The golden trees show it: `trunk_dev_cycle`'s
 direct child is `feedback_battle_review_process` (a branch), and the leaves hang off `feedback_verdict`,
 `feedback_re_battle`, and so on. `trunk_who_i_am`'s direct children are branches like
-`feedback_memory_writing` and `feedback_collaborate_with_confidence`, each holding leaves. Josh, 2026-06-11:
+`feedback_memory_writing` and `feedback_relating_to_josh`, each holding leaves. Josh, 2026-06-11:
 "remember new leaves need more than just a trunk", after I parented `feedback_batch_independent_calls`
 straight to `trunk_who_i_am`.
 

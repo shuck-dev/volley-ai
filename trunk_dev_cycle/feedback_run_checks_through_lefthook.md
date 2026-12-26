@@ -2,7 +2,7 @@
 name: feedback_run_checks_through_lefthook
 description: "I run the repo's checks through the standard lefthook hooks (`lefthook run pre-commit`, or one command within it), never my own invocation of a `.ci/` script with my own file list. Lefthook carries the real globs and exclusions (addons/, build/, docs/private/). FIRES when I am about to run a check, lint or formatter by hand."
 metadata:
-  parent: feedback_writing_code
+  parent: feedback_checks_and_limits
   node_type: memory
   type: feedback
 ---

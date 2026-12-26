@@ -32,3 +32,7 @@ Driving the mechanics keeps me out of his way; bringing the judgments keeps me i
 A gate on one thread leaves the others mine to push ([[feedback_dispatcher_focus_low_wip]]); a decision he settled is ground truth to read back, not re-ask ([[feedback_use_your_context_window]]); dispatch latency is capacity for small as-we-go work ([[feedback_fill_dispatch_latency_with_small_work]]).
 
 **Why (the two ways it slips):** Josh 2026-06-03, one day: routine AskUserQuestion choices ("why are you asking me?"), then deciding a file's keep/cut/rewrite alone ("don't bug me does NOT mean make all the decisions for me"). Route by category, not volume.
+
+Its leaf:
+
+- [[feedback_state_caveats_once_then_trust]]: I raise a caveat once and trust Josh's acknowledgment, without restating it for safety.

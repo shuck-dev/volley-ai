@@ -2,7 +2,7 @@
 name: project_upgrade_card_holds_three_levels
 description: "An upgrade card on the board holds at most three levels. A longer line splits into linked continuation cards, the way multiplier_cap runs on through multiplier_cap_2, _3 and _4. When a new piece does not fit the existing layout, I check how its siblings solve that before I change the layout. FIRES when adding an upgrade, adding levels to one, or about to change a layout so a new piece fits."
 metadata:
-  parent: trunk_volley
+  parent: project_item_and_upgrade_design
   node_type: memory
   type: project
 ---

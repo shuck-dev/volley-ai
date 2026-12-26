@@ -41,3 +41,7 @@ once its commits are landed.
 parallel fan-out with the dispatcher reachable, the capability the seat needs. The
 plugin-managed worktree keeps isolation off-root and prevents writer collisions.
 All project files are plain text; minions edit them directly in their worktree.
+
+Its leaf:
+
+- [[feedback_dispatch_tool_by_harness]]: which fan-out tool exists depends on the harness: the Agent tool on Claude Code, the swarm tools on OpenCode.

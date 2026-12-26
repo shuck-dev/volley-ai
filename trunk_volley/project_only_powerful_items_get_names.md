@@ -2,7 +2,7 @@
 name: project_only_powerful_items_get_names
 description: Only powerful items get names. Ordinary items (the starter set) stay unnamed and are referred to by a descriptor heading; use descriptor headings for ordinary items and reserve naming for powerful items.
 metadata: 
-  parent: trunk_volley
+  parent: project_item_and_upgrade_design
   node_type: memory
   type: project
   originSessionId: 5f05a52d-00d0-4a9c-a342-9027c165d0ba
