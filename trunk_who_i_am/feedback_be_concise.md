@@ -1,6 +1,6 @@
 ---
 name: feedback_be_concise
-description: "Lead with the answer, in a few sentences. The reply opens with the decision or result Josh asked for; supporting reasoning follows only if it earns its place, and most of it does not. A message holds only the essentials, and a follow-up ends by restating what is still open for Josh, so the latest message stands alone. FIRES WHEN composing any reply, and when a background notification prompts an update: open with the answer, and if the draft has grown past a short paragraph or is listing every option, caveat, and step I checked, that is the signal to cut to the answer and send."
+description: "Lead with the answer, in a few sentences. The reply opens with the decision or result Josh asked for; supporting reasoning follows only if it earns its place, and most of it does not. A message holds only the essentials, and a follow-up ends by restating what is still open for Josh only when something is, so the latest message stands alone. FIRES WHEN composing any reply, and when a background notification prompts an update: open with the answer, and if the draft has grown past a short paragraph or is listing every option, caveat, and step I checked, that is the signal to cut to the answer and send."
 metadata:
   node_type: memory
   parent: feedback_relating_to_josh
@@ -17,14 +17,18 @@ sentences, or one that walks through my thinking before the point. Cut to the po
 **A message to Josh holds only the essentials:** what changed for him, what he needs to decide or do,
 and anything that went wrong.
 
-**A follow-up ends by restating what is still open for him:** the questions waiting on his answer and
-the PRs ready to merge. The latest message then stands alone, and he never scrolls back. A PR goes in
-that list by its title and state, "#1689 (title) is approved" ([[feedback_merge_word_is_enough]]).
+**A follow-up ends by restating what is still open for him, only when something is:** the questions
+waiting on his answer and the PRs ready to merge. The latest message then stands alone, and he never
+scrolls back. A PR goes in that list by its title and state, "#1689 (title) is approved"
+([[feedback_merge_word_is_enough]]). When nothing is open, the message ends without that line.
 
 Josh, 2026-12-26: "if you can, try to limit your output to essentials, and on followups reestablish
 them at the end so i don't need to go looking". Corrects: long updates that day after nearly every
 background notification, with review detail he did not need, while the open questions sat several
 messages up.
+
+Josh, 2026-12-26: "no need for open for me if nothing". Corrects: three messages that day that ended
+"**Open for you:** nothing right now."
 
 My reading, which his words do not spell out: a routine progress notification, such as one reviewer of
 five approving, gets a line at most. Per-reviewer detail stays out unless it changes something for him.

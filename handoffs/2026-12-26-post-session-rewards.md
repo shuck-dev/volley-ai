@@ -37,6 +37,6 @@ Josh's decisions on it today: no soul cap, no collecting and no burst. The perso
 - One old stash in volley, `sh-744-levitation-cards`. `usage/usage.jsonl` in volley-ai is uncommitted, as at boot.
 
 ## Rules added today
-Messages to Josh hold only the essentials and end with what is open for him. PR titles stay within 50 characters and end with the issue number. An issue has at most 4 criteria, merged before split. One naming scheme covers every test. A sweep archives only issues in Completed projects, without asking.
+Messages to Josh hold only the essentials and end with what is open for him, only when something is. PR titles stay within 50 characters and end with the issue number. An issue has at most 4 criteria, merged before split. One naming scheme covers every test. A sweep archives only issues in Completed projects, without asking.
 
 SH-774 (Carnival) is due on 28 December and still in Ready.
