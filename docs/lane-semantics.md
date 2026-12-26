@@ -22,8 +22,6 @@ These two transitions are driven by the Shuck team's PR automations: a draft PR 
 
 **Closed means the work was released to production** through the cycle release carnival. The carnival is itself the regression test, the gate that confirms nothing else broke before shipping. Once the Carnival's release is deployed to production and verified there, Gru moves every Completed issue to Closed. The trigger is the release verified in production, not the release cut. A PR merge never reaches Closed.
 
-Verification lives in Josh's playtest of the merged build, not on the issue. The issue reaching Completed says the work merged, and Josh's playtest confirms it holds. Those are two separate facts.
-
 ## The two hard rules
 
 **Forward only.** Once an issue advances, it never moves to an earlier state, even when a rework cycle tempts a move back to Dispatched. The state records the most-advanced step the work has reached. The one genuine exception is regression: when a post-merge playtest catches an already-Completed fix breaking again, the issue reopens forward to Ready because the work is genuinely re-opened, not because a state was overshot.
