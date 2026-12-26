@@ -39,21 +39,21 @@ skill_call() {
 }
 
 rm -f "$VOLLEY_PR_SKILL_STAMP"
-expect deny "create with no skill loaded" "$(bash_call "gh pr create --draft --title 'fix: x' --body-file body.md")"
-expect deny "edit body with no skill loaded" "$(bash_call "gh pr edit 12 --body-file body.md")"
-expect deny "edit title with no skill loaded" "$(bash_call "gh pr edit 12 --title 'fix: y'")"
-expect allow "edit labels only" "$(bash_call "gh pr edit 12 --add-label asset")"
-expect allow "ready flip" "$(bash_call "gh pr ready 12")"
-expect allow "pr view mentioning title in a later command" "$(bash_call "gh pr view 12 --json title; echo --title")"
-expect allow "another skill does not stamp" "$(skill_call commits)"
-expect deny "still denied after another skill" "$(bash_call "gh pr create --title t --body b")"
+expect deny "gate denies pr create when no skill is loaded" "$(bash_call "gh pr create --draft --title 'fix: x' --body-file body.md")"
+expect deny "gate denies pr body edit when no skill is loaded" "$(bash_call "gh pr edit 12 --body-file body.md")"
+expect deny "gate denies pr title edit when no skill is loaded" "$(bash_call "gh pr edit 12 --title 'fix: y'")"
+expect allow "gate allows pr label edit" "$(bash_call "gh pr edit 12 --add-label asset")"
+expect allow "gate allows pr ready" "$(bash_call "gh pr ready 12")"
+expect allow "gate allows pr view when later command mentions --title" "$(bash_call "gh pr view 12 --json title; echo --title")"
+expect allow "gate allows load of another skill" "$(skill_call commits)"
+expect deny "gate denies pr create when only another skill is loaded" "$(bash_call "gh pr create --title t --body b")"
 
-expect allow "loading the pr skill" "$(skill_call pr)"
-expect allow "create after loading the skill" "$(bash_call "gh pr create --draft --title 'fix: x' --body-file body.md")"
-expect allow "edit body after loading the skill" "$(bash_call "gh pr edit 12 --body-file body.md")"
+expect allow "gate allows load of pr skill" "$(skill_call pr)"
+expect allow "gate allows pr create when pr skill is loaded" "$(bash_call "gh pr create --draft --title 'fix: x' --body-file body.md")"
+expect allow "gate allows pr body edit when pr skill is loaded" "$(bash_call "gh pr edit 12 --body-file body.md")"
 
 touch -d '20 minutes ago' "$VOLLEY_PR_SKILL_STAMP"
-expect deny "create with a stale stamp" "$(bash_call "gh pr create --title t --body b")"
+expect deny "gate denies pr create when skill stamp is stale" "$(bash_call "gh pr create --title t --body b")"
 
 rm -f "$VOLLEY_PR_SKILL_STAMP"
 echo "pr-skill-gate hook: $passed passed, $failed failed"

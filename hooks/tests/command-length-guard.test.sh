@@ -30,34 +30,34 @@ at_limit="$(printf 'x%.0s' {1..400})"
 prose="$(printf 'the lamp is lit and %.0s' {1..40})"
 steps="$(printf 'git -C /barn/loft show HEAD:ladder.md; %.0s' {1..12})"
 
-expect allow "a short command" 'git status -sb'
-expect allow "a command at the limit" "$at_limit"
-expect deny "a command one character over" "${at_limit}x"
-expect deny "a chain of steps" "$steps"
-expect deny "a script in a heredoc" "python3 - <<'E'"$'\n'"$prose"$'\nE'
+expect allow "guard allows short command" 'git status -sb'
+expect allow "guard allows command when it is 400 characters long" "$at_limit"
+expect deny "guard denies command when it is 401 characters long" "${at_limit}x"
+expect deny "guard denies chain of steps" "$steps"
+expect deny "guard denies script in heredoc" "python3 - <<'E'"$'\n'"$prose"$'\nE'
 
-expect allow "a long commit message" "git commit -s -m \"$prose\" -- ladder.md"
-expect allow "a long commit message after -C" "git -C /barn commit -s -m '$prose'"
-expect allow "a commit message in a heredoc" "git commit -s -m \"\$(cat <<'EOF'"$'\n'"docs: \"light\" the lamp"$'\n\n'"$prose"$'\nEOF\n)"'
-expect allow "a long pull request body" "gh pr create --draft --title \"docs: lamp\" --body \"$prose\""
-expect allow "a long workflow body" "gh workflow run bot-review.yml -f pr=1 -f body=\"$prose\""
-expect deny "a chain after a commit message" "git commit -s -m \"docs: lamp\"; $steps"
-expect deny "a chain inside bash -c" "bash -c \"$steps\""
-expect deny "long -m text to another program" "python3 -m \"$prose\""
-expect deny "long -m text to another program beside gh" "gh pr view 1; python3 -m \"$prose\""
-expect deny "steps run inside a commit message" "git commit -s -m \"\$($steps)\""
-expect deny "steps run inside an unquoted heredoc" $'git commit -F - <<EOF\n$('"$steps"$')\nEOF'
-expect deny "a script heredoc beside a commit" "git commit -m \"docs: lamp\"; python3 - <<'E'"$'\n'"$prose"$'\nE'
+expect allow "guard allows long commit message" "git commit -s -m \"$prose\" -- ladder.md"
+expect allow "guard allows long commit message when git takes -C" "git -C /barn commit -s -m '$prose'"
+expect allow "guard allows commit message when it is in heredoc" "git commit -s -m \"\$(cat <<'EOF'"$'\n'"docs: \"light\" the lamp"$'\n\n'"$prose"$'\nEOF\n)"'
+expect allow "guard allows long pull request body" "gh pr create --draft --title \"docs: lamp\" --body \"$prose\""
+expect allow "guard allows long workflow body" "gh workflow run bot-review.yml -f pr=1 -f body=\"$prose\""
+expect deny "guard denies chain that follows commit message" "git commit -s -m \"docs: lamp\"; $steps"
+expect deny "guard denies chain when inside bash -c" "bash -c \"$steps\""
+expect deny "guard denies long -m text when program is not git" "python3 -m \"$prose\""
+expect deny "guard denies long -m text to another program when gh command comes first" "gh pr view 1; python3 -m \"$prose\""
+expect deny "guard denies steps that run inside commit message" "git commit -s -m \"\$($steps)\""
+expect deny "guard denies steps that run inside unquoted heredoc" $'git commit -F - <<EOF\n$('"$steps"$')\nEOF'
+expect deny "guard denies script heredoc that follows commit" "git commit -m \"docs: lamp\"; python3 - <<'E'"$'\n'"$prose"$'\nE'
 
-expect allow "a message after joined flags" "git commit -am \"$prose\""
-expect allow "a message joined by an equals sign" "git commit --message=\"$prose\""
-expect allow "a message read from a heredoc" "git commit -s -F - <<'EOF'"$'\n'"\`light\` $prose"$'\nEOF'
-expect allow "a body in a raw field" "gh api repos/a/b/pulls/1/comments --raw-field body=\"$prose\""
-expect allow "a field quoted whole" "gh api repos/a/b/pulls/1/comments -f \"body=$prose\""
-expect allow "release notes" "gh release create v1 --notes \"$prose\""
+expect allow "guard allows long message when -m is joined to other flags" "git commit -am \"$prose\""
+expect allow "guard allows long message when joined by equals sign" "git commit --message=\"$prose\""
+expect allow "guard allows long message when read from heredoc" "git commit -s -F - <<'EOF'"$'\n'"\`light\` $prose"$'\nEOF'
+expect allow "guard allows long body when in raw field" "gh api repos/a/b/pulls/1/comments --raw-field body=\"$prose\""
+expect allow "guard allows long field when quoted whole" "gh api repos/a/b/pulls/1/comments -f \"body=$prose\""
+expect allow "guard allows long release notes" "gh release create v1 --notes \"$prose\""
 
-check allow "another tool" "$(jq -n --arg text "$steps" '{tool_name: "Write", tool_input: {command: $text}}')"
-check allow "unreadable input" 'not json'
+check allow "guard allows long command when tool is not Bash" "$(jq -n --arg text "$steps" '{tool_name: "Write", tool_input: {command: $text}}')"
+check allow "guard allows hook input when unreadable" 'not json'
 
 reason="$(jq -n --arg command "$steps" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook")"
 
@@ -65,7 +65,7 @@ if grep -q 'one step per Bash call' <<<"$reason"; then
   passed=$((passed + 1))
 else
   failed=$((failed + 1))
-  echo "FAIL: the deny says how to split the command, got $reason"
+  echo "FAIL: guard says in deny reason how to split command, got $reason"
 fi
 
 echo "command-length-guard: $passed passed, $failed failed"

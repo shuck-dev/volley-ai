@@ -72,45 +72,45 @@ hook_commit="$(commit hooks/lamp.sh)"
 push
 short="tooling@${hook_commit:0:7}"
 
-expect block "an unreviewed tooling push" "$short"
-expect block "the first stop with these stamps" "$short" once
-expect allow "it blocks once" "" once
+expect block "push check blocks stop when tooling push is unreviewed" "$short"
+expect block "push check blocks first stop when stamps are fresh" "$short" once
+expect allow "push check allows second stop when first stop already blocked" "" once
 
 command_row() {
   bash_call "$3" > "$transcript"
   expect "$1" "$2" "${4:-}"
 }
 
-command_row block "git -C push" "git -C $repository push -q" "$short"
-command_row block "a wrapped push" "timeout 30 git push" "$short"
-command_row block "a push after a commit" "git commit -m x; git push origin main" "$short"
-command_row block "a push after a quoted message" 'git commit -m "tidy the shed" && git push' "$short"
-command_row allow "a stash push" "git stash push -q"
-command_row allow "push in a commit message" 'git commit -m "fix: run git push later"'
-command_row allow "push in a heredoc message" $'git commit -F - <<\'EOF\'\nthen git push\nEOF'
-command_row allow "push in echoed text" 'echo "git push"'
-command_row allow "push in a comment" "git status # git push"
-command_row allow "a branch named push" "git checkout push"
+command_row block "push check blocks push when git takes -C" "git -C $repository push -q" "$short"
+command_row block "push check blocks push when wrapped in timeout" "timeout 30 git push" "$short"
+command_row block "push check blocks push when it follows commit" "git commit -m x; git push origin main" "$short"
+command_row block "push check blocks push when it follows quoted commit message" 'git commit -m "tidy the shed" && git push' "$short"
+command_row allow "push check allows stash push" "git stash push -q"
+command_row allow "push check allows commit when message names git push" 'git commit -m "fix: run git push later"'
+command_row allow "push check allows commit when heredoc message names git push" $'git commit -F - <<\'EOF\'\nthen git push\nEOF'
+command_row allow "push check allows echo of git push" 'echo "git push"'
+command_row allow "push check allows command when comment names git push" "git status # git push"
+command_row allow "push check allows checkout of branch named push" "git checkout push"
 
 { bash_call "git push"; agent verifier "Check ${hook_commit:0:7}."; } > "$transcript"
-expect block "a verifier is no reviewer" "$short"
+expect block "push check blocks stop when only verifier names commit" "$short"
 
 { bash_call "git push"; agent code-quality "Review ${hook_commit:0:7} in the tooling repo."; } > "$transcript"
-expect allow "a reviewer naming the commit" ""
+expect allow "push check allows stop when reviewer names commit" ""
 
 { bash_call "git push"; agent ci-and-workflows "Review ${base:0:9}..${hook_commit:0:9}."; } > "$transcript"
-expect allow "a reviewer naming the range" ""
+expect allow "push check allows stop when reviewer names commit range" ""
 
 { bash_call "git push"; agent code-quality "Review the hooks."; } > "$transcript"
-expect block "a brief naming no commit" "$short"
+expect block "push check blocks stop when reviewer brief names no commit" "$short"
 
 second="$(commit skills/fence/SKILL.md)"
 docs="$(commit trunk_volley/node.md)"
 push
 { bash_call "git push"; agent code-quality "Review ${hook_commit:0:7}."; } > "$transcript"
-expect block "a later push still unnamed" "tooling@${second:0:7}"
+expect block "push check blocks stop when later push is unnamed" "tooling@${second:0:7}"
 { bash_call "git push"; agent code-quality "Review ${hook_commit:0:7} and ${second:0:7}."; } > "$transcript"
-expect allow "a memory node needs no reviewer" ""
+expect allow "push check allows stop when only memory node is unnamed" ""
 : "$docs"
 
 agent_commit="$(commit agents/sub/lamp.md)"
@@ -119,10 +119,10 @@ push
 prose="${second:0:7} ${agent_commit:0:7} ${minion_commit:0:7}"
 
 { bash_call "git push"; agent code-quality "Review ${hook_commit:0:7}."; agent memory-reviewer "Review $prose."; } > "$transcript"
-expect allow "a memory reviewer covers skills, agents and minions" ""
+expect allow "push check allows stop when memory reviewer names skill, agent and minion commits" ""
 { bash_call "git push"; agent memory-reviewer "Review ${hook_commit:0:7} $prose."; } > "$transcript"
-expect block "a memory reviewer does not cover a hook" "$short"
-if grep -qF "${second:0:7}" <<<"$(run)"; then failed=$((failed + 1)); echo "FAIL: the skills commit was listed"; else passed=$((passed + 1)); fi
+expect block "push check blocks stop when memory reviewer names hook commit" "$short"
+if grep -qF "${second:0:7}" <<<"$(run)"; then failed=$((failed + 1)); echo "FAIL: push check omits skills commit from list when memory reviewer names it"; else passed=$((passed + 1)); fi
 
 mixed="$(commit skills/fence/SKILL.md scripts/fence.sh)"
 plugin_commit="$(commit plugins/lamp.js)"
@@ -130,10 +130,10 @@ push
 reviewed="${hook_commit:0:7} $prose"
 
 { bash_call "git push"; agent code-quality "Review $reviewed."; agent memory-reviewer "Review ${mixed:0:7} ${plugin_commit:0:7}."; } > "$transcript"
-expect block "a commit touching skills and scripts needs a code reviewer" "tooling@${mixed:0:7}"
-expect block "a plugin commit needs a code reviewer" "tooling@${plugin_commit:0:7}"
+expect block "push check blocks commit when it touches skills and scripts without code reviewer" "tooling@${mixed:0:7}"
+expect block "push check blocks plugin commit when no code reviewer names it" "tooling@${plugin_commit:0:7}"
 { bash_call "git push"; agent code-quality "Review $reviewed ${mixed:0:7} ${plugin_commit:0:7}."; } > "$transcript"
-expect allow "a code reviewer covers them all" ""
+expect allow "push check allows stop when code reviewer names every commit" ""
 
 third="$(commit hooks/kettle.sh)"
 push
@@ -143,36 +143,36 @@ range_row() {
   expect "$1" "$2" "${4:-}"
 }
 
-range_row allow "a range from a tilde suffix" "${hook_commit:0:7}~1..${third:0:7}"
-range_row allow "a range from a caret suffix" "${hook_commit:0:7}^..${third:0:7}"
-range_row block "a range ending on a suffix leaves its last commit out" "${base:0:7}..${third:0:7}~1" "tooling@${third:0:7}"
-range_row allow "a range written with to" "${base:0:7} to ${third:0:7}"
-range_row allow "backticked hashes written with to" "\`${base:0:7}\` to \`${third:0:7}\`"
-range_row allow "suffixed hashes written with to" "${hook_commit:0:7}^ to ${third}"
-range_row block "a suffixed range stopping short" "${hook_commit:0:7}^..${third:0:7}^" "tooling@${third:0:7}"
-range_row block "the message asks for full hashes" "the hooks" 'as `old..new` with full hashes'
+range_row allow "push check allows range when it starts from tilde suffix" "${hook_commit:0:7}~1..${third:0:7}"
+range_row allow "push check allows range when it starts from caret suffix" "${hook_commit:0:7}^..${third:0:7}"
+range_row block "push check blocks range when suffix excludes last commit" "${base:0:7}..${third:0:7}~1" "tooling@${third:0:7}"
+range_row allow "push check allows range when written with to" "${base:0:7} to ${third:0:7}"
+range_row allow "push check allows range when backticked hashes are joined by to" "\`${base:0:7}\` to \`${third:0:7}\`"
+range_row allow "push check allows range when suffixed hashes are joined by to" "${hook_commit:0:7}^ to ${third}"
+range_row block "push check blocks range when suffix stops short of last commit" "${hook_commit:0:7}^..${third:0:7}^" "tooling@${third:0:7}"
+range_row block "push check blocks stop with request for full hashes when brief names no range" "the hooks" 'as `old..new` with full hashes'
 
 mkdir -p "$work/session/subagents"
 bash_call "echo nothing" > "$transcript"
-expect allow "a session that pushed nothing" ""
+expect allow "push check allows stop when session pushed nothing" ""
 bash_call "cd $repository && git commit -m x && git push" |
   jq -c '. + {isSidechain: true}' > "$work/session/subagents/agent-a1.jsonl"
-expect block "a minion's push counts" "$short"
+expect block "push check blocks stop when subagent pushed" "$short"
 rm "$work/session/subagents/agent-a1.jsonl"
 
 bash_call "git push" "2 hours ago" > "$transcript"
-expect allow "a push command long before is another session's" ""
+expect allow "push check allows stop when push command is 2 hours old" ""
 
 { bash_call "git push"; agent code-quality "Review ${base:0:7}..$(git -C "$repository" rev-parse --short HEAD)."; } > "$transcript"
 commit hooks/unpushed.sh > /dev/null
-expect allow "an unpushed commit is ignored" ""
+expect allow "push check allows stop when unpushed commit is unnamed" ""
 
 bash_call "git push" > "$transcript"
-VOLLEY_BATTLE_REPOSITORIES="$work/nowhere" expect allow "a missing repository" ""
+VOLLEY_BATTLE_REPOSITORIES="$work/nowhere" expect allow "push check allows stop when repository is missing" ""
 
-if grep -qx '{}' <<<"$("$hook" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: unparsable input"; fi
+if grep -qx '{}' <<<"$("$hook" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: push check returns empty object when input is unparsable"; fi
 
-if grep -qx '{}' <<<"$("$hook" <<<'{"transcript_path": "/nonexistent"}')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: missing transcript"; fi
+if grep -qx '{}' <<<"$("$hook" <<<'{"transcript_path": "/nonexistent"}')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: push check returns empty object when transcript is missing"; fi
 
 echo "push-battle-check: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

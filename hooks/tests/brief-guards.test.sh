@@ -106,131 +106,131 @@ human 2001-04-07T23:43:00.000Z 'open the ".oak" drawer tonight'
 human 2001-04-07T23:44:00.000Z 'set pump="slow" at dusk'
 human 2001-04-07T23:45:00.000Z "raise it by 3.5 feet, then paint the - post"
 
-quote allow "exact words" 'Josh, 2001-04-07: "and the lamp too"'
-quote allow "the on PR form" 'Josh, 2001-04-07, on PR #12: "and the lamp too"'
-quote allow "bracketed context" 'Josh, 2001-04-07 (in the dialog), on the fence: "Only the blue ones"'
-quote allow "context holding a colon" 'Josh, 2001-04-07, reading fence.gd:12: "and the lamp too"'
-quote allow "time to the second" 'Josh, 2001-04-07T09:08:40Z: "and the lamp too"'
-quote allow "the time is not checked" 'Josh, 2001-04-07T15:00Z: "and the lamp too"'
-quote allow "space and UTC" 'Josh, 2001-04-07 09:08 UTC: "and the lamp too"'
-quote allow "an offset names the UTC day" 'Josh, 2001-04-08T00:40+01:00: "close the hatch tonight"'
-quote allow "curly quotes" 'Josh, 2001-04-07: “and the lamp too”'
-quote allow "part of a message" 'Josh, 2001-04-07: "before the rain arrives"'
-quote allow "whitespace differs" 'Josh, 2001-04-07: "north fence before the   rain arrives, then stop"'
-quote allow "words on the next line" 'Josh, 2001-04-07, on the fence:
+quote allow "quote guard allows exact words" 'Josh, 2001-04-07: "and the lamp too"'
+quote allow "quote guard allows quote when it names PR" 'Josh, 2001-04-07, on PR #12: "and the lamp too"'
+quote allow "quote guard allows quote when context is bracketed" 'Josh, 2001-04-07 (in the dialog), on the fence: "Only the blue ones"'
+quote allow "quote guard allows quote when context holds colon" 'Josh, 2001-04-07, reading fence.gd:12: "and the lamp too"'
+quote allow "quote guard allows quote when time is given to second" 'Josh, 2001-04-07T09:08:40Z: "and the lamp too"'
+quote allow "quote guard allows quote when time of day is wrong" 'Josh, 2001-04-07T15:00Z: "and the lamp too"'
+quote allow "quote guard allows quote when time has space and UTC" 'Josh, 2001-04-07 09:08 UTC: "and the lamp too"'
+quote allow "quote guard allows quote when time offset names UTC day" 'Josh, 2001-04-08T00:40+01:00: "close the hatch tonight"'
+quote allow "quote guard allows quote when quote marks are curly" 'Josh, 2001-04-07: “and the lamp too”'
+quote allow "quote guard allows quote when it is part of message" 'Josh, 2001-04-07: "before the rain arrives"'
+quote allow "quote guard allows quote when whitespace differs" 'Josh, 2001-04-07: "north fence before the   rain arrives, then stop"'
+quote allow "quote guard allows quote when words start on next line" 'Josh, 2001-04-07, on the fence:
 "and the lamp too"'
-quote allow "quoted words inside" 'Josh, 2001-04-07: "call it "north_fence" there" and then go.'
-quote allow "backticks inside the words" 'Josh, 2001-04-07: "there and `leave` it"'
-quote allow "commentary after the quote" 'Josh, 2001-04-07: "and the lamp too" (meaning the "porch" one), so add it.'
-quote allow "a queued mid-turn message" 'Josh, 2001-04-07: "and the lamp too"'
-quote allow "a picked answer" 'Josh, 2001-04-07: "Only the blue ones"'
-quote allow "a note on an answer" 'Josh, 2001-04-07: "stack them by the door"'
-quote allow "one of several picks" 'Josh, 2001-04-07: "Green crates"'
-quote allow "an earlier session" 'Josh, 2001-03-02: "the kettle lives on the left shelf"'
+quote allow "quote guard allows quote when it holds inner quotes" 'Josh, 2001-04-07: "call it "north_fence" there" and then go.'
+quote allow "quote guard allows quote when it holds backticks" 'Josh, 2001-04-07: "there and `leave` it"'
+quote allow "quote guard allows quote when commentary follows it" 'Josh, 2001-04-07: "and the lamp too" (meaning the "porch" one), so add it.'
+quote allow "quote guard allows quote when message was queued mid turn" 'Josh, 2001-04-07: "and the lamp too"'
+quote allow "quote guard allows quote when it is picked answer" 'Josh, 2001-04-07: "Only the blue ones"'
+quote allow "quote guard allows quote when it is note on answer" 'Josh, 2001-04-07: "stack them by the door"'
+quote allow "quote guard allows quote when it is one of several picks" 'Josh, 2001-04-07: "Green crates"'
+quote allow "quote guard allows quote when it comes from earlier session" 'Josh, 2001-03-02: "the kettle lives on the left shelf"'
 
-quote deny "made up" 'Josh, 2001-04-07: "tar the whole roof"' 'No message from Josh on 2001-04-07 contains'
-quote deny "made up with context" 'Josh, 2001-04-07, on PR #12: "tar the whole roof"' "tar the whole roof"
-quote deny "made up around inner quotes" 'Josh, 2001-04-07: "call it "south_wall" there"' "south_wall"
-quote deny "the wrong day" 'Josh, 2001-04-07: "the kettle lives on the left shelf"' "on 2001-04-07"
-quote deny "a day with no session" 'Josh, 2001-05-01: "and the lamp too"' "on 2001-05-01"
-quote deny "changed case" 'Josh, 2001-04-07: "And the lamp too"' "And the lamp too"
-quote deny "commentary taken inside the quote" 'Josh, 2001-04-07: "and the lamp too, which means the porch"' "porch"
-quote deny "a notification" 'Josh, 2001-04-07: "the shed is open"' "shed is open"
-quote deny "a peer message" 'Josh, 2001-04-07: "bring the ladder round"' "ladder"
-quote deny "a tool result" 'Josh, 2001-04-07: "tool saw the shed"' "tool saw"
-quote deny "a minion's transcript row" 'Josh, 2001-04-07: "a minion was told this"' "minion was told"
-quote deny "another tool's answers" 'Josh, 2001-04-07: "from another tool"' "another tool"
-quote deny "a refused question" 'Josh, 2001-04-07: "refused outright"' "refused"
-quote deny "one bad quote among good" 'Josh, 2001-04-07: "and the lamp too"
+quote deny "quote guard denies quote when words are made up" 'Josh, 2001-04-07: "tar the whole roof"' 'No message from Josh on 2001-04-07 contains'
+quote deny "quote guard denies quote when made up words have context" 'Josh, 2001-04-07, on PR #12: "tar the whole roof"' "tar the whole roof"
+quote deny "quote guard denies quote when made up words sit around inner quotes" 'Josh, 2001-04-07: "call it "south_wall" there"' "south_wall"
+quote deny "quote guard denies quote when day is wrong" 'Josh, 2001-04-07: "the kettle lives on the left shelf"' "on 2001-04-07"
+quote deny "quote guard denies quote when day has no session" 'Josh, 2001-05-01: "and the lamp too"' "on 2001-05-01"
+quote deny "quote guard denies quote when case changes" 'Josh, 2001-04-07: "And the lamp too"' "And the lamp too"
+quote deny "quote guard denies quote when it takes in commentary" 'Josh, 2001-04-07: "and the lamp too, which means the porch"' "porch"
+quote deny "quote guard denies quote when source is task notification" 'Josh, 2001-04-07: "the shed is open"' "shed is open"
+quote deny "quote guard denies quote when source is peer message" 'Josh, 2001-04-07: "bring the ladder round"' "ladder"
+quote deny "quote guard denies quote when source is tool result" 'Josh, 2001-04-07: "tool saw the shed"' "tool saw"
+quote deny "quote guard denies quote when source is subagent transcript row" 'Josh, 2001-04-07: "a minion was told this"' "minion was told"
+quote deny "quote guard denies quote when source is another tool answer" 'Josh, 2001-04-07: "from another tool"' "another tool"
+quote deny "quote guard denies quote when source is refused question" 'Josh, 2001-04-07: "refused outright"' "refused"
+quote deny "quote guard denies brief when one quote among good ones is bad" 'Josh, 2001-04-07: "and the lamp too"
 Josh, 2001-04-07: "tar the whole roof"' "tar the whole roof"
-quote deny "after a code block" '```
+quote deny "quote guard denies bad quote when it follows code block" '```
 x = 1
 ```
 Josh, 2001-04-07: "tar the whole roof"' "tar the whole roof"
 
-quote allow "inside an inline span" 'The form is `Josh, 2001-04-07: "their words"`.'
-quote allow "inside a fenced block" 'Use this form:
+quote allow "quote guard allows quote when inside inline code span" 'The form is `Josh, 2001-04-07: "their words"`.'
+quote allow "quote guard allows quote when inside fenced block" 'Use this form:
 ```
 Josh, 2001-04-07: "their words"
 ```'
-quote allow "older than any transcript" 'Josh, 1999-06-10: "words nobody can look up"'
-quote allow "a quote that never closes" 'Josh, 2001-04-07: "tar the whole roof'
-quote allow "a claim with no quote" "Josh approved it and Josh said to go."
-quote allow "an ordinary review brief" "Review the diff on origin/main...HEAD and report each finding with its file and line."
-quote allow "an ordinary build brief" 'Add a "Ledger" column to the table, keep the tests green and report the hash.'
-quote allow "Josh named in passing" "Ask before saving, since Josh decides on priority. Run \`git log -3\`."
-quote allow "a dated note that is no quote" "The plan dated 2001-04-07: \"tar the whole roof\" is a heading in it."
+quote allow "quote guard allows quote when it is older than any transcript" 'Josh, 1999-06-10: "words nobody can look up"'
+quote allow "quote guard allows quote when it never closes" 'Josh, 2001-04-07: "tar the whole roof'
+quote allow "quote guard allows claim when it has no quote" "Josh approved it and Josh said to go."
+quote allow "quote guard allows review brief when it has no quote" "Review the diff on origin/main...HEAD and report each finding with its file and line."
+quote allow "quote guard allows build brief when it has quoted column name" 'Add a "Ledger" column to the table, keep the tests green and report the hash.'
+quote allow "quote guard allows brief when it names Josh in passing" "Ask before saving, since Josh decides on priority. Run \`git log -3\`."
+quote allow "quote guard allows dated note when it is not quote" "The plan dated 2001-04-07: \"tar the whole roof\" is a heading in it."
 
-expect deny "SendMessage is checked" "tar the roof" josh-quote-guard.py SendMessage \
+expect deny "quote guard denies made up quote when tool is SendMessage" "tar the roof" josh-quote-guard.py SendMessage \
   '{"to": "a1", "message": "Josh, 2001-04-07: \"tar the roof\""}'
-expect allow "a minion's own call" "" josh-quote-guard.py Agent "$(brief 'Josh, 2001-04-07: "tar the roof"')" '{"agent_id": "a1"}'
-expect allow "structured message" "" josh-quote-guard.py SendMessage '{"to": "a1", "message": {"type": "shutdown_request"}}'
-expect allow "other tool" "" josh-quote-guard.py Bash '{"command": "echo Josh said"}'
-expect allow "a transcript path that is gone, so nothing to look up" "" josh-quote-guard.py Agent \
+expect allow "quote guard allows call when subagent makes it" "" josh-quote-guard.py Agent "$(brief 'Josh, 2001-04-07: "tar the roof"')" '{"agent_id": "a1"}'
+expect allow "quote guard allows message when it is structured" "" josh-quote-guard.py SendMessage '{"to": "a1", "message": {"type": "shutdown_request"}}'
+expect allow "quote guard allows call when tool is Bash" "" josh-quote-guard.py Bash '{"command": "echo Josh said"}'
+expect allow "quote guard allows quote when transcript path is gone" "" josh-quote-guard.py Agent \
   "$(brief 'Josh, 1999-04-07: "x"')" '{"transcript_path": "/nonexistent"}'
 
-VOLLEY_TRANSCRIPTS_DIR="$work/nowhere" expect allow "no transcripts at all" "" josh-quote-guard.py Agent \
+VOLLEY_TRANSCRIPTS_DIR="$work/nowhere" expect allow "quote guard allows quote when no transcripts exist" "" josh-quote-guard.py Agent \
   "$(brief 'Josh, 2001-04-07: "tar the roof"')" '{"transcript_path": "/nonexistent"}'
 
-quote deny "a cut last word" 'Josh, 2001-04-07: "and the lamp to"' "and the lamp to"
-quote deny "a cut first word" 'Josh, 2001-04-07: "int the north fence"' "int the north fence"
-quote deny "a cut contraction" 'Josh, 2001-04-07: "I can"' 'contains \"I can\"'
-quote allow "a whole contraction" 'Josh, 2001-04-07: "I can'"'"'t reach"'
+quote deny "quote guard denies quote when last word is cut" 'Josh, 2001-04-07: "and the lamp to"' "and the lamp to"
+quote deny "quote guard denies quote when first word is cut" 'Josh, 2001-04-07: "int the north fence"' "int the north fence"
+quote deny "quote guard denies quote when contraction is cut" 'Josh, 2001-04-07: "I can"' 'contains \"I can\"'
+quote allow "quote guard allows quote when contraction is whole" 'Josh, 2001-04-07: "I can'"'"'t reach"'
 
-quote deny "a cut name with an underscore" 'Josh, 2001-04-07: "_fence"' "_fence"
-quote deny "a cut number" 'Josh, 2001-04-07: "raise it by 3"' "raise it by 3"
-quote deny "a number cut at its start" 'Josh, 2001-04-07: "5 feet"' "5 feet"
-quote allow "a whole number" 'Josh, 2001-04-07: "raise it by 3.5 feet"'
-quote allow "an added full stop" 'Josh, 2001-04-07: "paint the north fence."'
-quote allow "an added comma" 'Josh, 2001-04-07: "close the hatch," so shut it.'
-quote deny "punctuation is no word of a piece" 'Josh, 2001-04-07: "paint the - ..."' "paint the"
+quote deny "quote guard denies quote when underscore name is cut" 'Josh, 2001-04-07: "_fence"' "_fence"
+quote deny "quote guard denies quote when number is cut at end" 'Josh, 2001-04-07: "raise it by 3"' "raise it by 3"
+quote deny "quote guard denies quote when number is cut at start" 'Josh, 2001-04-07: "5 feet"' "5 feet"
+quote allow "quote guard allows quote when number is whole" 'Josh, 2001-04-07: "raise it by 3.5 feet"'
+quote allow "quote guard allows quote when it adds full stop" 'Josh, 2001-04-07: "paint the north fence."'
+quote allow "quote guard allows quote when it adds comma" 'Josh, 2001-04-07: "close the hatch," so shut it.'
+quote deny "quote guard denies quote when piece is punctuation" 'Josh, 2001-04-07: "paint the - ..."' "paint the"
 
-quote allow "pieces in order" 'Josh, 2001-04-07: "paint the north ... the rain arrives"'
-quote allow "a single character ellipsis" 'Josh, 2001-04-07: "paint the north … the rain arrives"'
-quote allow "a leading and trailing ellipsis" 'Josh, 2001-04-07: "... before the rain ..."'
-quote allow "his own ellipsis" 'Josh, 2001-04-07: "loft... not yet"'
-quote deny "a two-word piece" 'Josh, 2001-04-07: "paint the ... arrives, then stop"' "paint the"
-quote deny "a short piece alone" 'Josh, 2001-04-07: "... the lamp"' "the lamp"
-quote deny "pieces out of order" 'Josh, 2001-04-07: "the rain arrives ... paint the north"' "the rain arrives"
-quote deny "pieces from two messages" 'Josh, 2001-04-07: "paint the north ... and the lamp"' "paint the north"
-quote deny "nothing but an ellipsis" 'Josh, 2001-04-07: "..."' 'contains \"...\"'
+quote allow "quote guard allows quote when pieces are in order" 'Josh, 2001-04-07: "paint the north ... the rain arrives"'
+quote allow "quote guard allows quote when ellipsis is one character" 'Josh, 2001-04-07: "paint the north … the rain arrives"'
+quote allow "quote guard allows quote when ellipsis leads and trails" 'Josh, 2001-04-07: "... before the rain ..."'
+quote allow "quote guard allows quote when ellipsis is in message" 'Josh, 2001-04-07: "loft... not yet"'
+quote deny "quote guard denies quote when piece has two words" 'Josh, 2001-04-07: "paint the ... arrives, then stop"' "paint the"
+quote deny "quote guard denies quote when short piece stands alone" 'Josh, 2001-04-07: "... the lamp"' "the lamp"
+quote deny "quote guard denies quote when pieces are out of order" 'Josh, 2001-04-07: "the rain arrives ... paint the north"' "the rain arrives"
+quote deny "quote guard denies quote when pieces come from two messages" 'Josh, 2001-04-07: "paint the north ... and the lamp"' "paint the north"
+quote deny "quote guard denies quote when it is only ellipsis" 'Josh, 2001-04-07: "..."' 'contains \"...\"'
 
-quote deny "the closest message is offered" 'Josh, 2001-04-07: "close the hatch today"' 'Josh, 2001-04-07: \"close the hatch tonight\"'
-quote deny "a day with nothing said" 'Josh, 2001-05-01: "and the lamp too"' "He sent nothing that day."
+quote deny "quote guard denies wrong quote with offer of closest message" 'Josh, 2001-04-07: "close the hatch today"' 'Josh, 2001-04-07: \"close the hatch tonight\"'
+quote deny "quote guard denies quote with note that nothing was said when day is empty" 'Josh, 2001-05-01: "and the lamp too"' "He sent nothing that day."
 
 suggestion() {
   decide josh-quote-guard.py Agent "$(brief "$1")" |
     jq -r '.hookSpecificOutput.permissionDecisionReason' | grep '^Josh,'
 }
 
-quote deny "an unrelated message is not offered" 'Josh, 2001-04-07: "tar the whole roof"' "Nothing he sent that day is close to it."
+quote deny "quote guard denies unrelated quote with no offer of message" 'Josh, 2001-04-07: "tar the whole roof"' "Nothing he sent that day is close to it."
 offered="$(suggestion 'Josh, 2001-04-07: "close the hatch today"')"
-quote allow "the suggestion can be pasted" "$offered"
+quote allow "quote guard allows offered suggestion when it is pasted back" "$offered"
 
-if [ -n "$offered" ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: no suggestion was offered"; fi
+if [ -n "$offered" ]; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: quote guard offers suggestion when quote is close"; fi
 
 pasted="$(suggestion 'Josh, 2001-04-07: "then hang the green lamp"')"
-quote allow "a long suggestion can be pasted" "$pasted"
+quote allow "quote guard allows long suggestion when it is pasted back" "$pasted"
 
 if [ "${#pasted}" -lt 340 ] && grep -qF "then hang the green lantern" <<<"$pasted"; then
   passed=$((passed + 1))
 else
   failed=$((failed + 1))
-  echo "FAIL: a long message is cut to the matching stretch, got $pasted"
+  echo "FAIL: quote guard cuts long message to matching stretch, got $pasted"
 fi
 
-quote allow "an inner quote starting with a dot" 'Josh, 2001-04-07: "open the ".oak" drawer tonight"'
-quote deny "a tail after a dotted inner quote" 'Josh, 2001-04-07: "open the ".oak" drawer and sell the barge"' "sell the barge"
-quote allow "an inner quote after an equals sign" 'Josh, 2001-04-07: "set pump="slow" at dusk"'
-quote deny "a tail after an equals sign" 'Josh, 2001-04-07: "set pump="slow" and drain the pond"' "drain the pond"
-quote allow "a closing quote before a full stop" 'He wrote Josh, 2001-04-07: "and the lamp too ". Then stop.'
+quote allow "quote guard allows quote when inner quote starts with dot" 'Josh, 2001-04-07: "open the ".oak" drawer tonight"'
+quote deny "quote guard denies quote when made up tail follows dotted inner quote" 'Josh, 2001-04-07: "open the ".oak" drawer and sell the barge"' "sell the barge"
+quote allow "quote guard allows quote when inner quote follows equals sign" 'Josh, 2001-04-07: "set pump="slow" at dusk"'
+quote deny "quote guard denies quote when made up tail follows equals sign quote" 'Josh, 2001-04-07: "set pump="slow" and drain the pond"' "drain the pond"
+quote allow "quote guard allows quote when closing quote precedes full stop" 'He wrote Josh, 2001-04-07: "and the lamp too ". Then stop.'
 
 printf 'x\n' > "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"
 chmod 000 "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"
-quote allow "an unreadable transcript fails open" 'Josh, 2001-04-07: "tar the whole roof"'
+quote allow "quote guard allows quote when transcript is unreadable" 'Josh, 2001-04-07: "tar the whole roof"'
 chmod 600 "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"
 
-if grep -qx '{}' <<<"$("$hooks/josh-quote-guard.py" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: unparsable input"; fi
+if grep -qx '{}' <<<"$("$hooks/josh-quote-guard.py" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: quote guard returns empty object when input is unparsable"; fi
 
 : > "$transcript"
 
@@ -258,26 +258,26 @@ send other ar
 
 message() { jq -nc --arg to "$1" '{to: $to, message: "more"}'; }
 
-expect allow "sixth follow-up, refused ones uncounted" "" followup-cap.py SendMessage "$(message ak)"
+expect allow "followup cap allows sixth follow-up when refused ones are uncounted" "" followup-cap.py SendMessage "$(message ak)"
 send s6 keeper
-expect deny "seventh by id" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message ak)"
-expect deny "seventh by name" "had 6 follow-ups" followup-cap.py SendMessage "$(message keeper)"
-expect allow "the current call is not counted" "" followup-cap.py SendMessage "$(message ak)" '{"tool_use_id": "s6"}'
+expect deny "followup cap denies seventh follow-up when addressed by id" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message ak)"
+expect deny "followup cap denies seventh follow-up when addressed by name" "had 6 follow-ups" followup-cap.py SendMessage "$(message keeper)"
+expect allow "followup cap allows follow-up when current call is uncounted" "" followup-cap.py SendMessage "$(message ak)" '{"tool_use_id": "s6"}'
 
 for number in 1 2 3 4 5 6 7; do send "t$number" ar; done
-expect allow "another agent type" "" followup-cap.py SendMessage "$(message ar)"
-expect allow "unknown target" "" followup-cap.py SendMessage "$(message nobody)"
-expect allow "a minion's own call" "" followup-cap.py SendMessage "$(message ak)" '{"agent_id": "a1"}'
+expect allow "followup cap allows follow-up when agent type is another one" "" followup-cap.py SendMessage "$(message ar)"
+expect allow "followup cap allows follow-up when target is unknown" "" followup-cap.py SendMessage "$(message nobody)"
+expect allow "followup cap allows follow-up when subagent makes call" "" followup-cap.py SendMessage "$(message ak)" '{"agent_id": "a1"}'
 
 launch l memory-keeper ledger $'Keep the lantern tally.\nLedger: usage/zz-tally.md'
 launch m memory-keeper mention "Do not touch the Ledger: page."
 
 for number in 1 2 3 4 5 6 7 8; do send "u$number" al; send "v$number" am; done
 
-expect allow "a ledger keeper is not capped" "" followup-cap.py SendMessage "$(message al)"
-expect allow "a ledger keeper by name" "" followup-cap.py SendMessage "$(message ledger)"
-expect deny "Ledger: in mid-line is not the marker" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message am)"
-expect deny "a marker in a follow-up does not exempt" "had 8 follow-ups" followup-cap.py SendMessage '{"to": "am", "message": "Ledger: now"}'
+expect allow "followup cap allows follow-up when keeper has ledger" "" followup-cap.py SendMessage "$(message al)"
+expect allow "followup cap allows follow-up when ledger keeper is addressed by name" "" followup-cap.py SendMessage "$(message ledger)"
+expect deny "followup cap denies follow-up when Ledger: is mid line" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message am)"
+expect deny "followup cap denies follow-up when marker is only in follow-up" "had 8 follow-ups" followup-cap.py SendMessage '{"to": "am", "message": "Ledger: now"}'
 
 echo "brief-guards: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

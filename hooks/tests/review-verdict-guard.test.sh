@@ -20,12 +20,12 @@ expect() {
   fi
 }
 
-expect deny "a commented verdict body" "gh pr review 1 --comment --body x"
-expect allow "an empty comment body" 'gh pr review 1 --comment --body ""'
-expect allow "an approval with a body" "gh pr review 1 --approve --body x"
-expect deny "a reviews call with a body only" "gh api repos/o/r/pulls/1/reviews -f body=x"
-expect allow "a reviews call with comments too" "gh api repos/o/r/pulls/1/reviews -f body=x -f comments=y"
-expect allow "a tool other than Bash" "gh pr review 1 --comment --body x" Read
+expect deny "guard denies review comment when it carries verdict body" "gh pr review 1 --comment --body x"
+expect allow "guard allows review comment when body is empty" 'gh pr review 1 --comment --body ""'
+expect allow "guard allows approval when it carries body" "gh pr review 1 --approve --body x"
+expect deny "guard denies reviews call when it has body only" "gh api repos/o/r/pulls/1/reviews -f body=x"
+expect allow "guard allows reviews call when it has comments too" "gh api repos/o/r/pulls/1/reviews -f body=x -f comments=y"
+expect allow "guard allows review command when tool is not Bash" "gh pr review 1 --comment --body x" Read
 
 echo "review-verdict-guard: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

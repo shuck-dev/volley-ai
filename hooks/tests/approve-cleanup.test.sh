@@ -75,44 +75,44 @@ check() {
 
 export FAKE_HEAD_BRANCH=feat/clean
 add_worktree feat/clean
-expect "clean worktree removed" "worktree: removed $work/trees/feat/clean" "$(approve_call 7 | run)"
-check "clean worktree gone" "[ ! -d '$work/trees/feat/clean' ]"
-check "harness branch deleted" "! git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/worktree-agent-clean"
-check "head branch kept" "git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/feat/clean >/dev/null"
+expect "cleanup hook removes worktree when it is clean" "worktree: removed $work/trees/feat/clean" "$(approve_call 7 | run)"
+check "cleanup hook leaves no folder when worktree is clean" "[ ! -d '$work/trees/feat/clean' ]"
+check "cleanup hook deletes harness branch when worktree is clean" "! git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/worktree-agent-clean"
+check "cleanup hook keeps head branch when worktree is clean" "git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/feat/clean >/dev/null"
 
 export FAKE_HEAD_BRANCH=feat/import
 add_worktree feat/import
 echo changed >> "$work/trees/feat/import/icon.png.import"
-expect "import churn restored then removed" "worktree: removed" "$(approve_call 8 | run)"
-check "import worktree gone" "[ ! -d '$work/trees/feat/import' ]"
+expect "cleanup hook removes worktree when only import files changed" "worktree: removed" "$(approve_call 8 | run)"
+check "cleanup hook leaves no folder when only import files changed" "[ ! -d '$work/trees/feat/import' ]"
 
 export FAKE_HEAD_BRANCH=feat/dirty
 add_worktree feat/dirty
 echo changed >> "$work/trees/feat/dirty/file.txt"
-expect "real change left alone" "is dirty, left alone" "$(approve_call 9 | run)"
-check "dirty worktree kept" "[ -d '$work/trees/feat/dirty' ]"
-check "dirty harness branch kept" "git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/worktree-agent-dirty >/dev/null"
+expect "cleanup hook leaves worktree alone when tracked file changed" "is dirty, left alone" "$(approve_call 9 | run)"
+check "cleanup hook keeps folder when worktree is dirty" "[ -d '$work/trees/feat/dirty' ]"
+check "cleanup hook keeps harness branch when worktree is dirty" "git -C '$WATCH_MAIN_TREE' rev-parse --verify -q refs/heads/worktree-agent-dirty >/dev/null"
 
 export FAKE_HEAD_BRANCH=feat/none
 git -C "$WATCH_MAIN_TREE" branch feat/none
-expect "no worktree" "worktree: none for 'feat/none'" "$(approve_call 10 | run)"
+expect "cleanup hook reports no worktree when branch has none" "worktree: none for 'feat/none'" "$(approve_call 10 | run)"
 
 export FAKE_HEAD_BRANCH=feat/maintree
 git -C "$WATCH_MAIN_TREE" switch -q -c feat/maintree
-expect "branch on the main tree" "checked out in the main tree, left alone" "$(approve_call 11 | run)"
-check "main tree still on the branch" "[ \"\$(git -C '$WATCH_MAIN_TREE' branch --show-current)\" = feat/maintree ]"
+expect "cleanup hook leaves branch alone when main tree has it checked out" "checked out in the main tree, left alone" "$(approve_call 11 | run)"
+check "cleanup hook keeps main tree on branch when it has it checked out" "[ \"\$(git -C '$WATCH_MAIN_TREE' branch --show-current)\" = feat/maintree ]"
 git -C "$WATCH_MAIN_TREE" switch -q main
 
 export FAKE_HEAD_BRANCH=feat/dirty
-expect "request changes does nothing" "" "$(tool_call 'gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body=x' | run)"
-expect "dismiss does nothing" "" "$(tool_call 'gh workflow run bot-review.yml -f pr=9 -f event=DISMISS' | run)"
-expect "another workflow does nothing" "" "$(tool_call 'gh workflow run test.yml -f pr=9 -f event=APPROVE' | run)"
-expect "body quoting an approve does nothing" "" "$(tool_call "gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body='gh workflow run bot-review.yml -f event=APPROVE -f pr=1'" | run)"
-expect "echoing the words does nothing" "" "$(tool_call 'echo "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"' | run)"
-expect "failed approve does nothing" "" "$(jq -n '{tool_name: "Bash", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}, tool_response: {exit_code: 1}}' | run)"
-expect "not a bash call" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}}' | run)"
-expect "unparsable input" "" "$(printf 'not json' | run)"
-check "dirty worktree still kept after the quiet cases" "[ -d '$work/trees/feat/dirty' ]"
+expect "cleanup hook stays quiet when event is REQUEST_CHANGES" "" "$(tool_call 'gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body=x' | run)"
+expect "cleanup hook stays quiet when event is DISMISS" "" "$(tool_call 'gh workflow run bot-review.yml -f pr=9 -f event=DISMISS' | run)"
+expect "cleanup hook stays quiet when workflow is another one" "" "$(tool_call 'gh workflow run test.yml -f pr=9 -f event=APPROVE' | run)"
+expect "cleanup hook stays quiet when review body quotes approve command" "" "$(tool_call "gh workflow run bot-review.yml -f pr=9 -f event=REQUEST_CHANGES -f body='gh workflow run bot-review.yml -f event=APPROVE -f pr=1'" | run)"
+expect "cleanup hook stays quiet when command only echoes approve" "" "$(tool_call 'echo "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"' | run)"
+expect "cleanup hook stays quiet when approve fails" "" "$(jq -n '{tool_name: "Bash", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}, tool_response: {exit_code: 1}}' | run)"
+expect "cleanup hook stays quiet when tool is not Bash" "" "$(jq -n '{tool_name: "Read", tool_input: {command: "gh workflow run bot-review.yml -f pr=9 -f event=APPROVE"}}' | run)"
+expect "cleanup hook stays quiet when input is unparsable" "" "$(printf 'not json' | run)"
+check "cleanup hook keeps dirty worktree when earlier cases stayed quiet" "[ -d '$work/trees/feat/dirty' ]"
 
 # The same commands are pinned in plugins/tests/approve-cleanup.test.js.
 dismiss='gh workflow run bot-review.yml -f pr=21 -f event=DISMISS -f body="Changing the icons."'
@@ -139,32 +139,32 @@ add_worktree feat/first
 add_worktree feat/second
 
 both_after "gh pr ready 21 --undo 2>&1 | grep x; $dismiss; $approve && gh pr ready 22 2>&1 | grep x"
-check "dismiss then approve removes only the approved one" "[ \"\$left\" = 'first ' ]"
-expect "dismiss then approve names the approved PR" "PR #22 approved" "$report"
-check "dismiss then approve says nothing of the dismissed PR" "[[ \"\$report\" != *'#21'* ]]"
+check "cleanup hook removes only approved worktree when dismiss precedes approve" "[ \"\$left\" = 'first ' ]"
+expect "cleanup hook names approved PR when dismiss precedes approve" "PR #22 approved" "$report"
+check "cleanup hook leaves out dismissed PR when dismiss precedes approve" "[[ \"\$report\" != *'#21'* ]]"
 
 both_after "$approve && $dismiss"
-check "approve then dismiss removes only the approved one" "[ \"\$left\" = 'first ' ]"
+check "cleanup hook removes only approved worktree when approve precedes dismiss" "[ \"\$left\" = 'first ' ]"
 
 both_after "gh workflow run bot-review.yml -f pr=21 -f event=APPROVE; $approve"
-check "two approves remove both" "[ -z \"\$left\" ]"
-expect "two approves report the first" "PR #21 approved" "$report"
-expect "two approves report the second" "PR #22 approved" "$report"
+check "cleanup hook removes both worktrees when command approves two PRs" "[ -z \"\$left\" ]"
+expect "cleanup hook reports first PR when command approves two PRs" "PR #21 approved" "$report"
+expect "cleanup hook reports second PR when command approves two PRs" "PR #22 approved" "$report"
 
 both_after "$(printf 'gh workflow run bot-review.yml \\\n  -f event=APPROVE \\\n  -f pr=22')"
-check "an approve split over lines" "[ \"\$left\" = 'first ' ]"
+check "cleanup hook removes worktree when approve command is split over lines" "[ \"\$left\" = 'first ' ]"
 
 both_after "python3 -c 'run(\"gh workflow run bot-review.yml -f pr=21 -f event=APPROVE\")'"
-check "an approve quoted in code is not a run" "[ \"\$left\" = 'first second ' ]"
+check "cleanup hook keeps both worktrees when approve is quoted in code" "[ \"\$left\" = 'first second ' ]"
 
 both_after $'cat <<EOF\ngh workflow run bot-review.yml -f pr=21 -f event=APPROVE\nEOF'
-check "an approve in a heredoc is not a run" "[ \"\$left\" = 'first second ' ]"
+check "cleanup hook keeps both worktrees when approve is in heredoc" "[ \"\$left\" = 'first second ' ]"
 
 run_22='gh workflow run bot-review.yml -f pr=22 -f event=APPROVE'
 
 while IFS='#' read -r left_after command; do
   both_after "${command//RUN/$run_22}"
-  check "$command" "[ \"\$left\" = '$left_after' ]"
+  check "cleanup hook keeps worktrees ${left_after}when command is $command" "[ \"\$left\" = '$left_after' ]"
 done <<'CASES'
 first second #gh pr checks 22 || RUN
 first second #if gh pr checks 22 --required; then RUN; fi
@@ -184,8 +184,8 @@ CASES
 # A gh failure reports and the hook still exits 0.
 printf '#!/usr/bin/env bash\nexit 1\n' > "$work/bin/gh"
 approve_call 12 | "$hook" >/dev/null
-check "gh failure exits 0" "[ $? -eq 0 ]"
-expect "gh failure reports" "could not read the head branch" "$(approve_call 12 | run)"
+check "cleanup hook exits 0 when gh fails" "[ $? -eq 0 ]"
+expect "cleanup hook reports unread head branch when gh fails" "could not read the head branch" "$(approve_call 12 | run)"
 
 git -C "$WATCH_MAIN_TREE" worktree prune
 find "$work" -type f -delete
