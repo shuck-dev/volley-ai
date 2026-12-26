@@ -43,11 +43,19 @@ fi
 echo "== $file (last write $(date -r "$file" '+%Y-%m-%d %H:%M'))"
 echo
 echo "== last turns"
-jq -r 'select(.type=="user" or .type=="assistant") | select(.isMeta!=true)
-  | [.timestamp, .type, (if (.message.content|type)=="string" then .message.content
-      else ([.message.content[]? | select(.type=="text") | .text] | join(" ")) end)]
-  | select(.[2] != "") | select(.[2]|test("task-notification")|not)
-  | "\(.[0][11:19]) \(.[1]): \(.[2][0:900])"' "$file" | tail -30
+# A message Josh sends mid-turn is an attachment stamped when sent, so the turns are sorted by time.
+# Reading raw lines keeps a half-written last line from failing the whole read.
+jq -nrR '
+  def text: if type=="string" then . else [.[]? | select(.type=="text") | .text] | join(" ") end;
+  def turn:
+    if .type=="attachment" and .attachment.type=="queued_command" and .attachment.origin.kind=="human" then
+      {time: .attachment.timestamp, who: "user (queued)", text: (.attachment.prompt | text)}
+    elif (.type=="user" or .type=="assistant") and .isMeta!=true then
+      {time: .timestamp, who: .type, text: (.message.content | text)}
+    else empty end;
+  [inputs | fromjson? | turn | select(.text != "" and (.text | test("task-notification") | not))]
+  | sort_by(.time)[]
+  | "\(.time[11:19]) \(.who): \(.text[0:900])"' "$file" | tail -30
 echo
 echo "== background agent endings"
 grep -o '<summary>[^<]*</summary>' "$file" | tail -6
