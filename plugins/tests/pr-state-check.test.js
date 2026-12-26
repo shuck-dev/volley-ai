@@ -95,28 +95,46 @@ describe("combined", () => {
 
 // ---- the idle re-prompt ----
 
+// Runs one session whose every turn claims a PR state, then returns the prompts sent as it went idle.
+async function idlePrompts(turns) {
+  const handlers = {}
+  const prompts = []
+  const claim = { type: "assistant", content: [{ type: "text", text: "PR #1002 merged" }] }
+  const dispose = await plugin.setup({
+    tool: { hook: async (name, handler) => { handlers[name] = handler } },
+    session: {
+      context: async () => [claim],
+      prompt: async (prompt) => { prompts.push(prompt) },
+    },
+    event: {
+      subscribe: () => ({
+        async *[Symbol.asyncIterator]() {
+          for (const command of turns) {
+            handlers["execute.before"]({ sessionID: "s", tool: "bash", input: { command } })
+            yield { data: { sessionID: "s" } }
+          }
+        },
+      }),
+    },
+  })
+
+  await new Promise((resolve) => setTimeout(resolve, 20))
+  dispose()
+
+  return prompts
+}
+
 describe("pr-state-check plugin", () => {
   it("marks its prompt as one a plugin sent", async () => {
-    const prompts = []
-    const claim = { type: "assistant", content: [{ type: "text", text: "PR #1002 merged" }] }
-    const dispose = await plugin.setup({
-      tool: { hook: async () => {} },
-      session: {
-        context: async () => [claim],
-        prompt: async (prompt) => { prompts.push(prompt) },
-      },
-      event: {
-        subscribe: () => ({
-          async *[Symbol.asyncIterator]() {
-            yield { data: { sessionID: "s" } }
-          },
-        }),
-      },
-    })
-
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    dispose()
-
+    const prompts = await idlePrompts(["git status"])
     assert.deepEqual(prompts.map(isPluginPrompt), [true])
+  })
+
+  it("stays quiet after a turn that read the PR", async () => {
+    assert.equal((await idlePrompts(["gh pr view 1002"])).length, 0)
+  })
+
+  it("keeps watching after a turn that read the PR", async () => {
+    assert.equal((await idlePrompts(["gh pr view 1002", "git status"])).length, 1)
   })
 })

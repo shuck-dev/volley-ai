@@ -44,7 +44,7 @@ export default Plugin.define({
         const hadRead = ghReadThisTurn.get(sessionID) === true
         ghReadThisTurn.delete(sessionID) // reset for next turn
 
-        if (hadRead) return // a live read grounds any claim; nothing to do
+        if (hadRead) continue // a live read grounds any claim; nothing to do
 
         // Fetch the last assistant message text to see if it claimed a PR state.
         let text = ""
