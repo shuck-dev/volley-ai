@@ -15,7 +15,7 @@ import briefShape from "../memory-brief-shape.js"
 // The plugins are off unless this is set, and each reads it at setup.
 process.env.VOLLEY_BRIEF_PLUGINS = "1"
 
-const at = (clock) => Date.parse(`2026-12-23T${clock}Z`)
+const at = (clock) => Date.parse(`2031-04-07T${clock}Z`)
 const josh = (clock, text) => ({ type: "user", id: clock, time: { created: at(clock) }, text })
 const gru = (clock, ...content) => ({ type: "assistant", id: clock, time: { created: at(clock) }, content })
 const prose = (text) => ({ type: "text", text })
@@ -37,9 +37,9 @@ async function guardFor(plugin, messages, parentID) {
 }
 
 const SESSION = [
-  josh("15:19:35", "y"),
-  gru("15:23:35", prose("Shall I add those three questions?")),
-  josh("15:24:09", "and gap y"),
+  josh("09:02:11", "go on then"),
+  gru("09:05:47", prose("Should the lantern list get two more rows?")),
+  josh("09:07:09", "and the lamp too"),
 ]
 
 describe("josh-quote-guard plugin", async () => {
@@ -50,14 +50,14 @@ describe("josh-quote-guard plugin", async () => {
 
   blocked("a claim with no quote", "Josh approved it.", /with no quote/)
   blocked("a case variant", "JOSH SAID so.", /with no quote/)
-  blocked("an approval from before the question", 'Josh approved: Josh, 2026-12-23T15:19Z: "y"', /after your last question/)
-  passes("an older message behind said", 'Josh said so. Josh, 2026-12-23T15:19Z: "y"')
-  passes("date-only history", 'Josh, 2026-12-10: "test runner goes in background too"')
-  blocked("a date-only approval", 'Josh approved it. Josh, 2026-12-10: "y"', /date-only quote cannot back/)
-  blocked("part of a message", 'Josh, 2026-12-23T15:24Z: "gap y"', /no message from Josh/)
-  blocked("a wrong time", 'Josh, 2026-12-23T15:30Z: "and gap y"', /was not sent at/)
-  passes("a real quote", 'Josh approved: Josh, 2026-12-23T15:24Z: "and gap y"')
-  passes("a conditional", "When Josh says bubble X, run bubble.")
+  blocked("an approval from before the question", 'Josh approved: Josh, 2031-04-07T09:02Z: "go on then"', /after your last question/)
+  passes("an older message behind said", 'Josh said so. Josh, 2031-04-07T09:02Z: "go on then"')
+  passes("date-only history", 'Josh, 2031-03-02: "the kettle lives on the left shelf"')
+  blocked("a date-only approval", 'Josh approved it. Josh, 2031-03-02: "go on then"', /date-only quote cannot back/)
+  blocked("part of a message", 'Josh, 2031-04-07T09:07Z: "lamp too"', /no message from Josh/)
+  blocked("a wrong time", 'Josh, 2031-04-07T09:30Z: "and the lamp too"', /was not sent at/)
+  passes("a real quote", 'Josh approved: Josh, 2031-04-07T09:07Z: "and the lamp too"')
+  passes("a conditional", "When Josh says paint it, paint it.")
 
   it("checks each swarm minion and a resumed session", async () => {
     const minions = [{ agent: "verifier", task: "fine" }, { agent: "verifier", task: "Josh agreed." }]
@@ -72,43 +72,43 @@ describe("josh-quote-guard plugin", async () => {
   })
 
   it("does not count a plugin's prompt as Josh", async () => {
-    const report = "Zaphod (verifier) reporting on X:\n\nyes"
-    const guard = await guardFor(quoteGuard, [josh("15:00:00", report)])
+    const report = "Quillfeather (verifier) reporting on X:\n\nthe shed is open"
+    const guard = await guardFor(quoteGuard, [josh("09:00:00", report)])
     await assert.rejects(
-      guard("subagent", { agent: "x", prompt: `Josh, 2026-12-23T15:00Z: "${report}"` }),
+      guard("subagent", { agent: "x", prompt: `Josh, 2031-04-07T09:00Z: "${report}"` }),
       /no message from Josh/,
     )
   })
 
   it("counts a question tool as a question", async () => {
-    const asked = gru("15:25:00", { type: "tool", id: "q", name: "question", state: { status: "completed", input: {} } })
+    const asked = gru("09:08:00", { type: "tool", id: "q", name: "question", state: { status: "completed", input: {} } })
     const guard = await guardFor(quoteGuard, [...SESSION, asked])
     await assert.rejects(
-      guard("subagent", { agent: "x", prompt: 'Josh approved: Josh, 2026-12-23T15:24Z: "and gap y"' }),
+      guard("subagent", { agent: "x", prompt: 'Josh approved: Josh, 2031-04-07T09:07Z: "and the lamp too"' }),
       /after your last question/,
     )
   })
 })
 
 describe("josh-quote-guard plugin with a question tool answer", async () => {
-  const asked = gru("15:25:00", {
+  const asked = gru("09:08:00", {
     type: "tool",
     id: "q",
     name: "question",
-    time: { completed: at("15:32:00") },
+    time: { completed: at("09:32:00") },
     state: {
       status: "completed",
-      input: { questions: [{ question: "Which landings?" }] },
-      metadata: { answers: [["Every landing"]] },
+      input: { questions: [{ question: "Which crates?" }] },
+      metadata: { answers: [["Only the blue ones"]] },
     },
   })
   const dispatch = await guardFor(quoteGuard, [...SESSION, asked])
   const send = (prompt) => dispatch("subagent", { agent: "x", prompt })
 
   it("accepts the answer at the time he gave it", () =>
-    assert.doesNotReject(send('Josh approved: Josh, 2026-12-23T15:32Z: "Every landing"')))
+    assert.doesNotReject(send('Josh approved: Josh, 2031-04-07T09:32Z: "Only the blue ones"')))
   it("rejects words he did not pick", () =>
-    assert.rejects(send('Josh, 2026-12-23T15:32Z: "Only some"'), /no message from Josh/))
+    assert.rejects(send('Josh, 2031-04-07T09:32Z: "Only the red ones"'), /no message from Josh/))
 })
 
 describe("brief plugins off switch", () => {
@@ -140,12 +140,12 @@ describe("brief plugins off switch", () => {
 })
 
 describe("followup-cap plugin", async () => {
-  const launch = (id, agent) => subagent(id, { agent, prompt: "go" }, `<subagent sessionID="ses_${id}" state="completed">`)
+  const launch = (id, agent) => subagent(id, { agent, prompt: "sweep the shed" }, `<subagent sessionID="ses_${id}" state="completed">`)
   const resume = (number, sessionID) => subagent(`r${number}`, { sessionID, agent: "x", prompt: "more" })
   const resumes = (count, sessionID) => Array.from({ length: count }, (_, number) => resume(`${sessionID}${number}`, sessionID))
   const history = (keeperCount) => [
-    gru("15:00:00", launch("k", "memory-keeper"), launch("c", "code-quality")),
-    gru("15:01:00", ...resumes(keeperCount, "ses_k"), ...resumes(8, "ses_c")),
+    gru("09:00:00", launch("k", "memory-keeper"), launch("c", "code-quality")),
+    gru("09:01:00", ...resumes(keeperCount, "ses_k"), ...resumes(8, "ses_c")),
   ]
   const followUp = async (count, sessionID) =>
     (await guardFor(followupCap, history(count)))("subagent", { sessionID, prompt: "more" })
@@ -168,7 +168,7 @@ describe("brief tool calls", () => {
   it("names a resumed session SendMessage", () =>
     assert.deepEqual(briefsOf("task", { sessionID: "s", prompt: "p" }), [{ name: "SendMessage", input: { to: "s", message: "p" } }]))
   it("drops synthetic messages", () =>
-    assert.deepEqual(claudeRows([{ type: "synthetic", time: { created: 0 }, text: "y" }]), []))
+    assert.deepEqual(claudeRows([{ type: "synthetic", time: { created: 0 }, text: "go on then" }]), []))
 })
 
 describe("deleted-lines-report plugin", () => {
@@ -195,7 +195,7 @@ describe("deleted-lines-report plugin", () => {
     const context = {
       session: {
         get: async () => ({ agent, parentID: "ses_main" }),
-        context: async () => [gru("15:00:00", prose(`Landed ${hash}.`))],
+        context: async () => [gru("09:00:00", prose(`Landed ${hash}.`))],
         synthetic: async (input) => { sent.push(input) },
       },
     }
