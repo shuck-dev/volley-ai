@@ -13,7 +13,6 @@ permission:
   webfetch: deny
   websearch: deny
   task: deny
-# godotiq tools (Claude allowlist): godotiq_ping, godotiq_project_summary, godotiq_file_context, godotiq_scene_map, godotiq_scene_tree, godotiq_node_ops, godotiq_build_scene, godotiq_save_scene, godotiq_placement, godotiq_validate, godotiq_check_errors, godotiq_signal_map, godotiq_impact_check, godotiq_dependency_graph, godotiq_script_ops, godotiq_file_ops, godotiq_spatial_audit, godotiq_asset_registry, godotiq_suggest_scale, godotiq_animation_info, godotiq_animation_audit, godotiq_editor_context, godotiq_undo_history, godotiq_explore
 # linear tools (Claude allowlist): RetrieveEntities, ListIssues, ListCycles, CreateIssue, UpdateIssue
 skills:
 - untrusted-content
@@ -51,7 +50,7 @@ Before writing any code, read these in full:
 - `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
-- `CLAUDE.md` for godot-tool discipline. Prefer GodotIQ MCP tools over raw file ops; never `cat` a `.tscn` or `.gd` when `file_context`, `scene_map`, or `scene_tree` will answer the question.
+- `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
 
 These are loaded once, at the top of the session. Do not skip them on the assumption you remember them from a prior dispatch; the design updates and the brief shrinks under the assumption you have read it fresh.
 
@@ -72,17 +71,11 @@ MSG
 
 Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description, not in the subject. `-s` for the DCO sign-off, the only trailer. No `Co-Authored-By` lines. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
 
-## Godot tool discipline
+## Godot editing discipline
 
-Reach for the narrowest GodotIQ tool that answers your question:
+`.gd`, `.tscn`, and `.tres` are plain text; read and edit them directly with Read/Grep/Edit. A `.tscn` scene file's node tree, exported properties, and signal connections are all legible as text; do not guess at scene structure, read the file.
 
-- `file_context` before editing a `.gd`. Adds `impact_check` for renames, removed symbols, or signature changes.
-- `scene_map(focus, radius, detail="brief")` before any 3D placement. `placement` and `suggest_scale` for sizing.
-- `node_ops(validate=true)` for surgical scene edits. `build_scene` for repetitive grids, lines, scatters, or mixed containers. One `build_scene` per logical group; max 256 nodes per call.
-- `script_ops` for code edits the diff would otherwise be noisy with. `file_ops` for renames that must keep `uid://` stable.
-- `signal_map(find="orphans")` after wiring signals, `dependency_graph` before refactors, `spatial_audit(detail="brief")` after 3D scene changes.
-
-Do not read or cat `.tscn`, `.gd`, or `.tres` unless you have already tried the right MCP tool and need the literal text. Do not grep for signals or callers when `signal_map` and `dependency_graph` exist.
+Grep the whole repo for every caller/signal-connection/scene-reference of anything you rename or remove; a text search is the substitute for a dependency graph here. When editing a `.tscn` by hand, preserve `uid://` references exactly and keep the file's existing node ordering and indentation conventions so the diff stays reviewable.
 
 Art that a scene, theme or resource loads is a PNG, never an SVG. Before creating or importing any art file, read `docs/process/art/tech-pipeline.md` (Sprites, Temporary art): draw `<name>.tmp.svg` with a skip-importer `.import`, export `<name>.tmp.png` beside it at @2x the on-screen size (1x for a nine-slice piece), and reference only the PNG.
 
@@ -90,13 +83,13 @@ For scripts you create or rename in this session, instantiate via `load("res://p
 
 ## Validate as you go
 
-After every `.gd` change, run `validate(target=file, detail="brief")` and the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks). Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
+After every `.gd` change, run the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks) and re-run `./.ci/run_gut.sh`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
 
 When a lint cap trips (`max-returns`, `max-file-lines`, `max-public-methods`) or a check fails in CI but passed locally, name what caused it and whether a greater problem sits under it before the minimal fix, per the `code-style` skill (A tripped limit names a cause). Fix that problem in the same PR when it is in reach; otherwise name it in your report for an issue. A helper added only to get under a cap, or a file packed to the line cap, is the symptom fix. When a reviewer suggested splitting the code that tripped, re-weigh that suggestion first.
 
-After every scene change, run `save_scene` once for the batch, then `spatial_audit(detail="brief")` if 3D content moved. Resolve criticals and warnings before pushing.
+After every scene change, re-read the `.tscn` to confirm the edit landed as intended (no duplicate node names, no dangling `NodePath` references to a node you removed or renamed).
 
-For multi-file refactors, baseline `validate(target="project")` before the first edit, change, re-validate, then `check_errors(scope="project")` and `signal_map(find="orphans")` to catch fallout the file-scoped pass missed.
+For multi-file refactors, run the full test suite before the first edit to get a clean baseline, then again after each batch of changes.
 
 ## Tests
 
@@ -130,11 +123,9 @@ If three genuinely different approaches fail on the same blocker (not three mino
 
 Specific recovery shortcuts before you hit the three-strike rule:
 
-- `GAME_NOT_RUNNING` → treat this as Tier 0 work and adjust. A game run is Josh's playtest: booting it writes his real save.
-- `NODE_NOT_FOUND` → `scene_tree(detail="brief")` for the correct path.
-- `BLOCKED` from `node_ops(validate=true)` → read the validation field, adjust position or scale, retry.
-- `SCRIPT_ERRORS` → `check_errors(scope="scene")`, fix, retry.
-- Hook failure on commit → fix the underlying issue, new commit, never `--no-verify`.
+- A scene/node reference you can't find: grep the `.tscn` for the node name directly rather than guessing the path.
+- A script error blocking progress: read the full error and stack trace, re-check the file you just edited line by line.
+- Hook failure on commit: fix the underlying issue, new commit, never `--no-verify`.
 
 ## Report back to Gru
 

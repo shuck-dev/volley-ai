@@ -88,11 +88,21 @@ quote deny "with Josh's approval" "Land this with Josh's approval." "with no quo
 quote deny "case variant" "JOSH SAID to do it." "with no quote"
 quote deny "has agreed" "Josh has already agreed to it." "with no quote"
 quote deny "says" "Josh says yes." "with no quote"
+quote deny "plain said" "Josh said the cap is six." "with no quote"
 quote allow "conditional says" "When Josh says bubble X, run bubble."
 quote allow "negation" "Josh has not approved this."
 quote allow "no claim" "Review the diff."
 quote allow "words without a claim" "Ask Josh before saving."
-quote deny "answer predates the question" 'Josh, 2026-12-23T15:19:35Z: "y"' "before your last question"
+quote deny "approval from before the question" 'Josh approved: Josh, 2026-12-23T15:19:35Z: "y"' "after your last question"
+quote deny "said yes is approval" 'Josh said yes. Josh, 2026-12-23T15:19:35Z: "y"' "after your last question"
+quote allow "said may quote an older message" 'Josh said so. Josh, 2026-12-23T15:19:35Z: "y"'
+quote allow "older quote with no claim" 'Josh, 2026-12-23T15:19:35Z: "y"'
+quote deny "a said quote must still be real" 'Josh said it. Josh, 2026-12-23T15:19:35Z: "ship it"' "no message from Josh"
+quote allow "date-only history" 'Josh, 2026-12-10: "test runner goes in background too"'
+quote allow "date-only backs said" 'Josh said it. Josh, 2026-12-10: "not in this session"'
+quote deny "date-only cannot back approval" 'Josh approved it. Josh, 2026-12-10: "y"' "date-only quote cannot back"
+expect allow "date-only needs no transcript" "" josh-quote-guard.py Agent "$(brief 'Josh, 2026-12-10: "x"')" '{"transcript_path": "/nonexistent"}'
+
 quote deny "notification is not Josh" 'Josh, 2026-12-23T15:23:50Z: "yes"' "no message from Josh"
 quote deny "tool result is not Josh" 'Josh, 2026-12-23T15:23:55Z: "tool said yes"' "no message from Josh"
 
@@ -114,7 +124,12 @@ quote deny "changed word" 'Josh, 2026-12-23T15:25Z: "and gap n"' "no message fro
 quote deny "changed case" 'Josh, 2026-12-23T15:25Z: "And gap y"' "no message from Josh"
 quote deny "wrong minute" 'Josh, 2026-12-23T15:27Z: "and gap y"' "Josh sent it at 2026-12-23T15:25:10Z"
 quote deny "wrong second" 'Josh, 2026-12-23T15:25:11Z: "and gap y"' "was not sent at"
-quote deny "date only" 'Josh, 2026-12-23: "and gap y"' "was not sent at"
+quote allow "one fresh quote carries the approval" 'Josh agreed.
+Josh, 2026-12-23T15:19:35Z: "y"
+Josh, 2026-12-23T15:25Z: "and gap y"'
+quote allow "date-only history beside a fresh approval" 'Josh approved.
+Josh, 2026-12-10: "old words"
+Josh, 2026-12-23T15:25Z: "and gap y"'
 quote deny "one bad quote among good" 'Josh, 2026-12-23T15:25Z: "and gap y"
 Josh, 2026-12-23T15:25Z: "ship it"' "ship it"
 
@@ -126,7 +141,23 @@ expect allow "missing transcript" "" josh-quote-guard.py Agent "$(brief 'Josh, 2
 
 says 2026-12-23T15:30:00.000Z "Done."
 row '{type: "assistant", timestamp: "2026-12-23T15:31:00Z", message: {content: [{type: "tool_use", id: "q", name: "AskUserQuestion", input: {}}]}}'
-quote deny "a picker question counts" 'Josh, 2026-12-23T15:25Z: "and gap y"' "before your last question"
+quote deny "a picker question counts" 'Josh approved: Josh, 2026-12-23T15:25Z: "and gap y"' "after your last question"
+
+answered() {
+  row --arg at "$1" --arg id "$2" --arg text "$3" --argjson failed "${4:-false}" \
+    '{type: "user", timestamp: $at, message: {content: [{type: "tool_result", tool_use_id: $id,
+      content: "The user answered: \($text)", is_error: $failed}]},
+      toolUseResult: {questions: [], answers: {"Which one?": $text, "And?": "Both"}}}'
+}
+
+answered 2026-12-23T15:32:00.000Z q "Every landing"
+quote allow "a picked answer backs approval" 'Josh approved: Josh, 2026-12-23T15:32Z: "Every landing"'
+quote allow "each answer is quotable" 'Josh, 2026-12-23T15:32Z: "Both"'
+quote deny "the whole result line is not his answer" 'Josh, 2026-12-23T15:32Z: "The user answered: Every landing"' "no message from Josh"
+answered 2026-12-23T15:33:00.000Z x "from another tool"
+quote deny "another tool's answers" 'Josh, 2026-12-23T15:33Z: "from another tool"' "no message from Josh"
+answered 2026-12-23T15:34:00.000Z q "refused" true
+quote deny "a refused question" 'Josh, 2026-12-23T15:34Z: "refused"' "no message from Josh"
 
 # The row Claude Code writes for a message typed mid-turn, from the audited session.
 : > "$transcript"
@@ -138,7 +169,7 @@ row '{type: "queue-operation", operation: "remove", timestamp: "2026-12-23T15:24
 quote allow "a queued answer, at the time he sent it" 'Josh approved: Josh, 2026-12-23T15:24:09Z: "y"'
 quote deny "the absorbing row time is not his" 'Josh, 2026-12-23T15:24:15Z: "y"' "Josh sent it at 2026-12-23T15:24:09Z"
 says 2026-12-23T15:24:12.000Z "Also the other one?"
-quote deny "sent before a later question, though absorbed after it" 'Josh, 2026-12-23T15:24:09Z: "y"' "before your last question"
+quote deny "sent before a later question, though absorbed after it" 'Josh approved: Josh, 2026-12-23T15:24:09Z: "y"' "after your last question"
 : > "$transcript"
 
 if grep -qx '{}' <<<"$("$hooks/josh-quote-guard.py" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: unparsable input"; fi
@@ -187,6 +218,9 @@ none.
 shape allow "bold header, qualified mine" "**Josh's words:**
 $good
 Mine (approved proposal): add it"
+shape allow "dated words from a node" "Josh's words:
+- Josh, 2026-12-10: \"test runner goes in background too\"
+Mine: add it"
 shape deny "no Josh part" "Mine: add it" "no \`Josh's words:\` part"
 shape deny "no Mine part" "Josh's words: none" "no \`Mine:\` part"
 shape deny "empty Mine" "Josh's words: none

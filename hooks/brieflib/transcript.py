@@ -87,16 +87,42 @@ def human_text(row):
     return text_of((row.get("message") or {}).get("content"))
 
 
+def picked_answers(row, question_ids):
+    """What Josh answered an AskUserQuestion call with, one text per question."""
+    data = row.get("toolUseResult")
+    answers = data.get("answers") if isinstance(data, dict) else None
+
+    if not isinstance(answers, dict):
+        return []
+
+    answered = any(
+        block.get("tool_use_id") in question_ids and block.get("is_error") is not True
+        for block in content_blocks(row)
+        if block.get("type") == "tool_result"
+    )
+
+    if not answered:
+        return []
+
+    return [", ".join(answer) if isinstance(answer, list) else str(answer) for answer in answers.values()]
+
+
 def josh_messages(rows):
-    """Every message Josh sent, as (time, text)."""
+    """Every message Josh sent or answer he gave, as (time, text)."""
     messages = []
+    question_ids = {use.get("id") for use in tool_uses(rows) if use.get("name") == "AskUserQuestion"}
 
     for row in rows:
         text = human_text(row)
         sent = time_of(row)
 
-        if text and sent:
+        if not sent:
+            continue
+
+        if text:
             messages.append((sent, text))
+
+        messages.extend((sent, answer) for answer in picked_answers(row, question_ids))
 
     return messages
 

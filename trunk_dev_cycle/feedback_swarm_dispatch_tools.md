@@ -32,8 +32,7 @@ return from a collect I reconcile the plan first ([[feedback_todo_is_the_live_pl
 
 **Isolate is the default for writers.** Every write-capable author gets its own
 worktree via `isolate: true`, so parallel writers never collide. All project files
-(.gd, .tres, .tscn) are plain text; minions edit them directly, they do not need
-GodotIQ. Read-only minions (reviewers, analysts) run on the main tree where
+(.gd, .tres, .tscn) are plain text; minions edit them directly. Read-only minions (reviewers, analysts) run on the main tree where
 isolation is pure cost. Land a writer's branch as a PR (Josh merges), then
 swarm_cleanup removes the worktree once its commits are landed.
 

@@ -96,7 +96,7 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
 - **`isolate: true`** is the default for every write-capable author (the plugin
   makes the worktree); every minion that writes works in its own worktree under
   `/home/josh/gamedev/volley-worktrees/`. All files (.gd, .tres, .tscn) are plain text; minions edit
-  them directly, they do not need GodotIQ. Read-only minions run on the main tree.
+  them directly. Read-only minions run on the main tree.
 - **A minion that runs the game or its scenes sets `XDG_DATA_HOME` first**, to a
   folder in its scratchpad such as `<scratchpad>/zz_godot_data`, and its brief says
   so. The run then never touches Josh's real save or settings in
@@ -182,7 +182,7 @@ Brief every code-writing minion on this, or point them at this section:
 - **One issue, one minion, one branch.** Never two minions in the same file.
   Concurrent writers get non-overlapping slices named in each brief, or serialize.
 - **Verify, don't assume**; evidence over "looks correct".
-- **Godot discipline:** prefer GodotIQ tools; never delete-and-rebuild scenes.
+- **Godot discipline:** never delete-and-rebuild scenes.
 - Commit rules → [[feedback_commit_message_format]] and kin via [[commits]].
 
 ## Pointers (memory is golden)

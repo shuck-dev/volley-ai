@@ -11,17 +11,32 @@ from brieflib.transcript import josh_messages, last_question_time, load_rows
 BRIEF_FIELDS = {"Agent": "prompt", "SendMessage": "message"}
 
 ADVERBS = r"(?:[ \t]+(?:has|had|also|already|just|then|explicitly))*[ \t]+"
-CLAIMS = [
-    re.compile(pattern, re.IGNORECASE)
-    for pattern in (
-        r"\bJosh" + ADVERBS + r"(?:approved|agreed|said)\b",
-        # "When Josh says bubble X" states a rule, so a condition before the present tense passes.
-        r"(?<!when )(?<!if )(?<!once )(?<!until )(?<!unless )(?<!whether )(?<!before )(?<!after )"
-        r"\bJosh" + ADVERBS + r"(?:says|approves|agrees)\b",
-        r"\b(?:approved|agreed)[ \t]+by[ \t]+Josh\b",
-        r"\bwith[ \t]+Josh['’]s[ \t]+(?:approval|agreement)\b",
-    )
-]
+# "When Josh says bubble X" states a rule, so a condition before the present tense passes.
+UNCONDITIONAL = "".join(
+    rf"(?<!{word} )" for word in ("when", "if", "once", "until", "unless", "whether", "before", "after")
+)
+ASSENT = r"[ \t]*:?[ \t]*[\"'“]?(?:yes|y|ok|okay|go ahead|do it)(?![\w'])"
+
+
+def patterns(*sources):
+    return [re.compile(source, re.IGNORECASE) for source in sources]
+
+
+APPROVALS = patterns(
+    r"\bJosh" + ADVERBS + r"(?:approved|agreed|confirmed|okayed|OK['’]d|signed off)\b",
+    r"\bJosh" + ADVERBS + r"gave[ \t]+(?:(?:the|his)[ \t]+)?(?:ok|okay|go-ahead|approval)\b",
+    r"\bJosh" + ADVERBS + r"(?:said|answered|replied)" + ASSENT,
+    UNCONDITIONAL + r"\bJosh" + ADVERBS + r"(?:approves|agrees|confirms)\b",
+    UNCONDITIONAL + r"\bJosh" + ADVERBS + r"says" + ASSENT,
+    r"\b(?:approved|agreed|confirmed)[ \t]+by[ \t]+Josh\b",
+    r"\bwith[ \t]+Josh['’]s[ \t]+(?:approval|agreement|go-ahead)\b",
+)
+SAYINGS = patterns(
+    r"\bJosh" + ADVERBS + r"said\b",
+    UNCONDITIONAL + r"\bJosh" + ADVERBS + r"says\b",
+)
+# A date with no time is history carried from rule text, and this session cannot check it.
+DATE_ONLY = re.compile(r"\d{4}-\d{2}-\d{2}")
 
 FORM = 'Josh, <timestamp>: "<his whole message>"'
 
@@ -58,27 +73,55 @@ def stamp_matches(stamp, sent):
     return claimed.replace(microsecond=0) == sent
 
 
-def quote_problem(stamp, candidates, messages, asked):
-    """Why the quote does not hold up, or None when it does."""
+def times_said(candidates, messages):
     wanted = {words(candidate) for candidate in candidates}
-    said = [sent for sent, text in messages if words(text) in wanted]
+
+    return [sent for sent, text in messages if words(text) in wanted]
+
+
+def quote_problem(stamp, candidates, messages):
+    """Why a timestamped quote is not one of Josh's messages, or None when it is."""
+    said = times_said(candidates, messages)
     shown = words(candidates[0])[:80]
 
     if not said:
         return f'no message from Josh in this session reads exactly "{shown}". Quote a whole message.'
 
-    fresh = [sent for sent in said if asked is None or sent > asked]
-
-    if not fresh:
-        return (
-            f'"{shown}" was sent at {stamp_text(said[-1])}, before your last question to him at '
-            f"{stamp_text(asked)}. It does not answer that question."
-        )
-
-    if not any(stamp_matches(stamp, sent) for sent in fresh):
-        times = ", ".join(stamp_text(sent) for sent in fresh[-3:])
+    if not any(stamp_matches(stamp, sent) for sent in said):
+        times = ", ".join(stamp_text(sent) for sent in said[-3:])
 
         return f'"{shown}" was not sent at {stamp}. Josh sent it at {times}.'
+
+    return None
+
+
+def approval_problem(claim, quotes, messages, asked):
+    """Why no quote backs the approval, or None when one was sent after the last question."""
+
+    if not quotes:
+        return (
+            f'the brief says "{claim}" and a date-only quote cannot back that. '
+            "Quote him with the time, from this session."
+        )
+
+    for stamp, candidates in quotes:
+        said = times_said(candidates, messages)
+
+        if any(stamp_matches(stamp, sent) and (asked is None or sent > asked) for sent in said):
+            return None
+
+    return (
+        f'the brief says "{claim}" but no quote was sent after your last question to him, '
+        f"at {stamp_text(asked)}."
+    )
+
+
+def first_claim(claims, brief):
+    for pattern in claims:
+        match = pattern.search(brief)
+
+        if match:
+            return match.group(0)
 
     return None
 
@@ -91,22 +134,29 @@ def reason_for(payload):
         return None
 
     quotes = find_quotes(brief)
-    claim = next((match for match in (pattern.search(brief) for pattern in CLAIMS) if match), None)
+    approval = first_claim(APPROVALS, brief)
 
     if not quotes:
+        claim = approval or first_claim(SAYINGS, brief)
+
         if not claim:
             return None
 
-        return (
-            f'josh-quote-guard: the brief says "{claim.group(0)}" with no quote. Add {FORM}, '
-            "or state it as your own."
-        )
+        return f'josh-quote-guard: the brief says "{claim}" with no quote. Add {FORM}, or state it as your own.'
+
+    timed = [(stamp, candidates) for stamp, candidates in quotes if not DATE_ONLY.fullmatch(stamp)]
+
+    if not timed and not approval:
+        return None
 
     rows = load_rows(payload["transcript_path"])
     messages = josh_messages(rows)
-    asked = last_question_time(rows)
-    problems = [quote_problem(stamp, candidates, messages, asked) for stamp, candidates in quotes]
+    problems = [quote_problem(stamp, candidates, messages) for stamp, candidates in timed]
     problems = [problem for problem in problems if problem]
+
+    if approval and not problems:
+        problem = approval_problem(approval, timed, messages, last_question_time(rows))
+        problems = [problem] if problem else []
 
     return "josh-quote-guard: " + " ".join(problems) if problems else None
 

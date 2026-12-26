@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
+import { briefPluginsOn } from "./brief-switch.js"
 import { SUBAGENT_TOOLS, claudeCall, withTranscript } from "./claude-transcript.js"
 import { runHookScript } from "./run-script.js"
 
@@ -54,6 +55,7 @@ export function createBriefGuard(id, scriptName) {
   return Plugin.define({
     id,
     async setup(context) {
+      if (!briefPluginsOn()) return
       await context.tool.hook("execute.before", async (event) => {
         const briefs = briefsOf(event.tool, event.input)
 

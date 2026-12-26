@@ -10,7 +10,7 @@ metadata:
 ---
 
 The game itself: vocab and canon (paddle, soul, court, ball), mechanics, item and effect design,
-the Godot/godotiq engine, scenes, runtime, save format, and the fiction content. Descend here when
+the Godot engine, scenes, runtime, save format, and the fiction content. Descend here when
 the question is about Volley the game, its world or its code.
 
 Its branches and leaves:

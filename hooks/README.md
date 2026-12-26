@@ -299,16 +299,19 @@ web tools it guards.
   patterns match without regard to case. When the scan fails it answers a static "injection-guard degraded"
   directive instead of `{}`, so a broken guard never reads as a clean result.
 - **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a brief or message that says Josh approved,
-  agreed, said or says something (`Josh approved`, `approved by Josh`, `with Josh's approval`) is denied unless
-  it quotes him as `Josh, <timestamp>: "<words>"`. Every quote in that form is checked, claim or not: the words
-  are one whole message Josh sent in this session (only whitespace may differ), the timestamp names its minute or
-  second (UTC unless it gives an offset), and he sent it after the dispatcher's last question. A message typed
-  mid-turn (a `queued_command` attachment) counts at the time he sent it. Notifications and tool results,
-  `AskUserQuestion` answers included, are not messages from him. A question is a `?` in the dispatcher's prose,
-  outside code and quotes, or an `AskUserQuestion` call. A wrong timestamp is answered with the right one. A
-  present-tense claim after `when`, `if`, `once`, `until`, `unless`, `whether`, `before` or `after` passes.
-  Gaps: other verbs (`Josh wants`, `Josh okayed`) pass, and a quote from an earlier session cannot be checked,
-  so it is denied. A minion's own calls pass. Fails open.
+  agreed or said something is denied unless it quotes him as `Josh, <timestamp>: "<words>"`. A quote with a
+  time, claim or not, is one whole message Josh sent in this session (only whitespace may differ) at that minute
+  or second (UTC unless it gives an offset). A quote with a date only is history carried from rule text and
+  passes unchecked. An approval claim (`approved`, `agreed`, `confirmed`, `okayed`, `signed off`, `said yes`,
+  `approved by Josh`, `with Josh's approval`) also needs at least one quote with a time that he sent after the
+  dispatcher's last question, so a date-only quote cannot back it. `said` and `says` may quote any message.
+  A message typed mid-turn (a `queued_command` attachment) counts at the time he sent it, and an
+  `AskUserQuestion` answer counts as a message at the time he gave it. Notifications and other tool results do
+  not. A question is a `?` in the dispatcher's prose, outside code and quotes, or an `AskUserQuestion` call. A
+  wrong timestamp is answered with the right one. A present-tense claim after `when`, `if`, `once`, `until`,
+  `unless`, `whether`, `before` or `after` passes. Gaps: other wordings (`Josh wants`, `he approved`) pass, the
+  guard cannot tell which quote an approval rests on, and a quote with a time from an earlier session is denied.
+  A minion's own calls pass. Fails open.
 - **followup-cap.py** (`PreToolUse` / `SendMessage`): a `memory-keeper` takes six follow-ups. The seventh, to its
   agent id or its name, is denied with "Send a fresh memory-keeper". The agent is found through the `Agent`
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not

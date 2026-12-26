@@ -12,6 +12,9 @@ import { briefsOf } from "../lib/brief-guard.js"
 import { claudeRows } from "../lib/claude-transcript.js"
 import briefShape from "../memory-brief-shape.js"
 
+// The plugins are off unless this is set, and each reads it at setup.
+process.env.VOLLEY_BRIEF_PLUGINS = "1"
+
 const at = (clock) => Date.parse(`2026-12-23T${clock}Z`)
 const josh = (clock, text) => ({ type: "user", id: clock, time: { created: at(clock) }, text })
 const gru = (clock, ...content) => ({ type: "assistant", id: clock, time: { created: at(clock) }, content })
@@ -47,7 +50,10 @@ describe("josh-quote-guard plugin", async () => {
 
   blocked("a claim with no quote", "Josh approved it.", /with no quote/)
   blocked("a case variant", "JOSH SAID so.", /with no quote/)
-  blocked("an answer before the question", 'Josh, 2026-12-23T15:19Z: "y"', /before your last question/)
+  blocked("an approval from before the question", 'Josh approved: Josh, 2026-12-23T15:19Z: "y"', /after your last question/)
+  passes("an older message behind said", 'Josh said so. Josh, 2026-12-23T15:19Z: "y"')
+  passes("date-only history", 'Josh, 2026-12-10: "test runner goes in background too"')
+  blocked("a date-only approval", 'Josh approved it. Josh, 2026-12-10: "y"', /date-only quote cannot back/)
   blocked("part of a message", 'Josh, 2026-12-23T15:24Z: "gap y"', /no message from Josh/)
   blocked("a wrong time", 'Josh, 2026-12-23T15:30Z: "and gap y"', /was not sent at/)
   passes("a real quote", 'Josh approved: Josh, 2026-12-23T15:24Z: "and gap y"')
@@ -78,10 +84,59 @@ describe("josh-quote-guard plugin", async () => {
     const asked = gru("15:25:00", { type: "tool", id: "q", name: "question", state: { status: "completed", input: {} } })
     const guard = await guardFor(quoteGuard, [...SESSION, asked])
     await assert.rejects(
-      guard("subagent", { agent: "x", prompt: 'Josh, 2026-12-23T15:24Z: "and gap y"' }),
-      /before your last question/,
+      guard("subagent", { agent: "x", prompt: 'Josh approved: Josh, 2026-12-23T15:24Z: "and gap y"' }),
+      /after your last question/,
     )
   })
+})
+
+describe("josh-quote-guard plugin with a question tool answer", async () => {
+  const asked = gru("15:25:00", {
+    type: "tool",
+    id: "q",
+    name: "question",
+    time: { completed: at("15:32:00") },
+    state: {
+      status: "completed",
+      input: { questions: [{ question: "Which landings?" }] },
+      metadata: { answers: [["Every landing"]] },
+    },
+  })
+  const dispatch = await guardFor(quoteGuard, [...SESSION, asked])
+  const send = (prompt) => dispatch("subagent", { agent: "x", prompt })
+
+  it("accepts the answer at the time he gave it", () =>
+    assert.doesNotReject(send('Josh approved: Josh, 2026-12-23T15:32Z: "Every landing"')))
+  it("rejects words he did not pick", () =>
+    assert.rejects(send('Josh, 2026-12-23T15:32Z: "Only some"'), /no message from Josh/))
+})
+
+describe("brief plugins off switch", () => {
+  const registered = async (plugin, value) => {
+    const names = []
+    const before = process.env.VOLLEY_BRIEF_PLUGINS
+
+    if (value === undefined) delete process.env.VOLLEY_BRIEF_PLUGINS
+    else process.env.VOLLEY_BRIEF_PLUGINS = value
+    try {
+      await plugin.setup({
+        tool: { hook: async (name) => { names.push(name) } },
+        event: { subscribe: () => { names.push("subscribe"); return [] } },
+      })
+    } finally {
+      process.env.VOLLEY_BRIEF_PLUGINS = before
+    }
+
+    return names
+  }
+
+  for (const plugin of [quoteGuard, followupCap, briefShape, deletedLines]) {
+    it(`${plugin.id} does nothing unless switched on`, async () => {
+      assert.deepEqual(await registered(plugin, undefined), [])
+      assert.deepEqual(await registered(plugin, "0"), [])
+      assert.equal((await registered(plugin, "1")).length, 1)
+    })
+  }
 })
 
 describe("followup-cap plugin", async () => {

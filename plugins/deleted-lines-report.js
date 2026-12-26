@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
+import { briefPluginsOn } from "./lib/brief-switch.js"
 import { runHookScript } from "./lib/run-script.js"
 
 const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "deleted-lines-report.py")
@@ -53,6 +54,7 @@ export async function reportDeletions(context, childID, reported) {
 export default Plugin.define({
   id: "deleted-lines-report",
   async setup(context) {
+    if (!briefPluginsOn()) return
     const reported = new Set()
     const controller = new AbortController()
 

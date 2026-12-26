@@ -42,6 +42,21 @@ function resultRow(part, timestamp) {
   }
 }
 
+// OpenCode keeps one list of picks per question, in the order asked.
+function answerRow(part, timestamp) {
+  const answers = part.state?.metadata?.answers ?? []
+  const questions = part.state?.input?.questions ?? []
+  const picked = answers.map((picks, index) => [questions[index]?.question ?? String(index), picks])
+  const answered = part.time?.completed
+
+  return {
+    type: "user",
+    timestamp: answered ? new Date(answered).toISOString() : timestamp,
+    message: { content: [{ type: "tool_result", tool_use_id: part.id, is_error: part.state?.status === "error" }] },
+    toolUseResult: { answers: Object.fromEntries(picked) },
+  }
+}
+
 function assistantRows(message, timestamp) {
   const rows = []
 
@@ -61,7 +76,8 @@ function assistantRows(message, timestamp) {
     if (!call) continue
     rows.push({ type: "assistant", timestamp, message: { content: [{ type: "tool_use", id: part.id, ...call }] } })
 
-    if (part.state?.status === "completed" || part.state?.status === "error") rows.push(resultRow(part, timestamp))
+    if (part.state?.status !== "completed" && part.state?.status !== "error") continue
+    rows.push(part.name === "question" ? answerRow(part, timestamp) : resultRow(part, timestamp))
   }
 
   return rows

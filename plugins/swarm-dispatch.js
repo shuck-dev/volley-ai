@@ -205,7 +205,7 @@ export default Plugin.define({
           "minion gets a themed codename shown in its session title. Read-only " +
           "minions (reviewers/analysts) run on the main tree; set isolate:true " +
           "for write-capable authors to get a git worktree (default for writers). " +
-          "Minions edit files directly, no GodotIQ needed. Each minion reports " +
+          "Minions edit files directly. Each minion reports " +
           "back to you automatically when it finishes, in its own voice.",
         input: {
           type: "object",
