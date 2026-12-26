@@ -76,12 +76,12 @@ async function blocked(steps, repository) {
 const piped = [" --head other/branch | tail -1", "draft\n"]
 const url = (number) => ["", `https://github.com/shuck-dev/volley/pull/${number}\n`]
 
-describe("battle-check namesBranch", () => {
-  it("matches the whole token", () => assert.ok(namesBranch("Review (other/branch).", "other/branch")))
-  it("rejects a longer branch", () => assert.ok(!namesBranch("Review other/branch-two", "other/branch")))
-  it("rejects a prefix of the branch", () => assert.ok(!namesBranch("Review other/bran", "other/branch")))
-  it("rejects a different owner", () => assert.ok(!namesBranch("Review another/branch", "other/branch")))
-  it("treats regex characters literally", () => assert.ok(!namesBranch("Review otherXbranch", "other.branch")))
+describe("branch matcher", () => {
+  it("matches branch when name stands alone", () => assert.ok(namesBranch("Review (other/branch).", "other/branch")))
+  it("rejects longer branch", () => assert.ok(!namesBranch("Review other/branch-two", "other/branch")))
+  it("rejects prefix of branch", () => assert.ok(!namesBranch("Review other/bran", "other/branch")))
+  it("rejects branch when owner differs", () => assert.ok(!namesBranch("Review another/branch", "other/branch")))
+  it("treats regex characters as literal", () => assert.ok(!namesBranch("Review otherXbranch", "other.branch")))
 
   // The same briefs are pinned in hooks/tests/battle-check.test.sh.
   const briefs = [
@@ -101,57 +101,57 @@ describe("battle-check namesBranch", () => {
   ]
 
   for (const [named, brief] of briefs) {
-    it(`${named ? "counts" : "ignores"}: ${brief}`, () => assert.equal(namesBranch(brief, "other/branch"), named))
+    it(`${named ? "matches" : "ignores"} branch when brief is ${brief}`, () => assert.equal(namesBranch(brief, "other/branch"), named))
   }
 })
 
-describe("battle-check branch matching", () => {
-  it("allows a reviewer before the create naming the --head branch", async () => {
+describe("battle check", () => {
+  it("allows stop when reviewer names --head branch before create", async () => {
     assert.equal(await blocked([["agent", "Review branch other/branch"], ["create", ...piped]]), false)
   })
 
-  it("allows a reviewer after the create naming the --head branch", async () => {
+  it("allows stop when reviewer names --head branch after create", async () => {
     assert.equal(await blocked([["create", ...piped], ["agent", "Review (other/branch)."]]), false)
   })
 
-  it("blocks a reviewer naming a different branch", async () => {
+  it("blocks stop when reviewer names different branch", async () => {
     assert.equal(await blocked([["agent", "Review branch another/branch"], ["create", ...piped]]), true)
   })
 
-  it("blocks a reviewer naming only a branch-name prefix", async () => {
+  it("blocks stop when reviewer names branch name prefix only", async () => {
     assert.equal(await blocked([["agent", "Review branch other/bran"], ["create", ...piped]]), true)
   })
 
-  it("blocks a reviewer naming a longer branch", async () => {
+  it("blocks stop when reviewer names longer branch", async () => {
     assert.equal(await blocked([["agent", "Review branch other/branch-two"], ["create", ...piped]]), true)
   })
 
-  it("allows a reviewer naming the session branch when there is no --head", async () => {
+  it("allows stop when reviewer names session branch and create has no --head", async () => {
     assert.equal(await blocked([["agent", "Review feature/1-x"], ["create", ...url(21)]]), false)
   })
 
-  it("blocks a reviewer naming a longer session branch when there is no --head", async () => {
+  it("blocks stop when reviewer names longer session branch", async () => {
     assert.equal(await blocked([["agent", "Review feature/1-xy"], ["create", ...url(21)]]), true)
   })
 
-  it("blocks a PR opened from a session on main, whose range a brief names", async () => {
+  it("blocks stop when brief names only range of PR opened on main", async () => {
     assert.equal(await blocked([["create", ...url(21)], ["agent", "Run git diff origin/main...HEAD"]], "repo-on-main"), true)
   })
 
-  it("still counts the number for a PR opened from a session on main", async () => {
+  it("allows stop when reviewer names number of PR opened on main", async () => {
     assert.equal(await blocked([["create", ...url(21)], ["agent", "Review PR 21 against origin/main"]], "repo-on-main"), false)
   })
 
-  it("blocks a PR with no reviewer at all", async () => {
+  it("blocks stop when piped PR has no reviewer", async () => {
     assert.equal(await blocked([["create", ...piped]]), true)
   })
 
-  it("marks its prompt as one a plugin sent", async () => {
+  it("marks prompt as sent by plugin when it blocks stop", async () => {
     const prompts = await idlePrompts([["create", ...piped]])
     assert.deepEqual(prompts.map(isPluginPrompt), [true])
   })
 
-  it("still allows a reviewer naming the PR number after the create", async () => {
+  it("allows stop when reviewer names PR number after create", async () => {
     assert.equal(await blocked([["create", ...url(21)], ["agent", "Review PR 21"]]), false)
   })
 })

@@ -41,19 +41,19 @@ function edit(sessionID, path) {
 const GATED = ["scripts/ball.gd", "scenes/court.tscn", "shaders/ball.gdshader", "shaders/common.gdshaderinc"]
 const UNGATED = ["BEST_PRACTICES.md", "shaders/ball.gdshaderx", "shaders/ball.gdshader.uid"]
 
-describe("code-style-skill-gate plugin", () => {
+describe("code style gate", () => {
   after(() => rmSync(runtime, { recursive: true, force: true }))
 
   for (const path of GATED) {
-    it(`denies a write of ${path} with no skill loaded`, () => {
+    it(`denies write of ${path} when no skill is loaded`, () => {
       assert.equal(run(write(freshSession(), path)), "deny")
     })
 
-    it(`denies an edit of ${path} with no skill loaded`, () => {
+    it(`denies edit of ${path} when no skill is loaded`, () => {
       assert.equal(run(edit(freshSession(), path)), "deny")
     })
 
-    it(`allows a write of ${path} after the skill loads`, () => {
+    it(`allows write of ${path} when skill is loaded`, () => {
       const session = freshSession()
       run({ tool: "skill", sessionID: session, input: { name: "code-style" } })
 
@@ -62,39 +62,39 @@ describe("code-style-skill-gate plugin", () => {
   }
 
   for (const path of UNGATED) {
-    it(`allows a write of ${path} with no skill loaded`, () => {
+    it(`allows write of ${path} when no skill is loaded`, () => {
       assert.equal(run(write(freshSession(), path)), "allow")
     })
   }
 
-  it("does not stamp on another skill", () => {
+  it("denies write when only another skill is loaded", () => {
     const session = freshSession()
     run({ tool: "skill", sessionID: session, input: { name: "commits" } })
 
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })
 
-  it("stamps on a read of the skill file", () => {
+  it("allows write when skill file is read", () => {
     const session = freshSession()
     run({ tool: "read", sessionID: session, input: { path: "/repo/skills/code-style/SKILL.md" } })
 
     assert.equal(run(write(session, "shaders/ball.gdshader")), "allow")
   })
 
-  it("does not stamp on a read of another file", () => {
+  it("denies write when another file is read", () => {
     const session = freshSession()
     run({ tool: "read", sessionID: session, input: { path: "/repo/CODE_STYLE.md" } })
 
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })
 
-  it("does not carry a stamp to another session", () => {
+  it("denies write when only another session loaded skill", () => {
     run({ tool: "skill", sessionID: freshSession(), input: { name: "code-style" } })
 
     assert.equal(run(write(freshSession(), "scripts/ball.gd")), "deny")
   })
 
-  it("denies once the stamp is over an hour old", () => {
+  it("denies write when skill stamp is 90 minutes old", () => {
     const session = freshSession()
     run({ tool: "skill", sessionID: session, input: { name: "code-style" } })
     const old = new Date(Date.now() - 90 * 60 * 1000)

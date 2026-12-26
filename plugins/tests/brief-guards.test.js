@@ -45,38 +45,38 @@ async function guardFor(plugin, messages, parentID) {
 
 const SESSION = [josh("09:02:11", "paint the north fence"), josh("09:07:09", "and the lamp too")]
 
-describe("josh-quote-guard plugin", async () => {
+describe("quote guard", async () => {
   const dispatch = await guardFor(quoteGuard, SESSION)
   const send = (prompt) => dispatch("subagent", { agent: "code-quality", prompt })
-  const blocked = (label, prompt, reason) => it(label, () => assert.rejects(send(prompt), reason))
-  const passes = (label, prompt) => it(label, () => assert.doesNotReject(send(prompt)))
+  const blocked = (label, prompt, reason) => it(`denies ${label}`, () => assert.rejects(send(prompt), reason))
+  const passes = (label, prompt) => it(`allows ${label}`, () => assert.doesNotReject(send(prompt)))
 
-  passes("a real quote", 'Josh, 2001-04-07: "and the lamp too"')
-  passes("the on PR form", 'Josh, 2001-04-07, on PR #12: "paint the north fence"')
-  passes("an earlier session", 'Josh, 2001-03-02: "the kettle lives on the left shelf"')
-  passes("a claim with no quote", "Josh approved it.")
-  passes("a quote inside code", 'Write `Josh, 2001-04-07: "their words"` in the brief.')
-  passes("an ordinary brief", "Review the diff and report each finding.")
-  blocked("a made-up quote", 'Josh, 2001-04-07: "tar the whole roof"', /No message from Josh on 2001-04-07/)
-  blocked("a cut word, offering the message", 'Josh, 2001-04-07: "and the lamp to"', /Josh, 2001-04-07: "and the lamp too"/)
-  passes("a trailing ellipsis", 'Josh, 2001-04-07: "paint the north ..."')
-  blocked("a tail after a dotted inner quote", 'Josh, 2001-04-07: "paint the ".oak" drawer"', /drawer/)
-  blocked("a two-word piece", 'Josh, 2001-04-07: "paint the ... north fence"', /No message from Josh/)
+  passes("quote when it is real", 'Josh, 2001-04-07: "and the lamp too"')
+  passes("quote when it names PR", 'Josh, 2001-04-07, on PR #12: "paint the north fence"')
+  passes("quote when it comes from earlier session", 'Josh, 2001-03-02: "the kettle lives on the left shelf"')
+  passes("claim when it has no quote", "Josh approved it.")
+  passes("quote when it is inside code", 'Write `Josh, 2001-04-07: "their words"` in the brief.')
+  passes("brief when it has no quote", "Review the diff and report each finding.")
+  blocked("quote when words are made up", 'Josh, 2001-04-07: "tar the whole roof"', /No message from Josh on 2001-04-07/)
+  blocked("quote with offer of message when last word is cut", 'Josh, 2001-04-07: "and the lamp to"', /Josh, 2001-04-07: "and the lamp too"/)
+  passes("quote when ellipsis trails", 'Josh, 2001-04-07: "paint the north ..."')
+  blocked("quote when made up tail follows dotted inner quote", 'Josh, 2001-04-07: "paint the ".oak" drawer"', /drawer/)
+  blocked("quote when piece has two words", 'Josh, 2001-04-07: "paint the ... north fence"', /No message from Josh/)
 
-  it("checks each swarm minion and a resumed session", async () => {
+  it("denies made up quote when swarm minion or resumed session carries it", async () => {
     const made = 'Josh, 2001-04-07: "tar the whole roof"'
     const minions = [{ agent: "verifier", task: "fine" }, { agent: "verifier", task: made }]
     await assert.rejects(dispatch("swarm_dispatch", { minions }), /tar the whole roof/)
     await assert.rejects(dispatch("subagent", { sessionID: "ses_1", prompt: made }), /tar the whole roof/)
   })
 
-  it("lets a minion's own dispatch and other tools pass", async () => {
+  it("allows call when subagent dispatches or tool is shell", async () => {
     const child = await guardFor(quoteGuard, SESSION, "ses_parent")
     await assert.doesNotReject(child("subagent", { agent: "x", prompt: 'Josh, 2001-04-07: "tar the whole roof"' }))
     await assert.doesNotReject(dispatch("shell", { command: "echo Josh" }))
   })
 
-  it("does not count a prompt one of our plugins sent", async () => {
+  it("denies quote when words come from plugin prompt", async () => {
     let sent
     await promptAsPlugin({ session: { prompt: async (input) => { sent = input } } }, "ses_main", "the shed is open")
     const message = { ...josh("09:00:00", sent.text), metadata: sent.metadata }
@@ -84,13 +84,13 @@ describe("josh-quote-guard plugin", async () => {
     await assert.rejects(guard("subagent", { agent: "x", prompt: 'Josh, 2001-04-07: "the shed is open"' }), /shed/)
   })
 
-  it("fails open on a session it cannot read", async () => {
+  it("allows quote when session is unreadable", async () => {
     const guard = await guardFor(quoteGuard, [null])
     await assert.doesNotReject(guard("subagent", { agent: "x", prompt: 'Josh, 2001-04-07: "tar the whole roof"' }))
   })
 })
 
-describe("josh-quote-guard plugin with a question tool answer", async () => {
+describe("quote guard", async () => {
   const asked = gru("09:08:00", {
     type: "tool",
     id: "q",
@@ -105,12 +105,12 @@ describe("josh-quote-guard plugin with a question tool answer", async () => {
   const dispatch = await guardFor(quoteGuard, [...SESSION, asked])
   const send = (prompt) => dispatch("subagent", { agent: "x", prompt })
 
-  it("accepts the answer", () => assert.doesNotReject(send('Josh, 2001-04-07: "Only the blue ones"')))
-  it("rejects words he did not pick", () =>
+  it("allows quote when it is question tool answer", () => assert.doesNotReject(send('Josh, 2001-04-07: "Only the blue ones"')))
+  it("denies quote when Josh did not pick those words", () =>
     assert.rejects(send('Josh, 2001-04-07: "Only the red ones"'), /Only the red ones/))
 })
 
-describe("brief plugins off switch", () => {
+describe("brief plugin", () => {
   const registered = async (plugin, value) => {
     const names = []
     const before = process.env.VOLLEY_BRIEF_PLUGINS
@@ -127,7 +127,7 @@ describe("brief plugins off switch", () => {
   }
 
   for (const plugin of [quoteGuard, followupCap]) {
-    it(`${plugin.id} does nothing unless switched on`, async () => {
+    it(`${plugin.id} registers hook only when switched on`, async () => {
       assert.deepEqual(await registered(plugin, undefined), [])
       assert.deepEqual(await registered(plugin, "0"), [])
       assert.equal((await registered(plugin, "1")).length, 1)
@@ -135,7 +135,7 @@ describe("brief plugins off switch", () => {
   }
 })
 
-describe("followup-cap plugin", async () => {
+describe("followup cap", async () => {
   const launch = (id, agent, prompt = "sweep the shed") =>
     subagent(id, { agent, prompt }, `<subagent sessionID="ses_${id}" state="completed">`)
   const resume = (number, sessionID) => subagent(`r${number}`, { sessionID, agent: "x", prompt: "more" })
@@ -147,18 +147,18 @@ describe("followup-cap plugin", async () => {
   const followUp = async (count, sessionID) =>
     (await guardFor(followupCap, sessions(count)))("subagent", { sessionID, prompt: "more" })
 
-  it("allows the sixth", () => assert.doesNotReject(followUp(5, "ses_k")))
-  it("denies the seventh", () => assert.rejects(followUp(6, "ses_k"), /fresh memory-keeper/))
-  it("ignores other agents", () => assert.doesNotReject(followUp(6, "ses_c")))
-  it("leaves a ledger keeper uncapped", async () => {
+  it("allows sixth follow-up", () => assert.doesNotReject(followUp(5, "ses_k")))
+  it("denies seventh follow-up", () => assert.rejects(followUp(6, "ses_k"), /fresh memory-keeper/))
+  it("allows follow-up when agent type is another one", () => assert.doesNotReject(followUp(6, "ses_c")))
+  it("allows follow-up when keeper has ledger", async () => {
     const ledger = launch("l", "memory-keeper", "Keep the tally.\nLedger: zz-tally.md")
     const dispatch = await guardFor(followupCap, [gru("09:00:00", ledger), gru("09:01:00", ...resumes(9, "ses_l"))])
     await assert.doesNotReject(dispatch("subagent", { sessionID: "ses_l", prompt: "one more row" }))
   })
 })
 
-describe("brief tool calls", () => {
-  it("names a resumed session SendMessage", () =>
+describe("brief parser", () => {
+  it("reads resumed session as SendMessage", () =>
     assert.deepEqual(briefsOf("task", { sessionID: "s", prompt: "p" }), [{ name: "SendMessage", input: { to: "s", message: "p" } }]))
   it("drops synthetic messages", () =>
     assert.deepEqual(claudeRows([{ type: "synthetic", time: { created: 0 }, text: "paint it" }]), []))

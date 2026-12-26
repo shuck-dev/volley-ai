@@ -5,22 +5,22 @@ import plugin, { fullBodies, savedIssueBody } from "../caps.js"
 
 const long = "x".repeat(630)
 
-describe("caps savedIssueBody", () => {
-  it("reads the issue's description from JSON text content", () => {
+describe("caps plugin", () => {
+  it("reads issue description when content is JSON text", () => {
     const content = JSON.stringify({ id: "SH-1", description: long, project: { description: "p" } })
     assert.equal(savedIssueBody({ content })?.length, 630)
   })
 
-  it("reads a description on the result object", () => {
+  it("reads description when result object holds it", () => {
     assert.equal(savedIssueBody({ description: "body" }), "body")
   })
 
-  it("finds nothing in plain text", () => {
+  it("finds no description when content is plain text", () => {
     assert.equal(savedIssueBody({ content: "saved" }), null)
   })
 })
 
-describe("caps after save_issue", async () => {
+describe("caps plugin", async () => {
   const handlers = {}
   await plugin.setup({ tool: { hook: async (name, fn) => { handlers[name] = fn } } })
 
@@ -36,24 +36,24 @@ describe("caps after save_issue", async () => {
     return event.result.content
   }
 
-  it("warns when a patch leaves the body over the cap", async () => {
+  it("warns when patch leaves body over cap", async () => {
     assert.match(await after({ id: "SH-1", patch: "replace a line" }, long), /^\[caps: The saved issue body is now 630 chars/)
   })
 
-  it("passes a patch under the cap", async () => {
+  it("passes patch when body is under cap", async () => {
     assert.doesNotMatch(await after({ id: "SH-1", patch: "replace a line" }, "short"), /\[caps:/)
   })
 
-  it("passes a state-only save", async () => {
+  it("passes save when only state changes", async () => {
     assert.doesNotMatch(await after({ id: "SH-1", state: "Done" }, long), /\[caps:/)
   })
 
-  it("keeps the pre-check on a long description", async () => {
+  it("denies save when description is over cap", async () => {
     assert.throws(() => handlers["execute.before"]({ tool: "linear_save_issue", input: { description: long } }), /the cap is 600/)
   })
 })
 
-describe("caps on the renamed Linear tools", async () => {
+describe("caps plugin", async () => {
   const handlers = {}
   await plugin.setup({ tool: { hook: async (name, fn) => { handlers[name] = fn } } })
 
@@ -61,55 +61,55 @@ describe("caps on the renamed Linear tools", async () => {
   const longComment = "c".repeat(330)
 
   for (const tool of ["linear_save_issue", "linear_CreateIssue", "linear_UpdateIssue"]) {
-    it(`${tool} denies a description over the cap`, () => {
+    it(`denies ${tool} when description is over cap`, () => {
       assert.throws(before(tool, { description: long }), /Issue body is 630 chars/)
     })
 
-    it(`${tool} passes a short description`, () => {
+    it(`passes ${tool} when description is short`, () => {
       assert.doesNotThrow(before(tool, { description: "short" }))
     })
   }
 
-  it("UpdateIssue denies a replace operation over the cap", () => {
+  it("denies UpdateIssue when replace operation is over cap", () => {
     assert.throws(before("linear_UpdateIssue", { description: [{ type: "replace", value: long }] }), /Issue body is 630 chars/)
   })
 
-  it("UpdateIssue does not measure a patch operation before the call", () => {
+  it("passes UpdateIssue before call when patch operation is over cap", () => {
     assert.doesNotThrow(before("linear_UpdateIssue", { description: [{ type: "patch", value: long }] }))
   })
 
-  it("BulkUpdateIssue is not an issue save", () => {
+  it("passes BulkUpdateIssue when description is over cap", () => {
     assert.doesNotThrow(before("linear_BulkUpdateIssue", { description: long }))
   })
 
   for (const tool of ["linear_BulkPostComment", "linear_BulkEditComment"]) {
-    it(`${tool} is not a comment tool`, () => {
+    it(`ignores ${tool} when comment body is over cap`, () => {
       assert.doesNotThrow(before(tool, { body: longComment }))
     })
   }
 
   for (const tool of ["linear_createissue", "linear_updateissue", "linear_postcomment", "linear_editcomment"]) {
-    it(`${tool} is another tool`, () => {
+    it(`ignores near miss ${tool} when text is over cap`, () => {
       assert.doesNotThrow(before(tool, { description: long, body: longComment }))
     })
   }
 
   for (const tool of ["linear_save_comment", "linear_PostComment", "linear_EditComment"]) {
-    it(`${tool} denies a body over the cap`, () => {
+    it(`denies ${tool} when comment body is over cap`, () => {
       assert.throws(before(tool, { body: longComment }), /Comment body is 330 chars/)
     })
 
-    it(`${tool} passes a short body`, () => {
+    it(`passes ${tool} when comment body is short`, () => {
       assert.doesNotThrow(before(tool, { body: "short" }))
     })
   }
 
-  it("denies a long inline review comment", () => {
+  it("denies inline review comment when it is over cap", () => {
     const command = `gh api repos/o/r/pulls/1/reviews -X POST -d '{"body":"${"b".repeat(330)}"}'`
     assert.throws(before("bash", { command }), /An inline review comment is 330 chars/)
   })
 
-  it("warns after an UpdateIssue whose result carries a long description", async () => {
+  it("warns when UpdateIssue result carries long description", async () => {
     const event = {
       tool: "linear_UpdateIssue",
       status: "completed",
@@ -120,7 +120,7 @@ describe("caps on the renamed Linear tools", async () => {
     assert.match(event.result.content, /^\[caps: The saved issue body is now 630 chars/)
   })
 
-  it("fullBodies reads a string, replace values and nothing else", () => {
+  it("reads full bodies only from string and replace operations", () => {
     assert.deepEqual(fullBodies("a"), ["a"])
     assert.deepEqual(fullBodies([{ type: "replace", value: "b" }, { type: "patch", value: "c" }]), ["b"])
     assert.deepEqual(fullBodies(undefined), [])

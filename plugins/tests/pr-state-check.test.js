@@ -6,28 +6,28 @@ import plugin, { GH_READ, MENTIONS_PR, STATE_CLAIM } from "../pr-state-check.js"
 
 // ---- MENTIONS_PR ----
 
-describe("MENTIONS_PR", () => {
-  const should = (label, text) => it(label, () => assert.ok(MENTIONS_PR.test(text)))
-  const shouldNotMatch = (label, text) => it(label, () => assert.ok(!MENTIONS_PR.test(text)))
+describe("PR mention pattern", () => {
+  const should = (label, text) => it(`matches ${label}`, () => assert.ok(MENTIONS_PR.test(text)))
+  const shouldNotMatch = (label, text) => it(`ignores ${label}`, () => assert.ok(!MENTIONS_PR.test(text)))
 
   should("PR #1001", "PR #1001 is merged")
   should("pull request #1001", "pull request #1001 needs review")
-  should("bare #number not preceded by issue context", "#1001 passed all checks")
-  should("PRs standalone", "both PRs are green")
-  should("pull request standalone", "the pull request is ready")
+  should("bare #number when no issue word precedes it", "#1001 passed all checks")
+  should("word PRs when it stands alone", "both PRs are green")
+  should("words pull request when they stand alone", "the pull request is ready")
 
-  shouldNotMatch("GitHub issue #N", "GitHub issue #1011 is open")
-  shouldNotMatch("bare issue #N", "issue #1011 tracks the LFS work")
-  shouldNotMatch("ticket #N", "ticket #1011 has no comments")
-  shouldNotMatch("SH- dash reference", "SH-522 is Ready")
-  shouldNotMatch("plain text no PR mention", "the game runs at 120 fps")
+  shouldNotMatch("GitHub issue number", "GitHub issue #1011 is open")
+  shouldNotMatch("bare issue number", "issue #1011 tracks the LFS work")
+  shouldNotMatch("ticket number", "ticket #1011 has no comments")
+  shouldNotMatch("SH- reference", "SH-522 is Ready")
+  shouldNotMatch("text when it mentions no PR", "the game runs at 120 fps")
 })
 
 // ---- STATE_CLAIM ----
 
-describe("STATE_CLAIM", () => {
-  const matches = (label, text) => it(label, () => assert.ok(STATE_CLAIM.test(text)))
-  const noMatch = (label, text) => it(label, () => assert.ok(!STATE_CLAIM.test(text)))
+describe("state claim pattern", () => {
+  const matches = (label, text) => it(`matches ${label}`, () => assert.ok(STATE_CLAIM.test(text)))
+  const noMatch = (label, text) => it(`ignores ${label}`, () => assert.ok(!STATE_CLAIM.test(text)))
 
   matches("merged", "PR #1002 merged")
   matches("is open", "PR #1001 is open")
@@ -43,16 +43,16 @@ describe("STATE_CLAIM", () => {
   matches("auto-merge", "auto-merge is enabled")
   matches("automerge", "automerge after CI")
 
-  noMatch("opencode (word boundary)", "opencode is running")
-  noMatch("disapproved (word boundary)", "the change was disapproved")
-  noMatch("emerge (partial word boundary)", "they emerge from the void")
+  noMatch("open inside word opencode", "opencode is running")
+  noMatch("approved inside word disapproved", "the change was disapproved")
+  noMatch("merge inside word emerge", "they emerge from the void")
 })
 
 // ---- GH_READ ----
 
-describe("GH_READ", () => {
-  const isRead = (label, command) => it(label, () => assert.ok(GH_READ.test(command)))
-  const notRead = (label, command) => it(label, () => assert.ok(!GH_READ.test(command)))
+describe("gh read pattern", () => {
+  const isRead = (label, command) => it(`matches ${label}`, () => assert.ok(GH_READ.test(command)))
+  const notRead = (label, command) => it(`ignores ${label}`, () => assert.ok(!GH_READ.test(command)))
 
   isRead("gh pr view", "gh pr view 1001 --json state,mergeable")
   isRead("gh pr list", "gh pr list --state open --json number,state")
@@ -66,12 +66,12 @@ describe("GH_READ", () => {
 
 // ---- combined: MENTIONS_PR && STATE_CLAIM ----
 
-describe("combined", () => {
-  const fires = (label, text) => it(label, () => {
+describe("PR state check patterns", () => {
+  const fires = (label, text) => it(`fire on ${label}`, () => {
     assert.ok(MENTIONS_PR.test(text), "MENTIONS_PR should match")
     assert.ok(STATE_CLAIM.test(text), "STATE_CLAIM should match")
   })
-  const silent = (label, text) => it(label, () => {
+  const silent = (label, text) => it(`stay quiet on ${label}`, () => {
     const match = MENTIONS_PR.test(text) && STATE_CLAIM.test(text)
     assert.ok(!match, "should not fire")
   })
@@ -84,8 +84,8 @@ describe("combined", () => {
 
   silent("GitHub issue #N is open", "GitHub issue #1011 is open, no comments")
   silent("bare issue #N is open", "issue #1011 is open")
-  silent("no PR mention, has state word", "the game runs at 120 fps and is green")
-  silent("SH- dash with state", "SH-522 is open and ready")
+  silent("state word when text mentions no PR", "the game runs at 120 fps and is green")
+  silent("SH- reference with state", "SH-522 is open and ready")
 })
 
 // Runs a session whose every turn claims a PR state, and returns the prompts sent.
@@ -117,17 +117,17 @@ async function idlePrompts(turns) {
   return prompts
 }
 
-describe("pr-state-check plugin", () => {
-  it("marks its prompt as one a plugin sent", async () => {
+describe("PR state check", () => {
+  it("marks prompt as sent by plugin when turn claims PR state", async () => {
     const prompts = await idlePrompts(["git status"])
     assert.deepEqual(prompts.map(isPluginPrompt), [true])
   })
 
-  it("stays quiet after a turn that read the PR", async () => {
+  it("stays quiet when turn read PR", async () => {
     assert.equal((await idlePrompts(["gh pr view 1002"])).length, 0)
   })
 
-  it("keeps watching after a turn that read the PR", async () => {
+  it("prompts when later turn claims state without reading PR", async () => {
     assert.equal((await idlePrompts(["gh pr view 1002", "git status"])).length, 1)
   })
 })

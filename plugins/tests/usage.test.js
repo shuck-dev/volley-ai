@@ -70,7 +70,7 @@ describe("usage plugin", () => {
   beforeEach(() => rmSync(log, { force: true }))
   after(() => rmSync(root, { recursive: true, force: true }))
 
-  it("logs a read of a golden bank node", async () => {
+  it("logs read when golden bank node is read", async () => {
     await complete({ input: { path: join(gold, "trunk_a", "feedback_named.md") } })
 
     const lines = logLines()
@@ -84,7 +84,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, undefined)
   })
 
-  it("reads the filePath field and resolves a working bank node", async () => {
+  it("logs working bank node when input has filePath", async () => {
     await complete({ input: { filePath: join(work, "trunk_a", "feedback_other.md") } })
 
     const lines = logLines()
@@ -92,13 +92,13 @@ describe("usage plugin", () => {
     assert.equal(lines[0].node, "feedback_other")
   })
 
-  it("falls back to the bank-relative path without a frontmatter name", async () => {
+  it("logs bank relative path when node has no frontmatter name", async () => {
     await complete({ input: { path: join(gold, "trunk_a", "project_unnamed.md") } })
 
     assert.equal(logLines()[0].node, "trunk_a/project_unnamed")
   })
 
-  it("logs a skill load", async () => {
+  it("logs skill load", async () => {
     await complete({ tool: "skill", input: { name: "demo" } })
 
     const lines = logLines()
@@ -107,7 +107,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].node, "demo")
   })
 
-  it("logs a bash cat of an absolute memory node", async () => {
+  it("logs read when bash cats absolute node path", async () => {
     await complete({
       tool: "bash",
       input: { command: `cat ${join(gold, "trunk_a", "feedback_named.md")}` },
@@ -119,7 +119,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].node, "feedback_named")
   })
 
-  it("logs a bash relative cat through cd and the session directory", async () => {
+  it("logs reads when bash cats relative paths", async () => {
     await complete({
       tool: "bash",
       input: { command: `cd ${join(gold, "trunk_a")} && cat feedback_named.md` },
@@ -135,7 +135,7 @@ describe("usage plugin", () => {
     assert.equal(lines[1].node, "feedback_other")
   })
 
-  it("records child session fields for a subagent", async () => {
+  it("logs subagent fields when child session calls tool", async () => {
     sessionParents.set("ses_child", "ses_parent")
     await complete({
       tool: "skill",
@@ -152,7 +152,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, "ses_child")
   })
 
-  it("walks a multi-hop child session chain to the root", async () => {
+  it("logs root session when child session chain has several hops", async () => {
     sessionParents.set("ses_grandchild", "ses_mid")
     sessionParents.set("ses_mid", "ses_root")
     await complete({
@@ -170,7 +170,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, "ses_grandchild")
   })
 
-  it("keeps the known parent when a later session lookup rejects", async () => {
+  it("logs known parent when later session lookup rejects", async () => {
     sessionParents.set("ses_child_fail", "ses_parent_known")
     failingSessions.add("ses_parent_known")
     await complete({
@@ -187,7 +187,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, "ses_child_fail")
   })
 
-  it("retries a failed lookup instead of caching the partial identity", async () => {
+  it("retries session lookup when earlier lookup failed", async () => {
     sessionParents.set("ses_retry_child", "ses_retry_parent")
     sessionParents.set("ses_retry_parent", "ses_retry_root")
     failingOnceSessions.add("ses_retry_parent")
@@ -217,7 +217,7 @@ describe("usage plugin", () => {
     assert.equal(second.agent_id, "ses_retry_child")
   })
 
-  it("stops on a session parent cycle", async () => {
+  it("stops parent walk when session parents form cycle", async () => {
     sessionParents.set("ses_cycle_a", "ses_cycle_b")
     sessionParents.set("ses_cycle_b", "ses_cycle_a")
     await complete({
@@ -233,7 +233,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, "ses_cycle_a")
   })
 
-  it("leaves agent fields off a main-session tool call", async () => {
+  it("logs no agent fields when main session calls tool", async () => {
     await complete({ agent: "build", input: { path: join(gold, "trunk_a", "feedback_named.md") } })
 
     const lines = logLines()
@@ -242,7 +242,7 @@ describe("usage plugin", () => {
     assert.equal(lines[0].agent_id, undefined)
   })
 
-  it("ignores skipped paths, non-md files, other tools and failed calls", async () => {
+  it("logs nothing when call reads no memory node", async () => {
     await complete({ input: { path: join(root, "outside.md") } })
     await complete({ input: { path: join(gold, "trunk_a", "note.sh") } })
     await complete({ input: { path: join(gold, "usage", "note.md") } })

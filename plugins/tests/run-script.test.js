@@ -20,30 +20,30 @@ function script(name, body) {
 
 const run = (path, timeoutMs = 5000) => runHookScript({ interpreter: "python3", script: path, input: { a: 1 }, timeoutMs })
 
-describe("runHookScript", () => {
-  it("parses the stdout of a script that read the stdin", async () => {
+describe("hook script runner", () => {
+  it("parses stdout when script reads stdin", async () => {
     const echo = script("echo.py", "import sys\nsys.stdout.write(sys.stdin.read())\n")
 
     assert.deepEqual(await run(echo), { a: 1 })
   })
 
-  it("resolves null on a non-zero exit", async () => {
+  it("resolves null when script exits non-zero", async () => {
     assert.equal(await run(script("exit.py", "print('{}')\nraise SystemExit(1)\n")), null)
   })
 
-  it("resolves null on output that is not JSON", async () => {
+  it("resolves null when output is not JSON", async () => {
     assert.equal(await run(script("text.py", "print('hello')\n")), null)
   })
 
-  it("resolves null on a timeout", async () => {
+  it("resolves null when script times out", async () => {
     assert.equal(await run(script("slow.py", "import time\ntime.sleep(30)\n"), 200), null)
   })
 
-  it("resolves null when the interpreter is missing", async () => {
+  it("resolves null when interpreter is missing", async () => {
     assert.equal(await runHookScript({ interpreter: "no-such-interpreter", script: "x", input: {}, timeoutMs: 1000 }), null)
   })
 
-  it("survives a script that never reads its stdin", async () => {
+  it("parses stdout when script never reads stdin", async () => {
     assert.deepEqual(await run(script("deaf.py", "print('{}')\n")), {})
   })
 })

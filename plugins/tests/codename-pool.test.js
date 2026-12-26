@@ -15,9 +15,9 @@ function pickCodenameSessionUnique(usedNames) {
   return null
 }
 
-describe("codename uniqueness per session", () => {
+describe("codename pool", () => {
 
-  it("assigns a unique codename each time until the pool is exhausted", () => {
+  it("assigns each name once until pool is exhausted", () => {
     const used = new Set()
     const assigned = new Set()
 
@@ -31,13 +31,13 @@ describe("codename uniqueness per session", () => {
     assert.equal(overflow, null, "pool exhausted should return null")
   })
 
-  it("returns null when pool is empty", () => {
+  it("returns null when every name is used", () => {
     const used = new Set(POOL)
     const name = pickCodenameSessionUnique(used)
     assert.equal(name, null)
   })
 
-  it("does NOT reassign a codename after its minion finishes", () => {
+  it("gives another name when first minion finishes", () => {
     const used = new Set()
 
     const first = pickCodenameSessionUnique(used)
@@ -50,7 +50,7 @@ describe("codename uniqueness per session", () => {
     assert.ok(used.has(first))
   })
 
-  it("names stay used even after minion completes", () => {
+  it("gives Dipper first and another name next", () => {
     const used = new Set()
     const dipper = pickCodenameSessionUnique(used)
     assert.equal(dipper, "Dipper")
@@ -61,9 +61,9 @@ describe("codename uniqueness per session", () => {
   })
 })
 
-describe("pool integrity", () => {
+describe("codename pool", () => {
 
-  it("every name in codenames.json resolves to a unique entry", () => {
+  it("holds each name once", () => {
     const seen = new Set()
 
     for (const name of POOL) {
@@ -72,15 +72,15 @@ describe("pool integrity", () => {
     }
   })
 
-  it("pool is non-empty", () => {
+  it("holds at least one name", () => {
     assert.ok(POOL.length > 0, "codename pool must not be empty")
   })
 
-  it("Gru is NOT in the pool", () => {
+  it("omits Gru", () => {
     assert.ok(!POOL.includes("Gru"), "Gru is reserved for the dispatcher")
   })
 
-  it("agent pool contains only named individuals", () => {
+  it("holds no group label", () => {
     const forbidden = ["Slig", "Minion", "Hearthian", "Nomai", "Mudokon", "Glukkon", "Vykkers"]
 
     for (const name of POOL) {

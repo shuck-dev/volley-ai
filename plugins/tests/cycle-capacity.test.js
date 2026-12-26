@@ -43,10 +43,10 @@ function answer(value) {
   writeFileSync(answerFile, typeof value === "string" ? value : JSON.stringify(value))
 }
 
-describe("cycle-capacity tool names", () => {
+describe("cycle capacity plugin", () => {
   const nameFor = (tool) => payloadFor("PreToolUse", { tool, input: {} })?.tool_name ?? null
-  const maps = (tool, expected) => it(`${tool} is ${expected}`, () => assert.equal(nameFor(tool), expected))
-  const ignored = (tool) => it(`${tool} is ignored`, () => assert.equal(nameFor(tool), null))
+  const maps = (tool, expected) => it(`maps ${tool} to ${expected}`, () => assert.equal(nameFor(tool), expected))
+  const ignored = (tool) => it(`ignores ${tool}`, () => assert.equal(nameFor(tool), null))
 
   maps("linear_save_issue", "mcp__linear__save_issue")
   maps("linear_CreateIssue", "mcp__linear__CreateIssue")
@@ -63,16 +63,16 @@ describe("cycle-capacity tool names", () => {
   ignored("toString")
 })
 
-describe("cycle-capacity before a save", async () => {
+describe("cycle capacity plugin", async () => {
   const handlers = await handlersFor(stubScript)
   const before = (tool, input = { title: "x", cycle: 20 }) => handlers["execute.before"]({ tool, input })
 
-  it("throws the hook's deny reason", async () => {
+  it("throws deny reason when hook denies save", async () => {
     answer(DENY)
     await assert.rejects(before("linear_save_issue"), /Cycle 20 is full/)
   })
 
-  it("sends the hook the Claude Code payload shape", async () => {
+  it("sends hook Claude Code payload shape when save runs", async () => {
     answer(DENY)
     await assert.rejects(before("linear_UpdateIssue", { id: "SH-1", cycle: 20 }))
     assert.deepEqual(JSON.parse(readFileSync(payloadFile, "utf8")), {
@@ -82,22 +82,22 @@ describe("cycle-capacity before a save", async () => {
     })
   })
 
-  it("denies a bulk update the same way", async () => {
+  it("throws deny reason when hook denies bulk update", async () => {
     answer(DENY)
     await assert.rejects(before("linear_BulkUpdateIssue", { issues: [] }), /Cycle 20 is full/)
   })
 
-  it("allows when the hook answers an empty object", async () => {
+  it("allows save when hook answers empty object", async () => {
     answer({})
     assert.equal(await before("linear_save_issue"), undefined)
   })
 
-  it("allows when the hook answers an unknown decision", async () => {
+  it("allows save when hook answers unknown decision", async () => {
     answer({ hookSpecificOutput: { permissionDecision: "ask", permissionDecisionReason: "hm" } })
     assert.equal(await before("linear_save_issue"), undefined)
   })
 
-  it("does not run the hook for another tool", async () => {
+  it("skips hook when tool is another one", async () => {
     answer(DENY)
     writeFileSync(payloadFile, "untouched")
     assert.equal(await before("linear_save_comment"), undefined)
@@ -105,17 +105,17 @@ describe("cycle-capacity before a save", async () => {
     assert.equal(readFileSync(payloadFile, "utf8"), "untouched")
   })
 
-  it("allows when the hook prints something unreadable", async () => {
+  it("allows save when hook output is unreadable", async () => {
     answer("not json")
     assert.equal(await before("linear_save_issue"), undefined)
   })
 
-  it("allows when the hook prints nothing", async () => {
+  it("allows save when hook prints nothing", async () => {
     answer("")
     assert.equal(await before("linear_save_issue"), undefined)
   })
 
-  it("does not run the hook when the event carries no input", async () => {
+  it("skips hook when event has no input", async () => {
     answer(DENY)
     writeFileSync(payloadFile, "untouched")
     assert.equal(await handlers["execute.before"]({ tool: "linear_save_issue" }), undefined)
@@ -123,7 +123,7 @@ describe("cycle-capacity before a save", async () => {
   })
 })
 
-describe("cycle-capacity after a save", async () => {
+describe("cycle capacity plugin", async () => {
   const handlers = await handlersFor(stubScript)
 
   async function runAfterHook(tool, status = "completed", content = "saved SH-1\n") {
@@ -134,7 +134,7 @@ describe("cycle-capacity after a save", async () => {
     return event.result.content
   }
 
-  it("prepends the running totals to the result", async () => {
+  it("prepends running totals to result when save completes", async () => {
     answer(TOTALS)
     const content = await runAfterHook("linear_save_issue")
 
@@ -142,53 +142,53 @@ describe("cycle-capacity after a save", async () => {
     assert.ok(content.endsWith("saved SH-1\n"))
   })
 
-  it("sends the hook a PostToolUse payload", async () => {
+  it("sends hook PostToolUse payload when save completes", async () => {
     answer(TOTALS)
     await runAfterHook("linear_CreateIssue")
     assert.equal(JSON.parse(readFileSync(payloadFile, "utf8")).hook_event_name, "PostToolUse")
   })
 
-  it("leaves a failed save alone", async () => {
+  it("leaves result alone when save fails", async () => {
     answer(TOTALS)
     assert.equal(await runAfterHook("linear_save_issue", "error"), "saved SH-1\n")
   })
 
-  it("leaves another tool alone", async () => {
+  it("leaves result alone when tool is another one", async () => {
     answer(TOTALS)
     assert.equal(await runAfterHook("linear_save_comment"), "saved SH-1\n")
   })
 
-  it("leaves the result alone when the hook is silent", async () => {
+  it("leaves result alone when hook is silent", async () => {
     answer({})
     assert.equal(await runAfterHook("linear_save_issue"), "saved SH-1\n")
   })
 
-  it("leaves the result alone when the hook prints something unreadable", async () => {
+  it("leaves result alone when hook output is unreadable", async () => {
     answer("not json")
     assert.equal(await runAfterHook("linear_save_issue"), "saved SH-1\n")
   })
 })
 
-describe("cycle-capacity fails open", () => {
-  it("returns nothing for a script that exits non-zero", async () => {
+describe("cycle capacity plugin", () => {
+  it("returns null when script exits non-zero", async () => {
     const crash = join(work, "crash.py")
 
     writeFileSync(crash, "import sys\nsys.stdout.write('{\"hookSpecificOutput\": {\"permissionDecision\": \"deny\"}}')\nsys.exit(1)\n")
     assert.equal(await run(crash), null)
   })
 
-  it("returns nothing for a script that does not exist", async () => {
+  it("returns null when script is missing", async () => {
     assert.equal(await run(join(work, "missing.py")), null)
   })
 
-  it("returns nothing for a script that outruns the timeout", async () => {
+  it("returns null when script outruns timeout", async () => {
     const slow = join(work, "slow.py")
 
     writeFileSync(slow, "import time\ntime.sleep(30)\n")
     assert.equal(await run(slow, 200), null)
   })
 
-  it("does not deny when the script crashes", async () => {
+  it("allows save when script crashes", async () => {
     const crash = join(work, "crash2.py")
 
     writeFileSync(crash, "raise SystemExit(2)\n")
@@ -198,7 +198,7 @@ describe("cycle-capacity fails open", () => {
   })
 })
 
-describe("cycle-capacity with the real hook", () => {
+describe("cycle capacity plugin", () => {
   const payload = (event, tool) => ({ hook_event_name: event, tool_name: tool, tool_input: { title: "x", cycle: 20 } })
 
   async function withoutKey(callback) {
@@ -212,15 +212,15 @@ describe("cycle-capacity with the real hook", () => {
     }
   }
 
-  it("answers an empty object for a tool it does not gate", async () => {
+  it("gets empty object from real hook when tool is not gated", async () => {
     assert.deepEqual(await run(REAL_SCRIPT, 60000, payload("PreToolUse", "mcp__linear__save_comment")), {})
   })
 
-  it("answers an empty object for a save when Linear cannot be read", async () => {
+  it("gets empty object from real hook when Linear is unreadable", async () => {
     assert.deepEqual(await withoutKey(() => run(REAL_SCRIPT, 60000, payload("PreToolUse", "mcp__linear__save_issue"))), {})
   })
 
-  it("lets the default plugin save when Linear cannot be read", async () => {
+  it("allows save with real hook when Linear is unreadable", async () => {
     const handlers = {}
 
     await plugin.setup({ tool: { hook: async (name, fn) => { handlers[name] = fn } } })
