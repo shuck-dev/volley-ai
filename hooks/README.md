@@ -94,7 +94,7 @@ web tools it guards.
   body fed to an interpreter other than through the delete calls above. A deleter given as an option value
   is not read either: `sort --compress-program=rm`, `tar --to-command=rm`, `rsync -e rm a b`, and a git alias
   (`git -c alias.x='!rm -rf y' x`). The quoted-string, alias, script-file, option-value and awk
-  gaps have `gap:` rows in the shell tests.
+  gaps have rows in the shell tests whose names end in `known gap`.
   Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
   `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 
