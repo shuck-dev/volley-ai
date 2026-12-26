@@ -37,14 +37,15 @@ Its branches and leaves:
    ([[feedback_pick_reviewer_for_review_jobs]]).
    A direct "battle X" from Josh is the trigger.
 
-2. **Resolve every finding myself, then report the record.** Every reviewer reports their
+2. **Resolve every finding myself, then report the outcome.** Every reviewer reports their
    findings through the dispatcher-report channel. I read each report and resolve every
    finding -- `issue:`, `suggestion:`, `nitpick:`, and `question:` -- without pausing the loop
    ([[feedback_battle_every_pr_autonomously]]). I fix the real ones and decline the wrong ones
    with a reason. A design call inside the issue the PR closes is the one finding I bring to
    Josh in chat ([[feedback_raise_design_calls_in_chat]]). A concern outside that issue stays
-   out of my report ([[feedback_only_surface_blocking_issues]]). My report to Josh lists every finding with its
-   reviewer attribution, as a record of how each resolved. I write the fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
+   out of my report ([[feedback_only_surface_blocking_issues]]). My report to Josh gives the
+   outcome and any finding that changes something for him ([[feedback_be_concise]]). Who found what and
+   how each resolved stays in the reviewers' reports and the fix commits. I write the fixes in-thread on a main feature-slice PR; an off-main PR (sweep, chore, small fix, editor re-save) was opened by a minion and gets them from a minion
    ([[feedback_stay_in_the_dispatcher_seat]]) and commit each one on its own, so any fix
    can be reverted ([[feedback_josh_owns_commits]]). Once every finding is resolved, I sort
    them into lessons and send them to `memory-keeper` for the minions' definitions
@@ -65,7 +66,7 @@ Its branches and leaves:
 ## Bot-review body shape
 
 Short, impersonal, under 400 chars, with the verdict on its own line. I write what the review
-found and how each finding resolved, and the reviewer attribution stays in my report to Josh.
+found and how each finding resolved, and who found it stays in the reviewers' reports.
 Shape:
 
 ```
