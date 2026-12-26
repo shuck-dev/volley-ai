@@ -25,20 +25,19 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **git-guards.js**: Bash command gates built on the same classifier as the
   Claude hook. `commandRules` calls `hooks/command-rules.py`, which parses the
   command the way a shell would, so quotes, comments and commit messages are
-  data. `deleteVerdict`/`deleteDecision` return `allow` (a standalone zz scratch
-  rm only), `ask`, `deny` (a chained rm or `rm -rf`) or `none`, covering the
+  data. `deleteVerdict`/`deleteDecision` return `allow` (a standalone scratch
+  rm only), `deny` (any other delete) or `none`, covering the
   same delete set as the hook, including `git clean` (not a dry run), `rsync`
   that removes files, `mv` into `/dev/null`, inline deleting code, and a shell
   running a deleting string through `-c`, `eval`, a pipe, a here-string or a
   heredoc. `pushToGameMain` denies a push to main/master outside volley-ai and
   office, following a `cd`, `pushd` or single `-C` and judging each git by the
-  repo it targets, worktrees included. The plugin throws on deny only, since
-  OpenCode has no ask primitive, and leaves the ask to `opencode.json`
-  permissions. Tests: `plugins/tests/git-guards.test.js`.
+  repo it targets, worktrees included. The plugin throws on deny.
+  Tests: `plugins/tests/git-guards.test.js`.
 
-  Known gaps: pushes the shell hook answers with `ask` (an ambiguous refspec
-  such as `--all`, `--branches`, a brace or extglob refspec, or a bare
-  `git push`) are allowed here, and `--force` or `--delete` pushes are left to
+  Known gaps: pushes the shell hook denies because they may reach main (`--all`,
+  `--branches`, a brace or extglob refspec) are allowed here, as is a bare
+  `git push` in both, and `--force` or `--delete` pushes are left to
   GitHub's rules on main (`pull_request`, `non_fast_forward`, `deletion`), so
   the hook is defence in depth. When git cannot run (missing from PATH), a push
   cannot be resolved to volley-ai or office and is denied.

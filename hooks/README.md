@@ -36,45 +36,45 @@ web tools it guards.
   - **Push to main/master** outside `volley-ai` and `office`, which commit straight to main (not `--force`/`--delete`): the
     parsed `git push` that sends a ref to main or master is the gate, in any refspec spelling
     (`main`, `HEAD:main`, `x:main`, `+main`, `refs/heads/main`, `heads/main`, `:main`, behind `-u`,
-    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main asks
+    `--set-upstream` or `-o <option>`), and so is `xargs ... git push`. A push that may reach main is denied
     outside those two repos and passes inside them: `--all`, `--mirror`, a refspec with a `*`, and a refspec that is a
-    variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin has no ask, so it
-    leaves those to its permissions. Each push
+    variable or a command substitution (`$BR`, `"$(git branch --show-current)"`). The JS twin lets those through. Each push
     is judged by the repo its own git runs in, matched by git common directory so a linked worktree counts as its repo, following `cd`, `pushd`, subshells and `-C` in order,
     in `hooks/guardlib/walk.py`'s `Walk`. The walk still reads its text one segment at a time; it fails
     closed, so an unresolved directory or a construct it cannot follow counts as outside. The branch
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
     groups) and an `rm` with a recursive and a force flag in any spelling deny. An `rm` that is
-    non-recursive, has no redirect and has every target's basename holding `zz` (the name for scratch
-    files Claude will not commit) qualifies: a line made only of such rm commands is allowed with no
-    prompt, and a zz rm sharing the line with another command asks. A recursive rm of a minion's own zz scratch also passes with no prompt: `rm -r`, `-R` or `--recursive` (with
+    non-recursive, has no redirect and names only scratch files qualifies. A scratch file's basename holds `zz` (the
+    name for files Claude will not commit), or its absolute path sits in a session scratchpad once symlinks resolve,
+    with no glob, variable or `..`. A line made only of such rm commands is allowed with no
+    prompt, and a scratch rm sharing the line with another command is denied. A recursive rm of a minion's own zz scratch also passes with no prompt: `rm -r`, `-R` or `--recursive` (with
     `-v`, `-i`, `-I` only, never `-f`), alone on the line with no redirect, every target an absolute path inside
     `/home/josh/gamedev/volley-worktrees/<worktree>/` or a session scratchpad
     (`/tmp/claude-1000/.../scratchpad/`) whose basename starts with `zz`. A glob, `~`, a variable, a `..`, the worktree
-    or scratchpad root itself, and a target or parent that is a symlink resolving outside those roots ask instead.
-    `rm -rf` stays denied, a chained rm stays denied, and any other `rm -r` asks. Any other rm, `rmdir`,
-    `unlink`, `shred` and `find -delete` or `find -exec rm` ask. The hook raises the prompt itself,
-    so the user settings need no `Bash(rm:*)` ask rule (and an ask rule there would override the
-    hook's zz allow, so it must not exist). A commit message that says rm no longer prompts.
-  - **Other deleters** ask and never deny: `git clean` with any flags (a dry-run `-n` or
+    or scratchpad root itself, and a target or parent that is a symlink resolving outside those roots are denied.
+    Any other rm, `rmdir`, `unlink`, `shred` and `find -delete` or `find -exec rm` are denied. The hook denies
+    rather than asks because a prompt holds the work until Josh answers. The reason tells Claude to use `git rm` for a
+    tracked file, and otherwise to give Josh the command to run with `!` and carry on. The user settings must hold no
+    `Bash(rm:*)` ask rule, which would override the hook's scratch allow. A commit message that says rm passes.
+  - **Other deleters** are denied: `git clean` with any flags (a dry-run `-n` or
     `--dry-run` stays without a decision; the word after `-e` or `--exclude` is a pattern, so
-    `git clean -f -e -n` still asks), `rsync` with `--remove-source-files` or `--del`/`--delete*`,
+    `git clean -f -e -n` is still denied), `rsync` with `--remove-source-files` or `--del`/`--delete*`,
     `mv <anything> /dev/null` (a `>/dev/null` redirect is not an argument), and inline code that
     deletes. Inline code is the `-c` or `-e` string, or the heredoc body, of an interpreter
     (`python`, `node`, `deno`, `bun`, `ruby`, `perl`), and only a delete call counts
     (`os.remove`, `os.unlink`, `os.rmdir`, `shutil.rmtree`, any `.rm(`, `.rmdir(` or `.unlink(` call
     with or without `Sync`, a bare `rmSync(`, `rmdirSync(` or `unlinkSync(`): `open(p, 'w')` does not.
   - **A shell run from a string** is judged by the commands inside it, so `bash -c 'rm -rf x'` denies and
-    `sh -c 'git clean -fd'` asks, and a harmless string gets no prompt. The real string is found past
+    `sh -c 'git clean -fd'` does too, and a harmless string passes. The real string is found past
     options (`-lc`, `-o NAME`, `-x`), behind `env`, `sudo`, `timeout` or `flock`, in `find -exec`
     and after `xargs` options. The arguments of `eval` are joined with spaces and read the same way
     (`eval "rm -rf x"` denies, `eval "$CMD"` is let through). `ksh`, `fish` and `csh` are read like `sh`. Positional parameters
-    in the string (`$1`, `$@`) are filled from plain operands after it, so `sh -c '"$@"' _ rm x` asks. A
+    in the string (`$1`, `$@`) are filled from plain operands after it, so `sh -c '"$@"' _ rm x` is denied. A
     string the guard cannot read in full (an outer expansion, a placeholder, `shift` or `set`, a missing
-    string) is read as far as it goes and never asks for being unreadable. Text piped, here-stringed or
+    string) is read as far as it goes and is never denied for being unreadable. Text piped, here-stringed or
     heredoc-fed into a shell that reads its commands from it (`curl x | sh`, `wget -O- x | bash`,
-    `cat x | sudo bash`, `bash -s`) asks, and cannot deny because the text is data until a shell runs
+    `cat x | sudo bash`, `bash -s`) is denied, since the text is data the guard cannot judge until a shell runs
     it. A pipe into `xargs` feeds `xargs`, and input into a shell given a script file or a string is
     data, so `cat x | bash script.sh` gives the verdict of `bash script.sh`.
   - **Git and gh**: `git rebase` (`--abort`/`--quit` pass), a new branch (`checkout -b`, `switch -c`,
@@ -86,7 +86,7 @@ web tools it guards.
   A command this guard does not model, such as `ssh host rm -rf x`, `docker exec box rm x` or
   `awk '{print}' rm`, is let through.
   The command after `find -exec` is read like a top-level command, so `find . -exec sh -c "rm -rf x" \;` denies.
-  Inline code asks when it starts a program that names a deleter (`os.system('rm x')`,
+  Inline code is denied when it starts a program that names a deleter (`os.system('rm x')`,
   `subprocess.run(['rm', 'x'])`, `execSync('rm x')`) and for perl's `unlink`.
   Not covered, on purpose: a deleter inside a string handed to another program (`ssh host 'rm -rf x'`,
   `awk 'BEGIN{system("rm x")}'`), an alias that holds one (`alias r=rm; r -rf x`), a script file that deletes
@@ -95,7 +95,7 @@ web tools it guards.
   is not read either: `sort --compress-program=rm`, `tar --to-command=rm`, `rsync -e rm a b`, and a git alias
   (`git -c alias.x='!rm -rf y' x`). The quoted-string, alias, script-file, option-value and awk
   gaps have rows in the shell tests whose names end in `known gap`.
-  Denies and asks via `hookSpecificOutput.permissionDecision` (`"deny"`, `"ask"`). Tests:
+  Denies via `hookSpecificOutput.permissionDecision`. Tests:
   `hooks/tests/git-guards.test.sh` and `plugins/tests/git-guards.test.js`.
 
   Known gaps: a bare `git push`, a push that names no refspec, and any push with `--force` or `--delete`

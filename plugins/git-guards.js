@@ -37,8 +37,7 @@ export function commandRules(command, script = RULES_SCRIPT) {
   }
 }
 
-// The delete rules' decision: "allow" (zz scratch removal only), "ask", "deny" or "none".
-// OpenCode has no ask primitive, so the plugin acts on deny alone and opencode.json asks.
+// The delete rules' decision: "allow" (scratch removal only), "deny" (any other delete) or "none".
 export function deleteVerdict(command, script = RULES_SCRIPT) {
   return commandRules(command, script)?.delete ?? { decision: "none", reason: "" }
 }
@@ -240,7 +239,6 @@ export default Plugin.define({
         )
       }
 
-      // "ask" has no OpenCode primitive here: opencode.json permissions prompt for it.
       const verdict = deleteVerdict(command)
 
       if (verdict.decision === "deny") throw new Error(verdict.reason)

@@ -30,12 +30,12 @@ DELETER_NAMES = {"rmdir", "unlink", "shred"}
 DELETER_COMMANDS = DELETER_NAMES | {"rm"}
 
 DELETE_MESSAGES = {
-    "zz_mixed": "rm of zz-named scratch files shares the line with another command: confirm the whole line.",
+    "scratch_mixed": "rm of scratch files shares the line with another command. Run the rm on its own, in a separate step.",
     "chained": "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step.",
     "recursive_force": "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh.",
-    "deleter": "A deleting command (rm, rmdir, unlink, shred, find -delete) that is not a plain zz-named scratch rm: confirm what it deletes.",
-    "other_deleter": "git clean, rsync that removes files, a move into /dev/null, inline code that deletes, or text piped into a shell that runs it: confirm what it runs.",
-    "zz_only": "rm of zz-named scratch files only (no recursion): allowed without a prompt.",
+    "deleter": "A deleting command (rm, rmdir, unlink, shred, find -delete) runs only as a plain rm of zz-named files or of files in the session scratchpad, named by absolute path. Remove a tracked file with git rm. For anything else, tell Josh in chat what needs deleting and why, give the command to run with !, and carry on with other work.",
+    "other_deleter": "git clean, rsync that removes files, a move into /dev/null, inline code that deletes, and text piped into a shell are refused. Save piped text to a file and read it before running it. If a delete is needed, tell Josh in chat, give the command to run with !, and carry on with other work.",
+    "scratch_only": "rm of scratch files only (zz-named, or in the session scratchpad): allowed without a prompt.",
 }
 
 
@@ -63,8 +63,17 @@ def has_dry_run(args):
     return False
 
 
-def is_zz_rm(command):
-    """A plain rm of zz-named files: no recursion, no redirection, every target's basename holds zz."""
+def is_scratchpad_path(word):
+    """An absolute path inside a session scratchpad, still inside one once symlinks resolve."""
+
+    if UNRESOLVED_PATH_PART.search(word) or ".." in word.split("/"):
+        return False
+
+    return bool(SCRATCHPAD_SCRATCH.fullmatch(word) and SCRATCHPAD_SCRATCH.fullmatch(os.path.realpath(word)))
+
+
+def is_scratch_file_rm(command):
+    """A plain rm of scratch files, each zz-named or in a session scratchpad: no recursion, no redirection."""
     words = command.words
 
     if words[:1] != ["rm"] or getattr(command, "redirected", False):
@@ -91,7 +100,7 @@ def is_zz_rm(command):
 
                 continue
 
-        if "zz" not in word.rsplit("/", 1)[-1]:
+        if "zz" not in word.rsplit("/", 1)[-1] and not is_scratchpad_path(word):
             return False
 
         targets += 1
@@ -213,17 +222,17 @@ def inline_deletes(interpreter, code):
 def delete_verdict(runs, top_commands):
     rm_runs = [run for run in runs if name_of(run.words) == "rm"]
     # A recursive scratch rm counts only when it is the whole line, so a chain around it is still a chain.
-    zz_commands = [
+    scratch_commands = [
         command
         for command in top_commands
-        if is_zz_rm(command) or (len(top_commands) == 1 and is_scratch_recursive_rm(command))
+        if is_scratch_file_rm(command) or (len(top_commands) == 1 and is_scratch_recursive_rm(command))
     ]
 
-    if rm_runs and len(zz_commands) == len(rm_runs):
-        if len(zz_commands) == len(top_commands):
-            return "allow", DELETE_MESSAGES["zz_only"]
+    if rm_runs and len(scratch_commands) == len(rm_runs):
+        if len(scratch_commands) == len(top_commands):
+            return "allow", DELETE_MESSAGES["scratch_only"]
 
-        return "ask", DELETE_MESSAGES["zz_mixed"]
+        return "deny", DELETE_MESSAGES["scratch_mixed"]
 
     if rm_runs and len(top_commands) > 1:
         return "deny", DELETE_MESSAGES["chained"]
@@ -235,9 +244,9 @@ def delete_verdict(runs, top_commands):
             return "deny", DELETE_MESSAGES["recursive_force"]
 
     if any(is_deleter(run) for run in runs):
-        return "ask", DELETE_MESSAGES["deleter"]
+        return "deny", DELETE_MESSAGES["deleter"]
 
     if any(is_other_deleter(run) for run in runs):
-        return "ask", DELETE_MESSAGES["other_deleter"]
+        return "deny", DELETE_MESSAGES["other_deleter"]
 
     return "none", ""

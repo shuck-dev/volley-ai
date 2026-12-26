@@ -11,7 +11,7 @@ Reads the command on stdin and prints one JSON object:
   tip_changes    how many git commands in the run write to the current branch (commit, merge, cherry-pick, reset, pull and the like)
   push_refspecs  the refspec words after the remote of each `git push`, leaving out refspecs that delete
   block          the reason a gh or git commit rule denies, or null
-  delete         {"decision": "none" | "allow" | "ask" | "deny", "reason": text}
+  delete         {"decision": "none" | "allow" | "deny", "reason": text}
 
 The parsing is runner-pipe-guard.py's scanner, loaded from its file so every guard splits a command line the same way.
 Only real command words and arguments count, after the scanner removes quotes, so `'rm' foo`, `\\rm foo` and `r''m foo` are rm.

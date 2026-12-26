@@ -19,7 +19,7 @@ from guardlib.rules_client import command_rules
 from guardlib.walk import pushes_outside_main_repos
 
 PUSH_MAIN_REASON = "Direct push to main/master is blocked outside volley-ai and office. Push to a feature branch and land via PR."
-PUSH_ASK_REASON = "This push may reach main/master outside volley-ai and office (--all, --mirror, a glob or a variable refspec): confirm the branch it pushes."
+PUSH_UNSURE_REASON = "This push may reach main/master outside volley-ai and office (--all, --mirror, a glob or a variable refspec). Push again with the branch name written out."
 REBASE_REASON = "git rebase is blocked. Never rebase; merge main in instead (git merge main). If a rebase is genuinely needed, ask Josh."
 
 
@@ -40,13 +40,9 @@ def judge(command, working_directory):
     if rules is None:
         return None
 
-    # A push to main outside volley-ai and office is denied, and one that may reach main asks.
-    push_ask = ""
-
+    # Outside volley-ai and office, a push to main is denied, and so is one that may reach main.
     if (rules["push_main"] is True or rules.get("push_unsure") is True) and pushes_outside_main_repos(command, working_directory):
-        if rules["push_main"] is True:
-            return verdict("deny", PUSH_MAIN_REASON)
-        push_ask = PUSH_ASK_REASON
+        return verdict("deny", PUSH_MAIN_REASON if rules["push_main"] is True else PUSH_UNSURE_REASON)
 
     # command-rules.py leaves out --abort and --quit, the way out of a rebase in progress.
     if rules["rebase"] is True:
@@ -69,18 +65,12 @@ def judge(command, working_directory):
     if rules.get("block"):
         return verdict("deny", rules["block"])
 
-    # A zz scratch rm alone is allowed, a chained rm or rm -rf is denied, and any other delete asks.
+    # A scratch rm alone is allowed and any other delete is denied.
+    # A prompt would hold the work until Josh answers.
     decision = rules["delete"]["decision"]
-    reason = rules["delete"].get("reason") or ""
 
-    if decision == "deny":
-        return verdict("deny", reason)
-
-    if push_ask:
-        return verdict("ask", push_ask)
-
-    if decision in ("allow", "ask"):
-        return verdict(decision, reason)
+    if decision in ("allow", "deny"):
+        return verdict(decision, rules["delete"].get("reason") or "")
 
     return None
 
