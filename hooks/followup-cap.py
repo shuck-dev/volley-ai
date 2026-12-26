@@ -1,21 +1,28 @@
 #!/usr/bin/env python3
 """Denies a SendMessage to a memory-keeper that has already had its follow-ups."""
 
+import re
+
+from brieflib import MEMORY_KEEPER
 from brieflib.answer import run_guard
 from brieflib.transcript import launched_agent_id, load_rows, tool_results, tool_uses
 
-CAPPED_AGENT = "memory-keeper"
 FOLLOWUP_CAP = 6
+# A launch brief with this line keeps the review ledger, one follow-up per twin result.
+LEDGER_LINE = re.compile(r"^[ \t]*Ledger:", re.MULTILINE)
 
 
 def keeper_handles(uses, results):
-    """Every id or name a launched memory-keeper answers to, mapped to its agent id."""
+    """Every id or name a capped memory-keeper answers to, mapped to its agent id."""
     handles = {}
 
     for use in uses:
         launch = use.get("input") or {}
 
-        if use.get("name") != "Agent" or launch.get("subagent_type") != CAPPED_AGENT:
+        if use.get("name") != "Agent" or launch.get("subagent_type") != MEMORY_KEEPER:
+            continue
+
+        if LEDGER_LINE.search(str(launch.get("prompt") or "")):
             continue
 
         result = results.get(use.get("id"))

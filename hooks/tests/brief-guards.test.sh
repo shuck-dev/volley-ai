@@ -32,8 +32,9 @@ tool_output() {
 }
 
 launch() {
-  row --arg id "$1" --arg type "$2" --arg name "${3:-}" \
-    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: "Agent", input: {subagent_type: $type, name: $name}}]}}'
+  row --arg id "$1" --arg type "$2" --arg name "${3:-}" --arg prompt "${4:-}" \
+    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: "Agent",
+      input: {subagent_type: $type, name: $name, prompt: $prompt}}]}}'
   row --arg id "$1" \
     '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: "agentId: a\($id)"}]}, toolUseResult: {agentId: "a\($id)"}}'
 }
@@ -194,6 +195,15 @@ for number in 1 2 3 4 5 6 7; do send "t$number" ar; done
 expect allow "another agent type" "" followup-cap.py SendMessage "$(message ar)"
 expect allow "unknown target" "" followup-cap.py SendMessage "$(message nobody)"
 expect allow "a minion's own call" "" followup-cap.py SendMessage "$(message ak)" '{"agent_id": "a1"}'
+
+launch l memory-keeper ledger $'Keep the lantern tally.\nLedger: usage/zz-tally.md'
+launch m memory-keeper mention "Do not touch the Ledger: page."
+
+for number in 1 2 3 4 5 6 7 8; do send "u$number" al; send "v$number" am; done
+expect allow "a ledger keeper is not capped" "" followup-cap.py SendMessage "$(message al)"
+expect allow "a ledger keeper by name" "" followup-cap.py SendMessage "$(message ledger)"
+expect deny "Ledger: in mid-line is not the marker" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message am)"
+expect deny "a marker in a follow-up does not exempt" "had 8 follow-ups" followup-cap.py SendMessage '{"to": "am", "message": "Ledger: now"}'
 
 keeper() { jq -nc --arg text "$1" '{subagent_type: "memory-keeper", prompt: $text}'; }
 

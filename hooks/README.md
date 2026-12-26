@@ -315,7 +315,8 @@ web tools it guards.
 - **followup-cap.py** (`PreToolUse` / `SendMessage`): a `memory-keeper` takes six follow-ups. The seventh, to its
   agent id or its name, is denied with "Send a fresh memory-keeper". The agent is found through the `Agent`
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not
-  count. Fails open.
+  count. A keeper whose launch brief has a line starting `Ledger:` keeps the review A/B ledger (one row per
+  twin result) and is not capped. Only the launch brief is read, so a follow-up cannot exempt itself. Fails open.
 - **memory-brief-shape.py** (`PreToolUse` / `Agent`): a `memory-keeper` brief needs a `Josh's words:` part,
   holding only quotes in the form above or `none`, then a non-empty `Mine:` part. The deny shows the shape.
   Fails open. The three brief guards share `brieflib/` and `tests/brief-guards.test.sh`.

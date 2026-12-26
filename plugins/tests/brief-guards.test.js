@@ -153,6 +153,12 @@ describe("followup-cap plugin", async () => {
   it("allows the sixth", () => assert.doesNotReject(followUp(5, "ses_k")))
   it("denies the seventh", () => assert.rejects(followUp(6, "ses_k"), /fresh memory-keeper/))
   it("ignores other agents", () => assert.doesNotReject(followUp(6, "ses_c")))
+  it("leaves a ledger keeper uncapped", async () => {
+    const ledger = subagent("l", { agent: "memory-keeper", prompt: "Keep the tally.\nLedger: zz-tally.md" },
+      '<subagent sessionID="ses_l" state="completed">')
+    const dispatch = await guardFor(followupCap, [gru("09:00:00", ledger), gru("09:01:00", ...resumes(9, "ses_l"))])
+    await assert.doesNotReject(dispatch("subagent", { sessionID: "ses_l", prompt: "one more row" }))
+  })
 })
 
 describe("memory-brief-shape plugin", async () => {
