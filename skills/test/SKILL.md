@@ -1,11 +1,11 @@
 ---
 name: test
-description: GUT test discipline for Volley. Read before writing the first test or touching test code. Covers what tests to write, efficiency patterns, and hard churn limits.
+description: Test discipline for Volley and volley-ai. Read before writing the first test, touching test code, or naming or renaming a test in any language (GUT, Python, shell, JavaScript). The Naming section covers every test in both repos. The rest is GUT discipline, covering what tests to write, efficiency patterns, and hard churn limits.
 ---
 
 # Test discipline
 
-Three concerns: what earns a test, how to keep it fast, and when to stop.
+Four concerns: what earns a test, how to name it, how to keep it fast, and when to stop.
 
 ## What earns a test
 
@@ -37,6 +37,12 @@ Cut on sight:
 - Hollow tells: subject prop never read, guard reachable only by impossible direct call, re-asserting an engine guarantee.
 - Coverage-chasing: a case exists to catch a failure, never to move a number.
 - Near-duplicate cases: one calculation over several values is one parameterized table (below), not N functions.
+
+## Naming
+
+One scheme names every test in every language and in both repos: GUT, Python, shell hook tests and JavaScript plugin tests. A name that does not work under the scheme gets a full rename, or the test is deleted. Josh, 2026-12-26: "all tests can have the same scheme, if it does not work it needs full rename or delete" (`feedback_test_names_every_test`).
+
+How the scheme applies outside GUT is my reading, not Josh's words. Those tests are unit tests and take the unit shape below, with the object under test (such as the hook under test) as subject. A test where the player drives a flow keeps the integration flow shape, in any language. Where a framework takes a string label (the shell `expect` helpers, JavaScript `it`), the label is the same sentence with spaces instead of underscores, and it states the expected result itself: `guard denies sleep when inside loop body`, not `until loop body`. The scheme covers the names of test cases. File names keep each tool's convention (`test_x.py`, `x.test.sh`, `x.test.js`).
 
 Name each case by what it tests, literally, in plain words with no figure of speech (`test_item_cannot_be_bought_when_soul_is_too_little`, not `test_an_item_out_of_reach_cannot_be_bought`). The name reads as a plain sentence to someone who has not opened the code. It uses the code's names for things (the drop point, the stack) and says a state in plain words (resting) rather than spelling out its constant: `test_ball_resting_beside_drop_point_is_on_stack`, not `test_ball_is_on_stack_when_out_rest_in_its_column`. A quantity in a name or a test comment is its number with its unit, never a figure of speech or a vague measure: `test_autoplay_reaches_low_ball_when_paddle_rests_0_4_pixels_below_floor_bound`, not `..._a_hair_below_the_floor_bound`, and "grounded 1.1 px past the floor bound", not "just past the tolerance". Josh, 2026-12-21, on PR #1737: "a hair is not specific". A number belongs in a name only when that number is the behaviour. Otherwise the name says the behaviour in words, as `test_paddle_moving_away_reaches_target_with_time_to_reverse` does. `test_paddle_at_full_speed_cannot_reach_target_300_pixels_away_in_0_5_seconds` names a measured point. That limit is my reading, not Josh's words, of his 2026-12-26 answer to PR #1787: "paddle ai reach tests are too specific" (`feedback_test_names_every_test`). Every test name, unit, node and integration alike, drops articles and other connecting words that carry no meaning ("the", "a", "an", "its"): `test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more`, not `test_the_dog_takes_all_the_balls_it_can_carry_when_the_feeder_has_room_for_more`. Josh, 2026-12-13: "for tests contecting words can be killed like the a". `test_feeder_serves_its_loaded_ball_into_play` became `test_feeder_serves_loaded_ball_into_play` (Josh: "yeah drop"). Each word keeps its plain grammatical role, so a verb is never turned into a noun: "its carry" became "all balls it can carry" ("carry is not really a noun here"). A unit test and an integration test take different shapes. Josh, 2026-12-12: "integration tests are different so dont exactly follow the unit test rules, they are all about the player and the flow in general".
 

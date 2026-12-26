@@ -1,12 +1,24 @@
 ---
 name: feedback_test_names_every_test
-description: "FIRES WHEN naming any GUT test. A test name reads as a plain sentence to someone who has not opened the code, with a state in plain words (test_ball_resting_beside_drop_point_is_on_stack, not test_ball_is_on_stack_when_out_rest_in_its_column). Every test name, unit, node or integration, drops connecting words that carry no meaning (the, a, an, its) and keeps each word in its plain grammatical role, never turning a verb into a noun (test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more, not test_the_dog_takes_its_carry). A quantity, in a name, comment or doc, is its number with its unit (rests_0_4_pixels_below_floor_bound, not a_hair_below_the_floor_bound), and it goes in a name only when that number is the behaviour."
+description: "FIRES WHEN naming, renaming or reviewing the name of any test, in any language and in either repo (GUT, Python, shell hook tests, JavaScript plugin tests). One scheme covers them all, and a name that does not work under it gets a full rename or its test is deleted. A string label is the same sentence with spaces and states the expected result (guard denies sleep when inside loop body, not until loop body). A test name reads as a plain sentence to someone who has not opened the code, with a state in plain words (test_ball_resting_beside_drop_point_is_on_stack, not test_ball_is_on_stack_when_out_rest_in_its_column). Every test name, unit, node or integration, drops connecting words that carry no meaning (the, a, an, its) and keeps each word in its plain grammatical role, never turning a verb into a noun (test_dog_takes_all_balls_it_can_carry_when_feeder_has_room_for_more, not test_the_dog_takes_its_carry). A quantity, in a name, comment or doc, is its number with its unit (rests_0_4_pixels_below_floor_bound, not a_hair_below_the_floor_bound), and it goes in a name only when that number is the behaviour."
 metadata:
   node_type: memory
   type: feedback
   parent: feedback_test_names_flat_condition_outcome
   originSessionId: 8f4fd896-bb88-4628-ba4c-a8131cc0567b
 ---
+
+## One scheme covers every test
+
+**I name every test by this scheme, in every language and in both repos**: GUT, Python, shell hook tests and JavaScript plugin tests. When a name does not work under the scheme, I rename it in full or delete the test. Josh, 2026-12-26: "all tests can have the same scheme, if it does not work it needs full rename or delete". Corrects: my suggestion that day to leave the shell and JavaScript tests as they were, because the naming rules covered GUT only.
+
+How I apply it outside GUT is my reading, not Josh's words:
+
+- **They are unit tests**, so they take the unit shape ([[feedback_test_names_unit]]): statement first, the object under test as subject, an optional `when`, no articles or possessives. The flow shape stays for tests where the player drives a flow ([[feedback_test_names_integration]]).
+- **A string label is the same sentence with spaces instead of underscores.** The shell `expect` helpers and JavaScript `it` take one. The label states the expected result itself: `guard denies sleep when inside loop body`, not `until loop body`.
+- **The scheme covers the names of test cases.** File names keep each tool's convention (`test_x.py`, `x.test.sh`, `x.test.js`).
+
+## The name is a literal, plain sentence
 
 **The name is literal.** I write each name in plain words that name a thing the test sets up, does or checks. A figure of speech (an item "out of reach", a "freshly loaded" court, a ball that "waits") makes the reader translate it back to the real condition. Josh, 2026-12-08, on #1451 and #1452:
 
