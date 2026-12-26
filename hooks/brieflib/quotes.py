@@ -16,15 +16,16 @@ CODE = re.compile(
     re.MULTILINE | re.DOTALL,
 )
 QUOTE_MARK = re.compile(r"[\"“”]")
-BEFORE_AN_OPENING = " \t\n([{"
+BEFORE_AN_OPENING = " \t\n([{="
+# Punctuation that ends a sentence after a closing mark, unlike the dot of `".gd"`.
+AFTER_A_CLOSING = re.compile(r"[.,;:)]*(?=\s|$)")
 
 
 def opens_inner_quote(text, position, start):
     """Whether the straight mark here starts a quoted word, going by what sits either side."""
-    after = text[position + 1 : position + 2]
     follows_a_gap = position == start or text[position - 1] in BEFORE_AN_OPENING
 
-    return follows_a_gap and after != "" and not after.isspace() and after not in ".,;:)"
+    return follows_a_gap and not AFTER_A_CLOSING.match(text, position + 1)
 
 
 def quote_end(text, start):

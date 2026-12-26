@@ -102,6 +102,8 @@ human 2001-04-07T23:40:00.000Z "close the hatch tonight"
 human 2001-04-07T23:41:00.000Z "I can't reach the loft... not yet"
 long_message="$(printf 'filler%s ' {1..80})then hang the green lantern by the well $(printf 'padding%s ' {1..80})"
 human 2001-04-07T23:42:00.000Z "$long_message"
+human 2001-04-07T23:43:00.000Z 'open the ".oak" drawer tonight'
+human 2001-04-07T23:44:00.000Z 'set pump="slow" at dusk'
 
 quote allow "exact words" 'Josh, 2001-04-07: "and the lamp too"'
 quote allow "the on PR form" 'Josh, 2001-04-07, on PR #12: "and the lamp too"'
@@ -202,6 +204,12 @@ else
   failed=$((failed + 1))
   echo "FAIL: a long message is cut to the matching stretch, got $pasted"
 fi
+
+quote allow "an inner quote starting with a dot" 'Josh, 2001-04-07: "open the ".oak" drawer tonight"'
+quote deny "a tail after a dotted inner quote" 'Josh, 2001-04-07: "open the ".oak" drawer and sell the barge"' "sell the barge"
+quote allow "an inner quote after an equals sign" 'Josh, 2001-04-07: "set pump="slow" at dusk"'
+quote deny "a tail after an equals sign" 'Josh, 2001-04-07: "set pump="slow" and drain the pond"' "drain the pond"
+quote allow "a closing quote before a full stop" 'He wrote Josh, 2001-04-07: "and the lamp too ". Then stop.'
 
 printf 'x\n' > "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"
 chmod 000 "$VOLLEY_TRANSCRIPTS_DIR/locked.jsonl"

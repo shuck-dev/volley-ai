@@ -60,6 +60,7 @@ describe("josh-quote-guard plugin", async () => {
   blocked("a made-up quote", 'Josh, 2001-04-07: "tar the whole roof"', /No message from Josh on 2001-04-07/)
   blocked("a cut word, offering the message", 'Josh, 2001-04-07: "and the lamp to"', /Josh, 2001-04-07: "and the lamp too"/)
   passes("a trailing ellipsis", 'Josh, 2001-04-07: "paint the north ..."')
+  blocked("a tail after a dotted inner quote", 'Josh, 2001-04-07: "paint the ".oak" drawer"', /drawer/)
   blocked("a two-word piece", 'Josh, 2001-04-07: "paint the ... north fence"', /No message from Josh/)
 
   it("checks each swarm minion and a resumed session", async () => {
