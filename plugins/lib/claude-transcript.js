@@ -4,11 +4,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 
-const CHILD_SESSION = /session(?:ID)?[=:]\s*"?(ses_[A-Za-z0-9]+)/i
-// Our own plugins speak to a session as if they were the user.
-const PLUGIN_PROMPT =
-  /^(battle-check:|state-check:|\S+ \([\w-]+\) (reporting|killed|timed out before finishing|errored:|truncated \(token limit\)))/
+import { isPluginPrompt } from "./plugin-prompt.js"
 
+const CHILD_SESSION = /session(?:ID)?[=:]\s*"?(ses_[A-Za-z0-9]+)/i
 export const SUBAGENT_TOOLS = new Set(["subagent", "task"])
 
 // The call as Claude Code names it: a new subagent is Agent, and a resumed one is SendMessage.
@@ -26,7 +24,7 @@ function textOf(parts) {
 }
 
 function isJosh(message) {
-  return message.type === "user" && !message.metadata?.automation && !PLUGIN_PROMPT.test(message.text ?? "")
+  return message.type === "user" && !message.metadata?.automation && !isPluginPrompt(message)
 }
 
 function resultRow(part, timestamp) {

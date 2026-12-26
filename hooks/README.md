@@ -298,20 +298,15 @@ web tools it guards.
   effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
   patterns match without regard to case. When the scan fails it answers a static "injection-guard degraded"
   directive instead of `{}`, so a broken guard never reads as a clean result.
-- **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a brief or message that says Josh approved,
-  agreed or said something is denied unless it quotes him as `Josh, <timestamp>: "<words>"`. A quote with a
-  time, claim or not, is one whole message Josh sent in this session (only whitespace may differ) at that minute
-  or second (UTC unless it gives an offset). A quote with a date only is history carried from rule text and
-  passes unchecked. An approval claim (`approved`, `agreed`, `confirmed`, `okayed`, `signed off`, `said yes`,
-  `approved by Josh`, `with Josh's approval`) also needs at least one quote with a time that he sent after the
-  dispatcher's last question, so a date-only quote cannot back it. `said` and `says` may quote any message.
-  A message typed mid-turn (a `queued_command` attachment) counts at the time he sent it, and an
-  `AskUserQuestion` answer counts as a message at the time he gave it. Notifications and other tool results do
-  not. A question is a `?` in the dispatcher's prose, outside code and quotes, or an `AskUserQuestion` call. A
-  wrong timestamp is answered with the right one. A present-tense claim after `when`, `if`, `once`, `until`,
-  `unless`, `whether`, `before` or `after` passes. Gaps: other wordings (`Josh wants`, `he approved`) pass, the
-  guard cannot tell which quote an approval rests on, and a quote with a time from an earlier session is denied.
-  A minion's own calls pass. Fails open.
+- **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a quote checker. A brief or message that quotes
+  Josh as `Josh, <date or ISO time>[, any context]: "<words>"` is denied unless the words appear in something he
+  sent that UTC day: a typed message, one queued mid-turn, or an `AskUserQuestion` answer or note. Only
+  whitespace may differ, and part of a message is enough. It searches every transcript of the volley project and
+  the calling session's own. The time is used only to find the day. Context opens with a comma or a bracket.
+  Anything inside backticks or a code block is ignored, and words after the closing quote are not part of it.
+  It passes a quote dated before the oldest transcript, a quote that never closes, a minion's own calls and any
+  error. Gaps: a claim with no quote passes, a second quote sharing one header is not read, a one-word quote
+  matches any message holding those letters, and words from a session of another project are not found.
 - **followup-cap.py** (`PreToolUse` / `SendMessage`): a `memory-keeper` takes six follow-ups. The seventh, to its
   agent id or its name, is denied with "Send a fresh memory-keeper". The agent is found through the `Agent`
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not

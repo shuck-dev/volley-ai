@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
 import os from "node:os"
 
+import { promptAsPlugin } from "./lib/plugin-prompt.js"
+
 const execFileAsync = promisify(execFile)
 
 // The pool is canonical data in codenames.json, per feedback_sub_agent_codenames, so it is not hardcoded here to drift.
@@ -132,7 +134,7 @@ export default Plugin.define({
 
       for (let attempt = 0; attempt < DELIVERY_ATTEMPTS; attempt++) {
         try {
-          await context.session.prompt({ sessionID: swarm.dispatcherID, text })
+          await promptAsPlugin(context, swarm.dispatcherID, text)
           delivered = true
           break
         } catch {

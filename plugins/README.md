@@ -14,10 +14,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
 - **josh-quote-guard.js**, **followup-cap.js**: run the Python hooks of the same
   name on each `subagent`, `task` and `swarm_dispatch` brief. `lib/claude-transcript.js` writes the session in
   Claude Code's transcript shape, so both harnesses accept and reject the same briefs. A `subagent` call with a
-  `sessionID` is the follow-up. Synthetic messages, automations and the prompts our plugins send (swarm reports,
-  `battle-check:`, `state-check:`) are not from Josh, and the `question` tool counts as a question, its answers as
-  messages from him. The session
-  context holds no compacted messages, so a quote from before a compaction is denied. A child session's own
+  `sessionID` is the follow-up. Our plugins send their prompts (swarm reports, `battle-check:`, `state-check:`)
+  through `lib/plugin-prompt.js`, which marks them, so a marked prompt, a synthetic message and an automation
+  are not from Josh. The `question` tool's answers count as messages from him. A session that cannot be read
+  lets the call through. A child session's own
   dispatches pass. Tests: `plugins/tests/brief-guards.test.js` and `hooks/tests/brief-guards.test.sh`.
 - The two brief plugins are **off** unless OpenCode starts with
   `VOLLEY_BRIEF_PLUGINS=1`, until their battle passes. The switch is in `lib/brief-switch.js`, read at setup.

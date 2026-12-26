@@ -5,9 +5,6 @@ import re
 from datetime import datetime
 
 AGENT_ID = re.compile(r"agentId: (?P<agent>[A-Za-z0-9_]+)")
-FENCED_CODE = re.compile(r"```.*?```", re.DOTALL)
-QUOTED_OR_CODE = re.compile(r"`[^`\n]*`|\"[^\"\n]*\"|“[^”\n]*”")
-QUESTION = re.compile(r"\?(?=[)\]*_]*(\s|$))")
 
 
 def load_rows(path):
@@ -88,7 +85,7 @@ def human_text(row):
 
 
 def picked_answers(row, question_ids):
-    """What Josh answered an AskUserQuestion call with, one text per question."""
+    """What Josh answered an AskUserQuestion call with, and any note he added to an answer."""
     data = row.get("toolUseResult")
     answers = data.get("answers") if isinstance(data, dict) else None
 
@@ -104,7 +101,12 @@ def picked_answers(row, question_ids):
     if not answered:
         return []
 
-    return [", ".join(answer) if isinstance(answer, list) else str(answer) for answer in answers.values()]
+    picked = [", ".join(answer) if isinstance(answer, list) else str(answer) for answer in answers.values()]
+    annotations = data.get("annotations")
+    annotations = annotations.values() if isinstance(annotations, dict) else []
+    notes = [note["notes"] for note in annotations if isinstance(note, dict) and isinstance(note.get("notes"), str)]
+
+    return picked + notes
 
 
 def josh_messages(rows):
@@ -125,29 +127,6 @@ def josh_messages(rows):
         messages.extend((sent, answer) for answer in picked_answers(row, question_ids))
 
     return messages
-
-
-def asks_a_question(block):
-    if block.get("type") == "tool_use":
-        return block.get("name") == "AskUserQuestion"
-
-    if block.get("type") != "text":
-        return False
-
-    prose = QUOTED_OR_CODE.sub("", FENCED_CODE.sub("", block.get("text") or ""))
-
-    return QUESTION.search(prose) is not None
-
-
-def last_question_time(rows):
-    """When the dispatcher last asked Josh something, or None."""
-    asked = None
-
-    for row in rows:
-        if row.get("type") == "assistant" and any(map(asks_a_question, content_blocks(row))):
-            asked = time_of(row) or asked
-
-    return asked
 
 
 def tool_uses(rows):

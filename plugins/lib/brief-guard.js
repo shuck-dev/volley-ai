@@ -31,6 +31,17 @@ async function readSession(context, sessionID) {
   }
 }
 
+// Any failure to read or rewrite the session lets the call through.
+async function denialReason(script, event, messages) {
+  try {
+    const briefs = briefsOf(event.tool, event.input)
+
+    return await withTranscript(messages, (path) => denialOf(script, briefs, event, path))
+  } catch {
+    return null
+  }
+}
+
 async function denialOf(script, briefs, event, transcriptPath) {
   for (const brief of briefs) {
     const payload = {
@@ -57,14 +68,12 @@ export function createBriefGuard(id, scriptName) {
     async setup(context) {
       if (!briefPluginsOn()) return
       await context.tool.hook("execute.before", async (event) => {
-        const briefs = briefsOf(event.tool, event.input)
-
-        if (!briefs.length) return
+        if (!SUBAGENT_TOOLS.has(event.tool) && event.tool !== "swarm_dispatch") return
         const session = await readSession(context, event.sessionID)
 
         // A minion's own dispatches pass, as in Claude Code.
         if (!session || session.isChild) return
-        const reason = await withTranscript(session.messages, (path) => denialOf(script, briefs, event, path))
+        const reason = await denialReason(script, event, session.messages)
 
         if (reason) throw new Error(reason)
       })

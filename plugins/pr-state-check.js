@@ -6,6 +6,8 @@
 
 import { Plugin } from "@opencode/plugin"
 
+import { promptAsPlugin } from "./lib/plugin-prompt.js"
+
 const STATE_CLAIM =
   /\b(merged|is open|is closed|reopened|blocked|approve|approves|approved|approval|passing|passed|failing|failed|mergeable|queued|landed|ready to merge|auto-?merge|all checks|checks? (pass|green|red|fail)|review (passed|verdict|blocked|approved)|green|red)\b/i
 const MENTIONS_PR = /(?<!\b(?:GitHub\s)?issue\s|ticket\s)#\d+|\bPRs?\b|pull request/i
@@ -67,14 +69,14 @@ export default Plugin.define({
 
         reprompted.add(sessionID)
         try {
-          await context.session.prompt({
+          await promptAsPlugin(
+            context,
             sessionID,
-            text:
-              "state-check: your last response referenced a PR or challenge state " +
+            "state-check: your last response referenced a PR or challenge state " +
               "without a live gh read this turn. Run the gh read now " +
               "(gh pr view <n> --json state,mergeable,reviewDecision, or gh pr checks <n>), " +
               "correct any claim that does not match, then stop.",
-          })
+          )
         } catch {
           // Fail open.
         }

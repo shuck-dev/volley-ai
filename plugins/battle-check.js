@@ -6,6 +6,8 @@ import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { Plugin } from "@opencode/plugin"
 
+import { promptAsPlugin } from "./lib/plugin-prompt.js"
+
 const run = promisify(execFile)
 
 const REVIEWERS = new Set([
@@ -165,10 +167,11 @@ export default Plugin.define({
           if (entry.reviewed || entry.reminded) continue
           entry.reminded = true
           try {
-            await context.session.prompt({
+            await promptAsPlugin(
+              context,
               sessionID,
-              text: `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle before you stop: a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.`,
-            })
+              `battle-check: PR #${number} was opened this session with no reviewer dispatched against it. Run the battle before you stop: a main PR gets its path-matched reviewers; an off-stream PR (a sweep, chore, docs, config or small fix) gets one reviewer, the best path-matched one, code-quality when nothing narrower fits.`,
+            )
           } catch {}
         }
       }
