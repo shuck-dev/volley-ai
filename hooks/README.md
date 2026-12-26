@@ -145,7 +145,7 @@ web tools it guards.
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
 - **push-battle-check.py** (`Stop`): blocks the stop once per commit when a push to `origin/main` of volley-ai
   or office touches `skills/`, `agents/`, `minions/`, `hooks/`, `plugins/` or `scripts/` and no reviewer brief in
-  the session names it, by hash or inside an `a..b` range. A push is the session's when its `origin/main` reflog
+  the session names it, by hash or inside a range written `a..b` or `a to b`, where either end may carry `~N` or `^`. A push is the session's when its `origin/main` reflog
   entry lands within 15 minutes after a `git push` command of the session or one of its minions. It reuses
   `battle-check.py`'s reviewer list and stamps. Gaps: a push run only from inside a script is not seen, and
   another session's push inside that window is counted. Not registered in any settings file, and no OpenCode

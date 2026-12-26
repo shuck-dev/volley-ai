@@ -93,6 +93,22 @@ expect block "a later push still unnamed" "tooling@${second:0:7}"
 expect allow "a memory node needs no reviewer" ""
 : "$docs"
 
+third="$(commit hooks/kettle.sh)"
+push
+
+range_row() {
+  { bash_call "git push"; agent code-quality "Review $3."; } > "$transcript"
+  expect "$1" "$2" "${4:-}"
+}
+
+range_row allow "a range from a tilde suffix" "${hook_commit:0:7}~1..${third:0:7}"
+range_row allow "a range from a caret suffix" "${hook_commit:0:7}^..${third:0:7}"
+range_row allow "a range ending on a suffix" "${base:0:7}..${third:0:7}~0"
+range_row allow "a range written with to" "${base:0:7} to ${third:0:7}"
+range_row allow "suffixed hashes written with to" "${hook_commit:0:7}^ to ${third}"
+range_row block "a suffixed range stopping short" "${hook_commit:0:7}^..${third:0:7}^" "tooling@${third:0:7}"
+range_row block "the message asks for full hashes" "the hooks" 'as `old..new` with full hashes'
+
 mkdir -p "$work/session/subagents"
 bash_call "echo nothing" > "$transcript"
 expect allow "a session that pushed nothing" ""

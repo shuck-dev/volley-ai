@@ -16,8 +16,11 @@ TOOLING = ("skills", "agents", "minions", "hooks", "plugins", "scripts")
 PUSH_COMMAND = re.compile(r"\bgit\b[^|;&\n]*\bpush\b")
 # A push may land this long after its command, once commit hooks in the same line have run.
 PUSH_WINDOW_SECONDS = 15 * 60
-COMMIT_RANGE = re.compile(r"\b([0-9a-f]{7,40})\.\.\.?([0-9a-f]{7,40})\b")
-COMMIT_HASH = re.compile(r"\b[0-9a-f]{7,40}\b")
+# A hash with any `~N` or `^` suffixes, as in `abc1234~1..def5678`.
+REVISION = r"([0-9a-f]{7,40}(?:[~^][0-9]*)*)"
+COMMIT_RANGE = re.compile(rf"\b{REVISION}(?:\.\.\.?|\s+to\s+){REVISION}(?![0-9A-Za-z])")
+# A suffixed hash names another commit, so it counts only through a range.
+COMMIT_HASH = re.compile(r"\b[0-9a-f]{7,40}\b(?![~^])")
 GIT_TIMEOUT_SECONDS = 10
 GIT_VARIABLES = ("GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX")
 
@@ -154,7 +157,7 @@ def block_reason(payload):
 
     return (
         f"push-battle-check: pushed with no reviewer brief naming them: {', '.join(pending)}. "
-        "Load the battle skill and send the path-matched reviewer, naming these commits or their range."
+        "Load the battle skill and send the path-matched reviewer, naming these commits or their range as `old..new` with full hashes."
     )
 
 
