@@ -12,10 +12,13 @@ const SYNTH_CAP = 300
 const INLINE_CAP = 300
 
 const CRITERIA_WAY_OUT =
-  "Merge criteria that describe one behaviour first; split only if the work is really separate."
+  "Merge criteria that describe one behaviour first; " +
+  "if the work is really two pieces, give each its own issue and criteria."
 
-const SECTION_BOUNDARY = /^(?:#{1,6}[ \t]|(\*\*|__)(?:(?!\1).)+\1:?[ \t]*$)/
-const CRITERIA_TITLE = /^(?:#{1,6}[ \t]+(?:\*\*|__)?|\*\*|__)acceptance criteria:?(?:\*\*|__)?:?[ \t]*$/i
+const SECTION_BOUNDARY = /^(?:#{1,6}[ \t]|(?:<u>)?(\*\*|__)(?:(?!\1).)+\1:?(?:<\/u>)?:?[ \t]*$)/
+const CRITERIA_TITLE =
+  /^(?:#{1,6}[ \t]+)?(?:<u>)?(?:\*\*|__)?acceptance criteria:?(?:\*\*|__)?:?(?:<\/u>)?:?[ \t]*$/i
+const LIST_ITEM = /^(?:[-*]|\d+[.)]) /
 
 // A leading letter before CreateIssue, UpdateIssue, PostComment or EditComment makes another tool.
 // The tool names are case-sensitive, as the hook's exact names are, so BulkUpdateIssue passes.
@@ -33,31 +36,32 @@ export function fullBodies(description) {
     .map((operation) => operation.value)
 }
 
-// Counts unindented list items under an "Acceptance criteria" heading or bold line.
+// Counts unindented bullets and numbered items under an "Acceptance criteria" title line.
 export function countCriteria(body) {
   let count = 0
   let inside = false
 
   for (const line of body.split(/\r?\n/)) {
-    if (SECTION_BOUNDARY.test(line)) inside = CRITERIA_TITLE.test(line)
-    else if (inside && (line.startsWith("- ") || line.startsWith("* "))) count += 1
+    if (CRITERIA_TITLE.test(line)) inside = true
+    else if (SECTION_BOUNDARY.test(line)) inside = false
+    else if (inside && LIST_ITEM.test(line)) count += 1
   }
 
   return count
 }
 
 // One message naming each limit broken, or an empty string.
-function limitProblems(length, count, lengthMessage, criteriaMessage) {
+function limitProblems(length, criteriaCount, lengthMessage, criteriaMessage) {
   const problems = []
 
   if (length > ISSUE_CAP) problems.push(lengthMessage(length))
-  if (count > CRITERIA_CAP) problems.push(criteriaMessage(count))
+  if (criteriaCount > CRITERIA_CAP) problems.push(criteriaMessage(criteriaCount))
 
   return problems.join(" ")
 }
 
 const issueMessage = (length) =>
-  `Issue body is ${length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never route the overflow into a comment or a second issue.`
+  `Issue body is ${length} chars; the cap is ${ISSUE_CAP}. Cut the body to the ask and its criteria; genuine design depth goes in the linked doc or a Linear document, and build details drop. Never move cut text into a comment or a second issue.`
 
 const criteriaMessage = (count) =>
   `Issue body has ${count} acceptance criteria; the limit is ${CRITERIA_CAP}. ${CRITERIA_WAY_OUT}`
@@ -65,7 +69,7 @@ const criteriaMessage = (count) =>
 const savedMessage = (length) =>
   `The saved issue body is now ${length} chars; the cap is ${ISSUE_CAP}, and a patch is bound by it too. ` +
   `The edit already landed: cut the body back to ${ISSUE_CAP} now with a save that sends the full description. ` +
-  `Never route the overflow into a comment or a second issue.`
+  `Never move cut text into a comment or a second issue.`
 
 const savedCriteriaMessage = (count) =>
   `The saved issue body now has ${count} acceptance criteria; the limit is ${CRITERIA_CAP}. ` +
@@ -123,8 +127,8 @@ export default Plugin.define({
       if (/linear/i.test(tool) && ISSUE_SAVE_TOOL.test(tool)) {
         const bodies = fullBodies(args.description)
         const length = Math.max(0, ...bodies.map((body) => body.length))
-        const count = Math.max(0, ...bodies.map(countCriteria))
-        const reason = limitProblems(length, count, issueMessage, criteriaMessage)
+        const criteriaCount = Math.max(0, ...bodies.map(countCriteria))
+        const reason = limitProblems(length, criteriaCount, issueMessage, criteriaMessage)
 
         if (reason) throw new Error(reason)
 

@@ -47,11 +47,12 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   Linear/PR text). Ported from `em-dash-pre-tool.sh`.
 - **caps.js** — the four output-length caps: Linear issue body (600), Linear
   comment (300), synthesis verdict body (300), reviewer inline comment (300).
-  The issue tools are save_issue, CreateIssue and UpdateIssue (a description
+  An issue body also holds at most 4 acceptance criteria, counted as
+  `hooks/caps.py` counts them. The issue tools are save_issue, CreateIssue and UpdateIssue (a description
   string or a `replace` operation is capped), and the comment tools are
   save_comment, PostComment and EditComment. After an issue body edit
   (`description` or `patch`), it measures the saved description when the result
-  carries it and prepends a cut-it-back warning when it exceeds 600; it does
+  carries it and prepends a warning when it exceeds 600 characters or 4 criteria; it does
   not read a patch back from Linear, which `hooks/caps.py` does. Tests:
   `plugins/tests/caps.test.js`.
 

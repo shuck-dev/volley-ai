@@ -27,10 +27,11 @@ COMMENT_TOOLS = (
 ISSUE_MESSAGE = (
     "Issue body is {length} chars; the cap is {cap}. Cut the body to the ask and its criteria; "
     "genuine design depth goes in the linked doc or a Linear document, and build details drop. "
-    "Never route the overflow into a comment or a second issue."
+    "Never move cut text into a comment or a second issue."
 )
 CRITERIA_WAY_OUT = (
-    "Merge criteria that describe one behaviour first; split only if the work is really separate."
+    "Merge criteria that describe one behaviour first; "
+    "if the work is really two pieces, give each its own issue and criteria."
 )
 CRITERIA_MESSAGE = "Issue body has {count} acceptance criteria; the limit is {cap}. " + CRITERIA_WAY_OUT
 COMMENT_MESSAGE = (
@@ -49,7 +50,7 @@ INLINE_MESSAGE = (
 SAVED_MESSAGE = (
     "The saved issue body is now {length} chars; the cap is {cap}, and a patch is bound by it too. "
     "The edit already landed: cut the body back to {cap} now with a save that sends the full description. "
-    "Never route the overflow into a comment or a second issue."
+    "Never move cut text into a comment or a second issue."
 )
 
 SAVED_CRITERIA_MESSAGE = (
@@ -57,10 +58,12 @@ SAVED_CRITERIA_MESSAGE = (
     "The edit already landed: save the full description again within the limit. " + CRITERIA_WAY_OUT
 )
 
-SECTION_BOUNDARY = re.compile(r"#{1,6}[ \t]|(\*\*|__)(?:(?!\1).)+\1:?[ \t]*$")
+SECTION_BOUNDARY = re.compile(r"#{1,6}[ \t]|(?:<u>)?(\*\*|__)(?:(?!\1).)+\1:?(?:</u>)?:?[ \t]*$")
 CRITERIA_TITLE = re.compile(
-    r"(?:#{1,6}[ \t]+(?:\*\*|__)?|\*\*|__)acceptance criteria:?(?:\*\*|__)?:?[ \t]*", re.IGNORECASE
+    r"(?:#{1,6}[ \t]+)?(?:<u>)?(?:\*\*|__)?acceptance criteria:?(?:\*\*|__)?:?(?:</u>)?:?[ \t]*",
+    re.IGNORECASE,
 )
+LIST_ITEM = re.compile(r"(?:[-*]|\d+[.)]) ")
 SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
@@ -150,28 +153,30 @@ def full_bodies(container):
 
 
 def count_criteria(body):
-    """Unindented list items under an "Acceptance criteria" heading or bold line."""
+    """Unindented bullets and numbered items under an "Acceptance criteria" title line."""
     count = 0
     inside = False
 
     for line in body.splitlines():
-        if SECTION_BOUNDARY.match(line):
-            inside = CRITERIA_TITLE.fullmatch(line) is not None
-        elif inside and line.startswith(("- ", "* ")):
+        if CRITERIA_TITLE.fullmatch(line):
+            inside = True
+        elif SECTION_BOUNDARY.match(line):
+            inside = False
+        elif inside and LIST_ITEM.match(line):
             count += 1
 
     return count
 
 
-def limit_problems(length, count, length_message, criteria_message):
+def limit_problems(length, criteria_count, length_message, criteria_message):
     """One message naming each limit broken, or an empty string."""
     problems = []
 
     if length > ISSUE_CAP:
         problems.append(length_message.format(length=length, cap=ISSUE_CAP))
 
-    if count > CRITERIA_CAP:
-        problems.append(criteria_message.format(count=count, cap=CRITERIA_CAP))
+    if criteria_count > CRITERIA_CAP:
+        problems.append(criteria_message.format(count=criteria_count, cap=CRITERIA_CAP))
 
     return " ".join(problems)
 
@@ -275,8 +280,8 @@ def check_body(tool_input, field, cap, message):
 def check_description(container):
     bodies = full_bodies(container)
     length = max((len(body) for body in bodies), default=0)
-    count = max((count_criteria(body) for body in bodies), default=0)
-    reason = limit_problems(length, count, ISSUE_MESSAGE, CRITERIA_MESSAGE)
+    criteria_count = max((count_criteria(body) for body in bodies), default=0)
+    reason = limit_problems(length, criteria_count, ISSUE_MESSAGE, CRITERIA_MESSAGE)
 
     return deny(reason) if reason else None
 

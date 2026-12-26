@@ -134,7 +134,8 @@ describe("caps plugin", async () => {
   const items = (marker, count) => Array.from({ length: count }, (_, index) => `${marker} kite ${index + 1} flies`).join("\n")
   const withCriteria = (count) => `## Acceptance criteria\n\n${items("-", count)}`
   const save = (description) => () => handlers["execute.before"]({ tool: "linear_UpdateIssue", input: { description } })
-  const wayOut = "Merge criteria that describe one behaviour first; split only if the work is really separate."
+  const wayOut =
+    "Merge criteria that describe one behaviour first; if the work is really two pieces, give each its own issue and criteria."
   const overMessage = `Issue body has 5 acceptance criteria; the limit is 4. ${wayOut}`
   const savedOverMessage = "saved issue body now has 5 acceptance criteria; the limit is 4."
   const both = `${withCriteria(5)}\n\n${"x".repeat(600)}`
@@ -165,11 +166,43 @@ describe("caps plugin", async () => {
     assert.throws(save([{ type: "replace", value: withCriteria(5) }]), holds(overMessage))
   })
 
-  it("counts star bullets under bold title with colon", () => {
+  it("counts criteria when bold title is underlined", () => {
+    assert.throws(save(`<u>**Acceptance criteria**</u>\n\n${items("-", 5)}`), holds(overMessage))
+  })
+
+  it("counts criteria when title is plain line", () => {
+    assert.throws(save(`Acceptance criteria:\n${items("-", 5)}`), holds(overMessage))
+  })
+
+  it("counts criteria when plain title is capitalised", () => {
+    assert.throws(save(`Acceptance Criteria:\n${items("-", 5)}`), holds(overMessage))
+  })
+
+  it("counts criteria when plain labels group them", () => {
+    assert.throws(save(`${withCriteria(3)}\n\nDog:\n${items("-", 2)}`), holds(overMessage))
+  })
+
+  it("counts criteria when items are numbered", () => {
+    assert.throws(save(`## Acceptance criteria\n\n${items("1.", 3)}\n${items("2)", 2)}`), holds(overMessage))
+  })
+
+  it("counts criteria when lines end in CRLF", () => {
+    assert.throws(save(withCriteria(5).replaceAll("\n", "\r\n")), holds(overMessage))
+  })
+
+  it("counts criteria when item holds bold text", () => {
+    assert.throws(save(`## Acceptance criteria\n\n- [ ] **Knob** clicks\n${items("-", 4)}`), holds(overMessage))
+  })
+
+  it("passes save when long list is under later underlined title", () => {
+    assert.doesNotThrow(save(`${withCriteria(2)}\n\n<u>**Notes**</u>\n\n${items("-", 5)}`))
+  })
+
+  it("counts star bullets when colon is inside bold title", () => {
     assert.throws(save(`**Acceptance criteria:**\n\n${items("*", 5)}`), holds(overMessage))
   })
 
-  it("counts checkboxes under bold title followed by colon", () => {
+  it("counts checkboxes when colon follows bold title", () => {
     assert.throws(save(`**Acceptance criteria**:\n${items("- [ ]", 3)}\n${items("* [x]", 2)}`), holds(overMessage))
   })
 
@@ -177,11 +210,11 @@ describe("caps plugin", async () => {
     assert.doesNotThrow(save(`${withCriteria(4)}\n${items("  -", 3)}`))
   })
 
-  it("passes save when long list follows next heading", () => {
+  it("passes save when long list is under later heading", () => {
     assert.doesNotThrow(save(`${withCriteria(2)}\n\n## Notes\n\n${items("-", 5)}`))
   })
 
-  it("passes save when long list follows next bold line", () => {
+  it("passes save when long list is under later bold line", () => {
     assert.doesNotThrow(save(`${withCriteria(2)}\n\n**Notes**\n\n${items("-", 5)}`))
   })
 
