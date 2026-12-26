@@ -43,6 +43,13 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   done. A SendMessage mid-run can push the minion's current call into the
   background, so it is my cue to check on return
   ([[feedback_minion_exits_at_report]]).
+- **A brief quotes Josh's words verbatim, with the date.** My additions sit
+  apart from the quote, marked as mine. A brief says Josh approved something
+  only when it quotes a Josh message sent after the question it answers
+  ([[feedback_brief_names_judgment_not_mechanics]]).
+- **Each subject gets a fresh `memory-keeper`.** I resume one only for a
+  follow-up on its own subject, up to about 6 follow-ups
+  ([[feedback_what_to_delegate]]).
 - **A minion splits a command that prompts.** When a minion's command draws a
   permission prompt, or would be hard to read in one, I brief it to send small
   separate commands, one step or query per call. A script file hides the command

@@ -40,7 +40,7 @@ The full set has a real cost. Each dispatch consumes a turn, and a PR with long 
 
 ## The verdict is the bot synthesis review, never a manual stamp
 
-The verdict exists only when a reviewer agent has reviewed and I have posted the round's bot synthesis review. Josh, 2026-05-15: "approved is only re-apply on a review, a signal not a checkbox." After a pushed diff, I re-earn the verdict through that diff's review and a new synthesis review.
+The verdict exists only when a reviewer agent has reviewed and I have posted the round's bot synthesis review. **Never fake a verdict by hand.** Josh, 2026-05-15: "approved is only re-apply on a review, a signal not a checkbox." A faked verdict lies about the signal source. After a pushed diff, I re-earn the verdict through that diff's review and a new synthesis review.
 
 ## How to apply at dispatch time
 

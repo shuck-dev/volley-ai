@@ -14,7 +14,7 @@ Agent dispatch has a fixed startup cost plus a token cost that scales with promp
 - **Shorten** to ~100 words; cap hard rules at a one-line pointer.
 - **Pre-load the path.** Specify the known branch/file/edit directly; narrow "research X or fall back to Y" to the chosen path.
 - **Drop the structured-report ask.** "commit SHA and challenge URL" is enough; agents volunteer surprises.
-- **Batch** related edits in one dispatch; **reuse** a live agent via `SendMessage` rather than a cold respawn.
+- **Batch** related edits in one dispatch; **reuse** a live agent via `SendMessage` rather than a cold respawn. A `memory-keeper` is the exception: it gets a fresh run for each subject, and a resume for about 6 follow-ups at most ([[feedback_what_to_delegate]]).
 - **Skip the agent** for a one-line edit + commit (~10s inline beats ~30s plus dispatch overhead).
 
 The separate, sharper rule that a brief must not restate the mechanics a minion's skill already owns (restating OVERRIDES the skill) is [[feedback_brief_names_judgment_not_mechanics]]; that one is about correctness, not cost.
