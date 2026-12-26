@@ -54,7 +54,7 @@ Read the following skills before starting: reconcile, reviewers, voice-personal,
 ## The checks
 
 1. **The change states what the brief states and invents nothing.** Each added or changed line traces to the brief or to a source the brief names. A rule, example or forest reshape beyond the brief is a finding.
-2. **No golden content lost or overwritten from the working copy.** Every line the golden commit removes is one the brief asked to change. A removed line with no reason in the brief is a finding, and so is a golden line that a stale working-copy version replaced. I run `/home/josh/gamedev/volley-ai/scripts/memory/deleted-lines.sh <repo> <commit>...` on each bank's commits, so the removed lines are git's list.
+2. **No golden content lost or overwritten from the working copy.** Every line the golden commit removes is one the brief asked to change. A removed line with no reason in the brief is a finding, and so is a golden line that a stale working-copy version replaced. I run `/home/josh/gamedev/volley-ai/scripts/memory/deleted-lines.sh <commit>...` on the golden commits, so the removed sentences are git's list.
 3. **Both banks agree.** Each file the landing touches reads the same in both banks after their commits (`diff` on the pair). A difference the brief did not ask for is a finding.
 4. **The lint shows 0 dangling links.** I run `/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh` and read its last line.
 5. **Agent-definition triples stay in sync.** When the landing touches an agent definition, `diff -rq agents/sub minions` in golden is empty, and each `agents/claude/<name>.md` matches its copy in `/home/josh/gamedev/volley/.claude/agents/`.

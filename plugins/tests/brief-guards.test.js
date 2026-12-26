@@ -1,11 +1,6 @@
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { join } from "node:path"
-import { after, describe, it } from "node:test"
+import { describe, it } from "node:test"
 
-import deletedLines, { reportDeletions } from "../deleted-lines-report.js"
 import followupCap from "../followup-cap.js"
 import quoteGuard from "../josh-quote-guard.js"
 import { briefsOf } from "../lib/brief-guard.js"
@@ -129,7 +124,7 @@ describe("brief plugins off switch", () => {
     return names
   }
 
-  for (const plugin of [quoteGuard, followupCap, deletedLines]) {
+  for (const plugin of [quoteGuard, followupCap]) {
     it(`${plugin.id} does nothing unless switched on`, async () => {
       assert.deepEqual(await registered(plugin, undefined), [])
       assert.deepEqual(await registered(plugin, "0"), [])
@@ -165,49 +160,4 @@ describe("brief tool calls", () => {
     assert.deepEqual(briefsOf("task", { sessionID: "s", prompt: "p" }), [{ name: "SendMessage", input: { to: "s", message: "p" } }]))
   it("drops synthetic messages", () =>
     assert.deepEqual(claudeRows([{ type: "synthetic", time: { created: 0 }, text: "go on then" }]), []))
-})
-
-describe("deleted-lines-report plugin", () => {
-  const work = mkdtempSync(join(tmpdir(), "deleted-lines-plugin-"))
-  const bank = join(work, "bank")
-  // A commit hook leaves git variables set that would point the scratch repository at this one.
-  for (const name of ["GIT_DIR", "GIT_INDEX_FILE", "GIT_WORK_TREE", "GIT_PREFIX"]) delete process.env[name]
-  const git = (...args) => execFileSync("git", ["-C", bank, "-c", "user.name=t", "-c", "user.email=t@t", ...args], { encoding: "utf8" })
-
-  execFileSync("git", ["init", "-q", bank])
-  writeFileSync(join(bank, "node.md"), "keep\nlost rule\n")
-  git("add", "node.md")
-  git("commit", "-qm", "first")
-  writeFileSync(join(bank, "node.md"), "keep\n")
-  git("commit", "-qam", "second")
-  const hash = git("rev-parse", "--short", "HEAD").trim()
-  process.env.VOLLEY_MEMORY_BANKS = bank
-  process.env.VOLLEY_DELETED_LINES_DIR = join(work, "state")
-
-  after(() => rmSync(work, { recursive: true, force: true }))
-
-  async function run(agent, reported = new Set()) {
-    const sent = []
-    const context = {
-      session: {
-        get: async () => ({ agent, parentID: "ses_main" }),
-        context: async () => [gru("09:00:00", prose(`Landed ${hash}.`))],
-        synthetic: async (input) => { sent.push(input) },
-      },
-    }
-    await reportDeletions(context, "ses_child", reported)
-    await reportDeletions(context, "ses_child", reported)
-
-    return sent
-  }
-
-  it("sends the dispatcher the list once", async () => {
-    const sent = await run("memory-keeper")
-    assert.equal(sent.length, 1)
-    assert.equal(sent[0].sessionID, "ses_main")
-    assert.match(sent[0].text, /node\.md:2: lost rule/)
-  })
-
-  it("ignores other agents", async () => assert.deepEqual(await run("verifier"), []))
-  it("has a plugin id", () => assert.equal(deletedLines.id, "deleted-lines-report"))
 })

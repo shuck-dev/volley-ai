@@ -318,13 +318,6 @@ web tools it guards.
   count. A keeper whose launch brief has a line starting `Ledger:` keeps the review A/B ledger (one row per
   twin result) and is not capped. Only the launch brief is read, so a follow-up cannot exempt itself. Fails open.
   The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
-- **deleted-lines-report.py** (`SubagentStop` / `memory-keeper`, `UserPromptSubmit`, `PostToolUse` /
-  `Agent|SendMessage`, `Stop`): runs `scripts/memory/deleted-lines.sh` on every commit hash the report names, in
-  both memory banks, and gives the dispatcher the list. `SubagentStop` context reaches only the subagent, so that
-  event saves the list under `$XDG_RUNTIME_DIR/volley-deleted-lines` and the next dispatcher event delivers it
-  once. Claude Code runs `UserPromptSubmit` when a background subagent reports back, and `Stop` catches the rest.
-  A list over 9000 characters is cut, with the path of the full one. Never blocks. Tests:
-  `scripts/memory/test-deleted-lines.sh`.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with

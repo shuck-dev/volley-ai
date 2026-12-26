@@ -19,10 +19,8 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   messages from him. The session
   context holds no compacted messages, so a quote from before a compaction is denied. A child session's own
   dispatches pass. Tests: `plugins/tests/brief-guards.test.js` and `hooks/tests/brief-guards.test.sh`.
-- The three plugins here (the two guards and `deleted-lines-report.js`) are **off** unless OpenCode starts with
+- The two brief plugins are **off** unless OpenCode starts with
   `VOLLEY_BRIEF_PLUGINS=1`, until their battle passes. The switch is in `lib/brief-switch.js`, read at setup.
-- **deleted-lines-report.js**: when a `memory-keeper` child session finishes, runs `deleted-lines-report.py` and
-  adds the list to the parent session as a synthetic message. Not yet confirmed on a live session.
 - **git-guards.js**: Bash command gates built on the same classifier as the
   Claude hook. `commandRules` calls `hooks/command-rules.py`, which parses the
   command the way a shell would, so quotes, comments and commit messages are
