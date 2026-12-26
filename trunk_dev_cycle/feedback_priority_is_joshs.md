@@ -7,7 +7,7 @@ metadata:
   type: feedback
 ---
 
-**Priority is Josh's call.** An issue I file goes in with no priority unless Josh names one. When I edit an issue, I leave its priority as it stands. A `save_issue` I send carries a priority only when Josh named it for that issue. This holds for every issue I file, Rides and reported bugs included.
+**Priority is Josh's call.** An issue I file goes in with no priority unless Josh names one. When I edit an issue, I leave its priority as it stands. A `save_issue` I send carries a priority only when Josh named it for that issue. This holds for every issue I file, reported bugs included.
 
 **Why:** Josh, 2026-12-13: "you dont set priorities".
 

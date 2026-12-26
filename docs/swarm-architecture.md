@@ -4,13 +4,13 @@ How Volley's parallel agent system is shaped, why it is shaped that way, and whe
 
 ## The lifecycle
 
-Not all work earns the lifecycle. A single issue whose acceptance criteria are their own verification files and skips straight to Build. What runs the full arc is a mission: work with several units, or a verification beat (a Ride or a CI gate) at the end.
+Not all work earns the lifecycle. A single issue whose acceptance criteria are their own verification files and skips straight to Build. What runs the full arc is a mission: work with several units, or a verification beat (Josh's playtest or a CI gate) at the end.
 
 A mission runs five stages, from an issue landing on the desk to the work merging. Each stage states what happens and names the doc that owns the detail. Stages 1 to 3 are the planning arc; 4 to 5 are execution.
 
 1. **Scope.** Read the issue's full AC, open every linked design doc, grep any term in the AC that is not already concrete, check memory. Surface each ambiguity as one precise question and wait for the answer; only zero ambiguities proceeds. A proposal is never the first response to an issue being named. Give the mission a short label if one helps the dispatch briefs; that is a convenience, not a step.
 
-2. **File.** Before any work begins, the milestone exists on the correct project with a one-sentence description and its goals as a terse numbered list (one line each), the Ride exists if the mission needs one, and every constituent issue is attached. Issues are scoped from what is already in the cycle, never moved in to suit the mission. Project taxonomy is in `designs/process/missions-and-projects.md` (game repo); the shapes work takes (bug, spike, feature) are in `docs/process/planning/flow-shapes.md` (game repo).
+2. **File.** Before any work begins, the milestone exists on the correct project with a one-sentence description and its goals as a terse numbered list (one line each), and every constituent issue is attached. Issues are scoped from what is already in the cycle, never moved in to suit the mission. Project taxonomy is in `designs/process/missions-and-projects.md` (game repo); the shapes work takes (bug, spike, feature) are in `docs/process/planning/flow-shapes.md` (game repo).
 
 3. **Plan.** Per work unit: name the crew, recon the surfaces, name the scope cap, decide the split shape, confirm. Recon dispatches a read-only minion to map each unit's fix surface and the file overlap across units, so concurrent worktrees get non-overlapping write slices, or file-sharing units collapse into one serialized stream. Detail in [`dandori.md`](../skills/dandori/SKILL.md).
 
@@ -20,7 +20,7 @@ A mission runs five stages, from an issue landing on the desk to the work mergin
    - **Merge** rides the queue: it pulls the challenge into a merge group, re-runs lint and tests against `main` plus the change, then fast-forwards. Each challenge stands alone against current `main`. Josh merges; the dispatcher does not.
    - **Teardown** on done: worktrees come down, merged branches delete, per-task scratchpads scrub once keepers promote to memory or docs.
 
-5. **Verify.** Only when the mission has something to play or gate. The player plays, or the CI gate runs, against the landed bundle. Findings file as new issues (a regression reopens its source issue), not as fixes folded into the Ride.
+5. **Verify.** Only when the mission has something to play or gate. The player plays, or the CI gate runs, against the landed bundle. Findings file as new issues (a regression reopens its source issue).
 
 ## The Gru model
 

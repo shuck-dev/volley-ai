@@ -54,8 +54,6 @@ Each cycle is two weeks. The beats are the same every time.
 
 **Dandori Battle.** The adversarial review round inside the Challenge. Reviewer minions post inline findings and report verdicts; the organiser posts one bot synthesis review (a block from any reviewer makes it request-changes), authors revise, and the Battle resolves when the diff is clean and Josh signs off.
 
-**The Ride.** A single-feature smoke test on the built game, triggered after a Dandori Challenge merges. The Ride confirms the feature behaves in the hand, not only in the diff. The Gru Sisters are dispatched as special agents to review the freshly merged work from their angles.
-
 **The Carnival.** The build as a playable experience, and the full playtest gate before a release. Every release candidate is its own Carnival. The Gru Sisters are dispatched again for the Carnival, each taking the whole game from her own angle; the release waits on their nod.
 
 **The Heist.** The release operation. Named after Gru's moon heist, with the polarity flipped: this one gives the prize to the world instead of taking it. The Heist ends with the build going to production.
@@ -72,7 +70,7 @@ A mission ends in two steps, not one.
 
 ## The Gru Sisters
 
-The Gru Sisters are the playtest-side special agents: Margo Gru, Edith Gru, and Agnes Gru. Collectively, the Gru Sisters. They are dispatched on every Ride and every Carnival, each approaching the build from her own angle.
+The Gru Sisters are the playtest-side special agents: Margo Gru, Edith Gru, and Agnes Gru. Collectively, the Gru Sisters. They are dispatched on every Carnival, each approaching the build from her own angle.
 
 **Margo** is the analytical one. She reads the systems, notices the edges, reads the numbers, and writes up what feels off in the hand.
 
@@ -92,7 +90,7 @@ The players who get to play what the release brings them. The reason any of this
 - **Gru.** Main Claude thread. Coordinates the day's work.
 - **Special agents.** Umbrella for the AI helpers who work alongside Gru: minions and Gru Sisters.
 - **Minions.** Specialist AI helpers, dispatched one per task.
-- **Gru Sisters.** Margo, Edith, Agnes. Dispatched on every Ride and Carnival.
+- **Gru Sisters.** Margo, Edith, Agnes. Dispatched on every Carnival.
 - **Lucy.** Continuity layer: skills, memory, `CLAUDE.md`, `ai/` docs.
 - **Nefario.** Tool layer: MCP, Bash, Read, Write, WebSearch, WebFetch.
 - **The public.** Players of the shipped game.
@@ -121,7 +119,6 @@ The players who get to play what the release brings them. The reason any of this
 | Dandori (verb) | Plan the work so parallel hands can close it cleanly. |
 | Dandori Challenge | A pull request, seen from the mission side. |
 | Dandori Battle | The adversarial review round inside a Dandori Challenge. |
-| The Ride | Single-feature smoke on the built game, after a Challenge merges. |
 | The Carnival | Full playtest gate before a release. Each RC is its own Carnival. |
 | The Heist | The release operation. Inverted polarity: gives to the world. Ends with the build going to production. |
 | Complete | Mission state: every issue merged to staging. Work timer stops. |
@@ -133,7 +130,6 @@ Usage examples, so the words feel natural:
 - "Gru dandoris the Muppets cycle Dossier before Tuesday."
 - "SH-321 opened its Dandori Challenge this morning; Trillian and Marvin are in the Battle."
 - "The Carnival on `rc-0.4` passed Margo's test. Edith is on it next."
-- "Operation Banana Stand went on the Ride this morning; Agnes is on it first."
 - "The release ships Monday if nothing blocks."
 - "Nefario added a new MCP server; the minions pick it up next session."
 

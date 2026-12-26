@@ -1,6 +1,6 @@
 ---
 name: feedback_test_run_on_main_tree
-description: "When Josh tests or Rides a PR, the branch runs in his main tree at /home/josh/gamedev/volley. Free worktrees, checkout in place, preflight imports and tests, then hand over."
+description: "When Josh tests a PR, the branch runs in his main tree at /home/josh/gamedev/volley. Free worktrees, checkout in place, preflight imports and tests, then hand over."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -8,11 +8,11 @@ metadata:
   originSessionId: 9411911b-5a8f-49cf-b403-486f789e4da3
 ---
 
-When Josh tests or Rides a PR, the branch runs in his main tree at
+When Josh tests a PR, the branch runs in his main tree at
 `/home/josh/gamedev/volley`, the tree his editor is pointed at. A worktree
 holding the branch must be freed first so the main tree can claim it.
 
-**How to apply (every test/Ride, in order):**
+**How to apply (every playtest, in order):**
 1. Confirm the branch is clean everywhere (`git status --short` in main tree
    and any worktree on it).
 2. If a worktree holds the target branch, free it (`git worktree remove <path>`),
@@ -23,8 +23,8 @@ holding the branch must be freed first so the main tree can claim it.
    (`find -name '*.import' | wc -l`; near-empty means cold). If cold, run
    `godot --headless --import --quit`. Then run `./.ci/run_gut.sh`
    and confirm green.
-5. Tell Josh the tree is ready and what to look at; he drives
-   ([[feedback_ride_definition_and_lifecycle]]).
+5. Tell Josh the tree is ready and what to look at; he drives his playtest
+   ([[feedback_playtesting_is_joshs]]).
 
 Worktrees live outside the project root: [[feedback_worktree_isolation_killed]].
 

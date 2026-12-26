@@ -22,11 +22,11 @@ These two transitions are driven by the Shuck team's PR automations: a draft PR 
 
 **Closed means the work was released to production** through the cycle release carnival. The carnival is itself the regression test, the gate that confirms nothing else broke before shipping. Once the Carnival's release is deployed to production and verified there, Gru moves every Completed issue to Closed. The trigger is the release verified in production, not the release cut. A PR merge never reaches Closed.
 
-Verification lives in the Ride, not on the issue. A Ride is Josh playtesting the merged build; a closed Ride is what certifies the merged work holds. The issue reaching Completed says it merged, and the Ride closing says it was confirmed. Those are two separate facts on two separate surfaces.
+Verification lives in Josh's playtest of the merged build, not on the issue. The issue reaching Completed says the work merged, and Josh's playtest confirms it holds. Those are two separate facts.
 
 ## The two hard rules
 
-**Forward only.** Once an issue advances, it never moves to an earlier state, even when a rework cycle tempts a move back to Dispatched. The state records the most-advanced step the work has reached. The one genuine exception is regression: when a Ride or post-merge playtest catches an already-Completed fix breaking again, the issue reopens forward to Ready because the work is genuinely re-opened, not because a state was overshot.
+**Forward only.** Once an issue advances, it never moves to an earlier state, even when a rework cycle tempts a move back to Dispatched. The state records the most-advanced step the work has reached. The one genuine exception is regression: when a post-merge playtest catches an already-Completed fix breaking again, the issue reopens forward to Ready because the work is genuinely re-opened, not because a state was overshot.
 
 **The branch name carries the issue number and drives the link.** The branch is `<label>/<gh-number>-<slug>`, prefixed with the issue's label; that is where the GitHub number lives and the one place it appears. The PR body and commits describe the change, and the Linear attachment link is made by hand after the PR opens. One number, one home, and Linear movement flows from the branch.
 
