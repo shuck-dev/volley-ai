@@ -34,7 +34,7 @@ assert_output_contains() {
     local output
     output=$("$@" 2>&1 || true)
 
-    if echo "$output" | grep -qF "$expected_substring"; then
+    if grep -qF "$expected_substring" <<<"$output"; then
         echo "PASS: $description"
         pass=$((pass + 1))
     else
@@ -51,7 +51,7 @@ assert_output_not_contains() {
     local output
     output=$("$@" 2>&1 || true)
 
-    if echo "$output" | grep -qF "$absent_substring"; then
+    if grep -qF "$absent_substring" <<<"$output"; then
         echo "FAIL: $description (unexpected '$absent_substring' found)"
         echo "  actual output: $output"
         fail=$((fail + 1))
@@ -68,7 +68,7 @@ assert_stdout_contains() {
     local output
     output=$("$@" 2>/dev/null || true)
 
-    if echo "$output" | grep -qF "$expected_substring"; then
+    if grep -qF "$expected_substring" <<<"$output"; then
         echo "PASS: $description"
         pass=$((pass + 1))
     else
@@ -85,7 +85,7 @@ assert_stdout_not_contains() {
     local output
     output=$("$@" 2>/dev/null || true)
 
-    if echo "$output" | grep -qF "$absent_substring"; then
+    if grep -qF "$absent_substring" <<<"$output"; then
         echo "FAIL: $description (unexpected '$absent_substring' found in stdout)"
         echo "  actual stdout: $output"
         fail=$((fail + 1))
@@ -232,7 +232,7 @@ print(json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': path, 'conte
 
     hook_result_topic=$(printf '%s' "$payload_topic" | MEMDIR_OVERRIDE="$DIR7" bash "$HOOK" 2>/dev/null || true)
 
-    if echo "$hook_result_topic" | grep -qF "deny"; then
+    if grep -qF "deny" <<<"$hook_result_topic"; then
         echo "FAIL: char-cap: topic node was denied (should be exempt)"
         fail=$((fail + 1))
     else
@@ -249,7 +249,7 @@ print(json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': path, 'conte
 
     hook_result_leaf=$(printf '%s' "$payload_leaf" | MEMDIR_OVERRIDE="$DIR7" bash "$HOOK" 2>/dev/null || true)
 
-    if echo "$hook_result_leaf" | grep -qF "deny"; then
+    if grep -qF "deny" <<<"$hook_result_leaf"; then
         echo "PASS: char-cap: leaf node is capped"
         pass=$((pass + 1))
     else

@@ -8,7 +8,9 @@ passed=0
 failed=0
 
 decide() {
-  if printf '%s' "$1" | "$hook" | grep -q '"deny"'; then
+  local output
+
+  if output="$(printf '%s' "$1" | "$hook")" && grep -q '"deny"' <<<"$output"; then
     echo deny
   else
     echo allow

@@ -24,8 +24,8 @@ command="$(jq -r '.tool_input.command // empty' <<<"$input" 2>/dev/null)"
 [ -n "$command" ] || allow
 
 # Each check reads only the gh command's own segment, up to the next semicolon, ampersand or pipe.
-if ! echo "$command" | grep -qE 'gh[[:space:]]+pr[[:space:]]+create([[:space:]]|$)' \
-  && ! echo "$command" | grep -qE 'gh[[:space:]]+pr[[:space:]]+edit[^;&|]*[[:space:]](--title|--body|--body-file|-t|-b|-F)([[:space:]=]|$)'; then
+if ! grep -qE 'gh[[:space:]]+pr[[:space:]]+create([[:space:]]|$)' <<<"$command" \
+  && ! grep -qE 'gh[[:space:]]+pr[[:space:]]+edit[^;&|]*[[:space:]](--title|--body|--body-file|-t|-b|-F)([[:space:]=]|$)' <<<"$command"; then
   allow
 fi
 

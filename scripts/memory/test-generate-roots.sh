@@ -32,7 +32,7 @@ assert_output_contains() {
     local output
     output=$("$@" 2>&1 || true)
 
-    if echo "$output" | grep -qF "$expected_substring"; then
+    if grep -qF "$expected_substring" <<<"$output"; then
         echo "PASS: $description"
         pass=$((pass + 1))
     else
@@ -49,7 +49,7 @@ assert_output_not_contains() {
     local output
     output=$("$@" 2>&1 || true)
 
-    if echo "$output" | grep -qF "$absent_substring"; then
+    if grep -qF "$absent_substring" <<<"$output"; then
         echo "FAIL: $description (unexpected '$absent_substring' found)"
         echo "  actual output: $output"
         fail=$((fail + 1))
@@ -155,7 +155,7 @@ assert_exit "cap guard: exits 2 when budget exceeded" 2 "$GEN" "$DIR3" --budget 
 
 cap_output=$("$GEN" "$DIR3" --budget 50 2>&1 || true)
 
-if echo "$cap_output" | grep -qF "truncated"; then
+if grep -qF "truncated" <<<"$cap_output"; then
     echo "PASS: cap guard: truncation notice emitted"
     pass=$((pass + 1))
 else
@@ -179,7 +179,7 @@ EOF
 
 output=$("$GEN" "$DIR4" 2>/dev/null)
 
-if echo "$output" | grep -qF "The prose gist for this trunk."; then
+if grep -qF "The prose gist for this trunk." <<<"$output"; then
     echo "PASS: gist: first prose line used"
     pass=$((pass + 1))
 else
@@ -204,7 +204,7 @@ EOF
 
 output=$("$GEN" "$DIR4B" 2>/dev/null)
 
-if echo "$output" | grep -qF "Description field gist."; then
+if grep -qF "Description field gist." <<<"$output"; then
     echo "PASS: gist: description: field used when present"
     pass=$((pass + 1))
 else
@@ -213,7 +213,7 @@ else
     fail=$((fail + 1))
 fi
 
-if echo "$output" | grep -qF "Prose that must not appear in the crown."; then
+if grep -qF "Prose that must not appear in the crown." <<<"$output"; then
     echo "FAIL: gist: prose leaked into crown despite description: field"
     echo "  output: $output"
     fail=$((fail + 1))
@@ -237,7 +237,7 @@ EOF
 
 output=$("$GEN" "$DIR4C" 2>/dev/null)
 
-if echo "$output" | grep -qF "Summary field gist."; then
+if grep -qF "Summary field gist." <<<"$output"; then
     echo "PASS: gist: summary: field used when no description:"
     pass=$((pass + 1))
 else
@@ -275,7 +275,7 @@ assert_exit "budget-validate: non-integer --budget exits 1" 1 "$GEN" "$DIR4E" --
 
 budget_error=$("$GEN" "$DIR4E" --budget xyz 2>&1 || true)
 
-if echo "$budget_error" | grep -qF "must be a positive integer"; then
+if grep -qF "must be a positive integer" <<<"$budget_error"; then
     echo "PASS: budget-validate: clear error message on non-integer --budget"
     pass=$((pass + 1))
 else

@@ -6,7 +6,9 @@ passed=0
 failed=0
 
 decide() {
-  if printf '%s' "$1" | "$hook" | grep -q '"ask"'; then
+  local output
+
+  if output="$(printf '%s' "$1" | "$hook")" && grep -q '"ask"' <<<"$output"; then
     echo ask
   else
     echo pass

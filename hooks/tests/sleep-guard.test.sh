@@ -9,9 +9,9 @@ failed=0
 
 expect() {
   local want="$1" label="$2" command="$3"
-  local got=allow
+  local got=allow output
 
-  if jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook" | grep -q '"deny"'; then
+  if output="$(jq -n --arg command "$command" '{tool_name: "Bash", tool_input: {command: $command}}' | "$hook")" && grep -q '"deny"' <<<"$output"; then
     got=deny
   fi
 
