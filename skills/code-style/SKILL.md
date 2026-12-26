@@ -171,6 +171,13 @@ reimport, as the `test` skill sets out.
 - Run the other checks through lefthook (`lefthook run pre-commit`, or
   `--command <name>` for one), never a `.ci/` script with my own file list.
   The `commits` skill (Hooks) holds the rule.
+- **I make up every fixture.** I copy a real case's shape: its field names,
+  message kinds and the order of its events. Every word, timestamp, session id
+  and path in the fixture is invented, because volley and volley-ai are public.
+  A fixture copied from a session transcript publishes Josh's own messages.
+  Josh, 2026-12-26: "redact the test data as to not commit sensitive". Corrects:
+  `hooks/tests/brief-guards.test.sh` and `plugins/tests/brief-guards.test.js`,
+  which carry Josh's real messages from a 2026-12-23 session with their times.
 
 ## Test output is clean
 

@@ -29,7 +29,7 @@ Before writing any code, read these in full:
 
 - `.claude/skills/code-style/SKILL.md` for the pre-push checklist. Skim before declaring done; many of the rules are mechanically enforced via lint, the rest are conventions reviewers will flag.
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. One line max, WHY-only: a kept comment states only what the code cannot (an engine quirk, a hidden constraint, a choice that looks wrong without it), and a line describing what the code does or builds is narration. Before writing or rewriting a comment, including in a comment sweep, ask whether a rename, an extracted function or a reordering would let the code say it. When it would, change the code and drop the comment. A rewrite or a cut keeps every WHY the original carried. Every public function, static ones included, carries a one-line `##` docstring saying what its name leaves out (a unit, a source, when it is valid, a side effect, what null means), and a private one carries none.
-- `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule. A value that might want tuning is an `@export var`, gathered into an `@export_group` or a `Resource` once a cluster forms.
+- `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule, and Write tunables as data below is how you apply it.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
 - `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
@@ -52,6 +52,13 @@ MSG
 ```
 
 Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description, not in the subject. `-s` for the DCO sign-off, the only trailer. No `Co-Authored-By` lines. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
+
+## Write tunables as data
+
+Two rules from the `code-style` skill (`.claude/skills/code-style/SKILL.md`) shape every line of code you write. `BEST_PRACTICES.md` (Tunables) holds them in full.
+
+- **Tunables live in data, not as magic numbers.** A number, threshold, duration or speed that might want tuning is an `@export var`, never a literal buried in an expression.
+- **A cluster of settings becomes a `Resource`.** When you reach for the third related `@export`, gather the cluster into a `Resource` subclass with its own `.tres`. An `@export_group` holds it instead when the values belong to that node alone.
 
 ## Godot editing discipline
 
