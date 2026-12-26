@@ -3,7 +3,21 @@ description: "Opus 5.5 researcher on changes made under Opus 5.6 that work again
 mode: subagent
 model: anthropic/claude-opus-5-5
 permission:
-  bash: allow
+  bash:
+    "git log*": allow
+    "git show*": allow
+    "git diff*": allow
+    "git -C * log*": allow
+    "git -C * show*": allow
+    "git -C * diff*": allow
+    "diff *": allow
+    "ls*": allow
+    "stat*": allow
+    "grep*": allow
+    "rg*": allow
+    "wc*": allow
+    "jq*": allow
+    "*": deny
   read: allow
   glob: allow
   grep: allow

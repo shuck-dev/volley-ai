@@ -3,7 +3,22 @@ description: "Read-only reviewer of every memory-keeper landing. Reads the dispa
 mode: subagent
 model: anthropic/claude-opus-5-5
 permission:
-  bash: allow
+  bash:
+    "git log*": allow
+    "git show*": allow
+    "git diff*": allow
+    "git -C * log*": allow
+    "git -C * show*": allow
+    "git -C * diff*": allow
+    "diff *": allow
+    "ls*": allow
+    "grep*": allow
+    "wc*": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh*": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/scan.sh*": allow
+    "scripts/memory/lint-graph-edges.sh*": allow
+    "scripts/memory/scan.sh*": allow
+    "*": deny
   read: allow
   glob: allow
   grep: allow
