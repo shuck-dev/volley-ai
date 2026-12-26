@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+# Covers josh-quote-guard.py, followup-cap.py and memory-brief-shape.py, which plugins/ runs unchanged.
+# The single-quoted programs are jq, whose variables the shell must leave alone.
+# shellcheck disable=SC2016
+set -uo pipefail
+
+hooks="$(cd "$(dirname "$0")/.." && pwd)"
+work="$(mktemp -d)"
+transcript="$work/transcript.jsonl"
+passed=0
+failed=0
+trap 'rm -r "$work"' EXIT
+
+row() { jq -nc "$@" >> "$transcript"; }
+
+human() { row --arg at "$1" --arg text "$2" '{type: "user", timestamp: $at, origin: {kind: "human"}, message: {content: $text}}'; }
+
+queued() {
+  row --arg at "$1" --arg text "$2" \
+    '{type: "attachment", timestamp: $at, attachment: {type: "queued_command", origin: {kind: "human"}, prompt: $text}}'
+}
+
+says() { row --arg at "$1" --arg text "$2" '{type: "assistant", timestamp: $at, message: {content: [{type: "text", text: $text}]}}'; }
+
+notification() {
+  row --arg at "$1" --arg text "$2" '{type: "user", timestamp: $at, origin: {kind: "task-notification"}, message: {content: $text}}'
+}
+
+tool_output() {
+  row --arg at "$1" --arg text "$2" \
+    '{type: "user", timestamp: $at, message: {content: [{type: "tool_result", tool_use_id: "x", content: $text}]}}'
+}
+
+launch() {
+  row --arg id "$1" --arg type "$2" --arg name "${3:-}" \
+    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: "Agent", input: {subagent_type: $type, name: $name}}]}}'
+  row --arg id "$1" \
+    '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: "agentId: a\($id)"}]}, toolUseResult: {agentId: "a\($id)"}}'
+}
+
+send() {
+  row --arg id "$1" --arg to "$2" \
+    '{type: "assistant", message: {content: [{type: "tool_use", id: $id, name: "SendMessage", input: {to: $to, message: "more"}}]}}'
+  row --arg id "$1" --argjson failed "${3:-false}" \
+    '{type: "user", message: {content: [{type: "tool_result", tool_use_id: $id, content: "sent", is_error: $failed}]}}'
+}
+
+decide() {
+  local script="$1" tool="$2" input="$3" extra="${4-}"
+  [ -n "$extra" ] || extra='{}'
+  jq -nc --arg tool "$tool" --argjson input "$input" --arg path "$transcript" --argjson extra "$extra" \
+    '{tool_name: $tool, tool_input: $input, transcript_path: $path, tool_use_id: "current"} + $extra' |
+    "$hooks/$script"
+}
+
+expect() {
+  local want="$1" label="$2" contains="$3" output got
+  shift 3
+  output="$(decide "$@")"
+
+  if grep -q '"deny"' <<<"$output"; then got=deny; else got=allow; fi
+
+  if [ "$got" = "$want" ] && grep -qF -- "$contains" <<<"$output"; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL: $label (want $want '$contains', got $output)"
+  fi
+}
+
+brief() { jq -nc --arg text "$1" '{subagent_type: "code-quality", prompt: $text}'; }
+
+quote() {
+  local want="$1" label="$2" text="$3" contains="${4:-}"
+  expect "$want" "$label" "$contains" josh-quote-guard.py Agent "$(brief "$text")"
+}
+
+# The audit's case: a "y" for a comment, then a question he never answered.
+human 2026-12-23T15:19:35.100Z "y"
+says 2026-12-23T15:23:35.000Z "Shall I add those three questions to the checklist?"
+notification 2026-12-23T15:23:50.000Z "yes"
+tool_output 2026-12-23T15:23:55.000Z "tool said yes"
+says 2026-12-23T15:24:16.000Z "On it. The query string is \`?page=2\`, and he asked \"why?\" earlier."
+
+quote deny "claim with no quote" 'Josh approved ("y", 2026-12-23) two changes.' "with no quote"
+quote deny "approved by Josh" "Two changes approved by Josh." "with no quote"
+quote deny "with Josh's approval" "Land this with Josh's approval." "with no quote"
+quote deny "case variant" "JOSH SAID to do it." "with no quote"
+quote deny "has agreed" "Josh has already agreed to it." "with no quote"
+quote deny "says" "Josh says yes." "with no quote"
+quote allow "conditional says" "When Josh says bubble X, run bubble."
+quote allow "negation" "Josh has not approved this."
+quote allow "no claim" "Review the diff."
+quote allow "words without a claim" "Ask Josh before saving."
+quote deny "answer predates the question" 'Josh, 2026-12-23T15:19:35Z: "y"' "before your last question"
+quote deny "notification is not Josh" 'Josh, 2026-12-23T15:23:50Z: "yes"' "no message from Josh"
+quote deny "tool result is not Josh" 'Josh, 2026-12-23T15:23:55Z: "tool said yes"' "no message from Josh"
+
+human 2026-12-23T15:24:39.500Z "do research minion on the optimum   size of skills"
+queued 2026-12-23T15:25:10.000Z "and gap y"
+human 2026-12-23T15:26:00.000Z "use \"snake_case\" there
+and keep it"
+
+quote allow "exact quote" 'Josh approved: Josh, 2026-12-23T15:25:10Z: "and gap y"'
+quote allow "minute precision" 'Josh, 2026-12-23T15:25Z: "and gap y"'
+quote allow "space, no zone" 'Josh, 2026-12-23 15:25: "and gap y"'
+quote allow "UTC suffix" 'Josh, 2026-12-23 15:25 UTC: "and gap y"'
+quote allow "offset" 'Josh, 2026-12-23T16:25:10+01:00: "and gap y"'
+quote allow "curly quotes" 'Josh, 2026-12-23T15:25Z: “and gap y”'
+quote allow "whitespace differences" 'Josh, 2026-12-23T15:24Z: "do research minion on the optimum size of skills"'
+quote allow "quotes and lines inside" 'Josh, 2026-12-23T15:26Z: "use "snake_case" there and keep it" then go.'
+quote deny "part of a message" 'Josh, 2026-12-23T15:25Z: "gap y"' "no message from Josh"
+quote deny "changed word" 'Josh, 2026-12-23T15:25Z: "and gap n"' "no message from Josh"
+quote deny "changed case" 'Josh, 2026-12-23T15:25Z: "And gap y"' "no message from Josh"
+quote deny "wrong minute" 'Josh, 2026-12-23T15:27Z: "and gap y"' "Josh sent it at 2026-12-23T15:25:10Z"
+quote deny "wrong second" 'Josh, 2026-12-23T15:25:11Z: "and gap y"' "was not sent at"
+quote deny "date only" 'Josh, 2026-12-23: "and gap y"' "was not sent at"
+quote deny "one bad quote among good" 'Josh, 2026-12-23T15:25Z: "and gap y"
+Josh, 2026-12-23T15:25Z: "ship it"' "ship it"
+
+expect deny "SendMessage is checked" "with no quote" josh-quote-guard.py SendMessage '{"to": "a1", "message": "Josh agreed."}'
+expect allow "a minion's own call" "" josh-quote-guard.py Agent "$(brief "Josh agreed.")" '{"agent_id": "a1"}'
+expect allow "structured message" "" josh-quote-guard.py SendMessage '{"to": "a1", "message": {"type": "shutdown_request"}}'
+expect allow "other tool" "" josh-quote-guard.py Bash '{"command": "echo Josh said"}'
+expect allow "missing transcript" "" josh-quote-guard.py Agent "$(brief 'Josh, 2026-12-23T15:25Z: "x"')" '{"transcript_path": "/nonexistent"}'
+
+says 2026-12-23T15:30:00.000Z "Done."
+row '{type: "assistant", timestamp: "2026-12-23T15:31:00Z", message: {content: [{type: "tool_use", id: "q", name: "AskUserQuestion", input: {}}]}}'
+quote deny "a picker question counts" 'Josh, 2026-12-23T15:25Z: "and gap y"' "before your last question"
+
+# The row Claude Code writes for a message typed mid-turn, from the audited session.
+: > "$transcript"
+says 2026-12-23T15:23:35.000Z "Shall I add those three questions to the checklist?"
+row '{type: "queue-operation", operation: "enqueue", timestamp: "2026-12-23T15:24:09.953Z", content: "y"}'
+row '{type: "attachment", timestamp: "2026-12-23T15:24:15.000Z", isSidechain: false, attachment: {type: "queued_command",
+  prompt: "y", commandMode: "prompt", origin: {kind: "human"}, humanTurn: true, timestamp: "2026-12-23T15:24:09.953Z"}}'
+row '{type: "queue-operation", operation: "remove", timestamp: "2026-12-23T15:24:15.000Z", content: "y"}'
+quote allow "a queued answer, at the time he sent it" 'Josh approved: Josh, 2026-12-23T15:24:09Z: "y"'
+quote deny "the absorbing row time is not his" 'Josh, 2026-12-23T15:24:15Z: "y"' "Josh sent it at 2026-12-23T15:24:09Z"
+says 2026-12-23T15:24:12.000Z "Also the other one?"
+quote deny "sent before a later question, though absorbed after it" 'Josh, 2026-12-23T15:24:09Z: "y"' "before your last question"
+: > "$transcript"
+
+if grep -qx '{}' <<<"$("$hooks/josh-quote-guard.py" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: unparsable input"; fi
+
+: > "$transcript"
+launch k memory-keeper keeper
+launch r code-quality
+
+for number in 1 2 3 4 5; do send "s$number" ak; done
+send refused ak true
+send other ar
+
+message() { jq -nc --arg to "$1" '{to: $to, message: "more"}'; }
+
+expect allow "sixth follow-up, refused ones uncounted" "" followup-cap.py SendMessage "$(message ak)"
+send s6 keeper
+expect deny "seventh by id" "Send a fresh memory-keeper" followup-cap.py SendMessage "$(message ak)"
+expect deny "seventh by name" "had 6 follow-ups" followup-cap.py SendMessage "$(message keeper)"
+expect allow "the current call is not counted" "" followup-cap.py SendMessage "$(message ak)" '{"tool_use_id": "s6"}'
+
+for number in 1 2 3 4 5 6 7; do send "t$number" ar; done
+expect allow "another agent type" "" followup-cap.py SendMessage "$(message ar)"
+expect allow "unknown target" "" followup-cap.py SendMessage "$(message nobody)"
+expect allow "a minion's own call" "" followup-cap.py SendMessage "$(message ak)" '{"agent_id": "a1"}'
+
+keeper() { jq -nc --arg text "$1" '{subagent_type: "memory-keeper", prompt: $text}'; }
+
+shape() {
+  local want="$1" label="$2" text="$3" contains="${4:-}"
+  expect "$want" "$label" "$contains" memory-brief-shape.py Agent "$(keeper "$text")"
+}
+
+good="Josh, 2026-12-23T15:25Z: \"and gap y\""
+
+shape allow "quotes and mine" "Josh's words:
+- $good
+- Josh, 2026-12-23T15:26Z: \"two
+lines\"
+Mine:
+Add the gap rule."
+shape allow "none" "Josh's words: none
+Mine: add it"
+shape allow "markdown headings, curly apostrophe" "## Josh’s words:
+none.
+**Mine:** add it"
+shape allow "bold header, qualified mine" "**Josh's words:**
+$good
+Mine (approved proposal): add it"
+shape deny "no Josh part" "Mine: add it" "no \`Josh's words:\` part"
+shape deny "no Mine part" "Josh's words: none" "no \`Mine:\` part"
+shape deny "empty Mine" "Josh's words: none
+Mine:" "is empty"
+shape deny "paraphrase" "Josh's words: he wants a hook
+Mine: add it" "other than verbatim"
+shape deny "commentary after a quote" "Josh's words:
+$good (meaning the hook gap)
+Mine: add it" "other than verbatim"
+shape deny "quote without timestamp" "Josh's words:
+- \"and gap y\"
+Mine: add it" "takes this shape"
+shape deny "empty Josh part" "Josh's words:
+Mine: add it" "other than verbatim"
+expect allow "another agent needs no shape" "" memory-brief-shape.py Agent "$(brief "do it")"
+expect allow "follow-ups need no shape" "" memory-brief-shape.py SendMessage '{"to": "a", "message": "do it"}'
+
+echo "brief-guards: $passed passed, $failed failed"
+[ "$failed" -eq 0 ]

@@ -298,6 +298,31 @@ web tools it guards.
   effect. The nonce is drawn fresh on every call, every string leaf of the response is scanned, and the
   patterns match without regard to case. When the scan fails it answers a static "injection-guard degraded"
   directive instead of `{}`, so a broken guard never reads as a clean result.
+- **josh-quote-guard.py** (`PreToolUse` / `Agent|SendMessage`): a brief or message that says Josh approved,
+  agreed, said or says something (`Josh approved`, `approved by Josh`, `with Josh's approval`) is denied unless
+  it quotes him as `Josh, <timestamp>: "<words>"`. Every quote in that form is checked, claim or not: the words
+  are one whole message Josh sent in this session (only whitespace may differ), the timestamp names its minute or
+  second (UTC unless it gives an offset), and he sent it after the dispatcher's last question. A message typed
+  mid-turn (a `queued_command` attachment) counts at the time he sent it. Notifications and tool results,
+  `AskUserQuestion` answers included, are not messages from him. A question is a `?` in the dispatcher's prose,
+  outside code and quotes, or an `AskUserQuestion` call. A wrong timestamp is answered with the right one. A
+  present-tense claim after `when`, `if`, `once`, `until`, `unless`, `whether`, `before` or `after` passes.
+  Gaps: other verbs (`Josh wants`, `Josh okayed`) pass, and a quote from an earlier session cannot be checked,
+  so it is denied. A minion's own calls pass. Fails open.
+- **followup-cap.py** (`PreToolUse` / `SendMessage`): a `memory-keeper` takes six follow-ups. The seventh, to its
+  agent id or its name, is denied with "Send a fresh memory-keeper". The agent is found through the `Agent`
+  call and result in the transcript, so one launched in another session is not counted. Refused messages do not
+  count. Fails open.
+- **memory-brief-shape.py** (`PreToolUse` / `Agent`): a `memory-keeper` brief needs a `Josh's words:` part,
+  holding only quotes in the form above or `none`, then a non-empty `Mine:` part. The deny shows the shape.
+  Fails open. The three brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
+- **deleted-lines-report.py** (`SubagentStop` / `memory-keeper`, `UserPromptSubmit`, `PostToolUse` /
+  `Agent|SendMessage`, `Stop`): runs `scripts/memory/deleted-lines.sh` on every commit hash the report names, in
+  both memory banks, and gives the dispatcher the list. `SubagentStop` context reaches only the subagent, so that
+  event saves the list under `$XDG_RUNTIME_DIR/volley-deleted-lines` and the next dispatcher event delivers it
+  once. Claude Code runs `UserPromptSubmit` when a background subagent reports back, and `Stop` catches the rest.
+  A list over 9000 characters is cut, with the path of the full one. Never blocks. Tests:
+  `scripts/memory/test-deleted-lines.sh`.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with
