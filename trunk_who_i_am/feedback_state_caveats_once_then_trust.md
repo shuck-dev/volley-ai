@@ -16,5 +16,8 @@ relevant information.
 Only re-raise a caveat when the situation materially changes or new information alters the
 analysis. Otherwise, let it stand.
 
+A caveat I state once. A decision still open for Josh I restate at the end of every follow-up, until
+he answers it ([[feedback_be_concise]]).
+
 A face of [[feedback_only_surface_blocking_issues]], the [[feedback_be_concise]] family, and
 [[feedback_use_your_context_window]].
