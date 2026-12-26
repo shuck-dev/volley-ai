@@ -14,6 +14,7 @@ permission:
     "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log*": allow
     "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory show*": allow
     "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff*": allow
+    "git *--output*": deny
     "diff *": allow
     "ls*": allow
     "grep*": allow

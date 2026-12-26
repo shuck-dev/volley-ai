@@ -17,6 +17,7 @@ permission:
     "git -C /home/josh/gamedev/volley log*": allow
     "git -C /home/josh/gamedev/volley show*": allow
     "git -C /home/josh/gamedev/volley diff*": allow
+    "git *--output*": deny
     "diff *": allow
     "ls*": allow
     "stat*": allow

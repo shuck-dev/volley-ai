@@ -5,7 +5,13 @@ model: anthropic/claude-opus-5-5
 permission:
   bash:
     "*": deny
-    "git *": allow
+    "git log*": allow
+    "git diff*": allow
+    "git -C /home/josh/gamedev/volley-ai log*": allow
+    "git -C /home/josh/gamedev/volley-ai diff*": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log*": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff*": allow
+    "git *--output*": deny
     "diff *": allow
     "ls*": allow
     "rg*": allow
