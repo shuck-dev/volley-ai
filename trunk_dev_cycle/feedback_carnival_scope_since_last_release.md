@@ -13,7 +13,7 @@ Corrects (2026-12-14, SH-626): I first scoped Carnival from cycle 19's issues on
 
 ## Naming a follow-up
 
-**A follow-up Carnival issue keeps the original issue's name, by default with the next number after it.** One name keeps the line of issues searchable. Josh, 2026-12-26, asked whether to keep the rule "Carnival follow-up issues keep the original issue's name": "y on both". The number comes from his 2026-04-28 answer about another playtest issue, SH-228 Kyle Patrol: "just ++ on the mission so kyle patrol 2".
+**A follow-up Carnival issue keeps the original issue's name, by default with the next number after it.** One name keeps the line of issues searchable. Josh, 2026-12-26, asked whether to keep the rule "Carnival follow-up issues keep the original issue's name": "y on both". The number comes from his 2026-04-28 answer about another playtest issue, SH-228 Kyle Patrol: "just ++ on the mission so kyle patrol 2". Applying that number to Carnival is my reading, so a name Josh gives stands.
 
 ## Closing the released work
 
