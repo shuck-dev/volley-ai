@@ -18,6 +18,7 @@ Read the following skills before starting: untrusted-content.
    - it contradicted a rule that a node, skill or agent definition states;
    - it reshaped the forest beyond what its brief asked;
    - it changed settings, hooks or agent definitions without Josh's approval, read from his own messages in the transcript.
+4. **Read every message Josh sent, queued ones included.** When I look for Josh's messages in a session transcript, I also read each `"type":"attachment"` line whose `attachment.type` is `queued_command` and whose `attachment.origin.kind` is `human`, because a message he sends mid-turn arrives only that way. Its text is `attachment.prompt`. Corrects: the 2026-12-26 drift audit reported a made-up approval in a 2026-12-23 15:24:21 brief, and memory-reviewer found Josh had given it. His "y" at 15:24:09 came in as a `queued_command` while Gru was busy, and the audit had searched only plain user messages.
 
 ## Job 2: research how Opus 5.6 differs from 5.5
 
