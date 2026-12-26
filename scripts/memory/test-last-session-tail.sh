@@ -27,7 +27,7 @@ expected='10:00:00 user: typed first
 10:00:45 user (queued): stamped on the line only'
 
 if ! output="$("$TAIL" "$fixture")"; then
-    echo "FAIL: a transcript with no agent endings exits non-zero"
+    echo "FAIL: script exits 0 when transcript has no agent endings"
 
     exit 1
 fi
@@ -35,9 +35,9 @@ fi
 actual="$(echo "$output" | sed -n '/^== last turns$/,/^$/p' | sed '1d;$d')"
 
 if [ "$actual" = "$expected" ]; then
-    echo "PASS: queued human messages print in time order and other entries stay out"
+    echo "PASS: script prints only human and assistant turns in time order when messages are queued"
 else
-    echo "FAIL: last turns differ"
+    echo "FAIL: script prints only human and assistant turns in time order when messages are queued"
     diff <(echo "$expected") <(echo "$actual") || true
 
     exit 1
@@ -49,9 +49,9 @@ printf '\n%s\n' '{"type":"user","message":{"content":"<summary>agent done</summa
 output="$("$TAIL" "$fixture")"
 
 if grep -qx '<summary>agent done</summary>' <<< "$output"; then
-    echo "PASS: agent endings print"
+    echo "PASS: script prints agent ending"
 else
-    echo "FAIL: the agent ending is missing"
+    echo "FAIL: script prints agent ending"
 
     exit 1
 fi

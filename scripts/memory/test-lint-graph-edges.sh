@@ -81,8 +81,8 @@ make_node "$DIR1" "trunk_alpha"
 make_node "$DIR1" "trunk_alpha/feedback_child_rule" "trunk_alpha"
 make_node "$DIR1" "trunk_alpha/feedback_child_rule/project_grandchild" "feedback_child_rule"
 
-assert_exit "all parents resolve: exits 0" 0 "$LINT" "$DIR1"
-assert_output_contains "all parents resolve: reports 0 dangling, 0 root/untyped" \
+assert_exit "lint exits 0 when all parents resolve" 0 "$LINT" "$DIR1"
+assert_output_contains "lint reports 0 dangling and 0 untyped nodes when all parents resolve" \
     "0 dangling, 0 root/untyped nodes" "$LINT" "$DIR1"
 
 # --- test 2: dangling parent exits non-zero ---
@@ -90,8 +90,8 @@ assert_output_contains "all parents resolve: reports 0 dangling, 0 root/untyped"
 DIR2=$(make_forest dangling)
 make_node "$DIR2" "feedback_orphaned_child" "feedback_nonexistent_parent"
 
-assert_exit "dangling parent: exits 1" 1 "$LINT" "$DIR2"
-assert_output_contains "dangling parent: reports the edge" \
+assert_exit "lint exits 1 when parent is dangling" 1 "$LINT" "$DIR2"
+assert_output_contains "lint reports edge when parent is dangling" \
     "dangling parent: feedback_orphaned_child -> feedback_nonexistent_parent" "$LINT" "$DIR2"
 
 # --- test 3: a node with no parent is root/untyped, not a failure ---
@@ -100,16 +100,16 @@ DIR3=$(make_forest untyped)
 make_node "$DIR3" "feedback_standalone"
 make_node "$DIR3" "reference_another_standalone"
 
-assert_exit "no parent: exits 0" 0 "$LINT" "$DIR3"
-assert_output_contains "no parent: counts 2 root/untyped" "0 dangling, 2 root/untyped nodes" "$LINT" "$DIR3"
+assert_exit "lint exits 0 when node has no parent" 0 "$LINT" "$DIR3"
+assert_output_contains "lint counts 2 untyped nodes when 2 nodes have no parent" "0 dangling, 2 root/untyped nodes" "$LINT" "$DIR3"
 
 # --- test 4: dangling parent in a subdir exits non-zero ---
 
 DIR4=$(make_forest subdir)
 make_node "$DIR4" "letters/2026-06-07-slug" "letters_nonexistent_root"
 
-assert_exit "subdir dangling parent: exits 1" 1 "$LINT" "$DIR4"
-assert_output_contains "subdir dangling parent: reports the slug" "letters_nonexistent_root" "$LINT" "$DIR4"
+assert_exit "lint exits 1 when dangling parent is in subdirectory" 1 "$LINT" "$DIR4"
+assert_output_contains "lint reports slug when dangling parent is in subdirectory" "letters_nonexistent_root" "$LINT" "$DIR4"
 
 # --- test 5: parent nested under metadata: resolves ---
 
@@ -118,7 +118,7 @@ make_node "$DIR5" "trunk_beta"
 make_node "$DIR5" "trunk_beta/feedback_nested" "trunk_beta" metadata
 make_node "$DIR5" "trunk_beta/feedback_nested_dangling" "feedback_missing" metadata
 
-assert_output_contains "metadata parent: resolves the nested edge, flags the dangling one" \
+assert_output_contains "lint flags only dangling edge when parents sit under metadata" \
     "1 dangling, 0 root/untyped nodes" "$LINT" "$DIR5"
 
 # --- test 6: files outside the naming convention and under scripts/ are skipped ---
@@ -127,22 +127,22 @@ DIR6=$(make_forest skipped)
 make_node "$DIR6" "skills/reconcile/SKILL" "nonexistent_skill_parent"
 make_node "$DIR6" "scripts/feedback_fixture" "feedback_nonexistent"
 
-assert_exit "non-node files: exits 0" 0 "$LINT" "$DIR6"
-assert_output_contains "non-node files: none counted" "0 dangling, 0 root/untyped nodes" "$LINT" "$DIR6"
+assert_exit "lint exits 0 when only non-node files have dangling parents" 0 "$LINT" "$DIR6"
+assert_output_contains "lint counts no non-node files" "0 dangling, 0 root/untyped nodes" "$LINT" "$DIR6"
 
 # --- test 7: a dir with no spine is the wrong dir ---
 
 DIR7="$WORK/no-spine"
 make_node "$DIR7" "feedback_lonely"
 
-assert_exit "no spine: exits 2" 2 "$LINT" "$DIR7"
-assert_output_contains "no spine: names the problem" "no MEMORY.md/trunk spine" "$LINT" "$DIR7"
-assert_exit "missing dir: exits 1" 1 "$LINT" "$WORK/does-not-exist"
+assert_exit "lint exits 2 when directory has no spine" 2 "$LINT" "$DIR7"
+assert_output_contains "lint names missing spine when directory has no spine" "no MEMORY.md/trunk spine" "$LINT" "$DIR7"
+assert_exit "lint exits 1 when directory is missing" 1 "$LINT" "$WORK/does-not-exist"
 
 # --- test 8: --tree renders a trunk with its children ---
 
-assert_output_contains "tree: renders the grandchild" "project_grandchild" "$LINT" --tree "$DIR1"
-assert_output_contains "tree: counts the ordered trees" "--- 1 ordered trees ---" "$LINT" --tree "$DIR1"
+assert_output_contains "lint renders grandchild when given --tree" "project_grandchild" "$LINT" --tree "$DIR1"
+assert_output_contains "lint counts ordered trees when given --tree" "--- 1 ordered trees ---" "$LINT" --tree "$DIR1"
 
 # --- test 9: user_* nodes are memory nodes ---
 
@@ -151,8 +151,8 @@ make_node "$DIR9" "trunk_gamma"
 make_node "$DIR9" "trunk_gamma/user_profile" "trunk_gamma"
 make_node "$DIR9" "user_standalone"
 
-assert_output_contains "user node: counts the untyped one" "0 dangling, 1 root/untyped nodes" "$LINT" "$DIR9"
-assert_output_contains "user node: renders under its trunk" "user_profile" "$LINT" --tree "$DIR9"
+assert_output_contains "lint counts user node as untyped when it has no parent" "0 dangling, 1 root/untyped nodes" "$LINT" "$DIR9"
+assert_output_contains "lint renders user node under trunk when given --tree" "user_profile" "$LINT" --tree "$DIR9"
 
 # --- summary ---
 

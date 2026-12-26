@@ -115,9 +115,9 @@ make_trunk "$DIR1" "trunk_beta" "beta trunk gist"
 make_node "$DIR1" "plain-root" "" "a plain parentless node"
 make_node "$DIR1" "child-node" "trunk_alpha" "a typed child"
 
-assert_output_contains "crown: trunk_alpha listed" "trunk_alpha" "$GEN" "$DIR1"
-assert_output_contains "crown: trunk_beta listed" "trunk_beta" "$GEN" "$DIR1"
-assert_output_not_contains "crown: plain parentless node excluded" "plain-root" "$GEN" "$DIR1"
+assert_output_contains "crown lists trunk_alpha when it is trunk" "trunk_alpha" "$GEN" "$DIR1"
+assert_output_contains "crown lists trunk_beta when it is trunk" "trunk_beta" "$GEN" "$DIR1"
+assert_output_not_contains "crown omits parentless node when it is not trunk" "plain-root" "$GEN" "$DIR1"
 
 # --- test 2: exactly five trunks produce exactly five trunk header lines ---
 
@@ -135,10 +135,10 @@ make_node "$DIR2" "non-trunk-b" "trunk_one" "typed child"
 crown_count=$("$GEN" "$DIR2" 2>/dev/null | grep -c "^trunk_" || true)
 
 if [[ "$crown_count" -eq 5 ]]; then
-    echo "PASS: crown count: exactly 5 trunk headers"
+    echo "PASS: crown prints 5 trunk headers when forest has 5 trunks"
     pass=$((pass + 1))
 else
-    echo "FAIL: crown count: expected 5 trunk headers, got $crown_count"
+    echo "FAIL: crown prints 5 trunk headers when forest has 5 trunks, got $crown_count"
     fail=$((fail + 1))
 fi
 
@@ -151,15 +151,15 @@ for index in $(seq 1 5); do
     make_trunk "$DIR3" "trunk_$(printf '%02d' "$index")" "gist number $index is here and takes space in the output buffer"
 done
 
-assert_exit "cap guard: exits 2 when budget exceeded" 2 "$GEN" "$DIR3" --budget 50
+assert_exit "crown exits 2 when output is over budget" 2 "$GEN" "$DIR3" --budget 50
 
 cap_output=$("$GEN" "$DIR3" --budget 50 2>&1 || true)
 
 if grep -qF "truncated" <<<"$cap_output"; then
-    echo "PASS: cap guard: truncation notice emitted"
+    echo "PASS: crown prints truncation notice when over budget"
     pass=$((pass + 1))
 else
-    echo "FAIL: cap guard: no truncation notice"
+    echo "FAIL: crown prints truncation notice when over budget"
     echo "  output: $cap_output"
     fail=$((fail + 1))
 fi
@@ -180,10 +180,10 @@ EOF
 output=$("$GEN" "$DIR4" 2>/dev/null)
 
 if grep -qF "The prose gist for this trunk." <<<"$output"; then
-    echo "PASS: gist: first prose line used"
+    echo "PASS: crown prints first prose line when trunk has no description"
     pass=$((pass + 1))
 else
-    echo "FAIL: gist: first prose line not used"
+    echo "FAIL: crown prints first prose line when trunk has no description"
     echo "  output: $output"
     fail=$((fail + 1))
 fi
@@ -205,20 +205,20 @@ EOF
 output=$("$GEN" "$DIR4B" 2>/dev/null)
 
 if grep -qF "Description field gist." <<<"$output"; then
-    echo "PASS: gist: description: field used when present"
+    echo "PASS: crown prints description field when trunk has one"
     pass=$((pass + 1))
 else
-    echo "FAIL: gist: description: field not used"
+    echo "FAIL: crown prints description field when trunk has one"
     echo "  output: $output"
     fail=$((fail + 1))
 fi
 
 if grep -qF "Prose that must not appear in the crown." <<<"$output"; then
-    echo "FAIL: gist: prose leaked into crown despite description: field"
+    echo "FAIL: crown omits prose when trunk has description field"
     echo "  output: $output"
     fail=$((fail + 1))
 else
-    echo "PASS: gist: prose suppressed when description: field present"
+    echo "PASS: crown omits prose when trunk has description field"
     pass=$((pass + 1))
 fi
 
@@ -238,10 +238,10 @@ EOF
 output=$("$GEN" "$DIR4C" 2>/dev/null)
 
 if grep -qF "Summary field gist." <<<"$output"; then
-    echo "PASS: gist: summary: field used when no description:"
+    echo "PASS: crown prints summary field when trunk has no description"
     pass=$((pass + 1))
 else
-    echo "FAIL: gist: summary: field not used"
+    echo "FAIL: crown prints summary field when trunk has no description"
     echo "  output: $output"
     fail=$((fail + 1))
 fi
@@ -261,8 +261,8 @@ slug: trunk_nested
 This trunk is nested and must not appear in the crown.
 EOF
 
-assert_output_contains "maxdepth: top-level trunk is crowned" "trunk_top" "$GEN" "$DIR4D"
-assert_output_not_contains "maxdepth: nested trunk_ excluded" "trunk_nested" "$GEN" "$DIR4D"
+assert_output_contains "crown lists trunk when it is at top level" "trunk_top" "$GEN" "$DIR4D"
+assert_output_not_contains "crown omits trunk when it is in subdirectory" "trunk_nested" "$GEN" "$DIR4D"
 
 # --- test 4e: non-integer --budget exits 1 with a clear message ---
 
@@ -271,15 +271,15 @@ trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4" "$DIR4B" "$DIR4C" "$DIR4D" "$DIR4E"
 
 make_trunk "$DIR4E" "trunk_aa" "short"
 
-assert_exit "budget-validate: non-integer --budget exits 1" 1 "$GEN" "$DIR4E" --budget abc
+assert_exit "crown exits 1 when --budget is not integer" 1 "$GEN" "$DIR4E" --budget abc
 
 budget_error=$("$GEN" "$DIR4E" --budget xyz 2>&1 || true)
 
 if grep -qF "must be a positive integer" <<<"$budget_error"; then
-    echo "PASS: budget-validate: clear error message on non-integer --budget"
+    echo "PASS: crown says budget must be positive integer when --budget is not integer"
     pass=$((pass + 1))
 else
-    echo "FAIL: budget-validate: expected clear error message, got: $budget_error"
+    echo "FAIL: crown says budget must be positive integer when --budget is not integer, got $budget_error"
     fail=$((fail + 1))
 fi
 
@@ -291,7 +291,7 @@ trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4" "$DIR4B" "$DIR4C" "$DIR4D" "$DIR4E"
 make_trunk "$DIR5" "trunk_aa" "short"
 make_trunk "$DIR5" "trunk_bb" "short"
 
-assert_exit "no truncation: exits 0 when under budget" 0 "$GEN" "$DIR5" --budget 10000
+assert_exit "crown exits 0 when output is under budget" 0 "$GEN" "$DIR5" --budget 10000
 
 # --- test 6: trunk_ filename with node_type: memory is still treated as a trunk ---
 # The harness rewrites node_type to "memory" on any edit, so detection cannot rely on it.
@@ -302,8 +302,8 @@ trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4" "$DIR4B" "$DIR4C" "$DIR4D" "$DIR4E"
 make_trunk_with_node_type "$DIR6" "trunk_normalizer" "memory" "normalizer-safe trunk gist"
 make_node "$DIR6" "plain-node" "" "should not appear"
 
-assert_output_contains "normalizer-survival: trunk_ with node_type:memory is in crown" "trunk_normalizer" "$GEN" "$DIR6"
-assert_output_not_contains "normalizer-survival: plain node excluded" "plain-node" "$GEN" "$DIR6"
+assert_output_contains "crown lists trunk file when node_type is memory" "trunk_normalizer" "$GEN" "$DIR6"
+assert_output_not_contains "crown omits plain node when it sits beside memory trunk" "plain-node" "$GEN" "$DIR6"
 
 # --- summary ---
 

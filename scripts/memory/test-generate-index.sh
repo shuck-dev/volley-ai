@@ -121,12 +121,12 @@ make_node "$DIR1" "my-topic" "" "The topic description."
 make_node "$DIR1" "child-alpha" "my-topic" "Alpha child gist."
 make_node "$DIR1" "child-beta" "my-topic" "Beta child gist."
 
-assert_stdout_contains "topic: description in output" "The topic description." "$GEN" "my-topic" "$DIR1"
-assert_stdout_contains "topic: child-alpha listed" "child-alpha" "$GEN" "my-topic" "$DIR1"
-assert_stdout_contains "topic: child-beta listed" "child-beta" "$GEN" "my-topic" "$DIR1"
-assert_stdout_contains "topic: child-alpha gist" "Alpha child gist." "$GEN" "my-topic" "$DIR1"
-assert_stdout_contains "topic: child-beta gist" "Beta child gist." "$GEN" "my-topic" "$DIR1"
-assert_stdout_contains "topic: children header present" "Children:" "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index prints description when node is topic" "The topic description." "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index lists child-alpha when node is topic" "child-alpha" "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index lists child-beta when node is topic" "child-beta" "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index prints child-alpha gist when node is topic" "Alpha child gist." "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index prints child-beta gist when node is topic" "Beta child gist." "$GEN" "my-topic" "$DIR1"
+assert_stdout_contains "index prints children header when node is topic" "Children:" "$GEN" "my-topic" "$DIR1"
 
 # --- test 2: leaf node exits 0 and produces no stdout ---
 
@@ -135,15 +135,15 @@ trap 'rm -rf "$DIR1" "$DIR2"' EXIT
 
 make_node "$DIR2" "leaf-node" "" "A standalone leaf."
 
-assert_exit "leaf: exits 0 (skip, not error)" 0 "$GEN" "leaf-node" "$DIR2"
+assert_exit "index exits 0 when node is leaf" 0 "$GEN" "leaf-node" "$DIR2"
 
 leaf_stdout=$("$GEN" "leaf-node" "$DIR2" 2>/dev/null || true)
 
 if [[ -z "$leaf_stdout" ]]; then
-    echo "PASS: leaf: no stdout emitted"
+    echo "PASS: index prints nothing when node is leaf"
     pass=$((pass + 1))
 else
-    echo "FAIL: leaf: unexpected stdout: $leaf_stdout"
+    echo "FAIL: index prints nothing when node is leaf, got: $leaf_stdout"
     fail=$((fail + 1))
 fi
 
@@ -154,15 +154,15 @@ trap 'rm -rf "$DIR1" "$DIR2" "$DIR3"' EXIT
 
 make_node "$DIR3" "exists" "" ""
 
-assert_exit "missing-slug: non-zero exit" 1 "$GEN" "no-such-slug" "$DIR3"
+assert_exit "index exits 1 when slug is missing" 1 "$GEN" "no-such-slug" "$DIR3"
 
 # --- test 4: no arguments exits 1 with usage message ---
 
 DIR4=$(mktemp -d)
 trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4"' EXIT
 
-assert_exit "no-args: exits 1" 1 "$GEN"
-assert_output_contains "no-args: usage in stderr" "usage" "$GEN"
+assert_exit "index exits 1 when it gets no argument" 1 "$GEN"
+assert_output_contains "index prints usage when it gets no argument" "usage" "$GEN"
 
 # --- test 5: only direct children listed, not grandchildren ---
 
@@ -173,8 +173,8 @@ make_node "$DIR5" "root-topic" "" "Root topic."
 make_node "$DIR5" "mid-child" "root-topic" "Mid-level child."
 make_node "$DIR5" "grandchild" "mid-child" "Grandchild gist."
 
-assert_stdout_contains "depth: direct child listed" "mid-child" "$GEN" "root-topic" "$DIR5"
-assert_stdout_not_contains "depth: grandchild not listed" "grandchild" "$GEN" "root-topic" "$DIR5"
+assert_stdout_contains "index lists direct child when node has grandchild" "mid-child" "$GEN" "root-topic" "$DIR5"
+assert_stdout_not_contains "index omits grandchild when node has grandchild" "grandchild" "$GEN" "root-topic" "$DIR5"
 
 # --- test 6: child gist falls back to first prose line when no description: ---
 
@@ -195,7 +195,7 @@ parent: prose-parent
 First prose line of child.
 EOF
 
-assert_stdout_contains "prose-gist: first prose line used" "First prose line of child." "$GEN" "prose-parent" "$DIR6"
+assert_stdout_contains "index prints first prose line when child has no description" "First prose line of child." "$GEN" "prose-parent" "$DIR6"
 
 # --- test 7: char-cap hook exempts topic nodes ---
 # Skips when the hook is absent or does not support MEMDIR_OVERRIDE.
@@ -207,7 +207,7 @@ if [[ -f "$HOOK" ]] && grep -qF "MEMDIR_OVERRIDE" "$HOOK" 2>/dev/null; then
 fi
 
 if [[ "$hook_has_override" -eq 0 ]]; then
-    echo "SKIP: char-cap topic-exempt tests require hook update (MEMDIR_OVERRIDE not present)"
+    echo "SKIP: cap hook cases when hook has no MEMDIR_OVERRIDE"
 else
     DIR7=$(mktemp -d)
     trap 'rm -rf "$DIR1" "$DIR2" "$DIR3" "$DIR4" "$DIR5" "$DIR6" "$DIR7"' EXIT
@@ -233,10 +233,10 @@ print(json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': path, 'conte
     hook_result_topic=$(printf '%s' "$payload_topic" | MEMDIR_OVERRIDE="$DIR7" bash "$HOOK" 2>/dev/null || true)
 
     if grep -qF "deny" <<<"$hook_result_topic"; then
-        echo "FAIL: char-cap: topic node was denied (should be exempt)"
+        echo "FAIL: cap hook allows topic node when it is over cap"
         fail=$((fail + 1))
     else
-        echo "PASS: char-cap: topic node is exempt from cap"
+        echo "PASS: cap hook allows topic node when it is over cap"
         pass=$((pass + 1))
     fi
 
@@ -250,10 +250,10 @@ print(json.dumps({'tool_name': 'Write', 'tool_input': {'file_path': path, 'conte
     hook_result_leaf=$(printf '%s' "$payload_leaf" | MEMDIR_OVERRIDE="$DIR7" bash "$HOOK" 2>/dev/null || true)
 
     if grep -qF "deny" <<<"$hook_result_leaf"; then
-        echo "PASS: char-cap: leaf node is capped"
+        echo "PASS: cap hook denies leaf node when it is over cap"
         pass=$((pass + 1))
     else
-        echo "FAIL: char-cap: leaf node was not denied when over cap"
+        echo "FAIL: cap hook denies leaf node when it is over cap"
         fail=$((fail + 1))
     fi
 fi

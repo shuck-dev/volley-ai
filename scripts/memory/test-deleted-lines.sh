@@ -44,33 +44,33 @@ first="$(commit first)"
 printf -- '---\nname: lamps\ntype: feedback\n---\n\nI light the lamps. I shut\nthe gate.\n\n- Count the crates.\n-- dashes stay\n' > "$bank/node.md"
 second="$(commit "cut one sentence")"
 listing="$("$script" "$second")"
-check "the removed sentence, with its line" "node.md:6: I trim every wick." "$listing"
-check_absent "a kept sentence on a rewrapped line" "I shut the gate." "$listing"
-check_absent "a kept sentence sharing a changed line" "I light the lamps." "$listing"
-check "the subject heads the list" "$second cut one sentence" "$listing"
+check "script lists removed sentence with line when sentence is cut" "node.md:6: I trim every wick." "$listing"
+check_absent "script leaves out kept sentence when its line is rewrapped" "I shut the gate." "$listing"
+check_absent "script leaves out kept sentence when it shares changed line" "I light the lamps." "$listing"
+check "script heads list with commit subject" "$second cut one sentence" "$listing"
 
 printf -- '---\nname: lamps\ntype: feedback\n---\n\nI light the lamps.\nI shut the gate.\n\n- Count the crates.\n-- dashes stay\n' > "$bank/node.md"
-check "a rewrap removes nothing" "(no removed sentences)" "$("$script" "$(commit rewrap)")"
+check "script reports nothing removed when commit only rewraps" "(no removed sentences)" "$("$script" "$(commit rewrap)")"
 
 printf 'kept = 1\n' > "$bank/tool.py"
-check "a code file is read by line" "tool.py:2: dropped = 2" "$("$script" "$(commit code)")"
+check "script lists removed line when file is code" "tool.py:2: dropped = 2" "$("$script" "$(commit code)")"
 
 rm "$bank/old.md"
 listing="$("$script" "$(commit delete)")"
-check "a deleted file" "old.md:1: This file goes." "$listing"
-check "each of its sentences" "old.md:1: All of it." "$listing"
+check "script lists first sentence when file is deleted" "old.md:1: This file goes." "$listing"
+check "script lists each sentence when file is deleted" "old.md:1: All of it." "$listing"
 
 git -C "$bank" mv node.md moved.md
-check "a rename removes nothing" "(no removed sentences)" "$("$script" "$(commit rename)")"
+check "script reports nothing removed when commit renames file" "(no removed sentences)" "$("$script" "$(commit rename)")"
 
-check "a root commit" "(no removed sentences)" "$("$script" "$first")"
-check "several commits" "I trim every wick." "$("$script" "$first" "$second")"
+check "script reports nothing removed when commit is root" "(no removed sentences)" "$("$script" "$first")"
+check "script lists removed sentence when given several commits" "I trim every wick." "$("$script" "$first" "$second")"
 
 "$script" --output=x >/dev/null 2>&1
-check "an option is not a commit" "1" "$?"
+check "script exits 1 when argument is option" "1" "$?"
 "$script" >/dev/null 2>&1
-check "usage" "2" "$?"
-check "a bad commit still lists the good one" "I trim" "$("$script" 0000000 "$second" 2>/dev/null)"
+check "script exits 2 when it gets no argument" "2" "$?"
+check "script lists good commit when another commit is bad" "I trim" "$("$script" 0000000 "$second" 2>/dev/null)"
 
 echo "deleted-lines: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

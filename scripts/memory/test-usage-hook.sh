@@ -37,26 +37,26 @@ last() { tail -1 "$VOLLEY_USAGE_LOG" | jq -r "$1"; }
 hook() { printf '%s' "$1" | "$DIR/usage-hook.sh"; }
 
 out="$(hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$temporary_directory"'/gold/trunk_a/feedback_named.md"}}')"
-check "hook prints nothing" "$out" ""
-check "read in golden bank logs one line" "$(lines)" "1"
-check "read logs frontmatter name" "$(last .node)" "feedback_named"
-check "read logs kind" "$(last .kind)" "read"
-check "main-session read is not a subagent" "$(last .subagent)" "false"
+check "hook prints nothing when it logs read" "$out" ""
+check "hook logs one line when golden bank node is read" "$(lines)" "1"
+check "hook logs frontmatter name when node is read" "$(last .node)" "feedback_named"
+check "hook logs kind read when node is read" "$(last .kind)" "read"
+check "hook logs subagent false when main session reads" "$(last .subagent)" "false"
 
 hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$temporary_directory"'/work/trunk_a/feedback_named.md"}}'
-check "same node from the working bank" "$(last .node)" "feedback_named"
+check "hook logs same node name when working bank node is read" "$(last .node)" "feedback_named"
 
 hook '{"session_id":"s1","tool_name":"Read","tool_input":{"file_path":"'"$temporary_directory"'/gold/trunk_a/project_unnamed.md"}}'
-check "no frontmatter name falls back to relative path" "$(last .node)" "trunk_a/project_unnamed"
+check "hook logs relative path when node has no frontmatter name" "$(last .node)" "trunk_a/project_unnamed"
 
 hook '{"session_id":"s2","agent_id":"ag1","agent_type":"memory-keeper","tool_name":"Read","tool_input":{"file_path":"'"$temporary_directory"'/gold/trunk_a/feedback_named.md"}}'
-check "subagent flagged" "$(last .subagent)" "true"
-check "subagent type logged" "$(last .agent_type)" "memory-keeper"
-check "subagent id logged" "$(last .agent_id)" "ag1"
+check "hook logs subagent true when subagent reads" "$(last .subagent)" "true"
+check "hook logs agent type when subagent reads" "$(last .agent_type)" "memory-keeper"
+check "hook logs agent id when subagent reads" "$(last .agent_id)" "ag1"
 
 hook '{"session_id":"s1","tool_name":"Skill","tool_input":{"skill":"demo"}}'
-check "skill load logs kind" "$(last .kind)" "skill"
-check "skill load logs name" "$(last .node)" "demo"
+check "hook logs kind skill when skill loads" "$(last .kind)" "skill"
+check "hook logs skill name when skill loads" "$(last .node)" "demo"
 
 before="$(lines)"
 hook '{"tool_name":"Read","tool_input":{"file_path":"/etc/hostname"}}'
@@ -65,50 +65,50 @@ hook '{"tool_name":"Read","tool_input":{"file_path":"'"$temporary_directory"'/go
 hook '{"tool_name":"Bash","tool_input":{"command":"ls"}}'
 hook 'not json'
 hook ''
-check "outside the banks, non-md, usage, other tools and junk log nothing" "$(lines)" "$before"
+check "hook logs nothing when call reads no memory node" "$(lines)" "$before"
 hook 'not json'
-check "junk input exits 0" "$?" "0"
+check "hook exits 0 when input is junk" "$?" "0"
 
 mkdir -p "$temporary_directory/gold/scripts/memory"
 cp "$DIR/scan.sh" "$DIR/usage-lib.sh" "$temporary_directory/gold/scripts/memory/"
 printf -- '---\nname: feedback_absent\nmetadata:\n  node_type: memory\n---\nbody\n' >"$temporary_directory/gold/trunk_a/feedback_absent.md"
 
 scan_out="$("$temporary_directory/gold/scripts/memory/scan.sh" keyword 2>/dev/null)"
-check "scan.sh output is untouched" "$scan_out" "$(printf '== keyword\ntrunk_a/feedback_named.md: body keyword')"
-check "scan logs one surfaced line per node" "$(grep -c '"kind":"surfaced"' "$VOLLEY_USAGE_LOG")" "1"
+check "scan.sh prints only matches when it logs" "$scan_out" "$(printf '== keyword\ntrunk_a/feedback_named.md: body keyword')"
+check "scan.sh logs one surfaced line when one node matches" "$(grep -c '"kind":"surfaced"' "$VOLLEY_USAGE_LOG")" "1"
 
 report="$("$DIR/usage-report.sh" --days 28)"
-check "report counts reads of a node" "$(grep '^feedback_named ' <<<"$report" | awk '{print $2}')" "3"
-check "report counts surfaced" "$(grep '^feedback_named ' <<<"$report" | awk '{print $4}')" "1"
+check "report counts reads of node" "$(grep '^feedback_named ' <<<"$report" | awk '{print $2}')" "3"
+check "report counts surfaced lines of node" "$(grep '^feedback_named ' <<<"$report" | awk '{print $4}')" "1"
 check "report counts skill loads" "$(grep '^demo ' <<<"$report" | awk '{print $3}')" "1"
 never="$(sed -n '/^Never/,$p' <<<"$report")"
-check "report lists a node absent from the log" "$(grep -c 'feedback_absent' <<<"$never")" "1"
-check "report lists a golden MEMORY link because it is not boot-read" "$(grep -c 'unread_one' <<<"$never")" "1"
-check "report omits the boot-injected titled step-2 node from the never list" "$(grep -c 'second_boot' <<<"$never")" "0"
-check "report parses a titled anchor link in step 2" "$(grep -c 'titled_link' <<<"$never")" "0"
-check "report omits the skill that was loaded" "$(grep -c 'demo' <<<"$never")" "0"
+check "report lists node as never read when log lacks it" "$(grep -c 'feedback_absent' <<<"$never")" "1"
+check "report lists node as never read when only golden MEMORY links it" "$(grep -c 'unread_one' <<<"$never")" "1"
+check "report omits node from never list when step 2 links it with title" "$(grep -c 'second_boot' <<<"$never")" "0"
+check "report omits node from never list when step 2 links it with titled anchor" "$(grep -c 'titled_link' <<<"$never")" "0"
+check "report omits skill from never list when it was loaded" "$(grep -c 'demo' <<<"$never")" "0"
 missing_never="$(VOLLEY_USAGE_WORKING="$temporary_directory/no-work" "$DIR/usage-report.sh" --days 28 | sed -n '/^Never/,$p')"
-check "missing working copy leaves only MEMORY boot-injected" "$(grep -c 'titled_link' <<<"$missing_never")" "1"
+check "report lists titled node as never read when working copy is missing" "$(grep -c 'titled_link' <<<"$missing_never")" "1"
 
 before="$(lines)"
 hook '{"session_id":"s3","cwd":"'"$temporary_directory"'/gold","tool_name":"Bash","tool_input":{"command":"cat '"$temporary_directory"'/gold/trunk_a/feedback_named.md"}}'
-check "bash cat of one node logs one read" "$(( $(lines) - before ))" "1"
-check "bash cat logs the node name" "$(last .node)" "feedback_named"
-check "bash cat logs kind read" "$(last .kind)" "read"
+check "hook logs one read when bash cats one node" "$(( $(lines) - before ))" "1"
+check "hook logs node name when bash cats node" "$(last .node)" "feedback_named"
+check "hook logs kind read when bash cats node" "$(last .kind)" "read"
 
 before="$(lines)"
 out="$(hook '{"session_id":"s3","cwd":"/","tool_name":"Bash","tool_input":{"command":"cat '"$temporary_directory"'/gold/trunk_a/feedback_named.md; cat '"$temporary_directory"'/gold/trunk_a/feedback_unread.md && head -n 5 '"$temporary_directory"'/gold/trunk_a/feedback_second_boot.md | tail -3 '"$temporary_directory"'/gold/trunk_a/project_unnamed.md"}}')"
-check "chained cats log each node" "$(( $(lines) - before ))" "4"
-check "bash hook prints nothing" "$out" ""
+check "hook logs each node when cats are chained" "$(( $(lines) - before ))" "4"
+check "hook prints nothing when bash cats nodes" "$out" ""
 
 before="$(lines)"
 hook '{"session_id":"s3","cwd":"/","tool_name":"Bash","tool_input":{"command":"cd '"$temporary_directory"'/gold/trunk_a && cat feedback_unread.md"}}'
-check "cd dir && cat rel.md resolves" "$(( $(lines) - before ))" "1"
-check "cd-resolved read logs the node" "$(last .node)" "unread_one"
+check "hook logs one read when cat follows cd" "$(( $(lines) - before ))" "1"
+check "hook logs node name when cat follows cd" "$(last .node)" "unread_one"
 
 before="$(lines)"
 hook '{"session_id":"s3","cwd":"'"$temporary_directory"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"cat feedback_unread.md"}}'
-check "relative path resolves against cwd" "$(( $(lines) - before ))" "1"
+check "hook logs one read when cat path is relative to cwd" "$(( $(lines) - before ))" "1"
 
 printf 'readme\n' >"$temporary_directory/README.md"
 mkdir -p "$temporary_directory/gold/usage"; printf 'x\n' >"$temporary_directory/gold/usage/note.md"
@@ -118,11 +118,11 @@ hook '{"cwd":"/","tool_name":"Bash","tool_input":{"command":"cat '"$temporary_di
 # The single-quoted text is the literal input under test, so it must not expand.
 # shellcheck disable=SC2016
 hook '{"cwd":"'"$temporary_directory"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"cat *.md; cat \"$X.md\"; cat feedback_unread.md > out.md"}}'
-check "outside-bank README, usage, globs and expansions log nothing except the real read" "$(( $(lines) - before ))" "1"
+check "hook logs only real read when command also cats unreadable targets" "$(( $(lines) - before ))" "1"
 
 before="$(lines)"
 hook '{"cwd":"'"$temporary_directory"'/gold/trunk_a","tool_name":"Bash","tool_input":{"command":"grep body feedback_unread.md; ls trunk_a/feedback_unread.md"}}'
-check "non-cat bash command logs nothing" "$(lines)" "$before"
+check "hook logs nothing when bash command is not cat" "$(lines)" "$before"
 
 echo
 echo "$pass passed, $fail failed"
