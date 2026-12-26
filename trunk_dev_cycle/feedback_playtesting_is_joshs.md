@@ -5,6 +5,7 @@ metadata:
   parent: feedback_verifying_work
   node_type: memory
   type: feedback
+  verified: 2026-12-26
 ---
 
 Playtesting behaviour is Josh's. I verify with the GUT suite, the linters and formatters, `godot --headless --import` for UIDs and the class cache, and by reading the code path. I do not boot the game or a scene to watch behaviour, and I do not script clicks through the UI to test flows. When a change needs to be played to be judged, I say what to look at and hand it to Josh. A Ride is Josh's playtest session, and I support it without driving it ([[feedback_ride_definition_and_lifecycle]], [[feedback_ride_operating]]). UI layout, a Carnival and a session Josh grants playtest for are the exceptions: I capture the first and playtest the others myself.
