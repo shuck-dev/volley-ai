@@ -291,6 +291,12 @@ expect_decision deny "guard denies rm -r when scratchpad folder is not zz" "rm -
 expect_decision deny "guard denies scratchpad rm when it follows ls" "ls && rm $pad/notes.txt"
 expect_decision deny "guard denies scratchpad rm when &> follows it" "rm $pad/notes.txt &>/tmp/out"
 expect_decision deny "guard denies scratchpad rm when &>> follows it" "rm $pad/notes.txt &>>/tmp/out"
+expect_decision deny "guard denies scratchpad rm when &>| follows it" "rm $pad/notes.txt &>|/tmp/out"
+expect_decision deny "guard denies scratchpad rm when redirect follows its subshell" "(rm $pad/notes.txt) >/tmp/out"
+expect_decision deny "guard denies scratchpad rm when bare redirect follows ;" "rm $pad/notes.txt; >/tmp/out"
+expect_decision deny "guard denies scratchpad rm when bare redirect follows &&" "rm $pad/notes.txt && >/tmp/out"
+expect_decision deny "guard denies scratchpad rm when bare redirect is on next line" "rm $pad/notes.txt"$'\n'">/tmp/out"
+expect_decision deny "guard denies scratchpad rm when bare &> precedes it" "&>/tmp/out; rm $pad/notes.txt"
 expect_decision deny "guard denies zz rm when &> touches file name" "rm /tmp/zz_a&>/tmp/out"
 expect_decision deny "guard denies rm -r of zz folder when &> follows it" "rm -r $pad/zz_real &>/tmp/out"
 

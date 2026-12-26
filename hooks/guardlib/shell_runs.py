@@ -75,14 +75,13 @@ is_command_query = SCANNER.is_command_query
 
 
 def make_reader(scanner):
-    """A scanner that also keeps heredoc bodies, here-strings, redirections and unclosed quotes."""
+    """A scanner that also keeps heredoc bodies, here-strings and unclosed quotes."""
 
     class Reader(scanner.Scanner):
         def __init__(self, source):
             super().__init__(source)
             self.line_start = 0
             self.fed_here = False
-            self.redirected = False
             self.unclosed = False
 
         def scan_double_quoted(self):
@@ -95,7 +94,6 @@ def make_reader(scanner):
             return text
 
         def scan_redirect(self, builder):
-            self.redirected = True
             self.fed_here = self.fed_here or self.text.startswith("<<", self.position)
             super().scan_redirect(builder)
 
@@ -105,10 +103,7 @@ def make_reader(scanner):
 
             if len(self.commands) > before:
                 self.commands[-1].fed_here = self.fed_here
-                # The scanner notes a closing `&>file` only as it finishes the command.
-                self.commands[-1].redirected = self.redirected or self.commands[-1].stdout_redirected
                 self.fed_here = False
-                self.redirected = False
 
         def skip_heredoc_bodies(self):
             first, self.line_start = self.line_start, len(self.commands)

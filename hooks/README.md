@@ -45,11 +45,11 @@ web tools it guards.
     guard below uses the same walk to find where a branch is created.
   - **rm**: a chained rm (the line holds more than one command, counting substitutions, pipes and
     groups) and an `rm` with a recursive and a force flag in any spelling deny. An `rm` that is
-    non-recursive, has no redirect and names only scratch files qualifies. A scratch file's basename holds `zz` (the
+    non-recursive and names only scratch files qualifies, when the line holds no `<` or `>` at all. A scratch file's basename holds `zz` (the
     name for files Claude will not commit), or its absolute path sits in a session scratchpad once symlinks resolve,
     with no glob, variable or `..`. A line made only of such rm commands is allowed with no
     prompt, and a scratch rm sharing the line with another command is denied. A recursive rm of a minion's own zz scratch also passes with no prompt: `rm -r`, `-R` or `--recursive` (with
-    `-v`, `-i`, `-I` only, never `-f`), alone on the line with no redirect, every target an absolute path inside
+    `-v`, `-i`, `-I` only, never `-f`), alone on the line with no `<` or `>`, every target an absolute path inside
     `/home/josh/gamedev/volley-worktrees/<worktree>/` or a session scratchpad
     (`/tmp/claude-1000/.../scratchpad/`) whose basename starts with `zz`. A glob, `~`, a variable, a `..`, the worktree
     or scratchpad root itself, and a target or parent that is a symlink resolving outside those roots are denied.

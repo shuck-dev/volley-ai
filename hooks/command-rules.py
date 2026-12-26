@@ -52,7 +52,7 @@ def judge(text):
             for command in loose
         ]
 
-    decision, reason = delete_verdict(runs, top_commands)
+    decision, reason = delete_verdict(text, runs, top_commands)
     push = pushes_to_main(runs)
 
     return {

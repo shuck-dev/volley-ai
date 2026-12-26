@@ -31,9 +31,10 @@ DELETER_COMMANDS = DELETER_NAMES | {"rm"}
 
 DELETE_MESSAGES = {
     "scratch_mixed": "rm of scratch files shares the line with another command. Run the rm on its own, in a separate step.",
+    "scratch_redirected": "rm of scratch files shares the line with a redirect, which can empty another file. Run the rm without it.",
     "chained": "rm is chained with other commands (a separator, subshell, or newline is present). A chained rm hides what it deletes in a line that is hard to review. Run the rm on its own, in a separate step.",
     "recursive_force": "Recursive force-delete (rm -rf) is not run unattended. A Godot or Python cache clears with /home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh or clear-pycache.sh and the worktree path. Otherwise remove a directory's contents in a reviewed step, or ask Josh.",
-    "deleter": "A deleting command (rm, rmdir, unlink, shred, find -delete) runs only as a plain rm of zz-named files or of files in the session scratchpad named by absolute path, or as an rm -r, without -f, of a zz-named folder in a worktree or scratchpad named by absolute path. Remove a tracked file with git rm. For anything else, tell Josh in chat what needs deleting and why, give the command to run with !, and carry on with other work.",
+    "deleter": "A deleting command (rm, rmdir, unlink, shred, find -delete) runs only as a plain rm of zz-named files or of files in the session scratchpad named by absolute path, or as an rm -r, without -f, of a folder whose name starts with zz in a worktree or scratchpad named by absolute path. Remove a tracked file with git rm. For anything else, tell Josh in chat what needs deleting and why, give the command to run with !, and carry on with other work.",
     "other_deleter": "git clean, rsync that removes files, a move into /dev/null, inline code that deletes, and text piped into a shell are refused. Save piped text to a file and read it before running it. If a delete is needed, tell Josh in chat, give the command to run with !, and carry on with other work.",
     "scratch_only": "rm of scratch files only (zz-named, or in the session scratchpad): allowed without a prompt.",
 }
@@ -73,10 +74,10 @@ def is_scratchpad_path(word):
 
 
 def is_scratch_file_rm(command):
-    """A plain rm of scratch files, each zz-named or in a session scratchpad: no recursion, no redirection."""
+    """A plain rm of scratch files, each zz-named or in a session scratchpad, with no recursion."""
     words = command.words
 
-    if words[:1] != ["rm"] or getattr(command, "redirected", False):
+    if words[:1] != ["rm"]:
         return False
 
     if not all(SAFE_WORD.fullmatch(word) for word in words):
@@ -126,10 +127,10 @@ def is_scratch_target(word):
 
 
 def is_scratch_recursive_rm(command):
-    """A recursive rm, without force, of zz-named scratch paths: no redirection, every target a scratch target."""
+    """A recursive rm, without force, of zz-named scratch paths: every target a scratch target."""
     words = command.words
 
-    if words[:1] != ["rm"] or getattr(command, "redirected", False):
+    if words[:1] != ["rm"]:
         return False
     options = []
     targets = []
@@ -219,7 +220,7 @@ def inline_deletes(interpreter, code):
     return interpreter == "perl" and PERL_UNLINK.search(code) is not None
 
 
-def delete_verdict(runs, top_commands):
+def delete_verdict(text, runs, top_commands):
     rm_runs = [run for run in runs if name_of(run.words) == "rm"]
     # A recursive scratch rm counts only when it is the whole line, so a chain around it is still a chain.
     scratch_commands = [
@@ -229,6 +230,10 @@ def delete_verdict(runs, top_commands):
     ]
 
     if rm_runs and len(scratch_commands) == len(rm_runs):
+        # A redirect anywhere on the line can empty a file outside the scratch, even one with no command of its own.
+        if "<" in text or ">" in text:
+            return "deny", DELETE_MESSAGES["scratch_redirected"]
+
         if len(scratch_commands) == len(top_commands):
             return "allow", DELETE_MESSAGES["scratch_only"]
 
