@@ -78,6 +78,10 @@ Push the branch with `-u` on first push, in the background like every terminal c
 
 Do not merge yourself; the merge is Josh's by hand. I switch the challenge ready with `gh pr ready` once the bot APPROVE is on it, never before.
 
+## volley-ai and office
+
+Both take commits straight on `main`, pushed. A push there that touches `skills/`, `agents/`, `minions/`, `hooks/`, `plugins/` or `scripts/` gets a battle (the `battle` skill, When to battle), and the reviewer brief names the commits or their range, which `hooks/push-battle-check.py` looks for on Stop.
+
 ## PR title and body
 
 The title and body are the `pr` skill's: load it before every `gh pr create` or `gh pr edit`, and do not write a PR body from memory of this file.

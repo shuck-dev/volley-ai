@@ -143,6 +143,13 @@ web tools it guards.
   path-matched reviewer like any off-stream PR. It sees a reviewer go out, not the battle
   finish, and not a PR a minion opened. Fails open on any error reading the transcript. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/battle-check.test.sh`.
+- **push-battle-check.py** (`Stop`): blocks the stop once per commit when a push to `origin/main` of volley-ai
+  or office touches `skills/`, `agents/`, `minions/`, `hooks/`, `plugins/` or `scripts/` and no reviewer brief in
+  the session names it, by hash or inside an `a..b` range. A push is the session's when its `origin/main` reflog
+  entry lands within 15 minutes after a `git push` command of the session or one of its minions. It reuses
+  `battle-check.py`'s reviewer list and stamps. Gaps: a push run only from inside a script is not seen, and
+  another session's push inside that window is counted. Not registered in any settings file, and no OpenCode
+  twin. Fails open. Tests: `hooks/tests/push-battle-check.test.sh`.
 - **battle-reminder.py** (`PostToolUse` / `Bash`): after a successful
   `gh pr create`, whatever the title type, injects `additionalContext` telling
   the dispatcher to load the battle skill and battle the PR before the turn
