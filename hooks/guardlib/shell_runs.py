@@ -101,12 +101,12 @@ def make_reader(scanner):
 
         def finish(self, builder, operator):
             before = len(self.commands)
-            stdout_redirected = builder.stdout_redirected
             super().finish(builder, operator)
 
             if len(self.commands) > before:
                 self.commands[-1].fed_here = self.fed_here
-                self.commands[-1].redirected = self.redirected or stdout_redirected
+                # The scanner notes a closing `&>file` only as it finishes the command.
+                self.commands[-1].redirected = self.redirected or self.commands[-1].stdout_redirected
                 self.fed_here = False
                 self.redirected = False
 

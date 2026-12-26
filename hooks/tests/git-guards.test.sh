@@ -211,7 +211,7 @@ expect deny "guard denies commit when -n follows -s" "git commit -s -n -m 'skip 
 expect deny "guard denies commit when it takes --no-verify" "git commit --no-verify -m 'skip hooks'"
 expect deny "guard denies commit with --no-verify when it follows another command" "git add . && git commit -s --no-verify -m x"
 
-expect deny "guard denies rm -f when file names hold -pr" "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"
+expect_in allow "guard allows rm -f when zz file names hold -pr" "$game" "rm -f /tmp/zz-pr-skill.stamp /tmp/x/zz-pr-rf.stamp"
 expect deny "guard denies rm when flags are -fr" "rm -fr build"
 expect deny "guard denies rm when -r and -f are separate" "rm -r -f build"
 expect deny "guard denies rm when flags are --recursive --force" "rm --recursive --force build"
@@ -289,6 +289,10 @@ expect_decision deny "guard denies rm when .. leaves scratchpad" "rm $pad/../not
 expect_decision deny "guard denies rm when symlinked parent leaves scratchpad" "rm $pad/zz_parent_out/notes.txt"
 expect_decision deny "guard denies rm -r when scratchpad folder is not zz" "rm -r $pad/notes"
 expect_decision deny "guard denies scratchpad rm when it follows ls" "ls && rm $pad/notes.txt"
+expect_decision deny "guard denies scratchpad rm when &> follows it" "rm $pad/notes.txt &>/tmp/out"
+expect_decision deny "guard denies scratchpad rm when &>> follows it" "rm $pad/notes.txt &>>/tmp/out"
+expect_decision deny "guard denies zz rm when &> touches file name" "rm /tmp/zz_a&>/tmp/out"
+expect_decision deny "guard denies rm -r of zz folder when &> follows it" "rm -r $pad/zz_real &>/tmp/out"
 
 expect_decision deny "guard denies rm -rf when target is zz directory" "rm -rf /tmp/zz_dir"
 expect_decision deny "guard denies rm when target is not zz" "rm /tmp/x/b"
@@ -1114,7 +1118,7 @@ expect_decision_in none "guard passes variable branch push when cwd is volley-ai
 expect_decision_in none "guard passes forced push --all when server rule covers it" "$game" "git push --force --all origin"
 expect_decision_in none "guard passes push --delete of glob" "$game" "git push origin --delete 'feature/*'"
 expect_decision_in none "guard passes push when refspec is plain feature branch" "$game" "git push origin feature/1-x"
-expect_decision_in deny "guard denies rm -rf when unsure push precedes it" "$game" 'git push --all origin; rm -rf build'
+expect_decision_in deny "guard denies rm -rf when unsure push precedes it" "$ai" 'git push --all origin; rm -rf build'
 
 # awk and sed are let through when given a bare rm word.
 # The script text is not read.

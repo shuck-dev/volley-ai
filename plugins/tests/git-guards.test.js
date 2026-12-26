@@ -225,6 +225,8 @@ describe("git guard", () => {
   }
 })
 
+const pad = "/tmp/claude-1000/zz-guard-test/scratchpad"
+
 // The same cases as the rm cases in hooks/tests/git-guards.test.sh: change them together.
 const rmCases = [
   ["allow", "rm of one zz file", "rm /tmp/x/zz_a.txt"],
@@ -242,7 +244,18 @@ const rmCases = [
   ["deny", "rm -r when zz folder is outside worktree and scratchpad", "rm -r /tmp/zz_dir"],
   ["deny", "rm when target is not zz", "rm /tmp/x/b"],
   ["deny", "rm when single target is not zz", "rm notes.txt"],
-  ["deny", "rm -f when file names hold -pr", "rm -f /run/user/1000/volley-pr-skill.stamp /tmp/volley-pr-skill.stamp"],
+  ["allow", "rm -f when zz file names hold -pr", "rm -f /tmp/zz-pr-skill.stamp /tmp/x/zz-pr-rf.stamp"],
+  ["allow", "rm when file is in scratchpad", `rm ${pad}/notes.txt`],
+  ["allow", "rm when one file is zz and other is in scratchpad", `rm -f /tmp/zz_a ${pad}/deep/notes.txt`],
+  ["deny", "rm when one of two files is outside scratchpad", `rm ${pad}/notes.txt /tmp/notes.txt`],
+  ["deny", "rm when target is scratchpad root", `rm ${pad}`],
+  ["deny", "rm when scratchpad target is glob", `rm ${pad}/*`],
+  ["deny", "rm when .. leaves scratchpad", `rm ${pad}/../notes.txt`],
+  ["deny", "rm -r when scratchpad folder is not zz", `rm -r ${pad}/notes`],
+  ["deny", "scratchpad rm when it follows ls", `ls && rm ${pad}/notes.txt`],
+  ["deny", "scratchpad rm when &> follows it", `rm ${pad}/notes.txt &>/tmp/out`],
+  ["deny", "scratchpad rm when &>> follows it", `rm ${pad}/notes.txt &>>/tmp/out`],
+  ["deny", "zz rm when &> touches file name", "rm /tmp/zz_a&>/tmp/out"],
   ["deny", "rm when one quoted target is not zz", 'rm "/tmp/b" /tmp/zz_a'],
   ["allow", "rm when zz target is quoted", 'rm "/tmp/zz_a"'],
   ["deny", "rm when zz target holds space", 'rm "/tmp/zz a"'],
