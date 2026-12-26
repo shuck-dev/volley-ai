@@ -5,6 +5,7 @@ metadata:
   parent: reference_layout_capture_tool
   node_type: memory
   type: project
+  verified: 2026-12-26
 ---
 
 The capture scenarios become a playtest option shipped in production builds. Josh, 2026-12-23, reviewing PR #1767 (refactor: declare each capture scenario in one place, all under scripts/dev/capture/): "we should keep in mind this will be developed into a prod playtest option".

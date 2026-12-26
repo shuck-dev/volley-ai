@@ -2,6 +2,7 @@
 name: feedback_full_words_no_abbreviations
 description: "Variable names, function names, and test names use full words. No abbreviations, and no single-letter names: loop indexes, lambda and arrow parameters and GUT parameter rows included, in any language. A parameter row is `row`. Code that calculates or predicts is named for the calculation (FlightPrediction, not BallFlight), and its tests say what they predict. Maths reads through named parts: packed data through named accessors, each formula term named. FIRES WHEN writing any variable, parameter, function, or test name AND when reviewing code for naming issues."
 parent: feedback_writing_code
+node_type: memory
 type: feedback
 originSessionId: bed3f3f3-f3c4-4328-a4ef-01f91f897589
 ---

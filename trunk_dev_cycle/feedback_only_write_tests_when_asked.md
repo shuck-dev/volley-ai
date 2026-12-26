@@ -27,4 +27,4 @@ that session.
 **How to apply:** Before adding a new test file or test function as part of a code change, check
 whether the user asked for test coverage. If not, don't add it unprompted, even if the change
 looks like it "should" have a test by habit. In Volley specifically this is now written project
-policy in `tests/TESTING.md` under "Only write tests when asked."
+policy in `tests/TESTING.md` under "Pure logic gets tests with the change".

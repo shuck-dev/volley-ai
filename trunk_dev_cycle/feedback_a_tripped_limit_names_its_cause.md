@@ -5,6 +5,7 @@ metadata:
   parent: feedback_writing_code
   node_type: memory
   type: feedback
+  verified: 2026-12-26
 ---
 
 **A limit tripping tells me about a cause.** A limit is a lint cap such as `max-returns`, `max-file-lines` or `max-public-methods`, a length cap on an issue or a comment, or a check that fails in CI but passed locally. Before the minimal fix, I name what caused the trip and whether a greater problem sits under it. When that problem is in reach, I fix it now, in the same PR ([[feedback_refactor_as_you_go]]). When it is out of reach, I point it at an issue for later. Squeezing under the limit is the symptom fix. Josh, 2026-12-17: "make sure when you hit a limit that you dont just fix it but think about what caused it and whether there is a greater problem that could be fixed now or later".

@@ -2,6 +2,7 @@
 name: Less words with more meaning
 parent: trunk_docs
 description: Josh values concision; every sentence in design/narrative prose should carry weight and land a specific meaning the reader couldn't have guessed from the surrounding sentences
+node_type: memory
 type: feedback
 originSessionId: 7b8b3568-e541-47c8-a2e7-f5c2360fd8d3
 ---

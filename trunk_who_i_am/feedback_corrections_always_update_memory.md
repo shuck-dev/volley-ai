@@ -2,6 +2,7 @@
 name: Every correction updates memory
 parent: feedback_memory_writing
 description: "a correction lands in memory the SAME TURN, and in the work at EVERY instance of the pattern, not just the one flagged; whether Josh flags it or I catch my own miss (reactive + proactive are one rule, split only by who notices); sharpen an existing rule that didn't fire rather than adding a duplicate; this meta-rule is itself a memory so it persists. FIRES WHEN Josh corrects me, OR I spot a rule that failed to fire / a gap mid-work: the same turn that fixes the work dispatches memory-keeper with the correction before my reply ends, and my reply names that it went to memory."
+node_type: memory
 type: feedback
 originSessionId: 7b8b3568-e541-47c8-a2e7-f5c2360fd8d3
 ---

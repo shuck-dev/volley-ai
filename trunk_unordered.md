@@ -1,6 +1,6 @@
 ---
 name: trunk_unordered
-description: "Holding bay: nodes not yet sorted into the five real trunks. Triage from here into a trunk subdir as their home becomes clear."
+description: "Holding bay: nodes not yet sorted into the four real trunks. Triage from here into a trunk subdir as their home becomes clear."
 metadata: 
   node_type: memory
   slug: unordered

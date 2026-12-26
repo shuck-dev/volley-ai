@@ -5,6 +5,7 @@ metadata:
   parent: project_toolchain
   node_type: memory
   type: feedback
+  verified: 2026-12-26
 ---
 
 **Godot's editor writes two kinds of change, and I handle each its own way.** When `git status` shows an editor-written `.tscn`, `.tres` or `project.godot` change, I diff it against the branch and sort it into one of the two before I act.

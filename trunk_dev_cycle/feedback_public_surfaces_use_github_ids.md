@@ -2,6 +2,7 @@
 name: feedback_public_surfaces_use_github_ids
 description: "GitHub surfaces reference GitHub IDs; Linear IDs live on Linear. FIRES WHEN writing any public-facing text (PR body, commit message, branch name, comment, design doc heading) AND when a Linear SH-N appears in a draft heading for the open repo."
 parent: feedback_pr_shape
+node_type: memory
 type: feedback
 originSessionId: bed3f3f3-f3c4-4328-a4ef-01f91f897589
 ---

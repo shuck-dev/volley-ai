@@ -144,6 +144,16 @@ assert_exit "missing dir: exits 1" 1 "$LINT" "$WORK/does-not-exist"
 assert_output_contains "tree: renders the grandchild" "project_grandchild" "$LINT" --tree "$DIR1"
 assert_output_contains "tree: counts the ordered trees" "--- 1 ordered trees ---" "$LINT" --tree "$DIR1"
 
+# --- test 9: user_* nodes are memory nodes ---
+
+DIR9=$(make_forest user-node)
+make_node "$DIR9" "trunk_gamma"
+make_node "$DIR9" "trunk_gamma/user_profile" "trunk_gamma"
+make_node "$DIR9" "user_standalone"
+
+assert_output_contains "user node: counts the untyped one" "0 dangling, 1 root/untyped nodes" "$LINT" "$DIR9"
+assert_output_contains "user node: renders under its trunk" "user_profile" "$LINT" --tree "$DIR9"
+
 # --- summary ---
 
 echo ""

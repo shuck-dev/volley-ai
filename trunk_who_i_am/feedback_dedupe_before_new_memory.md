@@ -2,6 +2,7 @@
 name: Search memory before writing a new rule; refine existing files instead of duplicating
 parent: feedback_memory_writing
 description: Before creating a new memory file, grep MEMORY.md and the topic keywords for an existing rule. If one exists, sharpen or extend it in place. Only create a new file when the topic is genuinely new.
+node_type: memory
 type: feedback
 originSessionId: b1489a97-03c8-47b5-a015-d6527748dc96
 ---

@@ -5,6 +5,7 @@ metadata:
   parent: feedback_verifying_work
   node_type: memory
   type: reference
+  verified: 2026-12-26
 ---
 
 When I need to see or measure UI, I run `scripts/dev/capture/capture.sh` in the volley repo. A capture is standing-permission, and so is a Carnival playtest. Any other behaviour playtest is not ([[feedback_playtesting_is_joshs]]). The wrapper runs `xvfb-run` with a throwaway `XDG_DATA_HOME`, so the game draws off Josh's screen and his save stays untouched. Only the wrapper gives that guarantee. The runner underneath swaps the save onto in-memory storage, but autoload startup can still re-save the real file before the swap. I therefore start every capture through `capture.sh`.

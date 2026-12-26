@@ -5,6 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   parent: feedback_test_behaviour
+  verified: 2026-12-26
 ---
 
 gdlint's `max-public-methods: 20` is the guard on test file size. When a test file nears it, I treat that as the signal the file or the code under it wants reshaping ([[feedback_a_tripped_limit_names_its_cause]]), and I keep every case a single behaviour in a flat file. I shrink it in this order:

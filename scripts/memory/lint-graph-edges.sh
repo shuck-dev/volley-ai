@@ -69,6 +69,7 @@ is_memory_node() {
     [[ "$name" == feedback_* ]]       && return 0
     [[ "$name" == project_* ]]        && return 0
     [[ "$name" == reference_* ]]      && return 0
+    [[ "$name" == user_* ]]           && return 0
 
     return 1
 }
@@ -141,7 +142,7 @@ if [[ "$mode" == "tree" || "$mode" == "all" ]]; then
         done
     }
     # Show the WHOLE navigable surface: a fresh instance must be able to reach all of it.
-    has_children() { printf '%s\n' "${PARENT_OF[@]}" | grep -qx "$1"; }
+    has_children() { grep -qx "$1" < <(printf '%s\n' "${PARENT_OF[@]}"); }
     is_root() { local parent="${PARENT_OF[$1]:-}"; [[ -z "$parent" || -z "${IS_NODE[$parent]:-}" ]]; }
     typed_roots=0
 

@@ -5,6 +5,7 @@ metadata:
   parent: project_scene_authoring
   node_type: memory
   type: reference
+  verified: 2026-12-26
 ---
 
 **A hand-written UID uses Godot's alphabet and fits a signed 64-bit int.** The alphabet is `a` to `y` and `0` to `8`, 34 characters. The value is 13 characters at most and no higher than `uid://d4n4ub6itg400` (`0x7FFFFFFFFFFFFFFF`). Source: `/home/josh/gamedev/godot/core/io/resource_uid.cpp:51-53`, where the comment at lines 42-43 explains that an off-by-one keeps `z` and `9` out (GH-83843).

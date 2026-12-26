@@ -6,6 +6,7 @@ metadata:
   type: project
   parent: project_rendering
   originSessionId: 898cbb1c-1543-44be-9d87-49a9c76de869
+  verified: 2026-12-26
 ---
 
 **I build effects within Compatibility, and I keep them GPU-cheap.** Before I reach for a renderer-specific feature, or when a Compatibility limit shapes a design, I check the conditions below rather than assume the renderer can change. Josh, 2026-12-18: "we should note what would be enough to move us off of compatility".
@@ -20,7 +21,7 @@ Volley also targets low-end hardware. Josh, 2026-12-18: "we still want to target
 
 1. Godot ships a web renderer beyond `opengl3`, such as WebGPU, in a version whose addons Volley can upgrade to. GUT and gdfxr gate that upgrade, per the `godot-reference` skill (Addon support comes first).
 2. Or Volley drops the Web build as a target.
-3. Either way, the low-end hardware floor supports Vulkan, Direct3D 12 or Metal. The Mobile renderer runs only on those drivers (`godot/main/main.cpp:2599`).
+3. Either way, the low-end hardware floor supports Vulkan, Direct3D 12 or Metal. The Mobile renderer runs only on those drivers (`godot/main/main.cpp:2600`).
 
 ## What Compatibility costs us
 

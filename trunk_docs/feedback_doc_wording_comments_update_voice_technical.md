@@ -2,6 +2,7 @@
 name: Every wording comment on a doc updates voice-technical
 parent: trunk_docs
 description: Every comment Josh makes on a doc's language updates the voice-technical skill in the same turn as the fix, so the skill keeps improving until the writing reads well. On each wording correction I fix the doc and send memory-keeper a rule that says only what he said, before ending the turn.
+node_type: memory
 type: feedback
 originSessionId: current
 ---

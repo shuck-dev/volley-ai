@@ -2,6 +2,7 @@
 name: Every rule change also lands in the agent-facing docs
 parent: feedback_rule_reconciliation
 description: memory alone is not enough; sub-agents and the headless bot read repo docs, so feedback Josh gives must propagate to the skill that runs the action, the three agent copies (agents/claude, agents/sub, minions), volley's docs/process/ and CONTRIBUTING.md as appropriate; OpenCode is the backup harness, so its plugins stay at parity with the Claude-side hooks and its tests run on pre-commit
+node_type: memory
 type: feedback
 originSessionId: 63a922cb-9834-46c0-b48d-fd28a7512bb9
 ---

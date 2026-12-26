@@ -2,6 +2,7 @@
 name: feedback_state_positive_shape
 description: "Describe what the thing IS and DOES, not what it lacks. The positive surfaces the actual work to do; a negative only fences a hole and leaves the work unsurfaced. The single authority for positive framing (priming, aversiveness, centre-of-gravity, the non-firing CHECK, reframe-as-we-go). FIRES WHEN writing any memory, doc, brief, or comment, AND when a rule failed to fire."
 parent: feedback_memory_writing
+node_type: memory
 type: feedback
 originSessionId: deb199f4-304c-4a2c-8531-39e6504933fc
 ---

@@ -1,5 +1,5 @@
 ---
-name: User profile
+name: user_profile
 description: Josh is an experienced software engineer making his first game; only full-time team member but works with consultants/contractors across disciplines
 metadata:
   node_type: memory

@@ -2,6 +2,7 @@
 name: Volley uses plain British spelling with -ise
 parent: trunk_docs
 description: I write plain British spelling with -ise (colour, centre, behaviour, grey, analyse, catalogue, serialise, initialise) in player-facing copy, docs, comments and our own identifiers. Godot API names keep the engine's spelling (Color, get_center).
+node_type: memory
 type: feedback
 originSessionId: current
 ---
