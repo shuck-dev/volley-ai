@@ -11,7 +11,7 @@ metadata:
 
 **The archive goes through the `issueArchive` GraphQL mutation.** The Linear tools have no archive action. That call is a carve-out in [[feedback_fall_back_to_linear_api]].
 
-**This node covers a single dropped issue.** In a sweep, an issue that sits in a project is archived only once that project's status is Completed ([[feedback_sweep_archives_completed_projects_only]]). That boundary is Gru's reading, not Josh's words.
+**This node covers a single dropped issue.** In a sweep, an issue that sits in a project is archived only once that project's status is Completed ([[feedback_sweep_archives_completed_projects_only]]). Reading this node as the single-issue case, apart from sweeps, is my reading, not Josh's words.
 
 **Retiring an issue closes its linked open PRs on GitHub, under Josh's account.**
 

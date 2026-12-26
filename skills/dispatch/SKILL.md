@@ -73,20 +73,11 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   verifies or writes memory stays at medium, because low effort skips the
   engine-source tracing that found today's real bugs. `memory-keeper` and
   `sleeper` stay on Opus ([[feedback_what_to_delegate]]).
-- **A battle's checklist reviewers and verifier also run on Haiku.** Each one
-  that fires goes out a second time as a fresh agent with the Agent tool's
-  per-call `model: "haiku"` and the identical brief, in isolation from its Sonnet
-  twin. Both twins stay at medium effort. As each twin reports, I send its result
-  to `memory-keeper` in the same turn, and it updates `usage/review-model-ab.md`.
-  The `battle` skill (step 2) holds the full rule.
 - **I check that each minion ran on the model I intended.** After the first
-  battle on any new model setup, and whenever the Haiku A/B or an Opus escalation
-  runs, I read each minion's `subagents/agent-*.meta.json` in the session's
-  transcript folder (`agentType`, codename in `description`, `model`). I note
-  the check in the ledger's model-checks section.
-- **The review A/B runs to 2027-01-20.** Its running summary sits in
-  `usage/review-model-ab.md`. On or after 2027-01-20 I bring Josh the full read,
-  and he decides. The Gru-on-Sonnet trial ended on 2026-12-21
+  battle on any new model setup, and whenever an Opus escalation runs, I read
+  each minion's `subagents/agent-*.meta.json` in the session's transcript folder
+  (`agentType`, codename in `description`, `model`). I note the check in the
+  model-checks section of `usage/review-model-ab.md`
   ([[feedback_what_to_delegate]]).
 - **Codename** is assigned at spawn and carried as the session title
   (`Feldspar (code-quality): SH-254`). Nothing to log by hand.

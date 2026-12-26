@@ -1,6 +1,6 @@
 ---
 name: feedback_fall_back_to_linear_api
-description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Three carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue, and the issueArchive mutation that archives a retired issue, which no tool does. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
+description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Three carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue, and the issueArchive mutation, since no tool archives: a dropped issue after Josh's yes, or a finished issue in a Completed project during a sweep, with no per-sweep ask. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
 metadata:
   parent: feedback_changing_an_issue
   node_type: memory
@@ -17,13 +17,16 @@ metadata:
 
 **The second carve-out is a bulk move Josh asked me to script.** A change across many issues gets a committed script with a `--dry-run`, so Josh approves one run instead of one prompt per issue. The script still waits for his go, and it never stands in for a declined tool call. The released-work sweep is the case: `scripts/linear/close_released.py` moves every Completed issue to Closed ([[feedback_carnival_scope_since_last_release]]). Josh, 2026-12-14, after I began closing 64 released issues one `save_issue` call at a time: "that makes me approve them one at a time write a script to handle and commit".
 
-**The third carve-out is archiving a dropped issue.** The Linear tools have no archive action, so after Josh's yes I archive a Retired issue with the `issueArchive` mutation ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete". The same day he confirmed this exception with "yes": archiving through the API, after his yes, settles against his 2026-12-10 "NEVER use a script to change issues", because no tool can archive.
+**The third carve-out is archiving an issue.** The Linear tools have no archive action, so I archive with the `issueArchive` mutation, in two cases:
+
+- **A dropped issue, after Josh's yes.** I retire it, then archive it ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete". The same day he confirmed this exception with "yes": archiving through the API, after his yes, settles against his 2026-12-10 "NEVER use a script to change issues", because no tool can archive.
+- **A finished issue in a Completed project, during a sweep, with no per-sweep ask.** Josh gave the standing yes on 2026-12-26 ([[feedback_sweep_archives_completed_projects_only]]).
 
 ## Workspace config with no tool
 
 Templates and custom views are not issues, and no Linear tool saves them. For those I use the GraphQL API at `https://api.linear.app/graphql` with `Authorization: $LINEAR_API_KEY`, rather than handing Josh a UI chore. Josh, 2026-12-08, when I said the Carnival template needed the UI: "no api?", then "do you have a memory to fallback to linear api?".
 
-The API carries the same asks as the tools. A change still waits for Josh's go where the tool would ([[feedback_ask_before_saving_an_issue]], [[feedback_issue_edits_defer_to_end_of_turn]]). Known one-way doors stay as they are: the API has no `cycleUnarchive` ([[reference_linear_cycle_archive]]).
+The API carries the same asks as the tools. A change still waits for Josh's go where the tool would ([[feedback_ask_before_saving_an_issue]], [[feedback_issue_edits_defer_to_end_of_turn]]). The sweep archive above has his standing yes. Known one-way doors stay as they are: the API has no `cycleUnarchive` ([[reference_linear_cycle_archive]]).
 
 Mechanics, verified 2026-12-08:
 
