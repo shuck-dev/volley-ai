@@ -39,7 +39,8 @@ which is where reviewers actually read it. Splitting the hooks keeps that opinio
 from being forced on other contributors while still catching it locally for Josh's own commits.
 
 **How to apply:** Before writing a commit message with trailers, budget the subject at roughly
-100-120 chars if this machine's lefthook-local.yml is active. If a fuller explanation feels
+100-120 chars if this machine's lefthook-local.yml is active. That budget is for branch commits; a
+PR title takes at most 50 ([[feedback_pr_description_brevity]]). If a fuller explanation feels
 necessary, that's a signal it belongs in the PR description (`gh pr create --body`), not the commit.
 Never reference `.ci/local/` contents or Josh's personal rules in tracked-repo comments or commit
 messages; that detail stays out of git entirely.
