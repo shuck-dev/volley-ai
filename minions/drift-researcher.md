@@ -4,20 +4,27 @@ mode: subagent
 model: anthropic/claude-opus-5-5
 permission:
   bash:
+    "*": deny
     "git log*": allow
     "git show*": allow
     "git diff*": allow
-    "git -C * log*": allow
-    "git -C * show*": allow
-    "git -C * diff*": allow
+    "git -C /home/josh/gamedev/volley-ai log*": allow
+    "git -C /home/josh/gamedev/volley-ai show*": allow
+    "git -C /home/josh/gamedev/volley-ai diff*": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log*": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory show*": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff*": allow
+    "git -C /home/josh/gamedev/volley log*": allow
+    "git -C /home/josh/gamedev/volley show*": allow
+    "git -C /home/josh/gamedev/volley diff*": allow
     "diff *": allow
     "ls*": allow
     "stat*": allow
     "grep*": allow
     "rg*": allow
+    "rg *--pre*": deny
     "wc*": allow
     "jq*": allow
-    "*": deny
   read: allow
   glob: allow
   grep: allow

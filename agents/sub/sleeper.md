@@ -4,10 +4,12 @@ mode: subagent
 model: anthropic/claude-opus-5-5
 permission:
   bash:
+    "*": deny
     "git *": allow
     "diff *": allow
     "ls*": allow
     "rg*": allow
+    "rg *--pre*": deny
     "grep*": allow
     "wc*": allow
     "cat*": allow
@@ -18,7 +20,6 @@ permission:
     "scripts/memory/scan.sh*": allow
     "/home/josh/gamedev/volley-ai/scripts/memory/usage-report.sh*": allow
     "scripts/memory/usage-report.sh*": allow
-    "*": deny
   read: allow
   glob: allow
   grep: allow
