@@ -1,6 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
+import { isPluginPrompt } from "../lib/plugin-prompt.js"
+import plugin from "../pr-state-check.js"
+
 const STATE_CLAIM =
   /\b(merged|is open|is closed|reopened|blocked|approve|approves|approved|approval|passing|passed|failing|failed|mergeable|queued|landed|ready to merge|auto-?merge|all checks|checks? (pass|green|red|fail)|review (passed|verdict|blocked|approved)|green|red)\b/i
 const MENTIONS_PR = /(?<!\b(?:GitHub\s)?issue\s|ticket\s)#\d+|\bPRs?\b|pull request/i
@@ -88,4 +91,32 @@ describe("combined", () => {
   silent("bare issue #N is open", "issue #1011 is open")
   silent("no PR mention, has state word", "the game runs at 120 fps and is green")
   silent("SH- dash with state", "SH-522 is open and ready")
+})
+
+// ---- the idle re-prompt ----
+
+describe("pr-state-check plugin", () => {
+  it("marks its prompt as one a plugin sent", async () => {
+    const prompts = []
+    const claim = { type: "assistant", content: [{ type: "text", text: "PR #1002 merged" }] }
+    const dispose = await plugin.setup({
+      tool: { hook: async () => {} },
+      session: {
+        context: async () => [claim],
+        prompt: async (prompt) => { prompts.push(prompt) },
+      },
+      event: {
+        subscribe: () => ({
+          async *[Symbol.asyncIterator]() {
+            yield { data: { sessionID: "s" } }
+          },
+        }),
+      },
+    })
+
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    dispose()
+
+    assert.deepEqual(prompts.map(isPluginPrompt), [true])
+  })
 })

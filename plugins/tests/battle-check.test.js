@@ -25,9 +25,10 @@ execFileSync("git", ["init", "-q", "-b", "main", join(work, "repo-on-main")])
 process.env.PATH = `${join(work, "bin")}:${process.env.PATH}`
 
 const { default: plugin, namesBranch } = await import("../battle-check.js")
+const { isPluginPrompt } = await import("../lib/plugin-prompt.js")
 
-// Runs one session, then reports whether the idle re-prompt fired.
-async function blocked(steps, repository = "repo") {
+// Runs one session, then returns the prompts sent when it went idle.
+async function idlePrompts(steps, repository = "repo") {
   const handlers = {}
   const prompts = []
   let idle
@@ -65,7 +66,11 @@ async function blocked(steps, repository = "repo") {
   await new Promise((resolve) => setTimeout(resolve, 20))
   dispose()
 
-  return prompts.length > 0
+  return prompts
+}
+
+async function blocked(steps, repository) {
+  return (await idlePrompts(steps, repository)).length > 0
 }
 
 const piped = [" --head other/branch | tail -1", "draft\n"]
@@ -139,6 +144,11 @@ describe("battle-check branch matching", () => {
 
   it("blocks a PR with no reviewer at all", async () => {
     assert.equal(await blocked([["create", ...piped]]), true)
+  })
+
+  it("marks its prompt as one a plugin sent", async () => {
+    const prompts = await idlePrompts([["create", ...piped]])
+    assert.deepEqual(prompts.map(isPluginPrompt), [true])
   })
 
   it("still allows a reviewer naming the PR number after the create", async () => {

@@ -9,6 +9,7 @@ import plugin, {
   hasPendingShell,
   pendingBackgroundOwned,
 } from "../swarm-dispatch.js"
+import { isPluginPrompt } from "../lib/plugin-prompt.js"
 
 const roots = []
 
@@ -273,6 +274,7 @@ describe("swarm-dispatch waiting on background work", () => {
       assert.equal(swarm.reports.length, 1)
       assert.equal(swarm.reports[0].sessionID, "dispatcher-1")
       assert.match(swarm.reports[0].text, /Capture finished: all green/)
+      assert.ok(isPluginPrompt(swarm.reports[0]), "the report is marked as sent by a plugin")
       assert.deepEqual(swarm.removals, ["child-1"])
     } finally {
       await swarm.cleanup()
