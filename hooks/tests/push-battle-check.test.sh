@@ -162,8 +162,11 @@ rm "$work/session/subagents/agent-a1.jsonl"
 bash_call "git push" "2 hours ago" > "$transcript"
 expect allow "a push command long before is another session's" ""
 
-bash_call "git push" > "$transcript"
+{ bash_call "git push"; agent code-quality "Review ${base:0:7}..$(git -C "$repository" rev-parse --short HEAD)."; } > "$transcript"
 commit hooks/unpushed.sh > /dev/null
+expect allow "an unpushed commit is ignored" ""
+
+bash_call "git push" > "$transcript"
 VOLLEY_BATTLE_REPOSITORIES="$work/nowhere" expect allow "a missing repository" ""
 
 if grep -qx '{}' <<<"$("$hook" <<<'not json')"; then passed=$((passed + 1)); else failed=$((failed + 1)); echo "FAIL: unparsable input"; fi
