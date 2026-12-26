@@ -18,4 +18,5 @@ metadata:
 - **Creating a new issue** (filing a bug, a spec, a related child) starts with the draft in chat, and I wait for Josh's yes in his next message before the save ([[feedback_ask_before_saving_an_issue]], 2026-12-05 and 2026-12-19, which supersede the 2026-06-03 "don't stage a say-go gate" reading). After his yes, it goes out in the end-of-turn batch with its title, labels, relation and cycle, and I file it rather than leave it unmade (2026-06-03: "but you didn't make the issue?").
 - If a brief depends on a pending issue edit, tell the agent the edit is coming ("a correction comment will land on SH-433, read it before starting that bug") so the dependency doesn't race the confirm.
 - Pass state by ID, not name; the state triggers are in [[feedback_dispatched_on_dispatch]].
+- Archiving finished issues in a Completed project during a sweep needs no confirm: Josh gave a standing yes on 2026-12-26 ([[feedback_sweep_archives_completed_projects_only]]).
 - Same gate family as the `dandori` skill: the issue change is Josh's call.
