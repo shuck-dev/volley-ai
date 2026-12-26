@@ -232,6 +232,11 @@ web tools it guards.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
+- **command-length-guard.py** (`PreToolUse` / `Bash`): denies a command over 400 characters, for the dispatcher and
+  every minion, so each permission prompt can be read at a glance. The deny asks for one step per Bash call. The value
+  of `-m`, `--title`, `--body` and `-f body=` on `git commit` and `gh` is not counted, a heredoc message included.
+  A script in a heredoc is counted. It cannot see steps moved into a script file, which the deny tells the agent
+  not to do. Fails open. Tests: `hooks/tests/command-length-guard.test.sh`.
 - **issue-move-gate.py** (`PreToolUse` / `mcp__linear__UpdateIssue`): answers `{}` when the update holds only `issue` plus
   `state` and `cycle`, so a move runs without a prompt, and asks for any other key. `UpdateIssue` is out of
   `permissions.ask` in `~/.claude/settings.json`, because a hook allow cannot override an ask rule. Fails closed:
