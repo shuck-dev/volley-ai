@@ -2,12 +2,7 @@ import assert from "node:assert/strict"
 import { describe, it } from "node:test"
 
 import { isPluginPrompt } from "../lib/plugin-prompt.js"
-import plugin from "../pr-state-check.js"
-
-const STATE_CLAIM =
-  /\b(merged|is open|is closed|reopened|blocked|approve|approves|approved|approval|passing|passed|failing|failed|mergeable|queued|landed|ready to merge|auto-?merge|all checks|checks? (pass|green|red|fail)|review (passed|verdict|blocked|approved)|green|red)\b/i
-const MENTIONS_PR = /(?<!\b(?:GitHub\s)?issue\s|ticket\s)#\d+|\bPRs?\b|pull request/i
-const GH_READ = /gh pr (view|list|status|checks)|gh api[^\n]*(\/pulls|\/issues)/i
+import plugin, { GH_READ, MENTIONS_PR, STATE_CLAIM } from "../pr-state-check.js"
 
 // ---- MENTIONS_PR ----
 
@@ -93,9 +88,7 @@ describe("combined", () => {
   silent("SH- dash with state", "SH-522 is open and ready")
 })
 
-// ---- the idle re-prompt ----
-
-// Runs one session whose every turn claims a PR state, then returns the prompts sent as it went idle.
+// Runs a session whose every turn claims a PR state, and returns the prompts sent.
 async function idlePrompts(turns) {
   const handlers = {}
   const prompts = []
