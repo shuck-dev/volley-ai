@@ -21,8 +21,12 @@ git init -q -b main "$repository"
 git -C "$repository" remote add origin "$work/remote.git"
 
 commit() {
-  mkdir -p "$repository/$(dirname "$1")"
-  echo "$RANDOM $RANDOM" >> "$repository/$1"
+  local path
+
+  for path in "$@"; do
+    mkdir -p "$repository/$(dirname "$path")"
+    echo "$RANDOM $RANDOM" >> "$repository/$path"
+  done
   git -C "$repository" add -A
   git -C "$repository" -c user.name=t -c user.email=t@t commit -qm "change $1"
   git -C "$repository" rev-parse HEAD
@@ -108,6 +112,28 @@ expect block "a later push still unnamed" "tooling@${second:0:7}"
 { bash_call "git push"; agent code-quality "Review ${hook_commit:0:7} and ${second:0:7}."; } > "$transcript"
 expect allow "a memory node needs no reviewer" ""
 : "$docs"
+
+agent_commit="$(commit agents/sub/lamp.md)"
+minion_commit="$(commit minions/lamp.md)"
+push
+prose="${second:0:7} ${agent_commit:0:7} ${minion_commit:0:7}"
+
+{ bash_call "git push"; agent code-quality "Review ${hook_commit:0:7}."; agent memory-reviewer "Review $prose."; } > "$transcript"
+expect allow "a memory reviewer covers skills, agents and minions" ""
+{ bash_call "git push"; agent memory-reviewer "Review ${hook_commit:0:7} $prose."; } > "$transcript"
+expect block "a memory reviewer does not cover a hook" "$short"
+if grep -qF "${second:0:7}" <<<"$(run)"; then failed=$((failed + 1)); echo "FAIL: the skills commit was listed"; else passed=$((passed + 1)); fi
+
+mixed="$(commit skills/fence/SKILL.md scripts/fence.sh)"
+plugin_commit="$(commit plugins/lamp.js)"
+push
+reviewed="${hook_commit:0:7} $prose"
+
+{ bash_call "git push"; agent code-quality "Review $reviewed."; agent memory-reviewer "Review ${mixed:0:7} ${plugin_commit:0:7}."; } > "$transcript"
+expect block "a commit touching skills and scripts needs a code reviewer" "tooling@${mixed:0:7}"
+expect block "a plugin commit needs a code reviewer" "tooling@${plugin_commit:0:7}"
+{ bash_call "git push"; agent code-quality "Review $reviewed ${mixed:0:7} ${plugin_commit:0:7}."; } > "$transcript"
+expect allow "a code reviewer covers them all" ""
 
 third="$(commit hooks/kettle.sh)"
 push

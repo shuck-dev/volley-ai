@@ -17,7 +17,10 @@ from guardlib.git_facts import runs_git
 from guardlib.shell_runs import SCANNER, runs_of
 
 REPOSITORIES = ("/home/josh/gamedev/volley-ai", "/home/josh/gamedev/office")
-TOOLING = ("skills", "agents", "minions", "hooks", "plugins", "scripts")
+# A memory-reviewer reads prose, so it covers the first folders and never the second.
+PROSE_TOOLING = ("skills", "agents", "minions")
+CODE_TOOLING = ("hooks", "plugins", "scripts")
+PROSE_REVIEWERS = {"memory-reviewer"}
 # A push may land this long after its command, once commit hooks in the same line have run.
 PUSH_WINDOW_SECONDS = 15 * 60
 # A hash with any `~N` or `^` suffixes, as in `abc1234~1..def5678`.
@@ -106,12 +109,12 @@ def pushed_ranges(repository, push_times):
             yield old, new
 
 
-def pushed_tooling(repository, push_times):
-    """The full hashes of the session's pushed commits that touch a tooling folder."""
+def pushed_tooling(repository, push_times, folders):
+    """The full hashes of the session's pushed commits that touch one of the folders."""
     commits = []
 
     for old, new in pushed_ranges(repository, push_times):
-        commits += git(repository, "log", "--format=%H", f"{old}..{new}", "--", *TOOLING).split()
+        commits += git(repository, "log", "--format=%H", f"{old}..{new}", "--", *folders).split()
 
     return commits
 
@@ -126,21 +129,28 @@ def named_commits(repository, briefs):
     return tuple(named)
 
 
-def unreviewed(push_times, briefs):
+def unreviewed(push_times, code_briefs, prose_briefs):
     """Each unnamed commit as <repository folder>@<short hash>."""
     configured = os.environ.get("VOLLEY_BATTLE_REPOSITORIES")
     repositories = configured.split(os.pathsep) if configured else REPOSITORIES
     missing = []
 
     for repository in repositories:
-        commits = pushed_tooling(repository, push_times)
+        commits = pushed_tooling(repository, push_times, PROSE_TOOLING + CODE_TOOLING)
 
         if not commits:
             continue
 
-        named = named_commits(repository, briefs)
+        code_commits = set(pushed_tooling(repository, push_times, CODE_TOOLING))
+        code_named = named_commits(repository, code_briefs)
+        prose_named = named_commits(repository, prose_briefs)
         folder = Path(repository).name
-        missing += [f"{folder}@{commit[:7]}" for commit in commits if not commit.startswith(named)]
+
+        for commit in commits:
+            prose_reviewed = commit not in code_commits and commit.startswith(prose_named)
+
+            if not (commit.startswith(code_named) or prose_reviewed):
+                missing.append(f"{folder}@{commit[:7]}")
 
     return sorted(set(missing))
 
@@ -154,10 +164,15 @@ def block_reason(payload):
 
     battle_check = load_battle_check()
     rows = battle_check.load_rows(transcript_path)
-    dispatches = battle_check.find_reviewer_dispatches(
-        battle_check.tool_uses(rows), battle_check.tool_results(rows)
-    )
-    missing = unreviewed(push_times, " ".join(dispatch["brief"] for dispatch in dispatches))
+    uses = battle_check.tool_uses(rows)
+    results = battle_check.tool_results(rows)
+
+    def briefs_to(reviewers):
+        dispatches = battle_check.find_reviewer_dispatches(uses, results, reviewers)
+
+        return " ".join(dispatch["brief"] for dispatch in dispatches)
+
+    missing = unreviewed(push_times, briefs_to(battle_check.REVIEWERS), briefs_to(PROSE_REVIEWERS))
     stamps = os.environ.get("VOLLEY_BATTLE_STAMPS") or os.path.join(
         os.environ.get("XDG_RUNTIME_DIR") or "/tmp", "volley-battle-check"
     )

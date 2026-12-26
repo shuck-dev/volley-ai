@@ -210,16 +210,16 @@ def resolve_creates(creates):
     return resolved
 
 
-def is_reviewer_launch(use):
-    return use["name"] == "Agent" and use["input"].get("subagent_type") in REVIEWERS
+def is_reviewer_launch(use, reviewers=REVIEWERS):
+    return use["name"] == "Agent" and use["input"].get("subagent_type") in reviewers
 
 
-def reviewer_targets(uses, results):
+def reviewer_targets(uses, results, reviewers=REVIEWERS):
     """Every handle a running reviewer answers to: its agent id, its name and its type."""
     targets = []
 
     for use in uses:
-        if not is_reviewer_launch(use):
+        if not is_reviewer_launch(use, reviewers):
             continue
 
         launch_results = [result for result in results if result["id"] == use["id"]]
@@ -251,9 +251,9 @@ def brief_of(use):
     return (use["input"].get("description") or "") + " " + (use["input"].get("prompt") or "")
 
 
-def find_reviewer_dispatches(uses, results):
+def find_reviewer_dispatches(uses, results, reviewers=REVIEWERS):
     """Every reviewer dispatch as {at, brief}: a new reviewer, or a message to a known one."""
-    targets = reviewer_targets(uses, results)
+    targets = reviewer_targets(uses, results, reviewers)
     reviewer_dispatches = []
 
     for use in uses:
@@ -263,7 +263,7 @@ def find_reviewer_dispatches(uses, results):
             and use["input"]["to"] in targets
         )
 
-        if is_reviewer_launch(use) or is_message_to_reviewer:
+        if is_reviewer_launch(use, reviewers) or is_message_to_reviewer:
             reviewer_dispatches.append({"at": use["at"], "brief": brief_of(use)})
 
     return reviewer_dispatches
