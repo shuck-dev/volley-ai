@@ -179,6 +179,7 @@ quote allow "a whole contraction" 'Josh, 2001-04-07: "I can'"'"'t reach"'
 
 quote deny "a cut name with an underscore" 'Josh, 2001-04-07: "_fence"' "_fence"
 quote deny "a cut number" 'Josh, 2001-04-07: "raise it by 3"' "raise it by 3"
+quote deny "a number cut at its start" 'Josh, 2001-04-07: "5 feet"' "5 feet"
 quote allow "a whole number" 'Josh, 2001-04-07: "raise it by 3.5 feet"'
 quote allow "an added full stop" 'Josh, 2001-04-07: "paint the north fence."'
 quote allow "an added comma" 'Josh, 2001-04-07: "close the hatch," so shut it.'

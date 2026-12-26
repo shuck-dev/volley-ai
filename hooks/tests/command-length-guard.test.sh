@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# A command over the limit is denied. The text of a commit message or a gh body does not count.
 # shellcheck disable=SC2016
 set -uo pipefail
 
@@ -45,6 +44,17 @@ expect allow "a long workflow body" "gh workflow run bot-review.yml -f pr=1 -f b
 expect deny "a chain after a commit message" "git commit -s -m \"docs: lamp\"; $steps"
 expect deny "a chain inside bash -c" "bash -c \"$steps\""
 expect deny "long -m text to another program" "python3 -m \"$prose\""
+expect deny "long -m text to another program beside gh" "gh pr view 1; python3 -m \"$prose\""
+expect deny "steps run inside a commit message" "git commit -s -m \"\$($steps)\""
+expect deny "steps run inside an unquoted heredoc" $'git commit -F - <<EOF\n$('"$steps"$')\nEOF'
+expect deny "a script heredoc beside a commit" "git commit -m \"docs: lamp\"; python3 - <<'E'"$'\n'"$prose"$'\nE'
+
+expect allow "a message after joined flags" "git commit -am \"$prose\""
+expect allow "a message joined by an equals sign" "git commit --message=\"$prose\""
+expect allow "a message read from a heredoc" "git commit -s -F - <<'EOF'"$'\n'"\`light\` $prose"$'\nEOF'
+expect allow "a body in a raw field" "gh api repos/a/b/pulls/1/comments --raw-field body=\"$prose\""
+expect allow "a field quoted whole" "gh api repos/a/b/pulls/1/comments -f \"body=$prose\""
+expect allow "release notes" "gh release create v1 --notes \"$prose\""
 
 check allow "another tool" "$(jq -n --arg text "$steps" '{tool_name: "Write", tool_input: {command: $text}}')"
 check allow "unreadable input" 'not json'

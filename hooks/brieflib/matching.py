@@ -13,6 +13,7 @@ SHOWN_CHARACTERS = 300
 def whole_words(fragment):
     """A pattern finding the fragment without cutting a word, so not `can` in `can't` or `3` in `3.5`."""
     start = r"(?<!\w)(?<!\w['’])" if re.match(r"\w", fragment) else ""
+    start += r"(?<!\d[.,])" if re.match(r"\d", fragment) else ""
     end = r"(?!['’]?\w)(?![.,]\d)" if re.search(r"\w\Z", fragment) else ""
 
     return re.compile(start + re.escape(fragment) + end)
@@ -84,7 +85,7 @@ def excerpt(quote, message):
 
 
 def closest(quote, messages):
-    """What to paste from the message nearest the quote, or None when none shares half its words in a row."""
+    """What to paste from the message nearest the quote, or None when none shares two words and half of it in a row."""
 
     if not messages:
         return None

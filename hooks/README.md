@@ -234,9 +234,10 @@ web tools it guards.
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
 - **command-length-guard.py** (`PreToolUse` / `Bash`): denies a command over 400 characters, for the dispatcher and
-  every minion, so each permission prompt can be read at a glance. The deny asks for one step per Bash call. The value
-  of `-m`, `--title`, `--body` and `-f body=` on `git commit` and `gh` is not counted, a heredoc message included.
-  A script in a heredoc is counted. It cannot see steps moved into a script file, which the deny tells the agent
+  every minion, so each permission prompt can be read at a glance. The deny asks for one step per Bash call. The message of
+  a `git commit`, and a title, body or notes given to `gh`, is not counted, a heredoc message included. It reads each
+  command through `guardlib`'s shell parser, so the same flag on another program is counted, and so are steps run by a
+  substitution inside a message. A script in a heredoc is counted. It cannot see steps moved into a script file, which the deny tells the agent
   not to do. Fails open. Tests: `hooks/tests/command-length-guard.test.sh`.
 - **issue-move-gate.py** (`PreToolUse` / `mcp__linear__UpdateIssue`): answers `{}` when the update holds only `issue` plus
   `state` and `cycle`, so a move runs without a prompt, and asks for any other key. `UpdateIssue` is out of
