@@ -312,7 +312,8 @@ web tools it guards.
   piece beside it has three words or more and all sit in order in one message. The deny prints the closest
   message of that day, or a stretch of a long one, ready to paste. It searches every transcript of the volley project and
   the calling session's own. The time is used only to find the day. Context opens with a comma or a bracket.
-  Anything inside backticks or a code block is ignored, and words after the closing quote are not part of it.
+  A quote is skipped when its `Josh,` header starts inside backticks or a code block. Words after the closing
+  quote are not part of it.
   It passes a quote dated before the oldest transcript, a quote that never closes, a minion's own calls and any
   error. Gaps: a claim with no quote passes, a second quote sharing one header is not read, a one-word quote
   matches any message holding that word, and words from a session of another project are not found.
@@ -321,7 +322,8 @@ web tools it guards.
   call and result in the transcript, so one launched in another session is not counted. Refused messages do not
   count. A keeper whose launch brief has a line starting `Ledger:` keeps the review A/B ledger (one row per
   twin result) and is not capped. Only the launch brief is read, so a follow-up cannot exempt itself. Fails open.
-  The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`.
+  The two brief guards share `brieflib/` and `tests/brief-guards.test.sh`. To back both changes out, revert
+  6e58753 before 9feb69f.
 - **review-verdict-guard.sh** (`PreToolUse` / `Bash`) — blocks
   `gh pr review --comment --body <nonempty>` (a commented verdict on the
   conversation tab, the self-approval trap) and `gh api .../reviews` with

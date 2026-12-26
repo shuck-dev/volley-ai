@@ -1,4 +1,4 @@
-// Every prompt our plugins send goes through here, so a transcript can tell it from the user's own words.
+// Every prompt our plugins send into the user's session goes through here, so a transcript can tell it from the user's own words.
 
 export const PLUGIN_MARK = "volleyPlugin"
 
