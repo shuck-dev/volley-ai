@@ -20,7 +20,7 @@ The cap stays the guard because each test function stays one case in one top-lev
 
 **Why a function that returns `true` or `false` gets plain tests:** on PR #1780 I tabled true and false rows under one name, so the name was false for half of its rows. Josh, 2026-12-23, asked "what is the param for it too?" of the stack test, then pasted `test_dog_catches_ball_when_in_air_at_mouth`. I split both, and the fetch test beside them, into tests such as `test_ball_resting_high_above_drop_point_is_on_stack` and `test_ball_out_of_reach_is_not_caught`.
 
-**Why I name the function by what it returns:** the testing guide said "A yes or no rule gets one plain test per behaviour". Josh, 2026-12-26: "saying yes or no rule is unclear".
+**Why I name the function by what it returns:** the testing guide's draft in PR #1794 said "A yes or no rule gets one plain test per behaviour". Josh, 2026-12-26: "saying yes or no rule is unclear".
 
 **Why one test per behaviour, not per row:** PR #1787 split the paddle AI reach tables into one test per row, with names such as `test_paddle_at_full_speed_cannot_reach_target_300_pixels_away_in_0_5_seconds`. Josh, 2026-12-26: "paddle ai reach tests are too specific". My reading, not his words: a unit test names and proves a behaviour, not a measured point. `test_paddle_moving_away_reaches_target_with_time_to_reverse`, from the same split, names a behaviour. The name side is in [[feedback_test_names_every_test]].
 
