@@ -10,7 +10,7 @@ metadata:
 
 **I change the child scene itself.** When a scene needs something changed inside a scene it instances, I make the change in the child's `.tscn`, or I set a property on the instance's root. I do not override a node inside the instance from the host.
 
-**Two overrides are fine.** Those are an override on the root of an instance, and an override in an inherited scene on a node it inherits (`parent="."`, as `goop_ball.tscn` does with `Sprite`).
+**Two overrides are fine.** Those are an override on the root of an instance, and an override in an inherited scene on a node its base scene owns (`parent="."`, as `goop_ball.tscn` does with `Sprite`).
 
 **Why:** Godot applies an override on a node inside an instance in the editor and in tests, then drops it on export when the scene has no `[editable path="..."]` line for that instance. Export repacks each scene, and the packer skips a node owned by an instance that is not marked editable (`godot/scene/resources/packed_scene.cpp:799`, 4.7.2). The Editable Children switch in the editor writes that line, and a scene edited as text can miss it.
 
