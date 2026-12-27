@@ -1,6 +1,6 @@
 ---
 name: feedback_test_names_integration
-description: "FIRES WHEN naming an integration test. An integration test names the player's flow in plain words, starting at the action, with the player implied, articles dropped, and no stated expectation or `when` (test_buy_ball_and_drop_it_on_court, test_let_go_before_paying_and_get_soul_back). It carries only the flow under test: a precondition the test merely sets up (a held key, an owned upgrade, autoplay switched on) is setup and stays out of the name unless pressing it IS the thing tested, and so does the standing condition the whole test class exists for (test_serve_ball in test_autoplaying.gd, not test_press_autoplay_key_and_serve_ball or test_serve_ball_with_autoplay_on)."
+description: "FIRES WHEN naming an integration test. An integration test names the player's flow in plain words, starting at the action and ending on what the player gets or sees, with the player implied, articles dropped, and no stated expectation or `when` (test_buy_ball_and_drop_it_on_court, test_let_go_before_paying_and_get_soul_back). It carries only the flow under test: a precondition the test merely sets up (a held key, an owned upgrade, autoplay switched on) is setup and stays out of the name unless pressing it IS the thing tested, and so does the standing condition the whole test class exists for (test_serve_ball in test_autoplaying.gd, not test_press_autoplay_key_and_serve_ball or test_serve_ball_with_autoplay_on)."
 metadata:
   node_type: memory
   type: feedback
@@ -14,7 +14,8 @@ metadata:
 
 - **The player is implied.** Every integration test is the player acting, so the name leaves the player out. Josh: "player in name is redundant".
 - **Articles drop**, as in every test name ([[feedback_test_names_every_test]]). "Buy ball", not "buy a ball". Josh: "for stuff like this a can drop".
-- **The name states no expectation and no `when`.** The checks inside the test carry what should hold. Josh, of a name ending "both stay on court": it "still expects". The flow's own last step ("get soul back") stays, because the player does it.
+- **The name states no expectation and no `when`.** The checks inside the test carry what should hold. Josh, of a name ending "both stay on court": it "still expects".
+- **The flow ends on what the player gets or sees**, which is the thing the test checks ("get soul back"). A name that stops at the action is too short. Josh, 2026-12-27, on PR #1812: "test cases does not explain actual assert test_close_and_reopen_game()". It became `test_reopen_game_and_see_soul_earned_while_closed`. Corrects: I read "states no expectation" too strictly and dropped that last step, on a reviewer's suggestion. My reading, not Josh's words: getting or seeing something is a step in the flow, and "both stay on court" is still an expectation about state.
 
 **The name carries only the flow under test.** A precondition the test merely sets up (a held key, an owned upgrade, autoplay switched on) is setup. It stays out of the name unless pressing it IS the thing tested. Josh, 2026-12-21, on PR #1737 in `tests/integration/test_autoplaying.gd`: I named two tests `test_press_autoplay_key_and_serve_ball` and `test_press_autoplay_key_and_return_low_ball`. He said first that the key press should be a helper ("press key is given"). Then he said "name wrong you are not testing pressing the key". They became `test_serve_ball_with_autoplay_on` and `test_serve_low_ball_with_autoplay_on`. `test_press_autoplay_key` keeps its name because it tests the press.
 
