@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The issue body cap on save_issue, CreateIssue and UpdateIssue, before the call and after it (a patch has no full body to pre-check).
+# The caps in caps.py.
+# An issue body is checked before and after the call, as a patch has no full body.
 set -uo pipefail
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/caps.py"
@@ -173,6 +174,55 @@ expect "caps hook names criteria when body breaks both limits" "$over_message" "
 reason="$(post "$patch" "$(as_text "$both")" | run)"
 expect "caps hook names length when patched body breaks both limits" "the cap is 600" "$reason"
 expect "caps hook names criteria when patched body breaks both limits" "$saved_over_message" "$reason"
+
+# The PR body cap on gh pr create and gh pr edit.
+TOOL=Bash
+text_of() { printf 'p%.0s' $(seq 1 "$1"); }
+command_input() { jq -n --arg command "$1" --arg cwd "${2:-$workdir}" '{hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {command: $command}, cwd: $cwd}'; }
+pr_reason() { command_input "$@" | run; }
+pr_stderr() { command_input "$@" | { "$hook" >/dev/null; } 2>&1; }
+at_cap="$(text_of 800)"
+over="$(text_of 801)"
+printf '%s\n' "$at_cap" > "$workdir/at-cap.md"
+printf '%s' "$over" > "$workdir/over.md"
+printf '%s\n\nCloses #7.\n' "$(text_of 790)" > "$workdir/closes.md"
+printf 'Fixed lint.\n\n---\n\n%s\n' "$over" > "$workdir/bump.md"
+printf '%s\n---\nRelease notes.\n' "$over" > "$workdir/long-fixes.md"
+pr_over="PR body is 801 chars; the cap is 800. Cut the notes first, then the bullets"
+unchecked="a PR body could not be read, so it went unchecked"
+# shellcheck disable=SC2016
+heredoc="$(printf 'gh pr create --title t --body "$(cat <<%s\n%s\nEOF\n)"' "'EOF'" "$over")"
+stdin_heredoc="$(printf 'gh pr create -F - <<EOF\n%s\nEOF' "$over")"
+# shellcheck disable=SC2016
+quoted_commit="$(printf 'git commit -m "$(cat <<%s\ndocs: how gh pr create --body %s reads\nEOF\n)"' "'EOF'" "$over")"
+
+for flags in "create --body $over" "create -b $over" "create --body=$over" "create -b=$over" "create -db $over" \
+  "edit 7 --body $over" "edit 7 --body-file $workdir/over.md" "create --body-file=$workdir/over.md" \
+  "create -F $workdir/over.md" "create -F=$workdir/over.md" "new --body-file over.md"; do
+  expect "caps hook denies gh pr ${flags//$over/long-text} when body is over cap" "$pr_over" "$(pr_reason "gh pr $flags")"
+done
+expect "caps hook passes PR body when it is at cap" "" "$(pr_reason "gh pr create --body $at_cap")"
+expect "caps hook passes PR body file when it is at cap with final newline" "" "$(pr_reason "gh pr create -F $workdir/at-cap.md")"
+expect "caps hook counts Closes line in PR body" "PR body is 802 chars" "$(pr_reason "gh pr create -F $workdir/closes.md")"
+expect "caps hook passes PR body when only part below separator is long" "" "$(pr_reason "gh pr edit 7 -F $workdir/bump.md")"
+expect "caps hook denies PR body when part above separator is over cap" "$pr_over" "$(pr_reason "gh pr edit 7 -F $workdir/long-fixes.md")"
+expect "caps hook denies PR body from heredoc substitution when over cap" "$pr_over" "$(pr_reason "$heredoc")"
+expect "caps hook denies PR body from heredoc on standard input when over cap" "$pr_over" "$(pr_reason "$stdin_heredoc")"
+expect "caps hook denies PR body when gh names repository first" "$pr_over" "$(pr_reason "gh -R o/r pr create --body $over")"
+expect "caps hook denies PR body when command runs inside bash string" "$pr_over" "$(pr_reason "bash -c 'gh pr create --body $over'")"
+expect "caps hook passes gh pr edit when only title changes" "" "$(pr_reason "gh pr edit 7 --title $over")"
+expect "caps hook passes gh pr edit when only label changes" "" "$(pr_reason "gh pr edit 7 --add-label $over")"
+expect "caps hook passes gh pr edit when title value looks like body flag" "" "$(pr_reason "gh pr edit 7 --title --body=$over")"
+expect "caps hook passes gh issue create when body is over cap" "" "$(pr_reason "gh issue create --body $over")"
+expect "caps hook passes commit when message quotes gh pr create" "" "$(pr_reason "$quoted_commit")"
+expect "caps hook passes echo when text quotes gh pr create" "" "$(pr_reason "echo 'gh pr create --body $over'")"
+
+# shellcheck disable=SC2016
+for flags in "-F $workdir/missing.md" '--body "$BODY"' '--body "$(cat notes.md)"' "-F -"; do
+  expect "caps hook passes gh pr create $flags when body is unreadable" "" "$(pr_reason "gh pr create $flags")"
+  expect "caps hook reports unchecked body on stderr for gh pr create $flags" "$unchecked" "$(pr_stderr "gh pr create $flags")"
+done
+expect "caps hook reports unchecked body when relative file follows cd" "$unchecked" "$(pr_stderr "cd sub && gh pr create -F over.md")"
 
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -1,5 +1,8 @@
 import assert from "node:assert/strict"
-import { describe, it } from "node:test"
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs"
+import { tmpdir } from "node:os"
+import { join } from "node:path"
+import { after as removeWhenDone, describe, it } from "node:test"
 
 import plugin, { fullBodies, savedIssueBody } from "../caps.js"
 
@@ -249,4 +252,50 @@ describe("caps plugin", async () => {
   it("names criteria when patched body breaks both limits", async () => {
     assert.ok((await after(patch, both)).includes(savedOverMessage))
   })
+})
+
+describe("caps plugin", async () => {
+  const handlers = {}
+  await plugin.setup({ tool: { hook: async (name, fn) => { handlers[name] = fn } } })
+
+  const directory = mkdtempSync(join(tmpdir(), "zz-caps-"))
+  removeWhenDone(() => rmSync(directory, { recursive: true }))
+
+  const run = (command) => () => handlers["execute.before"]({ tool: "bash", input: { command }, cwd: directory })
+  const atCap = "p".repeat(800)
+  const over = "p".repeat(801)
+  const heredoc = `gh pr create --title t --body "$(cat <<'EOF'\n${over}\nEOF\n)"`
+  const quotedCommit = `git commit -m "$(cat <<'EOF'\ndocs: how gh pr create --body ${over} reads\nEOF\n)"`
+
+  writeFileSync(join(directory, "over.md"), over)
+  writeFileSync(join(directory, "bump.md"), `Fixed lint.\n\n---\n\n${over}\n`)
+
+  const denied = [
+    ["body flag", `gh pr create --body ${over}`],
+    ["short body flag", `gh pr create -b ${over}`],
+    ["body flag with equals sign", `gh pr edit 7 --body=${over}`],
+    ["body file", "gh pr edit 7 --body-file over.md"],
+    ["short body file flag", "gh pr create -F over.md"],
+    ["heredoc substitution", heredoc],
+  ]
+  const passed = [
+    ["body is at cap", `gh pr create --body ${atCap}`],
+    ["only part below separator is long", "gh pr edit 7 -F bump.md"],
+    ["only title changes", `gh pr edit 7 --title ${over}`],
+    ["only label changes", `gh pr edit 7 --add-label ${over}`],
+    ["commit message quotes gh pr create", quotedCommit],
+    ["body file is missing", "gh pr create -F missing.md"],
+  ]
+
+  for (const [name, command] of denied) {
+    it(`denies PR body over cap when command uses ${name}`, () => {
+      assert.throws(run(command), /PR body is 801 chars; the cap is 800/)
+    })
+  }
+
+  for (const [name, command] of passed) {
+    it(`passes PR command when ${name}`, () => {
+      assert.doesNotThrow(run(command))
+    })
+  }
 })

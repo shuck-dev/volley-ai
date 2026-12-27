@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Caps on Linear bodies and their criteria, synthesis verdicts and reviewer inline comments.
+"""Caps on Linear bodies and their criteria, PR bodies, synthesis verdicts and inline comments.
 An UpdateIssue patch reads the saved description back from Linear when LINEAR_API_KEY is set.
 """
 
@@ -9,11 +9,16 @@ import os
 import re
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from guardlib.pr_body import pr_bodies
+
 ISSUE_CAP = 600
 CRITERIA_CAP = 4
 COMMENT_CAP = 300
 SYNTH_CAP = 300
 INLINE_CAP = 300
+PR_CAP = 800
 
 LINEAR_ISSUE_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "linear-issue.py")
 DESCRIPTION_QUERY = "query($id: String!) { issue(id: $id) { description } }"
@@ -47,6 +52,10 @@ INLINE_MESSAGE = (
     "A finding is one clause: name the concern and the fix, anchored to the line. "
     "Push the reasoning into the dispatcher report, not the PR thread."
 )
+PR_MESSAGE = (
+    "PR body is {length} chars; the cap is {cap}. "
+    "Cut the notes first, then the bullets, and move reasons into the doc or the code."
+)
 SAVED_MESSAGE = (
     "The saved issue body is now {length} chars; the cap is {cap}, and a patch is bound by it too. "
     "The edit already landed: cut the body back to {cap} now with a save that sends the full description. "
@@ -67,6 +76,8 @@ LIST_ITEM = re.compile(r"(?:[-*]|\d+[.)]) ")
 SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
+# A PR we did not write keeps its own body below this line, under our fixes.
+PR_SEPARATOR = re.compile(r"^---[ \t]*$", re.MULTILINE)
 
 
 def load_linear_issue():
@@ -286,7 +297,22 @@ def check_description(container):
     return deny(reason) if reason else None
 
 
-def check_command(command):
+def our_length(body):
+    return len(PR_SEPARATOR.split(body, maxsplit=1)[0].rstrip())
+
+
+def check_pr_body(command, directory):
+    bodies = pr_bodies(command, directory)
+
+    if None in bodies:
+        print("caps: a PR body could not be read, so it went unchecked.", file=sys.stderr)
+
+    length = max((our_length(body) for body in bodies if body is not None), default=0)
+
+    return deny(PR_MESSAGE.format(length=length, cap=PR_CAP)) if length > PR_CAP else None
+
+
+def check_command(command, directory):
     # The synthesis cap is gated to bot-review.yml, on the -f body=... value.
     if "bot-review.yml" in command:
         match = SYNTH_BODY.search(command)
@@ -301,7 +327,7 @@ def check_command(command):
         if worst > INLINE_CAP:
             return deny(INLINE_MESSAGE.format(length=worst, cap=INLINE_CAP))
 
-    return None
+    return check_pr_body(command, directory)
 
 
 def check_before(payload):
@@ -315,7 +341,7 @@ def check_before(payload):
         return check_body(tool_input, "body", COMMENT_CAP, COMMENT_MESSAGE)
 
     if tool_name == "Bash":
-        return check_command(string_field(tool_input, "command"))
+        return check_command(string_field(tool_input, "command"), string_field(payload, "cwd"))
 
     return None
 

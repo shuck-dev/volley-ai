@@ -1,5 +1,9 @@
-// Caps on Linear bodies and their criteria, synthesis verdicts and inline review comments.
+// Caps on Linear bodies and their criteria, PR bodies, synthesis verdicts and inline comments.
 // Denies a call over a cap and warns when a body edit leaves the saved issue over one.
+
+import { spawnSync } from "node:child_process"
+import { dirname, join } from "node:path"
+import { fileURLToPath } from "node:url"
 
 import { Plugin } from "@opencode/plugin"
 
@@ -10,6 +14,9 @@ const CRITERIA_CAP = 4
 const COMMENT_CAP = 300
 const SYNTH_CAP = 300
 const INLINE_CAP = 300
+
+// The PR body cap lives in the hook, which parses the command and reads the body file.
+const CAPS_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "caps.py")
 
 const CRITERIA_WAY_OUT =
   "Merge criteria that describe one behaviour first; " +
@@ -116,6 +123,20 @@ export function savedIssueBody(result) {
   return find(result)
 }
 
+// The hook's deny reason for a command, or null. A script that fails answers nothing.
+function hookReason(command, workingDirectory) {
+  const input = JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: workingDirectory })
+  const result = spawnSync("python3", [CAPS_SCRIPT], { input, encoding: "utf8" })
+
+  if (result.stderr) process.stderr.write(result.stderr)
+
+  try {
+    return JSON.parse(result.stdout).hookSpecificOutput?.permissionDecisionReason ?? null
+  } catch {
+    return null
+  }
+}
+
 export default Plugin.define({
   id: "caps",
   async setup(context) {
@@ -183,6 +204,12 @@ export default Plugin.define({
               `An inline review comment is ${worst} chars; the cap is ${INLINE_CAP}. A finding is one clause: name the concern and the fix, anchored to the line. Push the reasoning into the dispatcher report, not the PR thread.`
             )
           }
+        }
+
+        if (/\bgh\b/.test(command) && /\bpr\b/.test(command)) {
+          const reason = hookReason(command, event.cwd ?? context.directory ?? process.cwd())
+
+          if (reason) throw new Error(reason)
         }
       }
     })

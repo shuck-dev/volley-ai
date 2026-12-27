@@ -198,7 +198,7 @@ web tools it guards.
   not the violation). Tests: `hooks/tests/em-dash.test.sh`, run by pre-commit
   when anything under `hooks/` changes.
 - **caps.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue)`,
-  `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the four output-length caps: Linear
+  `mcp__linear__(save_comment|PostComment|EditComment)`, `Bash`) — the five output-length caps: Linear
   issue body (600), Linear comment body (300), synthesis verdict body via
   `gh ... bot-review.yml -f body=` (300), reviewer inline comment via
   `gh api pulls/.../{reviews,comments}` POST body (300). Claude's MCP tool
@@ -214,7 +214,11 @@ web tools it guards.
   carries no full body to pre-check. A `CreateIssue` response carries no description, but its input held the whole
   body, which the PreToolUse check measured. `UpdateIssue` sends `issue: {id}` and a `description` that is a string or a list of `patch` and `replace`
   operations: a string or a `replace` value is measured before the call, and a `patch` operation reads the saved
-  description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. Tests: `hooks/tests/caps.test.sh`.
+  description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. The fifth cap is the PR body (800), on `gh pr create` and `gh pr edit` when they set one
+  with `--body`, `-b`, `--body-file` or `-F`. It counts the whole body, trailing blank space aside, and only the part above a
+  `---` line, so a dependabot body under our fixes is not counted. A body it cannot read before the call (a missing file, a
+  variable, a substitution other than a `cat` heredoc) passes with a stderr note. `hooks/guardlib/pr_body.py` reads the
+  command with the guards' shared parser. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.py** (`PreToolUse` / `Bash`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for
