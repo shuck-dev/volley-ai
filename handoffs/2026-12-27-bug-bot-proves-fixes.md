@@ -10,14 +10,14 @@
 ## Open PRs
 | PR | What | State | Next |
 |---|---|---|---|
-| #1812 (feat: show what was earned while away #1445) | "+1240 soul while you were away" as the game opens | Tag moved to the screen's bottom edge at Josh's ask, head `e5b03c50`. Approval withdrawn, checks and the scene review running as I write | Read both, approve again if clean. Its merge completes SH-676 (Rewards on Return) |
+| #1812 (feat: show what was earned while away #1445) | "+1240 soul while you were away" as the game opens | Tag moved to the screen's bottom edge at Josh's ask. Approval sent on `188de10c`, checks green | Confirm the approval shows. Its merge completes SH-676 (Rewards on Return) |
 | #1811 (fix: start the volley counter when bought #1558) | The counter counts for itself | Approved on its head, checks green | Merge completes SH-718 (Volley Counter Counts Unbought) |
 | #1806 (chore(deps): Bump ruff from 0.17.7 to 0.17.8) | Dependabot | Not reviewed | Its one reviewer |
 
 My merge watches end with this session. Restart `scripts/pr/watch-merge.sh` for #1811 and #1812.
 
 ## Waiting on Josh
-- Merge #1811 now, and #1812 once it is approved again.
+- Merge #1811 and #1812.
 - May I remove "Where the player owns the feeder, the tag shows how many loaded balls are left." from SH-676? He said "feeder text is not needed", and #1812 leaves it out.
 - SH-713 (Old Ball Starts Off Court) keeps its bot document: he said no to deleting it, so the bot skips that bug. Fixing it by hand is open.
 
@@ -34,6 +34,7 @@ SH-820 (Court Responsibilities) names a session recorder that #1805 (feat: pay a
 - Each dry run that wrote a fix cost an estimated $0.71 to $1.13. The first fix for SH-718 called a function #1805 removed; the second carried a variable it did not need and weakened the rally test. "Proven" says only that the proof and the fix agree.
 - Model-written code on a runner could write the Actions cache the release jobs load, so the proof runs in a container with no network.
 - A file moved in Godot needs `godot --headless --path . --import` before the tests mean anything.
+- The capture tool films about 15 frames a second and starts after the scene settles, so a short tween is over or a blur. For the return tag I set `Engine.time_scale` to 0.2 in a throwaway edit, popped the tag from the scenario, and re-timed the GIF.
 - This shell's `ANTHROPIC_API_KEY` has no credit, so a local `claude -p` fails.
 
 ## In flight / uncommitted
