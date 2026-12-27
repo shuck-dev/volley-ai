@@ -5,7 +5,7 @@ import re
 from types import SimpleNamespace
 
 from guardlib.block_rules import gh_args
-from guardlib.shell_runs import SCANNER, name_of, runs_of
+from guardlib.shell_runs import SCANNER, name_of, runs_of, shell_call
 from guardlib.walk import resolve_dir
 
 BODY_SUBCOMMANDS = ("create", "new", "edit")
@@ -21,6 +21,10 @@ REVIEW_WORKFLOW = "bot-review.yml"
 # `gh workflow run` takes an input as `-f key=value`, and `-F` also reads `key=@file`.
 FIELD_FLAG = re.compile(r"(-f|-F|--field|--raw-field)(?:=?(.+))?")
 TYPED_FIELD_FLAGS = ("-F", "--field")
+# These only read a file they name, so only a redirect makes them write it.
+READING_COMMANDS = frozenset("wc cat head tail grep ls".split())
+# Ends where a redirect's target file name starts, past any directories and an opening quote.
+OUTPUT_REDIRECT = r""">[>&|]?[ \t]*(?:"[^"\n]*|'[^'\n]*|[^\s;&|<>"']*)"""
 # A substitution is read as its number between NULs, which no command line can spell.
 SUBSTITUTION = re.compile(r"\x00(\d+)\x00")
 ONLY_EXPANSIONS = re.compile(r"(?:\s*(?:\$\w+|\$\{[^}]*\}|\$[@*#?$!]|\$\(\(\)\)))+\s*")
@@ -155,6 +159,19 @@ def body_field(args):
     return found
 
 
+def may_write_named(run, name):
+    """True when the run names the file and is not known to only read it."""
+
+    if name_of(run.words) in READING_COMMANDS or name_of(run.words) == "eval":
+        return False
+
+    call = shell_call(run.words)
+    # A `-c` script is left out, as each command inside it is judged as its own run.
+    words = [word for word in run.raw if call is None or word != call.string]
+
+    return re.search(name, "\n".join([*words, *run.bodies])) is not None
+
+
 class Command:
     """One command line, read once for the bodies its gh calls send."""
 
@@ -167,14 +184,19 @@ class Command:
         self.runs, _ = runs_of(scanner, text)
         self.changes_directory = any(name_of(run.words) in ("cd", "pushd") for run in self.runs)
 
-    def named_earlier(self, path, run):
-        """True when the text ahead of the run's own words names the file, so it may be rewritten first."""
+    def written_earlier(self, path, run):
+        """True when a part of the command ahead of the run may write the file."""
         command = self.commands_by_words.get(id(run.raw))
         nested = command is None or command.source != self.text
         ahead = self.text if nested else command.source[: command.end]
-        name = re.escape(os.path.basename(path))
+        name = rf"(?<![\w.-]){re.escape(os.path.basename(path))}(?![\w.-])"
 
-        return len(re.findall(rf"(?<![\w.-]){name}(?![\w.-])", ahead)) > 1
+        if re.search(OUTPUT_REDIRECT + name, ahead):
+            return True
+
+        index = next(index for index, other in enumerate(self.runs) if other is run)
+
+        return any(may_write_named(earlier, name) for earlier in self.runs[:index])
 
     def file_text(self, path, run):
         if self.changes_directory and not path.startswith(("/", "~")):
@@ -182,7 +204,7 @@ class Command:
 
         resolved = resolve_dir(self.directory, path)
 
-        if not os.path.isfile(resolved) or self.named_earlier(path, run):
+        if not os.path.isfile(resolved) or self.written_earlier(path, run):
             return None
 
         try:

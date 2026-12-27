@@ -217,7 +217,8 @@ web tools it guards.
   description back from Linear by `issue.id`, passing unchecked with a stderr note when `LINEAR_API_KEY` is unset. The fifth cap is the PR body (800), on `gh pr create` and `gh pr edit` when they set one
   with `--body`, `-b`, `--body-file` or `-F`. It counts the whole body, trailing blank space aside, and only the part above a
   `---` line, so a dependabot body under our fixes is not counted. A body it cannot read before the call (a missing file, a
-  file the command names earlier and so may rewrite, a variable, a substitution other than a lone `cat` heredoc) passes
+  file an earlier part of the command may write, which is any that names it but `wc`, `cat`, `head`, `tail`, `grep` or
+  `ls` with no output redirect to it, a variable, a substitution other than a lone `cat` heredoc) passes
   with a stderr note. The synthesis cap reads the `body` input
   of a `gh workflow run bot-review.yml` the same way, counting every character, line breaks included.
   `hooks/guardlib/gh_bodies.py` reads both from the command with the guards' shared parser. Tests: `hooks/tests/caps.test.sh`.

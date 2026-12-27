@@ -249,6 +249,29 @@ gh pr create --body-file $workdir/over.md" \
   expect "caps hook reports unchecked body when earlier command names file: $command" "$unchecked" "$(pr_stderr "$command")"
 done
 
+for command in "wc -m $workdir/over.md && gh pr edit 7 -F $workdir/over.md" \
+  "wc -m $workdir/over.md; gh pr edit 7 -F $workdir/over.md" \
+  "cat over.md | head -5; tail over.md; grep -c p over.md; ls -l over.md; gh pr create -F over.md" \
+  "cat over.md > copy.txt 2>/dev/null && gh pr create -F over.md" \
+  "bash -c 'wc -m over.md'; gh pr create -F over.md" \
+  "bash -c 'gh pr create -F over.md'"; do
+  expect "caps hook denies PR body file when earlier command only reads it: $command" "$pr_over" "$(pr_reason "$command")"
+done
+
+for command in "cat > $workdir/over.md <<EOF && gh pr edit 7 -F $workdir/over.md
+short
+EOF" \
+  "sed -i s/p/q/ $workdir/over.md && gh pr edit 7 -F $workdir/over.md" \
+  "head -1 short.md >> \"$workdir/over.md\"; gh pr create -F over.md" \
+  "python3 <<EOF
+open('over.md', 'w')
+EOF
+gh pr create -F over.md" \
+  "bash -c 'echo short > \"\$1\"' x over.md; gh pr create -F over.md"; do
+  expect "caps hook passes PR body file when earlier command may write it: $command" "" "$(pr_reason "$command")"
+  expect "caps hook reports unchecked body when earlier command may write file: $command" "$unchecked" "$(pr_stderr "$command")"
+done
+
 # shellcheck disable=SC2016
 for value in '"$(cat short.md) Closes #1"' '"$(cat a)$(cat b)"' '"$A$B"' '"${A} $B"' '"`cat a` Closes #1"' "\"\$(cat <<EOF
 $over
