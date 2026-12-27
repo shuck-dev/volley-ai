@@ -82,7 +82,13 @@ below passed because a throw is a player action. The test came out in volley a31
 2026-12-23, on PR #1785: "not flow test_press_middle_hopper_ball_and_drop_it_on_court". Corrects: I
 added that test beside `test_take_ball_from_hopper_and_drop_it_on_court` without listing the file's
 flows, and declined the test-coverage reviewer's suggestion to fold it in, "so that each says one
-thing". I deleted it, and the existing test now loads three balls and takes the middle one.
+thing". I deleted it, and the existing test now loads three balls and takes the middle one. Josh,
+2026-12-27, on PR #1811: "this is a fringe test case func test_buy_volley_counter_mid_rally() -> void:".
+Corrects: the bug was a volley counter bought mid-rally, and I wrote an integration test of that exact
+moment, which a code-quality reviewer passed. I removed it, and the rally test took the counter's
+reset. Why the rule did not fire is my reading, not Josh's words: the test reproduced the bug, and
+that felt like reason enough. A bug's reproduction is not a critical path. A fringe bug can be fixed
+with no new test, and any lasting check goes in the main flow's own test.
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
