@@ -53,12 +53,14 @@ The 400-line file cap covers Python as well as GDScript, tests included, in
 volley and volley-ai. I split a file at the cap on a responsibility, so each new
 file holds one job. Josh, 2026-12-21: "400 limit should apply to py too".
 
+## A folder splits from 3 files
+
 In volley, 10 direct files is the hard limit on a folder. Below it, I can move files
-into a subfolder as soon as 3 cohesive files share a subject. Between 3 and 10 the
-move is a judgement call, made on whether the files share a clear subject, such as
-mirroring a `scripts/` folder. `CODE_STYLE.md` (Folder layout) holds both numbers.
-Josh, 2026-12-27: "the rule is soft move can occur on 3 while hard limit is 10"
-([[feedback_a_tripped_limit_names_its_cause]]).
+into a subfolder as soon as 3 cohesive files share a subject. `CODE_STYLE.md` (Folder
+layout) holds both numbers. Josh, 2026-12-27: "the rule is soft move can occur on 3
+while hard limit is 10". My reading, not Josh's words: between 3 and 10 the move is a
+judgement call, made on whether the files share a clear subject, such as mirroring a
+`scripts/` folder ([[feedback_folder_splits_from_3_files]]).
 
 ## Assert setup arguments, not exports
 
