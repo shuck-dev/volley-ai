@@ -43,7 +43,7 @@ For breaking changes, I put the bang on the type: `feat!:`, `fix!:`, `refactor!:
 
 **What each surface carries.** The branch name carries the number after its label. The PR title ends with it: `feat: play rallies out between sessions #1444`. The PR body ends with the line `Closes #1444.`, which makes GitHub show the link in the PR's sidebar. Branch commits describe the change and carry no number. The `pr` skill (Title, References) holds the rule and Josh's words.
 
-The merge leaves the GitHub issue open because volley's "Auto-close issues with merged linked pull requests" setting is off. If it is ever turned back on, `Closes` closes the issue on merge. See [`docs/lane-semantics.md`](../../docs/lane-semantics.md).
+The `Closes` line itself closes nothing because volley's "Auto-close issues with merged linked pull requests" setting is off. The GitHub issue does close when its Linear issue reaches Completed, which is expected (the `pr` skill, References). If the setting is ever turned back on, `Closes` closes the issue on merge. See [`docs/lane-semantics.md`](../../docs/lane-semantics.md).
 
 **Linear transitions: the Shuck team PR automations move the issue on PR state** (draft open to Dispatched, marked-ready to Challenged, merged to Completed). BUT those automations only fire on a PR that Linear has *linked* to the issue, and Linear forms that link by finding a Linear ID (`SH-N`) in the branch name, PR title, or PR body. A fully GitHub-facing PR with no `SH-N` anywhere is unlinked, so it drives no transition. Link the PR through the Linear API, with the link kind the `pr` skill sets out (Linking the PR to its Linear issue), which keeps `SH-N` on Linear.
 
