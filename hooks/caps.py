@@ -297,7 +297,7 @@ def check_description(container):
     return deny(reason) if reason else None
 
 
-def our_length(body):
+def length_above_separator(body):
     return len(PR_SEPARATOR.split(body, maxsplit=1)[0].rstrip())
 
 
@@ -307,7 +307,7 @@ def check_pr_body(command, directory):
     if None in bodies:
         print("caps: a PR body could not be read, so it went unchecked.", file=sys.stderr)
 
-    length = max((our_length(body) for body in bodies if body is not None), default=0)
+    length = max((length_above_separator(body)for body in bodies if body is not None), default=0)
 
     return deny(PR_MESSAGE.format(length=length, cap=PR_CAP)) if length > PR_CAP else None
 

@@ -224,5 +224,39 @@ for flags in "-F $workdir/missing.md" '--body "$BODY"' '--body "$(cat notes.md)"
 done
 expect "caps hook reports unchecked body when relative file follows cd" "$unchecked" "$(pr_stderr "cd sub && gh pr create -F over.md")"
 
+printf 'short' > "$workdir/short.md"
+# shellcheck disable=SC2016
+titled_heredoc="$(printf 'gh pr create --title "$(git log -1 --format=%%s)" --body "$(cat <<%s\n%s\nEOF\n)"' "'EOF'" "$over")"
+# shellcheck disable=SC2016
+heredoc_then_title="$(printf 'gh pr create --body "$(cat <<%s\n%s\nEOF\n)" --title "$(date)"' "'EOF'" "$over")"
+expect "caps hook denies heredoc PR body when title holds substitution" "$pr_over" "$(pr_reason "$titled_heredoc")"
+expect "caps hook denies heredoc PR body when later title holds substitution" "$pr_over" "$(pr_reason "$heredoc_then_title")"
+expect "caps hook denies PR body when repository follows pr" "$pr_over" "$(pr_reason "gh pr -R o/r create --body $over")"
+expect "caps hook denies PR body when long repository option follows pr" "$pr_over" "$(pr_reason "gh pr --repo o/r edit 7 --body $over")"
+expect "caps hook denies PR body file under home directory" "$pr_over" "$(HOME="$workdir" pr_reason "gh pr create -F '~/over.md'")"
+expect "caps hook denies PR body when single quoted text holds backticks" "PR body is 803 chars" "$(pr_reason "gh pr create --body '\`a\`$(text_of 800)'")"
+expect "caps hook denies PR body file when only later command names it" "$pr_over" "$(pr_reason "gh pr create -F over.md && wc -c over.md")"
+expect "caps hook denies PR body file when earlier command names longer file name" "$pr_over" "$(pr_reason "cat left-over.md; gh pr create -F over.md")"
+
+for command in "echo short > over.md && gh pr create -F over.md" \
+  "printf short | tee $workdir/over.md; gh pr edit 7 -F over.md" \
+  "cat > over.md <<EOF
+short
+EOF
+gh pr create --body-file $workdir/over.md" \
+  "echo short > over.md; bash -c 'gh pr create -F over.md'"; do
+  expect "caps hook passes PR body file when earlier command names it: $command" "" "$(pr_reason "$command")"
+  expect "caps hook reports unchecked body when earlier command names file: $command" "$unchecked" "$(pr_stderr "$command")"
+done
+
+# shellcheck disable=SC2016
+for value in '"$(cat short.md) Closes #1"' '"$(cat a)$(cat b)"' '"$A$B"' '"${A} $B"' '"`cat a` Closes #1"' "\"\$(cat <<EOF
+$over
+EOF
+) Closes #1\""; do
+  expect "caps hook passes PR body when shell has yet to expand $value" "" "$(pr_reason "gh pr create --body $value")"
+  expect "caps hook reports unchecked body when shell has yet to expand $value" "$unchecked" "$(pr_stderr "gh pr create --body $value")"
+done
+
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

@@ -2,17 +2,57 @@
 
 import os
 import re
+from types import SimpleNamespace
 
 from guardlib.block_rules import gh_args
 from guardlib.shell_runs import SCANNER, name_of, runs_of
+from guardlib.walk import resolve_dir
 
-BODY_SUBCOMMANDS = (["pr", "create"], ["pr", "new"], ["pr", "edit"])
+BODY_SUBCOMMANDS = ("create", "new", "edit")
 BODY_FLAGS = {"--body": "text", "-b": "text", "--body-file": "file", "-F": "file"}
-# The other options of the two subcommands that take a value, so a value is never read as a flag.
+# Every other option of the two subcommands that takes a value, so a value is never read as a flag.
 OTHER_VALUE_LETTERS = set("tBHralmpTR")
-OTHER_VALUE_OPTIONS = {"--title", "--base", "--head", "--repo"}
-SUBSTITUTION = "$()"
-WHOLE_EXPANSION = re.compile(r"\$\(\)|`|\$\w+|\$\{[^}]*\}")
+OTHER_VALUE_OPTIONS = frozenset(
+    "--title --base --head --reviewer --assignee --label --milestone --project --template --recover --repo --attach "
+    "--add-assignee --add-label --add-project --add-reviewer "
+    "--remove-assignee --remove-label --remove-project --remove-reviewer".split()
+)
+# A substitution is read as its number between NULs, which no command line can spell.
+SUBSTITUTION = re.compile(r"\x00(\d+)\x00")
+ONLY_EXPANSIONS = re.compile(r"(?:\s*(?:\$\w+|\$\{[^}]*\}|\$[@*#?$!]|\$\(\(\)\)))+\s*")
+
+
+def numbering_scanner(substitutions, commands_by_words):
+    """The shared scanner, also noting what each substitution runs and where each command ends."""
+
+    class NumberingScanner(SCANNER.Scanner):
+        def numbered(self, scan):
+            first = len(self.commands)
+            placeholder = scan()
+
+            if placeholder == "$(())":
+                return placeholder
+
+            substitutions.append(self.commands[first:])
+
+            return f"\x00{len(substitutions) - 1}\x00"
+
+        def scan_substitution(self):
+            return self.numbered(super().scan_substitution)
+
+        def scan_backticks(self):
+            return self.numbered(super().scan_backticks)
+
+        def finish(self, builder, operator):
+            before = len(self.commands)
+            super().finish(builder, operator)
+
+            if len(self.commands) > before:
+                command = self.commands[-1]
+                command.source, command.end = self.text, self.position
+                commands_by_words[id(command.words)] = command
+
+    return SimpleNamespace(**{**vars(SCANNER), "Scanner": NumberingScanner})
 
 
 def short_body_flag(word):
@@ -56,64 +96,103 @@ def body_option(args):
     return found
 
 
-def heredoc_of_cat(run):
-    """The heredoc text a bare `cat` prints, or None for any other command."""
+def pr_args(words):
+    """The words after `gh pr create` or `gh pr edit`, or None for any other command."""
 
-    if run is None or run.words != ["cat"] or len(run.bodies) != 1:
+    if name_of(words) != "gh":
         return None
 
-    return run.bodies[0]
+    group = gh_args(words[1:])
+
+    if group[:1] != ["pr"]:
+        return None
+
+    rest = gh_args(group[1:])
+
+    return rest[1:] if rest and rest[0] in BODY_SUBCOMMANDS else None
 
 
-def read_body_file(path, directory, changes_directory):
-    path = os.path.expanduser(path)
+class Command:
+    """One command line, read once for the bodies its gh calls set."""
 
-    if not os.path.isabs(path):
-        if changes_directory or not directory:
+    def __init__(self, text, directory):
+        self.text = text
+        self.directory = directory
+        self.substitutions = []
+        self.commands_by_words = {}
+        scanner = numbering_scanner(self.substitutions, self.commands_by_words)
+        self.runs, _ = runs_of(scanner, text)
+        self.changes_directory = any(name_of(run.words) in ("cd", "pushd") for run in self.runs)
+
+    def named_earlier(self, path, run):
+        """True when the text ahead of the run's own words names the file, so it may be rewritten first."""
+        command = self.commands_by_words.get(id(run.raw))
+        nested = command is None or command.source != self.text
+        ahead = self.text if nested else command.source[: command.end]
+        name = re.escape(os.path.basename(path))
+
+        return len(re.findall(rf"(?<![\w.-]){name}(?![\w.-])", ahead)) > 1
+
+    def file_text(self, path, run):
+        if self.changes_directory and not path.startswith(("/", "~")):
             return None
 
-        path = os.path.join(directory, path)
+        resolved = resolve_dir(self.directory, path)
 
-    if not os.path.isfile(path):
-        return None
+        if not os.path.isfile(resolved) or self.named_earlier(path, run):
+            return None
 
-    try:
-        with open(path, encoding="utf-8") as file:
-            return file.read()
-    except (OSError, UnicodeDecodeError):
-        return None
+        try:
+            with open(resolved, encoding="utf-8") as file:
+                return file.read()
+        except (OSError, UnicodeDecodeError):
+            return None
 
+    def heredoc_of_cat(self, number):
+        """The heredoc text a substitution prints when it is a bare `cat`, or None."""
+        commands = self.substitutions[number]
 
-def body_text(option, run, previous, directory, changes_directory):
-    """The text the option puts in the PR, or None when it cannot be read before the call."""
-    kind, value = option
+        if len(commands) != 1 or commands[0].words != ["cat"]:
+            return None
 
-    if kind == "file":
-        if value == "-":
-            return run.bodies[0] if len(run.bodies) == 1 else None
+        bodies = getattr(commands[0], "heredoc_bodies", [])
 
-        return read_body_file(value, directory, changes_directory)
+        return bodies[0] if len(bodies) == 1 else None
 
-    if value == SUBSTITUTION and sum(word.count(SUBSTITUTION) for word in run.words) == 1:
-        return heredoc_of_cat(previous)
+    def literal_text(self, value):
+        """The text a word stands for, or None when the shell has yet to expand it."""
+        substitution = SUBSTITUTION.fullmatch(value)
 
-    return None if WHOLE_EXPANSION.fullmatch(value) else value
+        if substitution:
+            return self.heredoc_of_cat(int(substitution.group(1)))
+
+        if SUBSTITUTION.search(value) or ONLY_EXPANSIONS.fullmatch(value):
+            return None
+
+        return value
+
+    def pr_bodies(self):
+        """One entry per PR body the command sets, None for a body that cannot be read."""
+        bodies = []
+
+        for run in self.runs:
+            args = pr_args(run.words)
+            option = body_option(args) if args is not None else None
+
+            if not option:
+                continue
+
+            kind, value = option
+
+            if kind == "text":
+                bodies.append(self.literal_text(value))
+            elif value == "-":
+                bodies.append(run.bodies[0] if len(run.bodies) == 1 else None)
+            else:
+                bodies.append(self.file_text(value, run))
+
+        return bodies
 
 
 def pr_bodies(command, directory):
-    """One entry per PR body the command sets, None for a body that cannot be read."""
-    runs, _ = runs_of(SCANNER, command)
-    changes_directory = any(name_of(run.words) in ("cd", "pushd") for run in runs)
-    bodies = []
-    previous = None
-
-    for run in runs:
-        args = gh_args(run.words[1:]) if name_of(run.words) == "gh" else []
-        option = body_option(args[2:]) if args[:2] in BODY_SUBCOMMANDS else None
-
-        if option:
-            bodies.append(body_text(option, run, previous, directory, changes_directory))
-
-        previous = run
-
-    return bodies
+    return Command(command, directory).pr_bodies()
