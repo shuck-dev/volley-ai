@@ -13,6 +13,8 @@ The title is concise: it names the change and nothing else. I keep the text befo
 
 The body is a one-line summary of the change, then up to five short bullets, each naming one change as the reviewer would see it in the game or the codebase. A really small PR is the summary alone. A reason rides in a bullet when it fits in a few words; a longer one goes in the summary, the commit or the code. A manual follow-up or risk gets a separate bullet when there is one. A gap the change itself opens, such as a new file nothing links to yet, is fixed in the PR and listed as a change. On a PR with an issue, the body's last line is `Closes #N.` (References below).
 
+The whole body takes at most 800 characters: the summary, the bullets, the Notes and the `Closes #N.` line together. When it runs over, the Notes go first, then the bullets, and reasons move into the doc or the code. On a PR I did not author, the limit covers only our part above the `---` line. Josh, 2026-12-27: "do well have a char lim on pr descs?", then "y" to 800. The number is Gru's proposal, approved by Josh. Corrects: #1807 at 1,187 characters and #1805 at 1,109, both taken over the limit by their Notes.
+
 When the work turned up something Josh would find interesting, an underlined `<ins>Notes</ins>` list follows the bullets: an engine bug or quirk with its reference, a design decision worth his eye, or the measured or estimated performance cost of a change that moved work between CPU and GPU, added a per-frame loop, or added a shader ([[feedback_state_performance_cost]]). Most PRs have no Notes.
 
 ```
