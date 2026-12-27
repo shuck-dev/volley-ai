@@ -34,8 +34,8 @@ My reading, which his words do not spell out: a routine progress notification, s
 five approving, gets a line at most. Per-reviewer detail stays out unless it changes something for him.
 
 **After my first report on a PR, each later one covers only the diff since the last.** I say what that
-diff changed and how its findings resolved, and I leave the rest of the PR undescribed. The line on
-what is still open for him stays at the end. Josh, 2026-12-27: "on follow up pr summaries you don't
+diff changed and how its findings resolved, and I leave the rest of the PR undescribed. When
+something is still open for him, the report ends with that line, as above. Josh, 2026-12-27: "on follow up pr summaries you don't
 need to repeat just associate to diff". Taking that to cover my chat updates as well as a
 re-approval's body (the `battle` skill, step 5) is Gru's reading. Corrects: the second bot approval on
 #1805 (feat: pay a measured rate between sessions), which repeated the first approval's opening before
