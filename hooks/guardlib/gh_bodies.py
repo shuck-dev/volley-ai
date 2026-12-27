@@ -1,4 +1,4 @@
-"""Reads the body each `gh pr create` or `gh pr edit` in a command line sets."""
+"""Reads the body each `gh pr create`, `gh pr edit` or review workflow run in a command line sends."""
 
 import os
 import re
@@ -17,6 +17,10 @@ OTHER_VALUE_OPTIONS = frozenset(
     "--add-assignee --add-label --add-project --add-reviewer "
     "--remove-assignee --remove-label --remove-project --remove-reviewer".split()
 )
+REVIEW_WORKFLOW = "bot-review.yml"
+# `gh workflow run` takes an input as `-f key=value`, and `-F` also reads `key=@file`.
+FIELD_FLAG = re.compile(r"(-f|-F|--field|--raw-field)(?:=?(.+))?")
+TYPED_FIELD_FLAGS = ("-F", "--field")
 # A substitution is read as its number between NULs, which no command line can spell.
 SUBSTITUTION = re.compile(r"\x00(\d+)\x00")
 ONLY_EXPANSIONS = re.compile(r"(?:\s*(?:\$\w+|\$\{[^}]*\}|\$[@*#?$!]|\$\(\(\)\)))+\s*")
@@ -112,8 +116,47 @@ def pr_args(words):
     return rest[1:] if rest and rest[0] in BODY_SUBCOMMANDS else None
 
 
+def review_args(words):
+    """The words after `gh workflow run` for the review workflow, or None for any other command."""
+
+    if name_of(words) != "gh":
+        return None
+
+    group = gh_args(words[1:])
+
+    if group[:1] != ["workflow"]:
+        return None
+
+    rest = gh_args(group[1:])
+
+    if rest[:1] != ["run"] or not any(os.path.basename(word) == REVIEW_WORKFLOW for word in rest):
+        return None
+
+    return rest[1:]
+
+
+def body_field(args):
+    """The flag and value of the last `body` input, or None when the run sends none."""
+    found = None
+    words = iter(args)
+
+    for word in words:
+        match = FIELD_FLAG.fullmatch(word)
+
+        if not match:
+            continue
+
+        flag, attached = match.groups()
+        key, equals, value = (attached or next(words, "")).partition("=")
+
+        if key == "body" and equals:
+            found = flag, value
+
+    return found
+
+
 class Command:
-    """One command line, read once for the bodies its gh calls set."""
+    """One command line, read once for the bodies its gh calls send."""
 
     def __init__(self, text, directory):
         self.text = text
@@ -193,6 +236,34 @@ class Command:
 
         return bodies
 
+    def review_bodies(self):
+        """One entry per review body the command sends, None for a body that cannot be read."""
+        bodies = []
+
+        for run in self.runs:
+            args = review_args(run.words)
+
+            if args is None:
+                continue
+
+            field = body_field(args)
+
+            if "--json" in args:
+                bodies.append(None)
+            elif field:
+                flag, value = field
+
+                if flag in TYPED_FIELD_FLAGS and value.startswith("@"):
+                    bodies.append(self.file_text(value[1:], run))
+                else:
+                    bodies.append(self.literal_text(value))
+
+        return bodies
+
 
 def pr_bodies(command, directory):
     return Command(command, directory).pr_bodies()
+
+
+def review_bodies(command, directory):
+    return Command(command, directory).review_bodies()

@@ -287,6 +287,23 @@ describe("caps plugin", async () => {
     ["body file is missing", "gh pr create -F missing.md"],
   ]
 
+  const approve = "gh workflow run bot-review.yml -f pr=7 -f event=APPROVE"
+  const verdicts = [
+    ["has line break", `${"s".repeat(450)}\n${"s".repeat(449)}`, 900],
+    ["has apostrophe", `it's ${"s".repeat(895)}`, 900],
+    ["is 1 char over cap", "s".repeat(301), 301],
+  ]
+
+  for (const [name, body, length] of verdicts) {
+    it(`denies synthesis body when it ${name}`, () => {
+      assert.throws(run(`${approve} -f body="${body}"`), new RegExp(`Synthesis verdict body is ${length} chars`))
+    })
+  }
+
+  it("passes synthesis body when it is at cap", () => {
+    assert.doesNotThrow(run(`${approve} -f body="${"s".repeat(300)}"`))
+  })
+
   for (const [name, command] of denied) {
     it(`denies PR body over cap when command uses ${name}`, () => {
       assert.throws(run(command), /PR body is 801 chars; the cap is 800/)

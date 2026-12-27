@@ -218,8 +218,9 @@ web tools it guards.
   with `--body`, `-b`, `--body-file` or `-F`. It counts the whole body, trailing blank space aside, and only the part above a
   `---` line, so a dependabot body under our fixes is not counted. A body it cannot read before the call (a missing file, a
   file the command names earlier and so may rewrite, a variable, a substitution other than a lone `cat` heredoc) passes
-  with a stderr note. `hooks/guardlib/pr_body.py` reads the
-  command with the guards' shared parser. Tests: `hooks/tests/caps.test.sh`.
+  with a stderr note. The synthesis cap reads the `body` input
+  of a `gh workflow run bot-review.yml` the same way, counting every character, line breaks included.
+  `hooks/guardlib/gh_bodies.py` reads both from the command with the guards' shared parser. Tests: `hooks/tests/caps.test.sh`.
 - **runner-pipe-guard.py** (`PreToolUse` / `Bash`): denies a project
   runner whose output is piped into another command: `watch-ci.sh`, `watch-merge.sh`, any `.ci/**.sh` or
   `.ci/**.py` check (so `run_gut.sh` and `gut.sh`) and `lefthook run`. A pipe swaps the runner's exit code for

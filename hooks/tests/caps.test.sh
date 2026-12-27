@@ -258,5 +258,36 @@ EOF
   expect "caps hook reports unchecked body when shell has yet to expand $value" "$unchecked" "$(pr_stderr "gh pr create --body $value")"
 done
 
+# The synthesis body cap on a bot-review.yml run.
+approve="gh workflow run bot-review.yml -f pr=7 -f event=APPROVE"
+synth_text() { printf 's%.0s' $(seq 1 "$1"); }
+two_lines="$(synth_text 450)
+$(synth_text 449)"
+with_apostrophe="it's $(synth_text 895)"
+printf '%s' "$(synth_text 301)" > "$workdir/verdict.md"
+# shellcheck disable=SC2016
+synth_heredoc="$(printf '%s -f body="$(cat <<%s\n%s\nEOF\n)"' "$approve" "'EOF'" "$(synth_text 301)")"
+# shellcheck disable=SC2016
+synth_quoted="$(printf 'git commit -m "$(cat <<%s\ndocs: how bot-review.yml -f body=%s reads\nEOF\n)"' "'EOF'" "$(synth_text 301)")"
+
+expect "caps hook passes synthesis body when it is at cap" "" "$(pr_reason "$approve -f body=\"$(synth_text 300)\"")"
+expect "caps hook denies synthesis body when it is over cap" "Synthesis verdict body is 301 chars" "$(pr_reason "$approve -f body=\"$(synth_text 301)\"")"
+expect "caps hook measures whole synthesis body when it has line break" "body is 900 chars" "$(pr_reason "$approve -f body=\"$two_lines\"")"
+expect "caps hook measures whole synthesis body when it has apostrophe" "body is 900 chars" "$(pr_reason "$approve -f body=\"$with_apostrophe\"")"
+
+for field in "-f body=" "-fbody=" "--raw-field body=" "--raw-field=body=" "-F body=" "--field=body="; do
+  expect "caps hook denies synthesis body when command uses $field" "body is 301 chars" "$(pr_reason "$approve $field$(synth_text 301)")"
+done
+expect "caps hook denies synthesis body from heredoc when over cap" "body is 301 chars" "$(pr_reason "$synth_heredoc")"
+expect "caps hook denies synthesis body from file field when over cap" "body is 301 chars" "$(pr_reason "$approve -F body=@verdict.md")"
+expect "caps hook passes other workflow when body is over cap" "" "$(pr_reason "gh workflow run release.yml -f body=$(synth_text 301)")"
+expect "caps hook passes commit when message quotes review run" "" "$(pr_reason "$synth_quoted")"
+
+# shellcheck disable=SC2016
+for input in '-f body="$VERDICT"' '-F body=@missing.md' '--json'; do
+  expect "caps hook passes synthesis run when body is unreadable: $input" "" "$(pr_reason "$approve $input")"
+  expect "caps hook reports unchecked synthesis body on stderr: $input" "a synthesis body could not be read" "$(pr_stderr "$approve $input")"
+done
+
 echo "caps: $passed passed, $failed failed"
 [ "$failed" -eq 0 ]

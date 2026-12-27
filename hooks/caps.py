@@ -11,7 +11,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-from guardlib.pr_body import pr_bodies
+from guardlib.gh_bodies import REVIEW_WORKFLOW, pr_bodies, review_bodies
 
 ISSUE_CAP = 600
 CRITERIA_CAP = 4
@@ -73,7 +73,6 @@ CRITERIA_TITLE = re.compile(
     re.IGNORECASE,
 )
 LIST_ITEM = re.compile(r"(?:[-*]|\d+[.)]) ")
-SYNTH_BODY = re.compile(r"""(?<=-f body=["'])[^"'\n]*(?=["'])""")
 PULL_COMMENT_PATH = re.compile(r"pulls/[^ \n]*/(reviews|comments)")
 INLINE_BODY = re.compile(r'"body"[^\S\n]*:[^\S\n]*"((?:[^"\\\n]|\\.)*)"')
 # A PR we did not write keeps its own body below this line, under our fixes.
@@ -312,14 +311,21 @@ def check_pr_body(command, directory):
     return deny(PR_MESSAGE.format(length=length, cap=PR_CAP)) if length > PR_CAP else None
 
 
-def check_command(command, directory):
-    # The synthesis cap is gated to bot-review.yml, on the -f body=... value.
-    if "bot-review.yml" in command:
-        match = SYNTH_BODY.search(command)
+def check_review_body(command, directory):
+    if REVIEW_WORKFLOW not in command:
+        return None
 
-        if match and len(match.group()) > SYNTH_CAP:
-            return deny(SYNTH_MESSAGE.format(length=len(match.group()), cap=SYNTH_CAP))
+    bodies = review_bodies(command, directory)
 
+    if None in bodies:
+        print("caps: a synthesis body could not be read, so it went unchecked.", file=sys.stderr)
+
+    length = max((len(body) for body in bodies if body is not None), default=0)
+
+    return deny(SYNTH_MESSAGE.format(length=length, cap=SYNTH_CAP)) if length > SYNTH_CAP else None
+
+
+def check_inline_comments(command):
     # The inline cap counts the worst body value of a POST to pulls/.../{reviews,comments}.
     if PULL_COMMENT_PATH.search(command) and "POST" in command:
         worst = max((len(body) for body in INLINE_BODY.findall(command)), default=0)
@@ -327,7 +333,15 @@ def check_command(command, directory):
         if worst > INLINE_CAP:
             return deny(INLINE_MESSAGE.format(length=worst, cap=INLINE_CAP))
 
-    return check_pr_body(command, directory)
+    return None
+
+
+def check_command(command, directory):
+    return (
+        check_review_body(command, directory)
+        or check_inline_comments(command)
+        or check_pr_body(command, directory)
+    )
 
 
 def check_before(payload):

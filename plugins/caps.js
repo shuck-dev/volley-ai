@@ -12,10 +12,9 @@ import { prependToResult } from "./lib/tool-result.js"
 const ISSUE_CAP = 600
 const CRITERIA_CAP = 4
 const COMMENT_CAP = 300
-const SYNTH_CAP = 300
 const INLINE_CAP = 300
 
-// The PR body cap lives in the hook, which parses the command and reads the body file.
+// The synthesis and PR body caps live in the hook, which parses the command.
 const CAPS_SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "..", "hooks", "caps.py")
 
 const CRITERIA_WAY_OUT =
@@ -175,17 +174,6 @@ export default Plugin.define({
 
         if (!command) return
 
-        // synthesis-body-cap: gated to bot-review.yml, the -f body=... value.
-        if (command.includes("bot-review.yml")) {
-          const synthesis = command.match(/-f body=(['"])([\s\S]*?)\1/)
-
-          if (synthesis && synthesis[2].length > SYNTH_CAP) {
-            throw new Error(
-              `Synthesis verdict body is ${synthesis[2].length} chars; the cap is ${SYNTH_CAP}. Collapse to the resolved-findings clause and the verdict; the inline threads carry the detail.`
-            )
-          }
-        }
-
         // The inline cap measures the worst body value of a POST to pulls/.../{reviews,comments}.
         if (/pulls\/[^ ]*\/(reviews|comments)/.test(command) && /(-X )?POST/.test(command)) {
           const bodies = [...command.matchAll(/"body"\s*:\s*"((?:[^"\\]|\\.)*)"/g)]
@@ -206,7 +194,8 @@ export default Plugin.define({
           }
         }
 
-        if (/\bgh\b/.test(command) && /\bpr\b/.test(command)) {
+        // The synthesis and PR body caps need the command parsed, so the hook measures both.
+        if (command.includes("bot-review.yml") || (/\bgh\b/.test(command) && /\bpr\b/.test(command))) {
           const reason = hookReason(command, event.cwd ?? context.directory ?? process.cwd())
 
           if (reason) throw new Error(reason)
