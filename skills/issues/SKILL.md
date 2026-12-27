@@ -21,9 +21,9 @@ An issue is a **user story**, a **system story**, or a **bug report**. The user 
 
 Name what the work is about in a phrase that reads alone on the project list, 25-30 characters (ceiling 50). Pick the noun that already implies the activity. The label carries the kind and the project carries the context, so the title spends its space on the subject alone.
 
-A player-facing issue's title follows three more rules. A refactor's subject is a piece of the system, so its title names that piece.
+Three more rules shape the title.
 
-- The title names what the player gets or meets, not the place, screen or widget that shows it. Before: "Court on Return". After: "Rewards on Return".
+- On a player-facing issue, the title names what the player gets or meets, not the place, screen or widget that shows it. Before: "Court on Return". After: "Rewards on Return". A refactor's title names the piece of the system it changes.
 - The title makes sense to someone who has not read the issue. A title that names only a trigger or a part fails.
 - Related issues share their words, so they read as one set on the project list: "Post-Session Rewards" and "Rewards on Return".
 
