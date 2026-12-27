@@ -10,14 +10,14 @@
 ## Open PRs
 | PR | What | State | Next |
 |---|---|---|---|
-| #1812 (feat: show what was earned while away #1445) | "+1240 soul while you were away" as the game opens | Approved on its head, checks green | Merge completes SH-676 (Rewards on Return) |
+| #1812 (feat: show what was earned while away #1445) | "+1240 soul while you were away" as the game opens | Tag moved to the screen's bottom edge at Josh's ask, head `e5b03c50`. Approval withdrawn, checks and the scene review running as I write | Read both, approve again if clean. Its merge completes SH-676 (Rewards on Return) |
 | #1811 (fix: start the volley counter when bought #1558) | The counter counts for itself | Approved on its head, checks green | Merge completes SH-718 (Volley Counter Counts Unbought) |
 | #1806 (chore(deps): Bump ruff from 0.17.7 to 0.17.8) | Dependabot | Not reviewed | Its one reviewer |
 
 My merge watches end with this session. Restart `scripts/pr/watch-merge.sh` for #1811 and #1812.
 
 ## Waiting on Josh
-- Merge #1811 and #1812.
+- Merge #1811 now, and #1812 once it is approved again.
 - May I remove "Where the player owns the feeder, the tag shows how many loaded balls are left." from SH-676? He said "feeder text is not needed", and #1812 leaves it out.
 - SH-713 (Old Ball Starts Off Court) keeps its bot document: he said no to deleting it, so the bot skips that bug. Fixing it by hand is open.
 
