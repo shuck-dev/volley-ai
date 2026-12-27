@@ -87,8 +87,11 @@ thing". I deleted it, and the existing test now loads three balls and takes the 
 Corrects: the bug was a volley counter bought mid-rally, and I wrote an integration test of that exact
 moment, which a code-quality reviewer passed. I removed it, and the rally test took the counter's
 reset. Why the rule did not fire is my reading, not Josh's words: the test reproduced the bug, and
-that felt like reason enough. A bug's reproduction is not a critical path. A fringe bug can be fixed
-with no new test, and any lasting check goes in the main flow's own test.
+that felt like reason enough. A bug's reproduction is not a critical path. When I told Josh that
+nothing now tested the moment of purchase, he answered, 2026-12-27: "unit tests count too". My reading
+of that: a fringe bug gets a unit test when its rule lifts out into a pure function, and no
+integration test. On #1811 the counter's rule became `VolleyCounter.next_shown`, with unit tests for
+volleys before the purchase and for the reset.
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
