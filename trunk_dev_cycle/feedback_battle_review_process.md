@@ -58,7 +58,7 @@ Its branches and leaves:
    meets its issue's AC. A bug found later that means the PR cannot meet its AC is
    unfinished work that folds into the same PR.
 
-5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, at most 300 chars, and it never names reviewers, agents or the swarm. It ends on the resolutions, with no choice left for the maintainer. An approval body says what changed and why, for a reader with no context. A re-approval's body covers only the range since the last verdict, and gives the reason for that change. I fire it, and run the merge watch, from the volley main tree, because the approve-cleanup hook removes the PR's worktree (the `battle` skill, step 5).
+5. **Fire the bot review.** `gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body="..."`. The body is an impersonal summary of what the review found and how it resolved, at most 300 chars, and it never names reviewers, agents or the swarm. It ends on the resolutions, with no choice left for the maintainer. An approval body says what changed and why, for a reader with no context. A re-approval's body covers only the range since the last verdict, and gives the reason for that change. The range has one exception, which is Gru's reading: when several small pushes follow each other, it runs back to the last approval that explained itself, because a reader opens the latest one. I fire it, and run the merge watch, from the volley main tree, because the approve-cleanup hook removes the PR's worktree (the `battle` skill, step 5).
 
 6. **Push and move on.** CI runs itself. Act only on failure. The decision is Josh's: he
    merges if he agrees. No auto-merge.
@@ -70,7 +70,7 @@ what the review found and how each finding resolved, and who found it stays in t
 Shape:
 
 ```
-Autoplay used to start through a deferred call, because the court had not yet given it a paddle. That hid the start-up order. The court now starts autoplay right after wiring the paddle, and the autoplay button reads that state when it is ready.
+Autoplay used to start through a deferred call, because the court had not yet given it a paddle. That hid the start-up order. The court now starts autoplay after wiring the paddle, and the autoplay button reads that state when it is ready. The review found nothing blocking.
 
 Verdict: **approve**.
 ```
