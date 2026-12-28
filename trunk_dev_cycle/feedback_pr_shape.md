@@ -13,5 +13,5 @@ What a PR carries and how it reads. Its leaves:
 - [[reference_github_pr_artifacts]]: the images of a PR's visible change live in one GitHub pull request artifact under one stable name; the pr skill has the publish steps.
 - [[feedback_public_surfaces_use_github_ids]]: public surfaces use GitHub IDs; Linear IDs stay on Linear. A PR title ends with its GitHub issue number, and the body ends with `Closes #N.`.
 - [[feedback_feature_pr_decomposition]]: each PR is a visible slice; mechanics before polish; every PR branches from main, and work that builds on an open PR waits in the plan.
-- [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no issue.
+- [[feedback_sweeps_get_their_own_pr]]: a sweep goes in its own PR off main, with no issue, and dev tooling built beside a feature or tune gets its own chore PR.
 - [[feedback_coupled_prs_are_drafts]]: every PR opens draft and stays draft until the bot APPROVE lands; then I switch it ready so it can merge. A possible conflict with another PR holds nothing back.

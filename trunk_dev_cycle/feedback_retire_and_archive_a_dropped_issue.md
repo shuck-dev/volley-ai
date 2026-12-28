@@ -1,6 +1,6 @@
 ---
 name: feedback_retire_and_archive_a_dropped_issue
-description: "When an issue is dropped, I set it to the Shuck team's Retired status (type canceled, id f1623898-f526-4f81-a361-91f7440c3774) and archive it. Deletion is never the move. Retiring an issue closes its linked open PRs. A parent stays open when its last sub-issue closes, because the team's autoCloseParentIssues setting is off. The Linear tools have no archive action, so the archive goes through the issueArchive GraphQL mutation. FIRES when Josh drops an issue, an issue turns out unneeded, I reach for DeleteIssue, or a PR or an issue changes with no command behind it."
+description: "When an issue is dropped, I set it to the Shuck team's Retired status (type canceled, id f1623898-f526-4f81-a361-91f7440c3774) and archive it. Deletion is never the move. Retiring an issue closes its linked open PRs. A parent stays open when its last sub-issue closes, because the team's autoCloseParentIssues setting is off. A parent whose remaining work is split into sub-issues closes: I propose Completed. The Linear tools have no archive action, so the archive goes through the issueArchive GraphQL mutation. FIRES when Josh drops an issue, a parent's remaining work has been filed as sub-issues, an issue turns out unneeded, I reach for DeleteIssue, or a PR or an issue changes with no command behind it."
 metadata:
   parent: feedback_changing_an_issue
   node_type: memory
@@ -16,6 +16,8 @@ metadata:
 **Retiring an issue closes its linked open PRs on GitHub, under Josh's account.**
 
 **A parent issue stays open when its last sub-issue closes.** The Shuck team's Linear setting `autoCloseParentIssues` is off, since 2026-12-21. A parent whose sub-issues are all done stays open until someone closes it. Josh, 2026-12-21: "there is an option to skip sub issue closing, only that should work".
+
+**A parent issue closes once its remaining work is split into sub-issues.** Josh, 2026-12-28, on SH-805 (Overnight Bug Bot Go-Live), after SH-825 and SH-826 were filed under it: "can close parent now children are created". My reading, not his words: "close" means Completed, once the parent's built parts have shipped, and I then check that the sub-issues stayed open. The move is outside the status moves I make unasked ([[feedback_dispatched_on_dispatch]]), so I propose it in chat and make it on his yes.
 
 **When a PR or an issue changes with no command behind it, I read the linked issue's activity first.** Linear's activity shows what moved the issue and when. I read it before I ask Josh whether he did it.
 

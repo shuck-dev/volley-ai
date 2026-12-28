@@ -48,7 +48,8 @@ The substance, not a checklist to march:
   the player can see, unless that is impossible. Default is one branch,
   one PR; split into parallel independent PRs only when a shared contract makes
   units genuinely independent, and cap that. The rule is golden:
-  [[feedback_feature_pr_decomposition]].
+  [[feedback_feature_pr_decomposition]]. Dev tooling built beside a feature or
+  tune gets its own chore PR ([[feedback_sweeps_get_their_own_pr]]).
 
 - **Seed the plan.** On go, write the units into the session todo, one entry each,
   state pending. That todo is the live plan I navigate by, reconcile on every

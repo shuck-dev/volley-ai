@@ -11,7 +11,7 @@ An issue may have moved since I last read it, so each change builds on its curre
 
 - [[feedback_issue_edits_defer_to_end_of_turn]]: issue mutations wait until the end of the turn, surfaced together.
 - [[feedback_issue_edits_are_joshs]]: an issue or plan doc that changed since I wrote it is Josh's edit; build on it, never restore mine.
-- [[feedback_retire_and_archive_a_dropped_issue]]: a dropped issue goes to the Retired status and is archived through `issueArchive`, never deleted. Retiring closes its linked open PRs, and a parent stays open when its last sub-issue closes.
+- [[feedback_retire_and_archive_a_dropped_issue]]: a dropped issue goes to the Retired status and is archived through `issueArchive`, never deleted. Retiring closes its linked open PRs, and a parent stays open when its last sub-issue closes. A parent whose remaining work is split into sub-issues closes.
 - [[feedback_sweep_archives_completed_projects_only]]: in a sweep, an issue in a project is archived only once that project's status is Completed, read live. Its finished issues then go through `issueArchive` with no per-sweep ask.
 - [[feedback_comment_only_when_asked]]: no Linear comment on my own initiative; only when Josh asks.
 - [[feedback_issue_plans_are_linear_documents]]: a plan or notes an issue carries go in a Linear document attached to it; the body stays short and links to it.

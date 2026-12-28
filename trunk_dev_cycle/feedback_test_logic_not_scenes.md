@@ -1,6 +1,6 @@
 ---
 name: feedback_test_logic_not_scenes
-description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included. I first read the test names in its file, and when the player's actions match one, I change that test instead; a feature edge case such as a throw onto the court from beside it gets none. An integration test asserts its one flow's effect, never that one system leaves an unrelated, loosely coupled system alone; the code path is that evidence. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture. A step repeated across the tests in a class is a private helper at the bottom of the file, where the method-order check puts private methods (_press_autoplay_key()). One flow may make several checks. I write no test for an action with no effect, integration or unit (dropping a bought ball back on the shop). A test checks the effect of an action."
+description: "Tests target logic in isolation, not scenes, node wiring, or signal plumbing. Scene/node setup in a test fixture can silently diverge from the real scene tree and mask the exact bug the test claims to catch. A node test under tests/node/ is the rare exception, written only when the behaviour cannot be reached as pure logic, because node tests couple to the implementation and make the code harder to change. A bug's reproduction that needs a node is a node test, never an integration test, and it sends input through the action, not a key. An integration test covers a critical path only (a general player flow: a rally, a drag, a purchase), checked whenever one is written, a bug fix's included. I first read the test names in its file, and when the player's actions match one, I change that test instead; a feature edge case such as a throw onto the court from beside it gets none. An integration test asserts its one flow's effect, never that one system leaves an unrelated, loosely coupled system alone; the code path is that evidence. Tests never rely on assets: CI has LFS pointers for art, and a failure from missing art is fixed in the test harness (missing_art_tracker.gd, the Leak gate). Game code a test reaches draws without art: procedurally, or with the draw call guarded on a loaded texture. A step repeated across the tests in a class is a private helper at the bottom of the file, where the method-order check puts private methods (_press_autoplay_key()). One flow may make several checks. I write no test for an action with no effect, integration or unit (dropping a bought ball back on the shop). A test checks the effect of an action."
 metadata:
   parent: feedback_test_behaviour
   node_type: memory
@@ -91,7 +91,16 @@ that felt like reason enough. A bug's reproduction is not a critical path. When 
 nothing now tested the moment of purchase, he answered, 2026-12-27: "unit tests count too". My reading
 of that: a fringe bug gets a unit test when its rule lifts out into a pure function, and no
 integration test. On #1811 the counter's rule became `VolleyCounter.next_shown_count`, with unit tests for
-volleys before the purchase and for the reset.
+volleys before the purchase and for the reset. When the bug needs a node to show, its reproduction becomes
+a node test. Josh, 2026-12-28, on PR #1824 (fix: let the player take over from autoplay): "not flow
+test_press_up_and_see_sam_rise_with_autoplay_off(", then "can it be reduced to node test?". Corrects: I
+wrote the reproduction as an integration test. It became the node test
+`test_player_takes_over_once_when_steering_while_input_is_blocked`. When to choose the node test is my
+reading, not Josh's words.
+
+**A node test sends input through the action, not a key.** The test above runs over both input actions,
+`paddle_up` and `paddle_down`, with `Input.action_press(action)`. Josh, 2026-12-28, on a version tied to
+the W key: "make more input generic". The action in place of the key is my reading.
 
 **An integration test drives a flow a player triggers.** Before I write one, I name the player
 action that starts the flow. Wiring that only a developer reaches is not a player flow. A dev-only
