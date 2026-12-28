@@ -22,8 +22,8 @@ I load the `issues` skill before any `save_issue` call or issue-prose draft. It 
 
 **Criteria limit:** I give an issue at most 4 acceptance criteria. Over that, I first merge the criteria that describe one behaviour. I split the issue only when the work is really separate. Several PRs can serve one criterion. On 2026-12-26 SH-675 (Post-Session Rewards) had seven: partner, feeder timer, unserved balls, dog, soul, no autoplay and a finished prefactor. Josh: "we should have an ac limit". I proposed 4 and splitting SH-675 into three issues, and he said "not new it is really one of simulate rally". I then proposed "4 criteria at most. If there are more, merge the ones that describe the same behaviour first, and split only if the work is really separate.", and he said "y". SH-675 went to three criteria:
 
-- With autoplay on, rallies play on between sessions as they would live, with the partner, feeder and dog the player owns.
-- When a session starts, soul earned joins the balance and the feeder holds its unserved balls.
-- Without autoplay, the player earns nothing between sessions.
+- [ ] With autoplay on, rallies play on between sessions as they would live, with the partner, feeder and dog the player owns.
+- [ ] When a session starts, soul earned joins the balance and the feeder holds its unserved balls.
+- [ ] Without autoplay, the player earns nothing between sessions.
 
 **Cap:** I fit the body inside the 600-character cap the issue-body hook enforces. The cap is the point: an issue holds the outcome and its criteria. What does not fit, I cut. Genuine design depth goes into the linked doc the `issues` skill names. Build details drop. The overflow never goes into a comment, a second issue or any other side channel. Josh, 2026-12-09, when a body hit the cap and I proposed putting the cut line ("never opens PRs or changes code") in a comment after saving: "dont subvert char lim by comment".
