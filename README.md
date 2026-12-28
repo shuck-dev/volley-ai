@@ -12,7 +12,7 @@ At runtime, OpenCode loads from its own config directories, not from this repo. 
 |---|---|---|
 | `skills/**/SKILL.md` | `~/.config/opencode/skills` and `volley/.opencode/skills`, both symlinked here | Dispatcher and minion agents |
 | `plugins/*.js` | `volley/.opencode/plugins`, symlinked here | opencode server (hot-reload on restart) |
-| `commands/*.md` | `volley/.opencode/commands`, symlinked here | OpenCode slash commands (`/handoff` runs the `handoff` skill under the memory agent; `/sleep` runs the `sleep` skill under the dispatch agent) |
+| `commands/*.md` | `volley/.opencode/commands`, symlinked here | OpenCode slash commands (`/handoff` runs the `handoff` skill under the memory agent; `/sleep` and `/health` run the `sleep` and `health` skills under the dispatch agent) |
 | `agents/sub/*.md` | `volley/.opencode/agents/*.md` | Subagent definitions |
 | `agents/primary/*.md` | `~/.config/opencode/agents/*.md` (copied, not linked) | Primary agent definitions (dispatch, plan, memory) |
 | `agents/claude/*.md` | `volley/.claude/agents/*.md` (copied, not linked) | Claude Code subagent definitions |
