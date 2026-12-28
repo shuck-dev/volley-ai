@@ -18,6 +18,6 @@ metadata:
 
 **Before I move in an issue I picked myself, I check the current cycle.** An issue from a later cycle or the Vault starts only when none of ours in the current cycle can move, or Josh names it ([[feedback_only_surface_blocking_issues]]).
 
-Filing places an issue by plan ([[feedback_new_issues_skip_the_current_cycle]]); starting places it by fact, so the cycle shows the work actually in hand. Josh has authorised both edits: the go to start is the go to move it in.
+Filing places an issue by plan ([[feedback_new_issues_skip_the_current_cycle]]); starting places it by fact, so the cycle shows the work actually in hand. Josh has authorised the status and cycle edit: the go to start is the go to move it in.
 
 **Why:** Josh, 2026-12-06, as I started SH-637, planned for cycle 19 while 18 was active: "and when you start bring into cycle". Later that day I said "yes, start SH-640" and began recon without moving it; Josh: "you didnt move it in?". Then I moved SH-638, SH-639 and SH-640 to Dispatched but left them in cycle 19, because the handoff had called 19 the current cycle when the current one was 18; Josh: "they are still in 19".
