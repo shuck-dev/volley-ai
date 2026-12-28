@@ -15,7 +15,7 @@ it go first, project issues before those with no project, the project under way
 before the next, then by priority ([[feedback_only_surface_blocking_issues]]).
 
 On the go to start an issue, I move it in before the first recon: Dispatched,
-current cycle ([[feedback_starting_an_issue_moves_it_in]]).
+current cycle, assigned to Josh ([[feedback_starting_an_issue_moves_it_in]]).
 
 The substance, not a checklist to march:
 

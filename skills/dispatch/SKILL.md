@@ -113,7 +113,8 @@ issue from the current cycle first, project issues before those with no project,
 project under way before the next, then by priority. One in a later cycle or the Vault
 starts only when none of ours in the current cycle can move, or Josh names it
 ([[feedback_only_surface_blocking_issues]]). Starting an issue, I
-move it to Dispatched and into the current cycle on the go
+move it to Dispatched and into the current cycle on the go, name it in chat by
+identifier and title, and assign it to Josh
 ([[feedback_starting_an_issue_moves_it_in]]); the Shuck PR automation moves
 Dispatched → Challenged when the linked PR goes ready. Once a Carnival's release is
 deployed and verified in prod, I move every Completed issue to Closed. Josh moves
@@ -131,7 +132,7 @@ Brief every code-writing minion on this, or point them at this section:
    no issue, and its PR stays unlinked ([[feedback_when_work_earns_an_issue]]).
    Bug bot work takes a `ci/<number>-<slug>` branch with `ci:` commits, never `feature/`
    ([[feedback_bug_bot_is_ci_work]]).
-2. **Move it in.** On the go, before any recon, the issue goes to Dispatched and into the current cycle, read live with `ListCycles` for the current cycle, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_an_issue_moves_it_in]]). Skip the cycle if none is active. The save sets status and cycle only, and the issue keeps the priority it has ([[feedback_priority_is_joshs]]).
+2. **Move it in.** On the go, before any recon, the issue goes to Dispatched and into the current cycle, read live with `ListCycles` for the current cycle, never from a handoff's naming, whether it had no cycle or sat in a later one ([[feedback_starting_an_issue_moves_it_in]]). Skip the cycle if none is active. That save sets status and cycle only, and the issue keeps the priority it has ([[feedback_priority_is_joshs]]). In the same beat, once the chat has named the issue by identifier and title, the dispatcher assigns it to Josh, unless someone else already holds it.
 3. **Log progress in Linear** (claim, blocker, ready-for-review) as issue comments.
 4. **Sync before opening and every later push:** `git fetch origin main && git merge
    origin/main`, resolve, re-run `./.ci/run_gut.sh`, push. The fetch, the suite, the
