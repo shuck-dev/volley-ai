@@ -35,7 +35,7 @@ The first short version is volley-ai `11e2f33`. Josh, the same day: "positive me
 Rule 4's lines on a file or class header come from the same day. Josh, 2026-12-31, on the header of volley's `assets/shaders/soul_light.gdshader`: "describes but not what actually is / used for". The line said how the light looks, and left out what the shader is for.
 
 - Before: `// Soul's light is a tight halo and a wide one, white-hot at each stroke's centre.`
-- After: `// Makes the soul counter's digits glow.` This is Gru's proposal, being applied on volley PR #1877, and not Josh's wording.
+- After: `// Makes the soul counter's digits glow.` This is Gru's proposal, not Josh's wording.
 
 A header names its purpose and leaves its callers out, as in Josh's words of 2026-12-17 in the full text below: "it should tell the user what the class is and is for without coupling behaviour".
 
