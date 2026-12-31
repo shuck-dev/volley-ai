@@ -27,7 +27,9 @@ Once #1869 merges, build the debug menu layout from `main`, five tabs in place o
 - **Live Balls**: a live table of ball, state, tier, speed and position.
 - **Soul & Shop**: ball, owned, price, affordable, with the balance once beside Add and Remove Soul.
 - **Character Art**: Sam's size, and Martha's sprite and scale controls.
-- **Save & Record**: playtest recording, and Clear Save with a second click to confirm.
+- **Recording**: playtest recording.
+
+Clear Save stays in the top bar on every tab (Josh: "clear save can stay global"). I would put it at the far right, apart from the tabs, with a second click to confirm. The placing and the second click are mine, told to him and not answered.
 
 Josh, on my first names (Show, Balls, Shop, Characters, Session): "tabs should be clear to a debugger user". So each name says what someone debugging would look for, and each tab explains itself on hover. He has not seen the finished menu.
 
