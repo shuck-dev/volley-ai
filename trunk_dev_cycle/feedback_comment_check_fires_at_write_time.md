@@ -1,6 +1,6 @@
 ---
 name: feedback_comment_check_fires_at_write_time
-description: "Check the one-line WHY-only comment rule at the moment I write a ## or # comment or move one with code, not just once at session boot from having read the code-comments skill earlier."
+description: "Check each comment against the code-comments skill at the moment I write a ## or # comment or move one with code, not just once at session boot from having read the code-comments skill earlier."
 metadata:
   node_type: memory
   type: feedback
@@ -11,7 +11,7 @@ metadata:
 
 Josh caught this 2026-07-27: I wrote a two-line `##` doc comment on
 `_force_shop_unlocked()` mid-session, deep into unrelated signal-wiring work,
-directly violating [[code-comments]]'s "one line, always" rule and
+directly violating the [[code-comments]] skill's one-line rule and
 `CODE_STYLE.md`'s "Comments: one line, WHY only", both of which I had already
 read at session boot. The rule itself was correct and present on every surface;
 I just didn't re-apply it at the moment I typed the comment.
@@ -24,7 +24,8 @@ not rely on having read the text once hours of work earlier.
 
 **How to apply:** at the moment of writing any `##` doc comment or `#` inline
 comment in a `.gd` file, or moving one with code (mine, not a dispatched
-minion's), before finishing the Edit: is it useful? Is this one line? Does it name a WHY, not a WHAT? If it runs past one
-line, cut it to the sharpest clause or drop it. This is a self-check on my own
+minion's), before finishing the Edit: does it pass the [[code-comments]] skill? The extra
+clause after a comma is the tell to look for. Josh, 2026-12-31: "a lot do comma
+then unnecessarily addition that does not add any explanation". This is a self-check on my own
 in-thread writes; dispatched implementers get the equivalent gate from the
 code-comments skill loaded into their brief.
