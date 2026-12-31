@@ -11,9 +11,9 @@ metadata:
 
 Josh caught this 2026-07-27: I wrote a two-line `##` doc comment on
 `_force_shop_unlocked()` mid-session, deep into unrelated signal-wiring work,
-directly violating the [[code-comments]] skill's one-line rule and
-`CODE_STYLE.md`'s "Comments: one line, WHY only", both of which I had already
-read at session boot. The rule itself was correct and present on every surface;
+directly violating the [[code-comments]] skill's one-sentence rule and
+`CODE_STYLE.md`, which then asked for one line that explains why. I had already
+read both at session boot. The rule itself was correct and present on every surface;
 I just didn't re-apply it at the moment I typed the comment.
 
 **Why:** loading a skill once at the top of a long session does not mean its
