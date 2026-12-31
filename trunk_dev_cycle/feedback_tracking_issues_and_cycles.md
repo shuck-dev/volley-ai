@@ -1,6 +1,6 @@
 ---
 name: feedback_tracking_issues_and_cycles
-description: "Branch: reading and tracking Linear. Calling a work item an issue, moving an issue in when I start it, refilling upcoming cycles, and restoring an archived cycle. Descend here when I start an issue, plan cycles or speak about Linear's state."
+description: "Branch: reading and tracking Linear. Calling a work item an issue, moving an issue in when I start it, refilling upcoming cycles, restoring an archived cycle, and the free plan's issue limit. Descend here when I start an issue, plan cycles, speak about Linear's state or Linear refuses a new issue."
 metadata:
   parent: feedback_working_in_linear
   node_type: memory
@@ -13,3 +13,4 @@ Tracking covers how I name Linear's work and how issues move through the cycles 
 - [[feedback_starting_an_issue_moves_it_in]]: starting an issue moves it in on the go: Dispatched, and the current cycle read live with `mcp__linear__ListCycles` and `selector: {type: "active"}`. In the same beat I name it in chat and assign it to Josh. Our current-cycle issues start before any from a later cycle or the Vault.
 - [[feedback_graduation_refills_upcoming_cycles]]: when an upcoming cycle has room, I refill it from the cycle after it, the last from the Vault, highest priority first, then oldest; the current cycle is never refilled this way.
 - [[reference_linear_cycle_archive]]: an archived cycle comes back only through the team archive in the UI (`G` then `X`); the API has no `cycleUnarchive`.
+- [[reference_linear_issue_limit]]: on the free plan Linear refuses new issues past 275, Triage included, while the GitHub sync still brings issues in; how to test it again in a temporary team.

@@ -11,4 +11,4 @@ Linear is shared state Josh edits as much as I do, so every write is to somethin
 
 - [[feedback_filing_an_issue]]: whether work earns an issue, the save prompt as the ask, reported bugs filed before any tracing, prefactors, the cycle a new issue goes into, and its priority.
 - [[feedback_changing_an_issue]]: edits batched at the end of the turn, Josh's edits kept, which issues get archived, comments only when asked, plans in attached Linear documents, every change through the Linear tools.
-- [[feedback_tracking_issues_and_cycles]]: calling them issues, moving an issue in when I start it, refilling upcoming cycles, restoring an archived cycle.
+- [[feedback_tracking_issues_and_cycles]]: calling them issues, moving an issue in when I start it, refilling upcoming cycles, restoring an archived cycle, the free plan's issue limit.
