@@ -9,7 +9,7 @@ metadata:
 
 **When Linear is full, an issue filed on GitHub still arrives.** The limit stops issues created in Linear and leaves the GitHub sync running. I measured both on 2026-12-31, in our real workspace on the free plan. Josh, that day: "write that down somewhere".
 
-- **The cut-off is 275.** The free plan's stated limit is 250 issues. Single new issues were accepted up to 275, then refused with `USAGE_LIMIT_EXCEEDED` on `activeIssueCount`. A batch create is refused whole if it would pass 275, as a batch of 45 was at 256.
+- **The cut-off is 275.** The free plan's stated limit is 250 issues. Single new issues were accepted up to 275, then refused with `USAGE_LIMIT_EXCEEDED` on `activeIssueCount`. A batch of 45 at 255 was refused whole while a single issue still went in, which fits the 275 cut-off. I tried only that one batch, so a batch being refused whole when it would pass 275 is my reading, not a measured rule.
 - **Triage issues count.** The filler sat almost all in Triage and still reached the limit.
 - **The sync carries on.** While Linear refused new issues, a new GitHub issue arrived in Triage within 10 seconds. Renaming a linked GitHub issue came across too.
 - **Not tested:** whether a second cut-off sits well above 275, and whether archived issues count. I believe archived issues do not count, but I have not measured it.
