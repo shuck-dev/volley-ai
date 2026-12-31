@@ -1,6 +1,6 @@
 ---
 name: feedback_comment_check_fires_at_write_time
-description: "Check each comment against the code-comments skill at the moment I write a ## or # comment or move one with code, not just once at session boot from having read the code-comments skill earlier."
+description: "Check each comment against the code-comments skill at the moment I write a ## or # comment or move one with code, however early in the session I read the skill."
 metadata:
   node_type: memory
   type: feedback
