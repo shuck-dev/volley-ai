@@ -51,7 +51,7 @@ The runtime homes are **not** the source of truth. Edits go here first, then syn
 | `approve-cleanup.js` | After a successful bot-review APPROVE, removes the PR's clean worktree through `scripts/pr/remove-pr-worktree.sh` |
 | `battle-check.js` | Re-prompts once at `session.idle` when a PR opened this session has no reviewer dispatched |
 | `battle-reminder.js` | Prepends a "battle it now" reminder after a successful `gh pr create` |
-| `code-style-skill-gate.js` | Denies editing a `.gd`, `.tscn`, `.gdshader` or `.gdshaderinc` file unless `code-style` loaded or its `SKILL.md` was read within the last hour |
+| `code-style-skill-gate.js` | Denies editing a `.gd`, `.tscn`, `.gdshader` or `.gdshaderinc` file unless `code-style` and `code-comments` each loaded, or had their `SKILL.md` read, within the last hour. A `.tscn` needs only `code-style` |
 | `memory-scan-gate.js` | Gates creating a new memory node on a fresh `scripts/memory/scan.sh` run; edits to existing nodes pass |
 | `pr-skill-gate.js` | Requires a fresh `pr` skill load before writing a PR title or body |
 | `usage.js` | Logs memory-bank reads and skill loads from OpenCode through `scripts/memory/usage-hook.sh` |

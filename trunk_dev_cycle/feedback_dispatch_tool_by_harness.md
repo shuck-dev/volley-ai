@@ -47,5 +47,7 @@ and link it in Linear; a body edit on an open PR is mine the same way. Hit
 stopped at the gate, and I opened and edited the PRs myself after loading the
 `pr` skill. On OpenCode the minion still opens its own draft PR, as the
 `dispatch` skill's seven-step flow says. The `code-style-skill-gate` on `.gd`,
-`.tscn`, `.gdshader` and `.gdshaderinc` edits also stamps on a Read of the skill's `SKILL.md`, so a
-subagent passes it by reading the skill, and each agent's stamp is its own.
+`.gdshader` and `.gdshaderinc` edits needs `code-style` and `code-comments`, each
+loaded within the last hour. A `.tscn` edit needs only `code-style`. The gate also
+stamps on a Read of a skill's `SKILL.md`, so a subagent passes it by reading each
+skill it needs, and each agent's stamps are its own.

@@ -28,4 +28,8 @@ minion's), before finishing the Edit: does it pass the [[code-comments]] skill? 
 clause after a comma is the tell to look for. Josh, 2026-12-31: "a lot do comma
 then unnecessarily addition that does not add any explanation". This is a self-check on my own
 in-thread writes; dispatched implementers get the equivalent gate from the
-code-comments skill loaded into their brief.
+code-comments skill loaded into their brief. Two hooks back the check:
+`code-style-skill-gate` holds a `.gd` or shader edit until `code-style` and
+`code-comments` have each loaded within the last hour, and
+`hooks/comment-clause-reminder.py` quotes an added comment line whose clause after
+a comma opens like padding.
