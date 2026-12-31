@@ -1,6 +1,6 @@
 ---
 name: feedback_err_on_more_space
-description: "When spacing code, err on more blank lines, not fewer: AI-written code bunches statements together. Volley's spacing rules (blank before if/for/while/match/return/await, after a nested block, around emit groups) live in CODE_STYLE.md. FIRES when writing or reviewing any .gd body."
+description: "When spacing code, err on more blank lines, not fewer: AI-written code bunches statements together. Volley's spacing rules (blank before if/for/while/match/return/await, after a nested block, around emit groups) live in CODE_STYLE.md. A call spread over several lines gets a blank line above and below. FIRES when writing or reviewing any .gd body."
 metadata:
   parent: feedback_writing_code
   node_type: memory
@@ -17,6 +17,8 @@ Err on more space. My default is to bunch lines; the correction is a blank line 
 
 **Hook-enforced step rules beyond control flow:**
 - **Build, then use:** a run of `var` lines plus the lines acting on them is one step; when it is two or more lines and two or more lines follow in the block, a blank line separates them (`chore/build-then-use-spacing`, 8 hits; it replaced a 367-hit kind-change split).
-- **A declaration opens a step:** a `var` after another statement in its block gets a blank line above; consecutive vars (multi-line included) stay together, and a comment or annotation above a var travels with it (Josh's `test_dragging.gd` var landing mid-run, 25 hits).
+- **A declaration opens a step:** a `var` after another statement in its block gets a blank line above; consecutive one-line vars stay together, a declaration whose value runs past one line gets a blank line above and below (`CODE_STYLE.md`, Blank lines), and a comment or annotation above a var travels with it (Josh's `test_dragging.gd` var landing mid-run, 25 hits).
 - **Tree entry is its own step:** a blank line above and below `add_child`, `add_sibling` and `reparent`, consecutive calls grouped, because `_ready` runs inside that call: before it configures a node out of the tree, after it runs on a node in the tree (Josh: "add child should be spaced on both sides", 54 hits).
 - **Assert blocks are their own step:** consecutive `assert(` and GUT `assert_*` lines group, with a blank line above (#1329) and below, none below when the block is last (#1376, 7 hits).
+
+**A call spread over several lines stands apart, as a multi-line declaration does.** I leave a blank line above it and one below, with none at the start or end of its block. A run of the same call gets a blank line between its calls too. Josh, 2026-12-31, on PR #1870, pasting two five-line `_add_paddle_toggle(...)` calls with no blank line between them: "space rule here". My reading, not Josh's words: the blank lines above and below hold for every multi-line call, single-line neighbours included. I space these calls myself wherever the check does not cover them. On 2026-12-31 it covered declarations only, so the bunched calls in `scripts/dev/panels/dev_overlays_panel.gd` passed.
