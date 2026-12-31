@@ -31,7 +31,7 @@ expect() {
 }
 
 # Checks which skills the refusal tells the agent to load.
-expect_named() {
+expect_refusal_names() {
   local want="$1" label="$2" input="$3"
   local reason got=""
   reason="$(printf '%s' "$input" | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty')"
@@ -85,8 +85,8 @@ expect allow "gate allows md edit" "$(main_edit BEST_PRACTICES.md)"
 expect allow "gate allows md write" "$(write_call docs/shaders.md a1)"
 expect allow "gate allows load of another skill" "$(skill_call commits)"
 expect deny "gate denies gd edit when only another skill is loaded" "$(main_edit scripts/ball.gd)"
-expect_named "code-style code-comments" "refusal names both skills when neither is loaded" "$(main_edit scripts/ball.gd)"
-expect_named "code-style" "refusal names only code-style for tscn" "$(main_edit scenes/court.tscn)"
+expect_refusal_names "code-style code-comments" "refusal names both skills when neither is loaded" "$(main_edit scripts/ball.gd)"
+expect_refusal_names "code-style" "refusal names only code-style for tscn" "$(main_edit scenes/court.tscn)"
 
 echo "--- one skill loaded"
 expect allow "gate allows load of code-style skill" "$(skill_call code-style)"
@@ -94,12 +94,12 @@ expect allow "gate allows tscn edit when only code-style is loaded" "$(main_edit
 expect deny "gate denies gd edit when only code-style is loaded" "$(main_edit scripts/ball.gd)"
 expect deny "gate denies gdshader edit when only code-style is loaded" "$(main_edit shaders/ball.gdshader)"
 expect deny "gate denies gdshaderinc write when only code-style is loaded" "$(write_call shaders/common.gdshaderinc main)"
-expect_named "code-comments" "refusal names only code-comments when code-style is loaded" "$(main_edit scripts/ball.gd)"
+expect_refusal_names "code-comments" "refusal names only code-comments when code-style is loaded" "$(main_edit scripts/ball.gd)"
 
 expect allow "gate allows subagent read of code-comments file" "$(read_call /x/skills/code-comments/SKILL.md a3)"
 expect deny "gate denies subagent gd edit when only code-comments is read" "$(edit_call scripts/ball.gd a3)"
 expect deny "gate denies subagent tscn edit when only code-comments is read" "$(edit_call scenes/court.tscn a3)"
-expect_named "code-style" "refusal names only code-style when code-comments is read" "$(edit_call scripts/ball.gd a3)"
+expect_refusal_names "code-style" "refusal names only code-style when code-comments is read" "$(edit_call scripts/ball.gd a3)"
 
 echo "--- both skills loaded"
 expect allow "gate allows load of code-comments skill" "$(skill_call code-comments)"
@@ -116,19 +116,19 @@ expect allow "gate allows read of another file" "$(read_call /home/josh/gamedev/
 expect deny "gate denies gd edit when another subagent read skill files" "$(edit_call scripts/ball.gd a2)"
 
 echo "--- stale stamps"
-style_stamp="$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.stamp"
+style_stamp="$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.code-style.stamp"
 comments_stamp="$VOLLEY_CODE_STYLE_STAMP_DIRECTORY/s1.main.code-comments.stamp"
 
 touch -d '90 minutes ago' "$style_stamp"
 expect deny "gate denies gd edit when code-style stamp is 90 minutes old" "$(main_edit scripts/ball.gd)"
-expect_named "code-style" "refusal names only stale code-style" "$(main_edit scripts/ball.gd)"
+expect_refusal_names "code-style" "refusal names only stale code-style" "$(main_edit scripts/ball.gd)"
 
 touch -d '30 minutes ago' "$style_stamp"
 expect allow "gate allows gd edit when code-style stamp is 30 minutes old" "$(main_edit scripts/ball.gd)"
 
 touch -d '90 minutes ago' "$comments_stamp"
 expect deny "gate denies gd edit when code-comments stamp is 90 minutes old" "$(main_edit scripts/ball.gd)"
-expect_named "code-comments" "refusal names only stale code-comments" "$(main_edit scripts/ball.gd)"
+expect_refusal_names "code-comments" "refusal names only stale code-comments" "$(main_edit scripts/ball.gd)"
 expect allow "gate allows tscn edit when code-comments stamp is 90 minutes old" "$(main_edit scenes/court.tscn)"
 
 other_session_edit='{"tool_name":"Edit","session_id":"s2","tool_input":{"file_path":"scripts/ball.gd"}}'

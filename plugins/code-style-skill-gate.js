@@ -1,5 +1,5 @@
-// Gates writing a .gd, .tscn, .gdshader or .gdshaderinc file on fresh reads of the code-style and code-comments skills.
-// Ported from code-style-skill-gate.sh, and a read of a skill's file stamps too.
+// Gates code writes on fresh skill loads, ported from code-style-skill-gate.sh.
+// A read of a skill's file stamps too.
 
 import { Plugin } from "@opencode/plugin"
 import { mkdirSync, statSync, writeFileSync } from "node:fs"
@@ -8,17 +8,20 @@ import { join } from "node:path"
 const STAMP_DIRECTORY = join(process.env.XDG_RUNTIME_DIR || "/tmp", "volley-code-style-skill")
 const FRESH_MS = 60 * 60 * 1000
 const SKILLS = ["code-style", "code-comments"]
+const SKILLS_DIRECTORY = "/home/josh/gamedev/volley-ai/skills"
 
 function stampPath(event, skill) {
   const session = event.sessionID ?? "shared"
-  const name = skill === "code-style" ? session : `${session}.${skill}`
 
-  return join(STAMP_DIRECTORY, `${name}.stamp`)
+  return join(STAMP_DIRECTORY, `${session}.${skill}.stamp`)
 }
 
 function touch(path) {
-  mkdirSync(STAMP_DIRECTORY, { recursive: true })
-  writeFileSync(path, "")
+  // A failed stamp must not fail the skill load.
+  try {
+    mkdirSync(STAMP_DIRECTORY, { recursive: true })
+    writeFileSync(path, "")
+  } catch {}
 }
 
 function isFresh(path) {
@@ -45,12 +48,12 @@ function neededSkills(path) {
 function refusal(path, missing) {
   const extension = path.split(".").pop()
   const names = missing.map((skill) => `"${skill}"`).join(" and ")
-  const paths = missing.map((skill) => `skills/${skill}/SKILL.md`).join(" and ")
+  const paths = missing.map((skill) => `${SKILLS_DIRECTORY}/${skill}/SKILL.md`).join(" and ")
   const documents = missing.includes("code-style")
     ? ", read the BEST_PRACTICES.md and CODE_STYLE.md that code-style points to"
     : ""
 
-  return `Writing a .${extension} file: first load ${names} (skill tool, or read ${paths})${documents}, then retry. A copy read earlier does not count; a skill must load within the last hour.`
+  return `Writing a .${extension} file: first load ${names} (skill tool, or read ${paths})${documents}, then retry. A copy read earlier does not count; each skill must load within the last hour.`
 }
 
 export default Plugin.define({

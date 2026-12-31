@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Keeps the code-style and code-comments skills fresh at the moment a .gd, .tscn, .gdshader or .gdshaderinc file is written.
+# Keeps the skills a code file needs fresh at the moment it is written.
 # A Read of a skill's file stamps too: a subagent has no Skill tool.
 
 set -uo pipefail
@@ -17,12 +17,7 @@ stamp_directory="${VOLLEY_CODE_STYLE_STAMP_DIRECTORY:-${XDG_RUNTIME_DIR:-/tmp}/v
 
 allow() { echo '{}'; exit 0; }
 
-stamp_of() {
-  case "$1" in
-    code-style) echo "$stamp_directory/$session.$agent.stamp" ;;
-    *) echo "$stamp_directory/$session.$agent.$1.stamp" ;;
-  esac
-}
+stamp_of() { echo "$stamp_directory/$session.$agent.$1.stamp"; }
 
 stamp_now() {
   mkdir -p "$stamp_directory" 2>/dev/null
@@ -82,6 +77,6 @@ jq -n --arg minutes "$reminder_window_minutes" --arg directory "$skills_director
     hookSpecificOutput: {
       hookEventName: "PreToolUse",
       permissionDecision: "deny",
-      permissionDecisionReason: ("Writing a ." + $extension + " file: first load " + $names + " (Skill tool, or Read " + $paths + " in a subagent)" + $documents + ", then retry. A copy read earlier in the session does not count; a skill must load within the last " + $minutes + " minutes.")
+      permissionDecisionReason: ("Writing a ." + $extension + " file: first load " + $names + " (Skill tool, or Read " + $paths + " in a subagent)" + $documents + ", then retry. A copy read earlier in the session does not count; each skill must load within the last " + $minutes + " minutes.")
     }
   }' --args "${missing[@]}"

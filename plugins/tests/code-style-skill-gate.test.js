@@ -45,12 +45,12 @@ function load(sessionID, ...skills) {
   for (const name of skills) run({ tool: "skill", sessionID, input: { name } })
 }
 
-function age(stamp) {
+function makeStale(stamp) {
   const old = new Date(Date.now() - 90 * 60 * 1000)
   utimesSync(join(runtime, "volley-code-style-skill", stamp), old, old)
 }
 
-const UNGATED =["BEST_PRACTICES.md", "shaders/ball.gdshaderx", "shaders/ball.gdshader.uid"]
+const UNGATED = ["BEST_PRACTICES.md", "shaders/ball.gdshaderx", "shaders/ball.gdshader.uid"]
 
 describe("code style gate", () => {
   after(() => rmSync(runtime, { recursive: true, force: true }))
@@ -100,7 +100,7 @@ describe("code style gate", () => {
   it("denies write when code-comments stamp is 90 minutes old", () => {
     const session = freshSession()
     load(session, "code-style", "code-comments")
-    age(`${session}.code-comments.stamp`)
+    makeStale(`${session}.code-comments.stamp`)
 
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })
@@ -139,10 +139,10 @@ describe("code style gate", () => {
     assert.equal(run(write(freshSession(), "scripts/ball.gd")), "deny")
   })
 
-  it("denies write when skill stamp is 90 minutes old", () => {
+  it("denies write when code-style stamp is 90 minutes old", () => {
     const session = freshSession()
     load(session, "code-style", "code-comments")
-    age(`${session}.stamp`)
+    makeStale(`${session}.code-style.stamp`)
 
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })
