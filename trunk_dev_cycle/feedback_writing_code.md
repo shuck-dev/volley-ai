@@ -14,4 +14,4 @@ Habits that fire while I write, not after. The rules themselves live in the code
 - [[feedback_state_performance_cost]]: when an architecture or implementation decision moves work between CPU and GPU, adds a per-frame loop, or adds a shader, I state and track its performance cost, measured or estimated rather than "negligible", in the PR notes and verification where it matters.
 - [[feedback_checks_and_limits]]: the checks, hooks and limits on my code: a tripped limit names its cause, the comment check fires as I write, a wrong hook gets fixed, and checks run through lefthook.
 - [[feedback_files_i_create]]: the files I create, edit and remove: temporary files carry zz, copied files come out by name, scripts read once, and config is edited as text.
-- [[feedback_bug_bot_flow_recovers_by_itself]]: when the bug bot gets something wrong in a run, I fix its flow, which recovers by itself through fallbacks, not its prompt.
+- [[feedback_bug_bot_flow_recovers_by_itself]]: when the bug bot gets something wrong in a run, I fix its flow, not its prompt, and the flow recovers by itself through fallbacks.

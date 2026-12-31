@@ -7,11 +7,11 @@ metadata:
   type: feedback
 ---
 
-When the bug bot gets something wrong in a run, I put the fix into its flow, not into its prompt. The flow recovers by itself through fallbacks, with no person nudging it. A hint about one mistake only helps with that mistake.
+When the bug bot gets something wrong in a run, I put the fix into its flow, not into its prompt. The flow recovers by itself through fallbacks, with no person nudging it.
 
 Josh, 2026-12-31: "2 dont nudge it, the flow should be fully indepentent with fallbacks for this".
 
-My reading, not his words: a rejected proof goes back to the fix stage with its failure for another attempt. A run that still fails ends with its diagnosis on the issue.
+My reading, not his words: a hint about one mistake only helps with that mistake. A rejected proof goes back to the fix stage with its failure for another attempt. A run that still fails ends with its diagnosis on the issue.
 
 **Corrects:** in the bot's real run on SH-724 (Court Ball Behind the Shop), the fix worked, but its tests read a ball's key after the pick-up had freed that ball. The prove job rejected the patch and the run ended. I proposed telling the fix agent to read a ball's key before picking it up, and Josh refused that.
 
