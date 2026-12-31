@@ -23,11 +23,13 @@ Still unproven: a usage limit hit partway through a stage, what a spent limit pr
 
 ## Next up
 Once #1869 merges, build the debug menu layout from `main`, five tabs in place of six:
-- **Show**, opened first: every show/hide checkbox, under Court (soul bound, arc travel, bounce cone, cone follows last hit), Balls (names, drop ring), Characters (racket collider, state label, ground ray, size ghost) and Guides (perspective, sketch, layout outlines).
-- **Balls**: a live table of ball, state, tier, speed and position.
-- **Shop**: ball, owned, price, affordable, with the balance once beside Add and Remove Soul.
-- **Characters**: Sam's size, and Martha's sprite and scale controls.
-- **Session**: playtest recording, and Clear Save with a second click to confirm.
+- **Overlays**, opened first: every show/hide checkbox, without the repeated "Show", under Court (soul bound, arc travel, bounce cone, cone follows last hit), Balls (names, drop ring), Characters (racket collider, state label, ground ray, size ghost) and Guides (perspective, sketch, layout outlines).
+- **Live Balls**: a live table of ball, state, tier, speed and position.
+- **Soul & Shop**: ball, owned, price, affordable, with the balance once beside Add and Remove Soul.
+- **Character Art**: Sam's size, and Martha's sprite and scale controls.
+- **Save & Record**: playtest recording, and Clear Save with a second click to confirm.
+
+Josh, on my first names (Show, Balls, Shop, Characters, Session): "tabs should be clear to a debugger user". So each name says what someone debugging would look for, and each tab explains itself on hover. He has not seen the finished menu.
 
 One menu width on every tab, text left, numbers right. Dev tooling takes no tests. I drove the menu with a throwaway zz GUT test on Xvfb and read the pictures, which caught faults the asserts passed.
 
