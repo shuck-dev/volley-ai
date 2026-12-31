@@ -62,6 +62,13 @@ while hard limit is 10". My reading, not Josh's words: between 3 and 10 the move
 judgement call, made on whether the files share a clear subject, such as mirroring a
 `scripts/` folder ([[feedback_folder_splits_from_3_files]]).
 
+When a new file would take a folder over 10, I move the files that share a subject into
+a subfolder. Placing a file somewhere else so that the count fits is a sidestep, the
+folder form of squeezing under a limit (A tripped limit names a cause). Josh, 2026-12-31:
+"yes sub the other is trying to sidestep". The general rule is my reading, not Josh's
+words. Corrects: `hud.tscn` proposed for `scenes/` so that `scenes/hud` would land on
+exactly 10 files.
+
 ## Assert setup arguments, not exports
 
 `tests/smoke/test_scene_wiring.gd` checks every exported node or resource
