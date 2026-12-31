@@ -180,14 +180,17 @@ web tools it guards.
   is not matched: those caps deny in `PreToolUse`, so they never reach Bash output. Never blocks. Registered in the
   volley repo's `.claude/settings.json`. Tests: `hooks/tests/limit-cause-reminder.test.sh`.
 - **comment-clause-reminder.py** (`PostToolUse` / `Edit|Write`): when an Edit or Write of a `.gd`, `.gdshader`,
-  `.gdshaderinc`, `.py`, `.sh` or `.js` file adds a whole-line comment with a clause after a comma, injects
+  `.gdshaderinc`, `.py`, `.sh` or `.js` file adds a whole-line comment with a padded clause after a comma, injects
   `additionalContext` quoting up to three such lines and asking whether the clause gives a unit, a limit, a return
-  value, or what null or an odd value means. Shaders and JavaScript are read by `//`, the rest by `#`. An Edit's added
-  lines are those of `new_string` missing from `old_string`, and a Write's are those missing from
-  `tool_response.originalFile`. It skips commas in code spans, BBCode, strings, parentheses, numbers, plain lists and
-  after an opening "When", "With" and the like, plus `gdlint:`, `todo:`, a clause that is only an issue reference and a
-  clause whose words show one of the wanted things. Trailing comments and docstrings are not read. Never blocks; fails
-  open. Not registered in any settings file, and no OpenCode twin. Tests: `hooks/tests/comment-clause-reminder.test.sh`.
+  value, the reason itself, or what null or an odd value means. A clause is padded when it opens with a word ending in
+  "-ing" or "-ed" (not "returning" or "doing nothing") or with one of the openers in `PADDING_OPENER`, such as "with",
+  "which" or "seen". In a `#` or `//` comment, "so", "as", "since" and "because" stay quiet. A clause holding a number,
+  a unit, a limit, null, None, INF, empty or unset stays quiet. Shaders and JavaScript are read by `//`, the rest by
+  `#`. An Edit's added lines are those of `new_string` missing from `old_string`. A Write's are those missing from
+  `tool_response.originalFile`, and a Write that sends no such string is read only when it created the file. Trailing
+  comments and docstrings are not read, but a `#` line inside a multi-line string is read as a comment. Never blocks,
+  and a crash prints its traceback to stderr and exits 0. Not registered in any settings file, and no OpenCode twin.
+  Tests: `hooks/tests/comment-clause-reminder.test.sh`.
 - **em-dash.py** (`PreToolUse` / `Bash`, `Edit`, `Write`,
   `mcp__linear__.*`) bans U+2014 and the spaced-hyphen prose connector
   (`word - word`) on every prose-writing surface. Bash is scanned only when the

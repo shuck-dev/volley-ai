@@ -2,12 +2,14 @@
 set -uo pipefail
 
 hook="$(cd "$(dirname "$0")/.." && pwd)/comment-clause-reminder.py"
+errors="$(mktemp)"
 passed=0
 failed=0
 
-# Prints the reminder text, or nothing when the hook stays quiet.
+# Prints the reminder text and any traceback, so a crash never passes for silence.
 run() {
-  python3 -B "$hook" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null
+  python3 -B "$hook" 2>"$errors" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null
+  grep Traceback "$errors"
 }
 
 edit_payload() {
@@ -18,10 +20,14 @@ edit_payload() {
 }
 
 write_payload() {
-  local content="$1" original="$2"
+  local content="$1" response="$2"
 
-  jq -n --arg content "$content" --arg original "$original" \
-    '{tool_name: "Write", tool_input: {file_path: "/x/ball.gd", content: $content}, tool_response: {originalFile: $original}}'
+  jq -n --arg content "$content" --argjson response "$response" \
+    '{tool_name: "Write", tool_input: {file_path: "/x/ball.gd", content: $content}, tool_response: $response}'
+}
+
+update_of() {
+  jq -n --arg original "$1" '{type: "update", originalFile: $original}'
 }
 
 added() {
@@ -47,76 +53,100 @@ quiet() {
   expect "reminder stays quiet when $1" "" "$(added "$2")"
 }
 
-wordy="## Settles the purchase and empties the slot, keeping its place in the row."
+wordy="## Pure static functions over a node tree, with no scene state."
 
-echo "--- clauses"
-flags "doc comment with trailing clause" "$wordy"
-flags "why comment with trailing clause" "# The body sleeps in mid-air, so wake it."
-expect "reminder quotes indented comment" "# The body sleeps" "$(added $'\t# The body sleeps in mid-air, so wake it.')"
-flags "clause after introduction" "## When the ball lands, the dog runs, which takes a while."
-flags "clause after list" "## Holds balls, bats and nets, so the dog can tidy them."
-flags "clause after list opening sentence" "## The rim, ticks and caption, drawn under the needle."
-flags "clause before issue reference" "# Bodies stay asleep in mid-air, so wake them, godot#64890."
+echo "--- padded clauses"
+flags "clause opening with 'with'" "$wordy"
+flags "clause opening with -ing word" "## Jitters the sprite for a moment, restarting any shake already under way."
+flags "clause opening with 'seen'" "## The machine's panel, seen through the inset."
+flags "clause opening with -ed word" "## Seconds of play, faded with age."
+flags "clause opening with 'which'" "## A court machine, which serves balls."
+flags "clause opening with 'such as'" "## The node shown with the readout, such as its frame."
+flags "clause opening with 'rather than'" "# The walk reads segments, rather than the whole line."
+flags "later clause" "## Holds balls, bats and nets, without sorting them."
+flags "doc comment with reason" "## Takes the item, so a refusal leaves it on the cursor."
+flags "why comment with -ing clause" "# The body sleeps, waiting for a push."
 
-echo "--- wanted clauses"
-quiet "clause says what null means" "## The link among the children, or null when the item needs nothing."
-quiet "clause says what -1 means" "## Index into the mesh, -1 for the unused placeholder."
-quiet "clause says what 0 means" "## Bitmask of the layers the body is on, 0 for none."
-quiet "clause gives unit" "## Shortest rest between two plays, in seconds."
-quiet "clause gives unit with adjective" "## Lowest point the paddle can reach, in world pixels."
-quiet "clause gives range" "## How hard an impact sounds, from 0 to 1."
-quiet "clause gives limit" "## The next reading, climbing at most one notch."
-quiet "clause gives return value" "## Loads the ball, returning whether the feeder kept it."
+echo "--- reasons in plain comments"
+
+for reason in so as since because; do
+  quiet "plain comment opens reason with '$reason'" "# The body sleeps, $reason it rests."
+  flags "doc comment reason with '$reason'" "## The body sleeps, $reason it rests."
+done
+quiet "plain comment gives reason for second drain" "# One purchase at a time, as a second drain would orphan the flight."
+expect "reminder stays quiet when JavaScript comment gives reason" "" "$(edit_payload /x/a.js "" "// Wakes the body, so it falls." | run)"
+
+echo "--- earned clauses"
+quiet "clause says when owner is null" "## The owner, or [code]null[/code] when unset."
+quiet "clause holds null in BBCode" "## The owner, with [code]null[/code] for none."
+quiet "clause holds null in backticks" "## The owner, with \`null\` for none."
+quiet "clause holds number in BBCode" "## The index, with [code]-1[/code] for a miss."
+quiet "clause holds INF" "## Height below which a ball needs the low stance, INF for never."
+quiet "clause holds None" "# The verdict, with None for a pass."
 quiet "clause says when value is empty" "## The last state, empty before the first update."
-quiet "clause gives other return value" "## Returns the setting, or [param default] when the key is unset."
+quiet "clause gives unit" "## The rest between plays, with jitter in seconds."
+quiet "clause gives number" "## Columns that hold numbers, counted from 0."
+quiet "clause gives limit" "## The next reading, climbing at most one notch."
+quiet "clause gives share" "## How small the dog draws, as a share of its size."
+
+echo "--- other openers"
+quiet "clause opens with plain word" "## By default, the ball rests."
+quiet "comment is list" "## The rim, the ticks, the caption."
+quiet "clause returns value" "## Loads the ball, returning whether the feeder kept it."
+quiet "clause says doing nothing" "## Forwards to the overlay, doing nothing when there is no scene."
+quiet "clause opens with 'nothing'" "## Reads the sheet, nothing else."
+quiet "clause opens with 'need'" "## The stance, need not change."
+quiet "clause opens with word starting 'so'" "## The notes, some loud."
 
 echo "--- commas that start no clause"
-quiet "comma is in plain list" "## Input, audio and the frame rate."
-quiet "comma is in list with serial comma" "## The rim, ticks, numerals, and caption."
-quiet "comma follows introduction" "## With autoplay on, Sam returns the ball."
 quiet "comma is in code span" "## Calls \`setup(ball, so_it_goes)\` once."
-quiet "comma is in BBCode" "## Calls [code]setup(ball, so it goes)[/code] once."
-quiet "comma is in string" '## Shows "Ready, set, then go" on screen.'
-quiet "comma is in number" "## Holds 1,445 lines."
+quiet "comma is in BBCode" "## Calls [code]setup(ball, with_it)[/code] once."
+quiet "comma is in string" '## Shows "Ready, so go" on screen.'
 quiet "comma is in parentheses" "## The point (x, as drawn) on screen."
-quiet "clause is only BBCode reference" "## The frame to stop at, [param frame_count]."
-quiet "comment has no comma" "## The dog."
-quiet "line is gdlint directive" "# gdlint: disable=max-returns, so it fits"
-quiet "line is todo" "# TODO: wake the body, so it falls."
-quiet "clause is only issue reference" "# Bodies stay asleep in mid-air, godot#64890."
-quiet "line is code with trailing comment" "var ball = 1  # held, so it stays"
-quiet "line is code" "call(ball, so_it_goes)"
+quiet "line is gdlint directive" "# gdlint: disable=max-returns, which fits"
+quiet "line is todo" "# TODO: wake the body, without a push."
+quiet "line is code with trailing comment" "var ball = 1  # held, without a push"
+quiet "line is code" "call(ball, with_it)"
 
 echo "--- file types"
-expect "reminder quotes JavaScript comment" "// Wakes" "$(edit_payload /x/a.js "" "// Wakes the body, so it falls." | run)"
-expect "reminder quotes shader comment" "// Wakes" "$(edit_payload /x/a.gdshader "" "// Wakes the body, so it falls." | run)"
-expect "reminder quotes Python comment" "# Wakes" "$(edit_payload /x/a.py "" "# Wakes the body, so it falls." | run)"
-expect "reminder stays quiet when line is shebang" "" "$(edit_payload /x/a.sh "" "#!/usr/bin/env bash, so there" | run)"
+expect "reminder quotes JavaScript comment" "// Wakes" "$(edit_payload /x/a.js "" "// Wakes the body, without a push." | run)"
+expect "reminder quotes shader comment" "// Wakes" "$(edit_payload /x/a.gdshader "" "// Wakes the body, without a push." | run)"
+expect "reminder quotes shader include comment" "// Wakes" "$(edit_payload /x/a.gdshaderinc "" "// Wakes the body, without a push." | run)"
+expect "reminder quotes Python comment" "# Wakes" "$(edit_payload /x/a.py "" "# Wakes the body, without a push." | run)"
+expect "reminder quotes shell comment" "# Wakes" "$(edit_payload /x/a.sh "" "# Wakes the body, without a push." | run)"
+expect "reminder stays quiet when line is shebang" "" "$(edit_payload /x/a.sh "" "#!/usr/bin/env bash, with flags" | run)"
 expect "reminder stays quiet when file is Markdown" "" "$(edit_payload /x/a.md "" "$wordy" | run)"
 expect "reminder stays quiet when JavaScript line starts with hash" "" "$(edit_payload /x/a.js "" "$wordy" | run)"
 
 echo "--- added lines only"
 expect "reminder stays quiet when Edit keeps old comment" "" "$(edit_payload /x/ball.gd "$wordy" "$wordy"$'\nvar ball' | run)"
 expect "reminder stays quiet when Edit only reindents comment" "" "$(edit_payload /x/ball.gd "$wordy" $'\t'"$wordy" | run)"
-expect "reminder stays quiet when Write keeps old comment" "" "$(write_payload "$wordy"$'\nvar ball' "$wordy" | run)"
-expect "reminder quotes comment Write adds" "$wordy" "$(write_payload "$wordy" "var ball" | run)"
-expect "reminder quotes comment in new file" "$wordy" "$(write_payload "$wordy" "" | run)"
+expect "reminder stays quiet when Write keeps old comment" "" "$(write_payload "$wordy"$'\nvar ball' "$(update_of "$wordy")" | run)"
+expect "reminder quotes comment Write adds" "$wordy" "$(write_payload "$wordy" "$(update_of "var ball")" | run)"
+expect "reminder quotes comment added to empty file" "$wordy" "$(write_payload "$wordy" "$(update_of "")" | run)"
+expect "reminder quotes new file comment when original is null" "$wordy" "$(write_payload "$wordy" '{"type": "create", "originalFile": null}' | run)"
+expect "reminder quotes new file comment when original is missing" "$wordy" "$(write_payload "$wordy" '{"type": "create"}' | run)"
+expect "reminder stays quiet when update has null original" "" "$(write_payload "$wordy" '{"type": "update", "originalFile": null}' | run)"
+expect "reminder stays quiet when update has no original" "" "$(write_payload "$wordy" '{"type": "update"}' | run)"
 
 echo "--- output"
-four=$'# One, so a.\n# Two, so b.\n# Three, so c.\n# Four, so d.'
+four=$'# One, with a.\n# Two, with b.\n# Three, with c.\n# Four, with d.'
 expect "reminder quotes third line" "# Three" "$(added "$four")"
 expect "reminder omits fourth line" "" "$(added "$four" | grep Four)"
-expect "reminder asks what clause gives" "If not, stop at the comma." "$(added "$wordy")"
+expect "reminder quotes indented comment" "# The body" "$(added $'\t# The body sleeps, without a push.')"
+expect "reminder asks what clause gives" "the reason itself" "$(added "$wordy")"
 expect "reminder reports PostToolUse event" "PostToolUse" "$(edit_payload /x/a.gd "" "$wordy" | python3 -B "$hook" | jq -r '.hookSpecificOutput.hookEventName')"
 expect "reminder never blocks" "" "$(edit_payload /x/a.gd "" "$wordy" | python3 -B "$hook" | jq -r '.decision // .hookSpecificOutput.permissionDecision // empty')"
 
-echo "--- fails open"
+echo "--- crashes"
 
 for input in 'not json' '{}' '{"tool_name": "Edit", "tool_input": {"file_path": "a.gd"}}'; do
-  output="$(python3 -B "$hook" <<<"$input" 2>&1)"
-  expect "reminder exits 0 silently when input is $input" "0:" "$?:$output"
+  output="$(python3 -B "$hook" <<<"$input" 2>"$errors")"
+  expect "reminder exits 0 with no output when input is $input" "0:" "$?:$output"
+  expect "reminder prints traceback when input is $input" "Traceback" "$(cat "$errors")"
 done
 
+rm "$errors"
 echo
 echo "passed: $passed, failed: $failed"
 [ "$failed" -eq 0 ]

@@ -1,132 +1,76 @@
 #!/usr/bin/env python3
-"""Reminds about a clause after a comma in a comment line an Edit or Write added; never blocks."""
+"""Reminds about a padded comma clause in an added comment line."""
 
 import json
 import re
 import sys
+import traceback
 
 HASH_EXTENSIONS = (".gd", ".py", ".sh")
 SLASH_EXTENSIONS = (".js", ".gdshader", ".gdshaderinc")
 QUOTED_LINE_LIMIT = 3
 
 QUESTION = (
-    "Does the part after the comma give a unit, a limit, a return value, "
+    "Does the part after the comma give a unit, a limit, a return value, the reason itself, "
     "or what null or an odd value means? If not, stop at the comma."
 )
 
 EXEMPT_LINE = re.compile(r"gdlint:|\btodo:", re.IGNORECASE)
 
-# Each of these holds commas that do not start a clause.
-NOT_PROSE = (
-    re.compile(r"`[^`]*`"),
-    re.compile(r"\[(code|codeblock)\].*?\[/\1\]"),
-    re.compile(r"\[[^\]]*\]"),
-    re.compile(r'"[^"]*"'),
-    re.compile(r"(?<!\w)'[^']*'(?!\w)"),
-    re.compile(r"\([^()]*\)"),
+# Code, strings and brackets, whose commas start no clause.
+ENCLOSED = re.compile(r'\[(code|codeblock)\](.*?)\[/\1\]|`([^`]*)`|("[^"]*")|(\([^()]*\))')
+
+PADDING_OPENER = re.compile(
+    r"(with|without|through|from|which|where|while|such as|rather than|so|as|since|because|seen)\b",
+    re.IGNORECASE,
+)
+PARTICIPLE_OPENER = re.compile(
+    r"(?!returning\b|doing nothing\b|\w*thing\b)\w{2,}(ing|(?<!e)ed)\b", re.IGNORECASE
 )
 
-# A sentence opening on one of these has its main clause after the first comma.
-INTRODUCTIONS = set(
-    "after although as at because before for from here if in on once otherwise so "
-    "to unless until when whenever where while with without".split()
+# In a `#` or `//` comment these open the reason, which is what the comment is for.
+REASON_OPENER = re.compile(r"(so|as|since|because)\b", re.IGNORECASE)
+
+# A unit, a number, a limit or an odd value.
+EARNED = re.compile(
+    r"\d|\b(null|none|inf|empty|unset|zero"
+    r"|pixels?|seconds?|milliseconds?|decibels?|radians?|degrees?|coordinates|percent|fraction of|share of"
+    r"|at most|at least|up to|never below|never above|no more than|no less than)\b",
+    re.IGNORECASE,
 )
 
-# A word that starts a clause, so the words after the comma are not a list item.
-CLAUSE_OPENERS = set(
-    "and as at but by each even for from if in like not one or past rather since so "
-    "then though unless until when where which while who with without".split()
-)
 
-# A list item is at most three words with another item after it.
-LIST_ITEM = re.compile(r"(?P<first>[\w'-]+)(?: [\w'-]+){0,2}(?=, | and | or )")
+def without_markers(span):
+    """The span's content, its commas removed."""
+    content = next(group for group in span.groups()[1:] if group is not None)
 
-ISSUE_REFERENCE = re.compile(r"(see )?[\w./-]*#\d+[.)]?", re.IGNORECASE)
-
-# NOT_PROSE leaves "_" where a code span or BBCode tag stood.
-LONE_REFERENCE = re.compile(r"_[.?!]?")
-
-# Words that show the clause gives a unit, a limit, a return value or what an odd value means.
-WANTED = (
-    re.compile(r"(?<![\w.])(null|none|nothing|empty|zero|-?\d+) (for|if|when|without|before|until)\b"),
-    re.compile(r"\bor (null|-\d+)\b"),
-    re.compile(r"^(empty|null|zero) "),
-    re.compile(r"\bin ([\w-]+ )?(pixels|seconds|milliseconds|decibels|radians|degrees|coordinates)\b"),
-    re.compile(r"\b(as a )?fraction of\b"),
-    re.compile(r"\bfrom (zero\b|-?\d)"),
-    re.compile(r"\b(at (most|least)|never (below|above))\b"),
-    re.compile(r"\breturn(s|ing)? (whether|true|false|null)\b"),
-)
-
-# In a "Returns ..." sentence, a clause opening this way gives another return value.
-OTHER_RETURN = ("or ", "else ", "_ ")
+    return content.replace(",", "")
 
 
-def prose_of(comment):
-    for pattern in NOT_PROSE:
-        comment = pattern.sub("_", comment)
-
-    return comment
-
-
-def starts_list_item(tail):
-    item = LIST_ITEM.match(tail)
-
-    if not item:
+def is_padding(clause, is_doc_comment):
+    if EARNED.search(clause):
         return False
 
-    first_word = item["first"].lower()
-
-    return first_word not in CLAUSE_OPENERS and not first_word.endswith("ing")
-
-
-def clause_tails(sentence):
-    """The text after each comma that starts a clause."""
-    pieces = sentence.split(", ")
-    introduced = pieces[0].split(" ")[0].lower() in INTRODUCTIONS
-    in_list = False
-
-    for index in range(1, len(pieces)):
-        tail = ", ".join(pieces[index:])
-
-        if index == 1 and introduced:
-            continue
-
-        if starts_list_item(tail):
-            in_list = True
-            continue
-
-        if in_list and tail.startswith(("and ", "or ")):
-            continue
-
-        yield tail
-
-
-def has_unexplained_clause(comment):
-    if EXEMPT_LINE.search(comment):
+    if not is_doc_comment and REASON_OPENER.match(clause):
         return False
 
-    for sentence in re.split(r"(?<=[.?!]) +", prose_of(comment)):
-        for tail in clause_tails(sentence):
-            if ISSUE_REFERENCE.fullmatch(tail) or LONE_REFERENCE.fullmatch(tail):
-                continue
-
-            if sentence.startswith("Returns ") and tail.startswith(OTHER_RETURN):
-                continue
-
-            if not any(pattern.search(tail.lower()) for pattern in WANTED):
-                return True
-
-    return False
+    return bool(PADDING_OPENER.match(clause) or PARTICIPLE_OPENER.match(clause))
 
 
-def comment_text(line, marker):
-    """The words of a whole-line comment, or an empty string for any other line."""
+def has_padding(line, marker):
+    """Whether a whole-line comment holds a clause to ask about."""
 
-    if not line.startswith(marker) or line.startswith("#!"):
-        return ""
+    if not line.startswith(marker) or line.startswith("#!") or EXEMPT_LINE.search(line):
+        return False
 
-    return line.lstrip(marker[0]).strip()
+    prose = ENCLOSED.sub(without_markers, line.lstrip(marker[0]))
+    is_doc_comment = line.startswith("##")
+
+    return any(
+        is_padding(clause, is_doc_comment)
+        for sentence in re.split(r"[.?!](?: |$)", prose)
+        for clause in sentence.split(", ")[1:]
+    )
 
 
 def added_lines(payload):
@@ -136,7 +80,14 @@ def added_lines(payload):
         before, after = tool_input["old_string"], tool_input["new_string"]
     elif payload["tool_name"] == "Write":
         response = payload.get("tool_response") or {}
-        before, after = response.get("originalFile") or "", tool_input["content"]
+        before, after = response.get("originalFile"), tool_input["content"]
+
+        if response.get("type") == "create":
+            before = ""
+
+        # Without the old file, every line in it would look added.
+        if not isinstance(before, str):
+            return []
     else:
         return []
 
@@ -155,26 +106,33 @@ def flagged_lines(payload):
     else:
         return []
 
-    flagged = [line for line in added_lines(payload) if has_unexplained_clause(comment_text(line, marker))]
+    flagged = [line for line in added_lines(payload) if has_padding(line, marker)]
 
     return list(dict.fromkeys(flagged))
 
 
-def main():
-    flagged = flagged_lines(json.load(sys.stdin))
-
-    if not flagged:
-        return
-
+def reminder(flagged):
     quoted = "\n".join(flagged[:QUOTED_LINE_LIMIT])
     context = f"comment-clause-reminder:\n{quoted}\n{QUESTION}"
     output = {"hookEventName": "PostToolUse", "additionalContext": context}
-    print(json.dumps({"hookSpecificOutput": output}))
+
+    return json.dumps({"hookSpecificOutput": output})
+
+
+def main():
+    try:
+        flagged = flagged_lines(json.load(sys.stdin))
+    # A crash leaves a trace and lets the edit through.
+    except Exception:  # noqa: BLE001
+        traceback.print_exc()
+
+        return 0
+
+    if flagged:
+        print(reminder(flagged))
+
+    return 0
 
 
 if __name__ == "__main__":
-    # A reminder that fails must never get in the way of the edit.
-    try:
-        main()
-    except Exception:  # noqa: BLE001
-        sys.exit(0)
+    sys.exit(main())
