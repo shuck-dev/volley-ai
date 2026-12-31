@@ -17,18 +17,19 @@ QUESTION = (
 
 EXEMPT_LINE = re.compile(r"gdlint:|\btodo:", re.IGNORECASE)
 
-# Code, strings and brackets, whose commas start no clause.
-ENCLOSED = re.compile(r'\[(code|codeblock)\](.*?)\[/\1\]|`([^`]*)`|("[^"]*")|(\([^()]*\))')
+# Code, strings and parentheses, whose commas start no clause.
+ENCLOSED = re.compile(r'\[code\](.*?)\[/code\]|`([^`]*)`|("[^"]*")|(\([^()]*\))')
 
 PADDING_OPENER = re.compile(
     r"(with|without|through|from|which|where|while|such as|rather than|so|as|since|because|seen)\b",
     re.IGNORECASE,
 )
 PARTICIPLE_OPENER = re.compile(
-    r"(?!returning\b|doing nothing\b|\w*thing\b)\w{2,}(ing|(?<!e)ed)\b", re.IGNORECASE
+    r"(?!(returning|doing nothing|\w*thing|string|spring|swing|bring)\b)\w{2,}(ing|(?<!e)ed)\b",
+    re.IGNORECASE,
 )
 
-# In a `#` or `//` comment these open the reason, which is what the comment is for.
+# In a `#` or `//` comment these open the reason.
 REASON_OPENER = re.compile(r"(so|as|since|because)\b", re.IGNORECASE)
 
 # A unit, a number, a limit or an odd value.
@@ -42,9 +43,8 @@ EARNED = re.compile(
 
 def without_markers(span):
     """The span's content, its commas removed."""
-    content = next(group for group in span.groups()[1:] if group is not None)
 
-    return content.replace(",", "")
+    return span[span.lastindex].replace(",", "")
 
 
 def is_padding(clause, is_doc_comment):

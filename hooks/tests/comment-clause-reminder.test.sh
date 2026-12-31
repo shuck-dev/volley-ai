@@ -92,6 +92,11 @@ quiet "clause gives share" "## How small the dog draws, as a share of its size."
 echo "--- other openers"
 quiet "clause opens with plain word" "## By default, the ball rests."
 quiet "comment is list" "## The rim, the ticks, the caption."
+
+for noun in string spring swing bring; do
+  quiet "clause opens with '$noun'" "## Balls, $noun and nets."
+done
+quiet "clause gives floor" "## The balance, stopping never below the floor."
 quiet "clause returns value" "## Loads the ball, returning whether the feeder kept it."
 quiet "clause says doing nothing" "## Forwards to the overlay, doing nothing when there is no scene."
 quiet "clause opens with 'nothing'" "## Reads the sheet, nothing else."
@@ -133,6 +138,7 @@ echo "--- output"
 four=$'# One, with a.\n# Two, with b.\n# Three, with c.\n# Four, with d.'
 expect "reminder quotes third line" "# Three" "$(added "$four")"
 expect "reminder omits fourth line" "" "$(added "$four" | grep Four)"
+expect "reminder quotes repeated line once" "1" "$(added "$wordy"$'\n'"$wordy" | grep -cF "$wordy")"
 expect "reminder quotes indented comment" "# The body" "$(added $'\t# The body sleeps, without a push.')"
 expect "reminder asks what clause gives" "the reason itself" "$(added "$wordy")"
 expect "reminder reports PostToolUse event" "PostToolUse" "$(edit_payload /x/a.gd "" "$wordy" | python3 -B "$hook" | jq -r '.hookSpecificOutput.hookEventName')"
