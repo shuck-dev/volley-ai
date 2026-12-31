@@ -32,6 +32,13 @@ The first short version is volley-ai `11e2f33`. Josh, the same day: "positive me
 | Settles the purchase and empties this item's slot, keeping its place in the row. | Settles the purchase and empties this item's slot. | The clause explains nothing. |
 | The link among the item's direct children, or null when the item needs nothing from the venue. | Unchanged. | The clause says what null means. |
 
+Rule 4's lines on a file or class header come from the same day. Josh, 2026-12-31, on the header of volley's `assets/shaders/soul_light.gdshader`: "describes but not what actually is / used for". The line said how the light looks, and left out what the shader is for.
+
+- Before: `// Soul's light is a tight halo and a wide one, white-hot at each stroke's centre.`
+- After: `// Makes the soul counter's digits glow.` This is Gru's proposal, being applied on volley PR #1877, and not Josh's wording.
+
+A header names its purpose and leaves its callers out, as in Josh's words of 2026-12-17 in the full text below: "it should tell the user what the class is and is for without coupling behaviour".
+
 ## The full text before the cut
 
 What follows is the skill as it stood until 2026-12-31, volley-ai `361af70`, with each heading one level lower. Its description read: "Code-comment policy every minion follows when writing code. The code, its names, and its tests carry the meaning; a `#` comment is the rare exception for a WHY the code cannot hold, and the class header, every `@export` and every public function carry a `##` docstring, other public members one only when the name leaves out what it is. Read before writing or editing any source file."
