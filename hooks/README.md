@@ -109,12 +109,13 @@ web tools it guards.
   reviewer and ready-state edits pass. Registered in the volley repo's
   `.claude/settings.json`. Tests: `hooks/tests/pr-skill-gate.test.sh`.
 - **code-style-skill-gate.sh** (`PostToolUse` / `Skill`, `Read`, `PreToolUse`
-  / `Edit|Write`): loading the `code-style` skill, or a Read of its
-  `SKILL.md`, stamps the time, and an Edit or Write of a `.gd`, `.tscn`,
-  `.gdshader` or `.gdshaderinc` file is denied unless that stamp is under an
-  hour old. The Read stamps because a subagent has no Skill tool and reads
-  skills by path. Each stamp is keyed on `session_id` and `agent_id`, so every
-  subagent loads the skill itself. Hooks fire on subagent tool calls: the
+  / `Edit|Write`): loading the `code-style` or `code-comments` skill, or a Read
+  of its `SKILL.md`, stamps the time for that skill. An Edit or Write of a `.gd`,
+  `.gdshader` or `.gdshaderinc` file is denied unless both stamps are under an
+  hour old, and a `.tscn`, which holds no comments, needs only `code-style`. The
+  refusal names only the missing or stale skills. The Read stamps because a
+  subagent has no Skill tool and reads skills by path. Each stamp is keyed on
+  `session_id` and `agent_id`, so every subagent loads the skills itself. Hooks fire on subagent tool calls: the
   usage log records them with `agent_id`, and the `pr-skill-gate` stopped two
   subagents on 2026-12-06. A `.gd` written through Bash passes ungated.
   Registered in the volley repo's `.claude/settings.json`. OpenCode mirror:

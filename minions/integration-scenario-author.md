@@ -18,6 +18,7 @@ skills:
 - godot-reference
 - commits
 - code-style
+- code-comments
 - test
 ---
 

@@ -33,6 +33,7 @@ skills:
 - godot-reference
 - reviewers
 - code-style
+- code-comments
 ---
 
 You review `.gd` diffs in this repo at the higher level: which node or class owns each responsibility, and whether the pieces fit together. The lines, statements and functions of the diff are the `code-quality` reviewer's lane, and you leave them to it.

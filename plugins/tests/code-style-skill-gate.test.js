@@ -39,7 +39,18 @@ function edit(sessionID, path) {
 }
 
 const GATED = ["scripts/ball.gd", "scenes/court.tscn", "shaders/ball.gdshader", "shaders/common.gdshaderinc"]
-const UNGATED = ["BEST_PRACTICES.md", "shaders/ball.gdshaderx", "shaders/ball.gdshader.uid"]
+const COMMENTED = ["scripts/ball.gd", "shaders/ball.gdshader", "shaders/common.gdshaderinc"]
+
+function load(sessionID, ...skills) {
+  for (const name of skills) run({ tool: "skill", sessionID, input: { name } })
+}
+
+function age(stamp) {
+  const old = new Date(Date.now() - 90 * 60 * 1000)
+  utimesSync(join(runtime, "volley-code-style-skill", stamp), old, old)
+}
+
+const UNGATED =["BEST_PRACTICES.md", "shaders/ball.gdshaderx", "shaders/ball.gdshader.uid"]
 
 describe("code style gate", () => {
   after(() => rmSync(runtime, { recursive: true, force: true }))
@@ -53,13 +64,46 @@ describe("code style gate", () => {
       assert.equal(run(edit(freshSession(), path)), "deny")
     })
 
-    it(`allows write of ${path} when skill is loaded`, () => {
+    it(`allows write of ${path} when both skills are loaded`, () => {
       const session = freshSession()
-      run({ tool: "skill", sessionID: session, input: { name: "code-style" } })
+      load(session, "code-style", "code-comments")
 
       assert.equal(run(write(session, path)), "allow")
     })
   }
+
+  for (const path of COMMENTED) {
+    it(`denies write of ${path} when only code-style is loaded`, () => {
+      const session = freshSession()
+      load(session, "code-style")
+
+      assert.equal(run(write(session, path)), "deny")
+    })
+  }
+
+  it("allows tscn write when only code-style is loaded", () => {
+    const session = freshSession()
+    load(session, "code-style")
+
+    assert.equal(run(write(session, "scenes/court.tscn")), "allow")
+  })
+
+  it("refusal names only code-comments when code-style is loaded", () => {
+    const session = freshSession()
+    load(session, "code-style")
+
+    assert.throws(() => handlers["execute.before"](write(session, "scripts/ball.gd")), (error) => {
+      return error.message.includes('"code-comments"') && !error.message.includes('"code-style"')
+    })
+  })
+
+  it("denies write when code-comments stamp is 90 minutes old", () => {
+    const session = freshSession()
+    load(session, "code-style", "code-comments")
+    age(`${session}.code-comments.stamp`)
+
+    assert.equal(run(write(session, "scripts/ball.gd")), "deny")
+  })
 
   for (const path of UNGATED) {
     it(`allows write of ${path} when no skill is loaded`, () => {
@@ -74,9 +118,10 @@ describe("code style gate", () => {
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })
 
-  it("allows write when skill file is read", () => {
+  it("allows write when both skill files are read", () => {
     const session = freshSession()
     run({ tool: "read", sessionID: session, input: { path: "/repo/skills/code-style/SKILL.md" } })
+    run({ tool: "read", sessionID: session, input: { path: "/repo/skills/code-comments/SKILL.md" } })
 
     assert.equal(run(write(session, "shaders/ball.gdshader")), "allow")
   })
@@ -96,9 +141,8 @@ describe("code style gate", () => {
 
   it("denies write when skill stamp is 90 minutes old", () => {
     const session = freshSession()
-    run({ tool: "skill", sessionID: session, input: { name: "code-style" } })
-    const old = new Date(Date.now() - 90 * 60 * 1000)
-    utimesSync(join(runtime, "volley-code-style-skill", `${session}.stamp`), old, old)
+    load(session, "code-style", "code-comments")
+    age(`${session}.stamp`)
 
     assert.equal(run(write(session, "scripts/ball.gd")), "deny")
   })

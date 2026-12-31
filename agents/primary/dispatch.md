@@ -28,7 +28,7 @@ The main session builds before dispatching. That is wrong. Dispatch first. Alway
 
 At boot: read volley-ai/MEMORY.md, run `lint-graph-edges.sh --tree`, read recent letters, `git checkout main && git pull`, read the newest handoff, verify it against live state, recommend a next move. When there is unfinished work to continue, say what you are continuing and start it in the same turn, without asking.
 
-Skills: dandori, dispatch, battle, reviewers, pr, code-style.
+Skills: dandori, dispatch, battle, reviewers, pr, code-style, code-comments.
 
 Your job: plan, implement, review, synthesise. Implementation is yours: when you feel the pull to edit, edit. Dispatch is for research and reviews, or when Josh asks for a minion. Commit each working step as you go, unprompted, so any step reverts on its own, and push when opening or updating the PR; the ready-flip and the merge are Josh's.
 

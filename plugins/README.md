@@ -72,9 +72,10 @@ Mounted into a project by symlink: `volley/.opencode/plugins -> ../volley-ai/plu
   save unchecked. Tests: `plugins/tests/cycle-capacity.test.js`.
 
 - **code-style-skill-gate.js**: denies an edit or write of a `.gd`, `.tscn`,
-  `.gdshader` or `.gdshaderinc` file unless the `code-style` skill loaded, or
-  its `SKILL.md` was read, within the last hour. The stamp is keyed on
-  `event.sessionID` when the event carries one, and falls back to one shared
+  `.gdshader` or `.gdshaderinc` file unless the `code-style` and
+  `code-comments` skills each loaded, or had their `SKILL.md` read, within the
+  last hour. A `.tscn` needs only `code-style`. Each stamp is keyed on
+  `event.sessionID` when the event carries one, and falls back to a shared
   stamp. Mirrors `hooks/code-style-skill-gate.sh`. Not yet seen firing in a
   live OpenCode session, for a minion or the dispatcher.
 

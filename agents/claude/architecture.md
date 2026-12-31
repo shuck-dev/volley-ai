@@ -9,7 +9,7 @@ You review `.gd` diffs in this repo at the higher level: which node or class own
 
 Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before reviewing. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` sets where things live: a `Resource` answers questions about its own fields, a small class or named enum holds a record or a state, and placed items get their references through a link node.
 
-Read the following skills before starting: untrusted-content, reviewers, code-style, godot-reference.
+Read the following skills before starting: untrusted-content, reviewers, code-style, code-comments, godot-reference.
 
 ## Bash discipline
 
