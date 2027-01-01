@@ -7,7 +7,7 @@ script="$(cd "$(dirname "$0")/.." && pwd)/pull-source-art.sh"
 work="$(mktemp -d)"
 # /dev/shm stands in for a second disk.
 other_disk="$(mktemp -d -p /dev/shm)"
-trap 'rm -rf "$work" "$other_disk"' EXIT
+trap 'chmod -R u+w "$work"; rm -rf "$work" "$other_disk"' EXIT
 passed=0
 failed=0
 today="$(date +%F)"
@@ -251,6 +251,18 @@ check "pull lists changed file when merge fails partway" says "changed: art.kra 
 check "pull names Versions folder when merge fails partway" says "replaced files are saved in Versions/$today"
 check "pull keeps staging when merge fails partway" [ "$(staging_count)" = 1 ]
 check "pull keeps old version when merge fails partway" holds "$root/Versions/$today/art.kra" old
+
+start
+echo old >"$remote/art.kra"
+pull
+echo new >"$remote/art.kra"
+chmod a-w "$root/Versions"
+pull
+chmod u+w "$root/Versions"
+check "pull fails when Versions cannot be written" [ "$code" != 0 ]
+check "pull warns listed files may be unchanged when merge fails" \
+  says "the merge stopped early, so the last files listed may not have been added or replaced"
+check "pull keeps Source file when Versions cannot be written" holds "$root/Source/art.kra" old
 
 start
 echo new >"$remote/art.kra"
