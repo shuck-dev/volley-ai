@@ -47,6 +47,8 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   apart from the quote, marked as mine. A brief says Josh approved something
   only when it quotes a Josh message sent after the question it answers
   ([[feedback_brief_names_judgment_not_mechanics]]).
+- **A brief for asset work on an issue assigned to an artist gives the whole
+  `Co-authored-by:` line** ([[feedback_commit_message_format]]).
 - **Each subject gets a fresh `memory-keeper`.** I resume one only for a
   follow-up on its own subject, up to about 6 follow-ups
   ([[feedback_what_to_delegate]]).

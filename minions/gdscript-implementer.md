@@ -69,7 +69,7 @@ MSG
 )"
 ```
 
-Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description, not in the subject. `-s` for the DCO sign-off, the only trailer. No `Co-Authored-By` lines, except the artist's line the brief gives for `asset:` commits, copied as written. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
+Bare Conventional Commit subject. No `SH-N` prefix, no `[Codename]` suffix; the codename lives in the dispatch description, not in the subject. `-s` for the DCO sign-off, the only trailer apart from the artist's `Co-authored-by:` line the brief gives for `asset:` commits, copied as written after a blank line. No other `Co-Authored-By` line. No amends. No force pushes. No `--no-verify`. If a hook fails, fix the underlying issue and add a new commit.
 
 ## Write tunables as data
 

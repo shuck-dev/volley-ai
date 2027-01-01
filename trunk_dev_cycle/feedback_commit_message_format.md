@@ -1,6 +1,6 @@
 ---
 name: feedback_commit_message_format
-description: "Volley's commit-msg hooks: .ci/check_commit_msg.sh (global, tracked) plus .ci/local/check_commit_msg.sh (Josh's rules, gitignored)"
+description: "Volley's commit-msg hooks: .ci/check_commit_msg.sh (global, tracked) plus .ci/local/check_commit_msg.sh (Josh's rules, gitignored). Also the trailers, with the Co-authored-by credit for the artist an asset issue is assigned to."
 metadata:
   node_type: memory
   type: feedback
@@ -34,7 +34,8 @@ and store no address here, because this repo is public. An issue assigned to Jos
 Josh, 2027-01-01: "for asset commits add the colab trailer depending on", then their addresses, then "on issue assigned to".
 
 Gru's additions, not Josh's words:
-- The line ends the message I write, and `-s` adds the sign-off below it in the same block, with no blank line between.
+- The line ends the message I write, after a blank line, or git reads it as body text. `-s` adds the sign-off
+  below it in the same block, with no blank line between the two.
 - It goes on the branch commits, because volley's squash message is built from them, and it counts towards the 300.
 - It credits a person who made the art, never an AI agent or a codename.
 - A minion cannot guess it, so my brief for asset work gives the whole line.
