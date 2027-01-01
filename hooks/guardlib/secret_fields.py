@@ -33,6 +33,7 @@ NAMES_ONLY = re.compile(
 DELETIONS = re.compile(r"\bdel\([^()]*(?:\([^()]*\)[^()]*)*\)|\bkeys(?:_unsorted)?\b")
 # After `to_entries`, a bare `.key` is an entry's name.
 ENTRY_NAME = re.compile(r"(?<![\w\])?])\.key\b")
+ENV_ENTRY_NAMES = re.compile(r"\benv\s*\|\s*to_entries\[\]\s*\|\s*\.key\s*$")
 WHOLE_VALUE = re.compile(r'\.value(?!\w|\??\.\w|\??\["?\w)')
 
 # A stage fed by a pipe prints the text when it is one of these, and passes it on otherwise.
@@ -66,7 +67,7 @@ def selectors_of(name, args):
         filters = jq_operands(args)[:1]
 
         return [
-            without_entry_names(DELETIONS.sub("", text))
+            without_entry_names(ENV_ENTRY_NAMES.sub("", DELETIONS.sub("", text)))
             for text in filters
             if not NAMES_ONLY.search(text)
         ]

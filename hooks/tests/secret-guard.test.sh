@@ -128,6 +128,10 @@ bash_case deny "guard denies jq printing key field of entry value" "jq -r '.mcpS
 bash_case deny "guard denies jq printing whole entry value picked by name" "jq -r '.x | to_entries[] | select(.key | test(\"a\")) | .value' ~/.claude.json"
 bash_case deny "guard denies jq printing key field without entries" "jq -r '.mcpServers[] | .key' ~/.claude.json"
 
+bash_case allow "guard allows jq listing env entry names" "jq '.env|to_entries[]|.key' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing env entries" "jq '.env|to_entries[]' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing env entry values" "jq '.env|to_entries[]|.value' ~/.claude/settings.json"
+
 bash_case allow "guard allows substitution into curl beside echo" 'curl -H "X: $(jq -r .apiKey ~/.claude.json)" url; echo done'
 bash_case allow "guard allows substitution into curl inside echoed substitution" 'echo "$(curl -H "X: $(jq -r .apiKey ~/.claude.json)" url)"'
 bash_case deny "guard denies echoed secret field beside curl" 'curl url; echo "k=$(jq -r .apiKey ~/.claude.json)"'
