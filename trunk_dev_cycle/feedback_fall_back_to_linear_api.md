@@ -20,7 +20,7 @@ metadata:
 **The third carve-out is archiving an issue.** The Linear tools have no archive action, so I archive with the `issueArchive` mutation, in two cases:
 
 - **A dropped issue, after Josh's yes.** I retire it, then archive it ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete". The same day he confirmed this exception with "yes": archiving through the API, after his yes, settles against his 2026-12-10 "NEVER use a script to change issues", because no tool can archive.
-- **A Closed issue that has no project or sits in a Completed one, during a sweep, with no per-sweep ask.** Josh gave the standing yes for Completed projects on 2026-12-26, and for issues with no project on 2027-01-01 ([[feedback_sweep_archives_completed_projects_only]]).
+- **A finished issue (Closed, by my reading) that has no project or sits in a Completed one, during a sweep, with no per-sweep ask.** Josh gave the standing yes for finished issues in Completed projects on 2026-12-26, and for finished issues with no project on 2027-01-01 ([[feedback_sweep_archives_completed_projects_only]]).
 
 ## Workspace config with no tool
 
