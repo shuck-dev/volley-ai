@@ -5,4 +5,8 @@ plugins/node_modules
 # Minion scratchpads, transient work notes, not durable memory
 scratchpads/
 
+# Running state, stale by the next session, kept on disk only
+handoffs/
+usage/usage.jsonl
+
 __pycache__/
