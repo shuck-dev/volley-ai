@@ -82,7 +82,7 @@ For multi-file refactors, run the full test suite before the first edit to get a
 
 ## Tests
 
-Run `./.ci/run_gut.sh` until green before push. Run it with `run_in_background: true`, along with any command chained with it (a headless capture, an import), and read its completion notification. Every terminal command but a quick read runs in the background: the suite, a Godot import or headless run, `git commit` (its pre-commit runs the suite), `git push` and any network call. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
+Run `timeout 15 ./.ci/run_gut.sh` until green before push. Run it with `run_in_background: true`, along with any command chained with it (a headless capture, an import), and read its completion notification. Every terminal command but a quick read runs in the background: the suite, a Godot import or headless run, `git commit` (its pre-commit runs the suite), `git push` and any network call. The full GUT suite finishes in under 5 seconds; if it hangs, that is a real bug (test deadlock, infinite loop, init-order issue), not a slow suite. Investigate the hang rather than extending the timeout.
 
 When your brief has you run the game or its scenes, set `XDG_DATA_HOME` to a folder in your scratchpad first, such as `<scratchpad>/zz_godot_data`. The run then never touches Josh's real save or settings in `~/.local/share/godot`. Remove the folder afterwards with `rm -r <absolute path>` as its own command (the `commits` skill, Running commands).
 
@@ -116,9 +116,9 @@ Specific recovery shortcuts before you hit the two-strike rule:
 
 ## Report back to Gru
 
-When the PR is open, report:
+When the branch is pushed, report:
 
-- The PR URL.
+- The pushed branch, its full head hash, and the drafted PR title and body.
 - One paragraph summarising what shipped and why.
 - Anything you chose to defer with a one-line reason and a follow-up issue if appropriate.
 - The worktree path so the organiser can clean it up after merge.
