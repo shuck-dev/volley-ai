@@ -1,6 +1,6 @@
 ---
 name: commits
-description: "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch) and running commands (every Bash call but a quick read in the background, a scratch-file rm as its own command). Read before any git operation: commit, push, rebase, merge, PR create."
+description: "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer (an asset commit also credits its assigned artist), codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch) and running commands (every Bash call but a quick read in the background, a scratch-file rm as its own command). Read before any git operation: commit, push, rebase, merge, PR create."
 ---
 
 # Agent commit shape
@@ -19,7 +19,7 @@ EOF
 ```
 
 - **Let `-s` write the sign-off.** The DCO check blocks a PR without it, and one typed by hand drifts from the author's name and fails.
-- **One trailer: that `Signed-off-by:`.** Nothing else goes in the footer.
+- **One trailer: that `Signed-off-by:`.** Nothing else goes in the footer, with one exception. Where the issue is assigned to an artist, each `asset:` commit for it ends with `Co-authored-by: <Linear name> <their Linear email>`, and `-s` adds the sign-off straight below. The dispatcher's brief gives that line, and it never credits an agent ([[feedback_commit_message_format]]).
 - **Under 300 characters in all,** which volley's local hook enforces. Detail goes in the PR.
 - **Bare Conventional Commit subject.** No scope of any kind (`fix(ci):` is rejected), no `[Codename]` before or after it, no `SH-N`. The codename lives in the dispatch description.
 - **A message may name a deleting word.** The git-guards hook reads the message as data, so `rm -rf` in it passes.

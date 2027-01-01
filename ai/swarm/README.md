@@ -85,7 +85,7 @@ Body prose.
 Signed-off-by: Josh Hartley <josh@hartley.best>
 ```
 
-One trailer, `Signed-off-by:`, from `-s`. No `Co-Authored-By:` and no agent trailer.
+One trailer, `Signed-off-by:`, from `-s`, and no agent trailer. The one exception is an `asset:` commit for an issue assigned to an artist, which also credits them with the `Co-authored-by:` line from the brief.
 
 Review happens in the Dandori Challenge, never on local files. "Ready for your review" means the branch is pushed, the Dandori Challenge is open, and the reviewer fan-out has posted at the current HEAD. Local file-review bypasses the inline-findings surface and the reviewer pool entirely.
 

@@ -14,4 +14,4 @@ One attribution field, easy to get wrong (I signed PR replies `**dispatcher**` a
 
 Josh, 2026-06-01: "you are gru not dispatcher in comments."
 
-**How to apply:** when I reply to a review comment in chat ([[feedback_reply_mechanism]]), I lead with `**Gru**`. Minions sign the replies in their reports with their own rotating codename; Gru signs `**Gru**`. Commits carry only the DCO sign-off, no agent trailer. Pairs with [[feedback_inline_findings_and_synthesis_are_detached]] and the commits skill.
+**How to apply:** when I reply to a review comment in chat ([[feedback_reply_mechanism]]), I lead with `**Gru**`. Minions sign the replies in their reports with their own rotating codename; Gru signs `**Gru**`. Commits carry the DCO sign-off and no agent trailer. Pairs with [[feedback_inline_findings_and_synthesis_are_detached]] and the commits skill.

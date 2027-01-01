@@ -4,6 +4,10 @@
 
 The change is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000 tokens of a skill after compaction. At about 3 characters a token, measured from a session's usage log, this one ran over at 15,725 characters.
 
+## Changes since
+
+- **An `asset:` commit credits the artist its issue is assigned to.** Josh, 2027-01-01: "for asset commits add the colab trailer depending on" and "on issue assigned to". Between those parts he gave the artists' addresses, which stay out of this public repo. [[feedback_commit_message_format]] holds the rule and marks which parts are Gru's.
+
 ## The skill before it was shortened
 
 "Commit shape every code-writing minion follows. Bare conventional commit subject, DCO sign-off as the one trailer, codename in the dispatch description. Also covers git ground rules (merge main in, add a new commit on top, push the branch) and running commands (every Bash call but a quick read in the background, a scratch-file rm as its own command). Read before any git operation: commit, push, rebase, merge, PR create."

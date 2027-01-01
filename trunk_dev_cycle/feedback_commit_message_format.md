@@ -27,6 +27,18 @@ global DCO check):
 - **Total message length (every line combined, including all trailers) must be under 300 chars.**
   I keep the subject terse, and any real detail goes in the PR body.
 
+**The sign-off is the only trailer, except on an artist's asset work.** When an asset issue is assigned to
+one of the artists, each `asset:` commit for it also carries `Co-authored-by: <Linear name> <their Linear email>`.
+I read both live from the issue's assignee (`RetrieveEntities` on the User, selecting `name` and `email`),
+and store no address here, because this repo is public. An issue assigned to Josh or to no one gets no such trailer.
+Josh, 2027-01-01: "for asset commits add the colab trailer depending on", then their addresses, then "on issue assigned to".
+
+Gru's additions, not Josh's words:
+- The line ends the message I write, and `-s` adds the sign-off below it in the same block, with no blank line between.
+- It goes on the branch commits, because volley's squash message is built from them, and it counts towards the 300.
+- It credits a person who made the art, never an AI agent or a codename.
+- A minion cannot guess it, so my brief for asset work gives the whole line.
+
 Split happened 2026-08-15: originally the whole ruleset (type-shape, length cap, scope/issue/
 codename bans, DCO) lived in one tracked script, enforced globally. First cut moved everything
 except type-shape and DCO to the gitignored `.ci/local/` directory. Josh then asked to reduce the
