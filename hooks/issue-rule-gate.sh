@@ -41,7 +41,7 @@ if stamp_is_fresh "$stamp"; then
   allow
 fi
 
-say_so="The tables there decide whether to propose an issue. Josh's say-so still files the issue: if he asked for it or said yes to the draft, save it without asking again."
+say_so="The tables there decide whether to propose an issue. Josh's say-so still files the issue. Show him the draft's text in chat first. If he asked for it or said yes to it, save it without asking again."
 
 jq -n --arg rule_file "$rule_file" --arg minutes "$reminder_window_minutes" --arg say_so "$say_so" '{
   hookSpecificOutput: {
