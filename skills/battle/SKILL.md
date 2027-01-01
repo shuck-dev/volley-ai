@@ -69,5 +69,5 @@ gh workflow run bot-review.yml -f pr=N -f event=APPROVE|REQUEST_CHANGES -f body=
 ### 6. Switch ready, watch and move on
 
 - **Run `gh pr ready` once the approval is on the PR,** in the same turn. Josh merges. My report gives the PR's state and stops, with no "for you to merge" ([[feedback_merge_word_is_enough]]).
-- **Then run `/home/josh/gamedev/volley-ai/scripts/pr/watch-merge.sh <n>` in the background,** never a sleep loop. On a merge it updates a clean main tree and clears the branch's captures and worktree. I check that the Linear issue moved (`pr`, Linking the PR to its Linear issue).
+- **Then run `/home/josh/gamedev/volley-ai/scripts/pr/watch-merge.sh <n>` in the background,** never a sleep loop. On a merge it updates a clean main tree and clears the branch's captures and worktree, and the local branch if its last commit is the one that merged. I check that the Linear issue moved (`pr`, Linking the PR to its Linear issue).
 - **When it ends another way:** on `conflicting:` (exit 5), dismiss the approval (approved.md), then merge main in. On `watch failed:` (exit 3), start it again with the `WATCH_SINCE` it prints. On a timeout (exit 8), start it again. On a dequeue or a close, read why first, then approved.md.
