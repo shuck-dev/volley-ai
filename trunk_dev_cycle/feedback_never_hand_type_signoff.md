@@ -21,9 +21,9 @@ email visible in my own session context (`~/.claude/*.json` `emailAddress` field
 the repo's git identity, and "Hartley" was a surname I invented to go with "Josh" since
 that's all I had from conversational context. I never checked `git config` before
 typing the trailer, and the `commits` skill (`.claude/skills/commits/SKILL.md`) already
-said not to: "Let `-s` generate the sign-off... Typing it by hand is how the name
-drifts and DCO fails." This was a non-firing of an existing, correctly-worded rule,
-not a missing one. See [[feedback_agents_commit_like_team]], which also defers commit
+said not to. It now reads: "Let `-s` write the sign-off. The DCO check blocks a PR without
+it, and one typed by hand drifts from the author's name and fails." This was a non-firing
+of an existing, correctly-worded rule, not a missing one. See [[feedback_agents_commit_like_team]], which also defers commit
 shape to the `commits` skill.
 
 **How to apply:** any time I'm about to compose a commit message, whether via `Bash`

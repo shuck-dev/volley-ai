@@ -10,8 +10,7 @@ metadata:
 
 One attribution field, easy to get wrong (I signed PR replies `**dispatcher**` all of 2026-06-01):
 
-- **Inline / PR comment reply signature = `**Gru**`.** Replies to review comments lead with the CODENAME in bold, and Gru's codename is Gru, not "dispatcher". (`commits/SKILL.md` lists `**Gru**` explicitly alongside minion codenames like `**Feldspar**`.)
-
+- **Inline / PR comment reply signature = `**Gru**`.** Replies to review comments lead with the CODENAME in bold, and Gru's codename is Gru, not "dispatcher".
 Josh, 2026-06-01: "you are gru not dispatcher in comments."
 
 **How to apply:** when posting a `gh api .../comments/<id>/replies` or any PR comment as Gru, lead with `**Gru**`. Minions sign with their own rotating codename; Gru signs `**Gru**`. Commits carry only the DCO sign-off, no agent trailer. Pairs with [[feedback_inline_findings_and_synthesis_are_detached]] and the commits skill.

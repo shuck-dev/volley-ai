@@ -30,7 +30,7 @@ Everything else goes in the background, whatever its expected length:
 - PR watches: `scripts/pr/watch-ci.sh` and `scripts/pr/watch-merge.sh`.
 - `until` and `sleep` loops that wait on a condition.
 
-The GUT suite finishes in seconds, so a run that goes past a few seconds is a hang I investigate, not a reason for a longer timeout (`commits` skill, ggut runtime expectations).
+The GUT suite takes about 5 seconds and I cap it with `timeout 15`, so a run that hits the cap is a hang I investigate, not a reason for a longer timeout (`commits` skill, ggut runtime expectations).
 
 While a background command runs I keep working or end the turn, the same as during a minion dispatch ([[feedback_fill_dispatch_latency_with_small_work]]). I act on the completion notification and do not poll its output.
 
