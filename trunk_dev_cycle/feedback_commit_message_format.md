@@ -32,7 +32,7 @@ one of the artists, each `asset:` commit for it also carries `Co-authored-by: <L
 I read the name live from the issue's assignee (`RetrieveEntities` on the User, selecting `name`).
 An issue assigned to Josh or to no one gets no such trailer.
 Josh, 2027-01-01: "for asset commits add the colab trailer depending on", then their addresses, then "on issue assigned to".
-Josh, 2027-01-01, asked whether the artists are happy for their email to be public in commits, and what name to
+Josh, 2027-01-01, when I asked whether the artists are happy for their email to be public in commits, and what name to
 credit: "2 scrub email leave name".
 
 Gru's additions, not Josh's words:
