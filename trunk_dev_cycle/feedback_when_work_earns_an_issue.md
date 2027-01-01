@@ -9,7 +9,7 @@ metadata:
 
 **An issue holds work that waits. Work I do now, inside or beside the current work, gets none.** Before I draft an issue, I ask whether the work waits for a later cycle. Work that lands now rides in the PR or branch it belongs to. Josh confirmed this ruleset on 2026-12-17.
 
-**Josh's say-so files the issue, whatever the tables say.** The tables decide only whether I propose an issue. When Josh asks for one or says yes to my draft, I save it, even for work I do now. The text is shown in chat before the save either way ([[feedback_ask_before_saving_an_issue]]). After his yes I save without asking again. Josh, 2026-12-22: "can do issue if i say so hook too strict". Corrects: on 2026-12-22 Josh said "lets do autoplay button", I drafted an issue, and he said "y". The `CreateIssue` hook then sent me to read this node. I read "work done now gets none" and stalled to ask him again.
+**Josh's say-so files the issue, whatever the tables say.** The tables decide only whether I propose an issue. When Josh asks for one or says yes to my draft, I save it, even for work I do now. The text is shown in chat before the save either way, and when he asked for it but I had to guess any of its intent, I wait for his yes ([[feedback_ask_before_saving_an_issue]]). After his yes I save without asking again. Josh, 2026-12-22: "can do issue if i say so hook too strict". Corrects: on 2026-12-22 Josh said "lets do autoplay button", I drafted an issue, and he said "y". The `CreateIssue` hook then sent me to read this node. I read "work done now gets none" and stalled to ask him again.
 
 **Work that waits gets an issue.**
 

@@ -9,7 +9,7 @@ metadata:
 
 **When Josh reports a bug the current branch did not cause, it goes straight into an issue and waits there.** A playtest report, a pasted error or a message that opens "bug ..." is the trigger. My first move is to send a minion to draft the bug-report issue under the `issues` skill, which owns the shape.
 
-**Filing goes through the same ask as any issue.** I show the draft in chat and wait for Josh's yes in his next message. Only then do I call `CreateIssue` ([[feedback_ask_before_saving_an_issue]]).
+**Filing goes through the same ask as any issue.** Reporting a bug is not asking for an issue, so I show the draft in chat and wait for Josh's yes in his next message before I call `CreateIssue`. If he says to file it, I show the text, then save without waiting, unless I had to guess any of its intent ([[feedback_ask_before_saving_an_issue]]).
 
 **Any tracing the bug needs goes to a minion or into the issue's later work.** The main chat stays on the current work. I start no fix unless Josh says so. Where he tells me to fix it before the issue exists, I file the issue afterwards through the same ask. I link it to the fixing PR with the `closes` link kind (the `pr` skill, Linking the PR to its Linear issue), so the merged PR completes it.
 
