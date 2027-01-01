@@ -28,11 +28,19 @@ shown_names=5
 separator=$'\x1f'
 
 # Anyone with the upload link picks these names, so they lose control characters and length here.
+# A slash inside a name would read as a folder, so it turns into an underscore.
+# A long folder path is cut at its end, which keeps the first folder and the file name in view.
+# shellcheck disable=SC2016
 clean_entries='
-  def clean: gsub("[\\p{C}\\p{Zl}\\p{Zp}]"; "") | if length > 60 then .[:60] + "..." else . end;
+  def clean: gsub("[\\p{C}\\p{Zl}\\p{Zp}]"; "") | gsub("/"; "_")
+    | if length > 60 then .[:60] + "..." else . end;
+  def within($room): if length > $room then .[:$room - 4] + ".../" else . end;
   .[]
+  | ((if .name.ok then .name.value | clean else "" end) | if . == "" then "(unreadable name)" else . end)
+    as $name
   | [.type, .uid, .activeRevision.uid // "",
-     ((if .name.ok then .name.value | clean else "" end) | if . == "" then "(unreadable name)" else . end)]
+     if .type == "folder" then $path + $name + "/"
+     else ($path | within(100 - ($name | length))) + $name end]
   | join("\u001f")'
 
 # The tool fails when two copies of it run at once, so this waits for a pull to finish.
@@ -68,21 +76,25 @@ list_folder() {
   # Without a revision, a later replacement of the file would go unnoticed.
   jq -e 'all(.[] | select(.type == "file"); .activeRevision.uid | type == "string" and . != "")' \
     "$work/listing.json" >/dev/null || stop "a file in the listing has no readable revision"
-  jq -r "$clean_entries" "$work/listing.json" >"$work/entries.txt" || stop "the listing cannot be read"
+  jq -r --arg path "$2" "$clean_entries" "$work/listing.json" >"$work/entries.txt" ||
+    stop "the listing cannot be read"
 }
 
 current=()
 new_names=()
 folders=("$remote")
+# Each folder's names below the Inbox, as shown to the reader.
+paths=("")
 
 # The list of folders grows while this walks it.
 for ((index = 0; index < ${#folders[@]}; index++)); do
-  list_folder "${folders[index]}"
+  list_folder "${folders[index]}" "${paths[index]}"
 
-  while IFS="$separator" read -r type uid revision name; do
+  while IFS="$separator" read -r type uid revision label; do
     # The tool takes a uid in place of a name, which spares escaping slashes in names.
     if [ "$type" = folder ]; then
       folders+=("$remote/$uid")
+      paths+=("$label")
 
       continue
     fi
@@ -90,7 +102,7 @@ for ((index = 0; index < ${#folders[@]}; index++)); do
     current+=("$uid $revision")
 
     if ! grep -qxF -- "$uid $revision" "$seen_file" 2>/dev/null; then
-      new_names+=("$name")
+      new_names+=("$label")
     fi
   done <"$work/entries.txt"
 done

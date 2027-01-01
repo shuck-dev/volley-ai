@@ -90,7 +90,7 @@ file() {
 }
 
 folder() {
-  jq -nc --arg uid "$1" '{uid: $uid, type: "folder", name: {ok: true, value: "made up/folder"}}'
+  jq -nc --arg uid "$1" --arg name "${2:-$1}" '{uid: $uid, type: "folder", name: {ok: true, value: $name}}'
 }
 
 listing() {
@@ -174,12 +174,30 @@ check "check counts replaced file as new" notified "idle.kra"
 check "check replaces seen list with current files" [ "$(seen)" = $'one r2\ntwo r1\nthree r1' ]
 
 start
-listing Inbox "$(folder deeper)"
-listing deeper "$(folder deepest)"
-listing deepest "$(file one r1 'nested.kra')"
+listing Inbox "$(folder artist 'Artist One')"
+listing artist "$(file one r1 'idle.kra')" "$(folder poses 'Poses')"
+listing poses "$(file two r1 'nested.kra')"
 run_check
-check "check notifies file in subfolder" notified "nested.kra"
-check "check lists subfolder by uid" grep -qx "filesystem list /shared-with-me/Inbox/deepest --json" "$case_folder/calls"
+check "check names folder of file in subfolder" notified "Artist One/idle.kra"
+check "check names whole path of deeper file" notified "Artist One/Poses/nested.kra"
+check "check prints path" says "Artist One/Poses/nested.kra"
+check "check lists subfolder by uid" grep -qx "filesystem list /shared-with-me/Inbox/poses --json" "$case_folder/calls"
+
+start
+listing Inbox "$(folder hostile $'<b>&/\n\e[31m\u202e \\074')"
+listing hostile "$(file one r1 'idle.kra')"
+run_check
+check "check strips and escapes hostile folder name" notified '&lt;b&gt;&amp;_[31m \\074/idle.kra'
+
+start
+long_y="$(printf 'y%.0s' {1..200})"
+long_z="$(printf 'z%.0s' {1..200})"
+listing Inbox "$(folder artist "$long_y")"
+listing artist "$(folder poses "$long_z")"
+listing poses "$(file one r1 'final.kra')"
+run_check
+check "check cuts long folder path and keeps file name" \
+  notified "${long_y:0:60}.../${long_z:0:23}.../final.kra"
 
 start
 hostile=$'-n <b>&amp; $(touch "$CASE/ran")\n\t\e[31m\u202e \\074i\\076.kra'
@@ -189,7 +207,7 @@ run_check
 check "check succeeds with hostile name" [ "$code" = 0 ]
 # shellcheck disable=SC2016
 check "check strips controls and escapes markup and backslashes" \
-  notified '-n &lt;b&gt;&amp;amp; $(touch "$CASE/ran")[31m \\074i\\076.kra'
+  notified '-n &lt;b&gt;&amp;amp; $(touch "$CASE_ran")[31m \\074i\\076.kra'
 check "check never runs name" [ ! -e "$case_folder/ran" ]
 check "check ends options before name" notified "--"
 check "check caps long name" notified "$(printf 'x%.0s' {1..60})..."
