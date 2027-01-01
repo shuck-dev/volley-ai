@@ -14,7 +14,7 @@ metadata:
 
 **When we pick up an issue, I assign it to Josh.** Josh, 2026-12-28: "for any issues we pick up, assign them to me", then "just add as rule". My reading, which his words do not spell out: picking up means starting, so I assign the issue at the same moment it moves in. An issue that is only filed stays unassigned. An issue already assigned to someone else keeps its assignee.
 
-**Before the assignment, I name the issue in chat by its identifier and title** ([[feedback_ids_carry_their_title]]). The `issue-move-gate` hook passes a status and cycle edit and asks Josh about any other, so an assignment prompts him, and the prompt shows only an ID. On 2026-12-28 he declined the assignment of SH-823, Take Over from Autoplay, and asked "what issue is that?". Naming it first is my reading of that question.
+**Before the move, I name the issue in chat by its identifier and title** ([[feedback_ids_carry_their_title]]). Every `UpdateIssue` prompts Josh, the move and the assignment alike, and the prompt shows only an ID. On 2026-12-28 he declined the assignment of SH-823, Take Over from Autoplay, and asked "what issue is that?". Naming it first is my reading of that question.
 
 **Before I move in an issue I picked myself, I check the current cycle.** An issue from a later cycle or the Vault starts only when none of ours in the current cycle can move, or Josh names it ([[feedback_only_surface_blocking_issues]]).
 
