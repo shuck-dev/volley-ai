@@ -75,6 +75,8 @@ if [ -n "$empty_files" ]; then
   stop "the download holds the empty files above. Re-upload or remove each one on Proton Drive"
 fi
 
+source_disk="$(stat -Lc %d -- "$source_folder")"
+
 # rsync would remove a local file or link that is in the way of a folder, so any mismatch stops here.
 while IFS= read -r -d '' path; do
   local_path="$source_folder/$path"
@@ -84,6 +86,8 @@ while IFS= read -r -d '' path; do
   elif [ -e "$local_path" ] && { { [ -d "$local_path" ] && [ ! -d "$download/$path" ]; } ||
     { [ ! -d "$local_path" ] && [ -d "$download/$path" ]; }; }; then
     stop "Source/$path is a file on one side and a folder on the other"
+  elif [ -d "$local_path" ] && [ "$(stat -c %d -- "$local_path")" != "$source_disk" ]; then
+    stop "Source/$path is on a different disk from Source"
   fi
 done < <(find "$download" -mindepth 1 -printf '%P\0')
 

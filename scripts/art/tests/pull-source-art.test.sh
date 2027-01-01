@@ -45,6 +45,19 @@ cat >"$work/partial/rsync" <<'STUB'
 exit 23
 STUB
 chmod +x "$work/partial/rsync"
+
+# A stat that puts Source/mounted on another disk, since a test cannot mount one.
+mkdir "$work/mount"
+cat >"$work/mount/stat" <<'STUB'
+#!/usr/bin/env bash
+case "${*: -1}" in
+  */Source/mounted) echo 0 ;;
+  *) exec "$REAL_STAT" "$@" ;;
+esac
+STUB
+chmod +x "$work/mount/stat"
+REAL_STAT="$(command -v stat)"
+export REAL_STAT
 REAL_RSYNC="$(command -v rsync)"
 export REAL_RSYNC
 
@@ -244,6 +257,15 @@ echo new >"$remote/art.kra"
 ln -s "$other_disk" "$root/Versions"
 pull
 check "pull fails when Versions is on another disk" says "Source and Versions are on different disks"
+
+start
+mkdir -p "$remote/mounted" "$root/Source/mounted"
+echo new >"$remote/mounted/art.kra"
+EXTRA_PATH="$work/mount" pull
+check "pull fails when folder inside Source is on another disk" \
+  says "Source/mounted is on a different disk from Source"
+check "pull writes nothing when folder inside Source is on another disk" \
+  [ -z "$(ls -A "$root/Source/mounted")" ]
 
 start
 rmdir "$root"
