@@ -128,7 +128,7 @@ check "pull fails when download holds no files" [ "$code" = 1 ]
 start
 STUB_ERROR="You need to login first" pull
 check "pull fails when signed out" [ "$code" = 1 ]
-check "pull says to sign in again when signed out" says "Josh has to sign in again"
+check "pull says to sign in again when signed out" says "Sign in again: proton-drive auth login"
 
 start
 mkdir -p "$remote/poses" "$root/Source"

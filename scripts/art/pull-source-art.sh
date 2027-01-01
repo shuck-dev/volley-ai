@@ -46,7 +46,7 @@ proton-drive filesystem download "$remote" "$staging/download" --json \
 cat "$staging/errors.txt" >&2
 
 if grep -q "You need to login first" "$staging/errors.txt" "$staging/report.json"; then
-  stop "Proton Drive is signed out. Josh has to sign in again: proton-drive auth login"
+  stop "Proton Drive is signed out. Sign in again: proton-drive auth login"
 fi
 
 if [ "$status" -ne 0 ]; then
