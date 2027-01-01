@@ -17,6 +17,6 @@ Its branches and leaves:
 
 - [[project_godot_engine_patterns]]: how I write code within Godot's constraints, quirks and idioms.
 - [[project_ui_or_world_per_element]]: each piece of player-facing state goes on the interface layer or in the world by what reads best, with an in-fiction look in either place.
-- [[project_canon_and_fiction]]: the game's vocab and fiction: the actor on each side and the paddle, the construct and reality, people channelling soul, and overlay for dev UI.
+- [[project_canon_and_fiction]]: the game's vocab and fiction: the actor on each side and the paddle, the construct and reality, people channelling soul, overlay for dev UI, and how unseen play leaves the world.
 - [[project_item_and_upgrade_design]]: how items and upgrades are designed, and the game's length and pacing.
 - [[project_art_and_audio_assets]]: the game's art and audio: visual work from a reference, temporary art, and where sounds come from.
