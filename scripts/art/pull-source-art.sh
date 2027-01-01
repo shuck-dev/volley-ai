@@ -24,7 +24,7 @@ fi
 
 remote="$1"
 mkdir -p -- "$2/Source" "$2/Versions"
-root="$(cd -- "$2" && pwd)"
+root="$(CDPATH='' cd -- "$2" && pwd)"
 source_folder="$root/Source"
 added=()
 changed=()
