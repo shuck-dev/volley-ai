@@ -75,13 +75,13 @@ Brief every code-writing minion on this, or point it here.
 
 1. **Claim.** Find the GitHub issue number, which the branch, the PR title's end and the `Closes #N` line carry, never `SH-N`. Branch `<label>/<gh-number>-<slug>`, with the issue's label, from `origin/main`, never from another branch except for the child branch under Sending. A chore or sweep has no issue: `chore/<slug>`, its PR unlinked ([[feedback_when_work_earns_an_issue]]). Bug bot work is `ci/<number>-<slug>` with `ci:` commits. Commit on the branch, never on `main`.
 2. **The move in is done** (Starting an issue). I move it in before I send. The minion does nothing here.
-3. **Report progress:** the claim, a blocker, ready for review. The minion reports the text of each comment and I post it on the Linear issue, since it has no comment tool.
+3. **Report progress:** the claim, a blocker, ready for review. The minion reports the text of each comment, since it has no comment tool. I post it on the Linear issue when Josh says to ([[feedback_comment_only_when_asked]]).
 4. **Sync before every push:** `git fetch origin main`, `git merge origin/main`, resolve, run `./.ci/run_gut.sh`. Each runs in the background, and so does the push.
 5. **Hand off.** The minion finishes or stops every background command, pushes the branch with `-u`, then reports it with a drafted title and body.
 6. **I open the PR as a draft** and link it under the `pr` skill, because a subagent cannot pass that skill's gate. Once the bot approval is on it, I run `gh pr ready` (`battle`). Nobody sets a label or auto-merge. The PR is the source of truth, not the chat.
 7. **Blocked?** Try two really different approaches, then escalate. Never a quiet third.
 
-**Escalate early** on a loop, an unclear scope, a collision, a design gap or a change from outside. The minion reports the text of a comment that starts `ESCALATE`, and I post it on the Linear issue.
+**Escalate early** on a loop, an unclear scope, a collision, a design gap or a change from outside. The minion reports the text of a comment that starts `ESCALATE`. I bring it to Josh in chat, and post it as in step 3.
 
 ## When a minion returns
 
