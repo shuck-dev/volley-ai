@@ -8,6 +8,8 @@ The change is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000
 
 **Title length, 2027-01-01.** A title is about 30 characters at most, with the ceiling of 50 kept. It replaces the 25-30 range. Gru asked whether titles under 25 characters are fine and proposed about 30 at most. Josh, in a numbered reply: "3 sure no hook needed". No hook enforces the length.
 
+**Open Source Release, 2027-01-01.** Issues in the Open Source Release project took no cycle from 2026-12-08 (Josh: "open source dont go into cycles rn") until 2027-01-01 (Josh: "kill open source rule that will need to change anyway"), and now follow the same cycle rules as any other project.
+
 ## The skill before it was shortened
 
 # Writing an issue

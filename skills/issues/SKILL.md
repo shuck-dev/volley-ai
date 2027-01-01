@@ -97,7 +97,7 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 | Field | Value |
 |---|---|
 | Project | The one the work belongs to. List the team's projects in both the Planned and In Progress states first. When none fits, leave it empty and still file |
-| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room. When every upcoming cycle is full, it swaps with an issue from a lower-priority project or no project, or else goes to the Vault. A spike looks one cycle further. A breaking bug goes in the current cycle. Open Source Release issues take no cycle |
+| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room. When every upcoming cycle is full, it swaps with an issue from a lower-priority project or no project, or else goes to the Vault. A spike looks one cycle further. A breaking bug goes in the current cycle |
 | Assignee | None. I assign it to Josh when we pick it up ([[feedback_starting_an_issue_moves_it_in]]) |
 | Estimate | None |
 | Priority | None, unless Josh names one ([[feedback_priority_is_joshs]]) |
