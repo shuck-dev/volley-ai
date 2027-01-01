@@ -217,15 +217,17 @@ check "check cuts long folder path and keeps file name" \
   notified "${long_y:0:60}.../${long_z:0:23}.../final.kra"
 
 start
-hostile=$'-n <b>&amp; $(touch "$CASE/ran")\n\t\e[31m\u202e \\074i\\076.kra'
+# The payload holds no slash, since a slash in a name turns into an underscore.
+export RAN_FILE="$case_folder/ran"
+hostile=$'-n <b>&amp; $(touch "$RAN_FILE")\n\t\e[31m\u202e \\074i\\076.kra'
 listing Inbox "$(file one r1 "$hostile")" "$(file two r1 "$(printf 'x%.0s' {1..200})")" \
   '{"uid":"three","type":"file","name":{"ok":false},"activeRevision":{"uid":"r1"}}'
 run_check
 check "check succeeds with hostile name" [ "$code" = 0 ]
 # shellcheck disable=SC2016
 check "check strips controls and escapes markup and backslashes" \
-  notified '-n &lt;b&gt;&amp;amp; $(touch "$CASE_ran")???[31m? \\074i\\076.kra'
-check "check never runs name" [ ! -e "$case_folder/ran" ]
+  notified '-n &lt;b&gt;&amp;amp; $(touch "$RAN_FILE")???[31m? \\074i\\076.kra'
+check "check never runs name" [ ! -e "$RAN_FILE" ]
 check "check ends options before name" notified "--"
 check "check caps long name" notified "$(printf 'x%.0s' {1..60})..."
 check "check names undecryptable file" notified "(unreadable name)"
