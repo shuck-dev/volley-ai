@@ -187,7 +187,24 @@ start
 listing Inbox "$(folder hostile $'<b>&/\n\e[31m\u202e \\074')"
 listing hostile "$(file one r1 'idle.kra')"
 run_check
-check "check strips and escapes hostile folder name" notified '&lt;b&gt;&amp;_[31m \\074/idle.kra'
+check "check strips and escapes hostile folder name" notified '&lt;b&gt;&amp;_??[31m? \\074/idle.kra'
+
+# Each row is a folder name as JSON, then the way it shows.
+lookalike_names=(
+  'with lookalike slashes|a\u2044b\u2215c\u29f8d\uff0fe|a_b_c_d_e'
+  'with unusual spaces|Artist\u00a0\u3000\u2028 One|Artist One'
+  'with zero width space|Art\u200bist|Art?ist'
+  'with blank letters|Art\u3164is\u2800t|Art?is?t'
+)
+
+for row in "${lookalike_names[@]}"; do
+  IFS='|' read -r kind written shown <<<"$row"
+  start
+  listing Inbox '{"uid":"artist","type":"folder","name":{"ok":true,"value":"'"$written"'"}}'
+  listing artist "$(file one r1 'idle.kra')"
+  run_check
+  check "check shows folder name $kind apart from real one" notified "$shown/idle.kra"
+done
 
 start
 long_y="$(printf 'y%.0s' {1..200})"
@@ -207,7 +224,7 @@ run_check
 check "check succeeds with hostile name" [ "$code" = 0 ]
 # shellcheck disable=SC2016
 check "check strips controls and escapes markup and backslashes" \
-  notified '-n &lt;b&gt;&amp;amp; $(touch "$CASE_ran")[31m \\074i\\076.kra'
+  notified '-n &lt;b&gt;&amp;amp; $(touch "$CASE_ran")???[31m? \\074i\\076.kra'
 check "check never runs name" [ ! -e "$case_folder/ran" ]
 check "check ends options before name" notified "--"
 check "check caps long name" notified "$(printf 'x%.0s' {1..60})..."

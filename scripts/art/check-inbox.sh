@@ -27,12 +27,14 @@ seen_file="$root/.inbox-seen"
 shown_names=5
 separator=$'\x1f'
 
-# Anyone with the upload link picks these names, so they lose control characters and length here.
-# A slash inside a name would read as a folder, so it turns into an underscore.
+# Anyone with the upload link picks these names, so they are cleaned and capped here.
+# A hidden character shows as a question mark, so a lookalike name does not read as the real one.
+# A slash or its lookalike would read as a folder, so it turns into an underscore.
 # A long folder path is cut at its end, which keeps the first folder and the file name in view.
 # shellcheck disable=SC2016
 clean_entries='
-  def clean: gsub("[\\p{C}\\p{Zl}\\p{Zp}]"; "") | gsub("/"; "_")
+  def clean: gsub("[\\p{C}\\p{Default_Ignorable_Code_Point}\u2800]"; "?") | gsub("\\p{Z}+"; " ")
+    | gsub("[/\u2044\u2215\u29f8\uff0f]"; "_")
     | if length > 60 then .[:60] + "..." else . end;
   def within($room): if length > $room then .[:$room - 4] + ".../" else . end;
   .[]
