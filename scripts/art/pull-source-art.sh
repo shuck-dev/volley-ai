@@ -44,12 +44,16 @@ if [ "$source_disk" != "$(stat -Lc %d -- "$root/Versions")" ]; then
   stop "Source and Versions are on different disks"
 fi
 
+# The tool's cache can hold decrypted keys, so it is removed however the run ends.
+cache="$(mktemp -d)"
+staging=""
+trap 'rm -rf -- "$cache"; if [ -d "$staging" ]; then echo "staging kept at $staging" >&2; fi' EXIT
 staging="$(mktemp -d "$root/.staging-XXXXXX")"
-trap 'if [ -d "$staging" ]; then echo "staging kept at $staging" >&2; fi' EXIT
 
 status=0
+# A kept cache can serve a changed file's old revision, so each download starts with an empty one.
 # The tool gets no lock to hold and no input to wait on.
-proton-drive filesystem download "$remote" "$staging/download" --json \
+XDG_CACHE_HOME="$cache" proton-drive filesystem download "$remote" "$staging/download" --json \
   >"$staging/report.json" 2>"$staging/errors.txt" 9>&- </dev/null || status=$?
 cat "$staging/errors.txt" >&2
 

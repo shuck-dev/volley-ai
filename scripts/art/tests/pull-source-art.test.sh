@@ -16,6 +16,12 @@ cat >"$work/proton-drive" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >>"$CALLS"
 
+if [ -d "$XDG_CACHE_HOME" ] && [ -z "$(ls -A "$XDG_CACHE_HOME")" ]; then
+  echo "$(stat -c %a "$XDG_CACHE_HOME") $XDG_CACHE_HOME" >>"$CALLS.caches"
+fi
+
+echo made-up >"$XDG_CACHE_HOME/cache-crypto.sqlite"
+
 if [ -n "${STUB_ERROR:-}" ]; then
   echo "$STUB_ERROR" >&2
   exit 1
@@ -27,6 +33,15 @@ echo "{\"transferredItems\":1,\"skippedItems\":0,\"failedItems\":${FAILED_ITEMS:
 exit "${STUB_STATUS:-0}"
 STUB
 chmod +x "$work/proton-drive"
+
+# Exported once, so no later line can reach an installed proton-drive.
+export PATH="$work:$PATH"
+
+if [ "$(command -v proton-drive)" != "$work/proton-drive" ]; then
+  echo "the stub proton-drive is not first on PATH" >&2
+
+  exit 1
+fi
 
 # An rsync that first saves a local file, as an editor would just before the merge.
 mkdir "$work/late"
@@ -69,7 +84,9 @@ start() {
 }
 
 pull() {
-  output="$(CALLS="$case_folder/calls" REMOTE="$remote" PATH="${EXTRA_PATH:+$EXTRA_PATH:}$work:$PATH" \
+  mkdir -p "$case_folder/user-cache"
+  output="$(XDG_CACHE_HOME="$case_folder/user-cache" CALLS="$case_folder/calls" REMOTE="$remote" \
+    PATH="${EXTRA_PATH:+$EXTRA_PATH:}$PATH" \
     "$script" /shared-with-me/Source "$root" 2>&1)"
   code=$?
 }
@@ -109,6 +126,21 @@ check "pull reports added file" says "added: Sam poses/idle (v2) [final].kra"
 check "pull removes staging after success" [ "$(staging_count)" = 0 ]
 check "pull asks only for download with JSON report" \
   grep -qx "filesystem download /shared-with-me/Source $root/.staging-....../download --json" "$case_folder/calls"
+
+start
+echo new >"$remote/art.kra"
+pull
+pull
+STUB_STATUS=1 pull
+mapfile -t caches <"$case_folder/calls.caches"
+first_cache="${caches[0]#700 }"
+second_cache="${caches[1]#700 }"
+failed_cache="${caches[2]#700 }"
+check "pull gives each download an empty cache" [ "${#caches[@]}" = 3 ]
+check "pull lets only user read download cache" [ "${caches[0]%% *}" = 700 ]
+check "pull gives two runs different caches" [ "$first_cache" != "$second_cache" ]
+check "pull removes cache after successful run" [ ! -e "$second_cache" ]
+check "pull removes cache after failed run" [ ! -e "$failed_cache" ]
 
 start
 echo one >"$remote/ball [blue].kra"
