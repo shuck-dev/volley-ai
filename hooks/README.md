@@ -257,6 +257,18 @@ web tools it guards.
   It does not catch, by design: `sleep` reached through `xargs`, `eval`, an unknown wrapper such as `setsid`,
   a script piped or here-stringed into a shell, or an interpreter (`python3 -c`). The guard targets the habitual
   `sleep N`.
+- **foreground-guard.py** (`PreToolUse` / `Bash`): denies a foreground call that runs `capture.sh`, `run_gut.sh`,
+  or `godot` with `--import` or `--headless`, since the run holds the user's messages until it ends. The deny asks
+  for the same command with `run_in_background: true`, and a call that sets it passes. It uses the scanner of
+  `runner-pipe-guard.py` (`hooks/scannerlib/`) and reads only command words, so quoted text, a commit message, a
+  grep pattern and a file path argument pass. It sees through `timeout`, `env`, `nohup`, assignments, chains,
+  `$(...)`, `bash script.sh` and `bash -c '...'`. `git commit`, `git push` and `gh` are left alone, though a commit
+  may run the suite. A subagent can run a command in the background too: it gets the notification and reads the
+  output file. Fails open on bad input. Not registered in any settings file, and no OpenCode twin.
+  Tests: `hooks/tests/foreground-guard.test.sh`.
+  It does not catch, by design: `.ci/gut.sh`, `lefthook run`, a script that runs Godot inside, and a slow command
+  reached through `xargs`, `setsid`, `xvfb-run`, `eval` or a script piped into a shell. `bash -n` on one of the
+  two scripts is denied, though it only checks syntax.
 - **command-length-guard.py** (`PreToolUse` / `Bash`): denies a command over 400 characters, for the dispatcher and
   every minion, so each permission prompt can be read at a glance. The deny asks for one step per Bash call. The message of
   a `git commit`, and a title, body or notes given to `gh`, is not counted, a heredoc message included. It reads each
