@@ -128,7 +128,7 @@ done <"$staging/merge.txt"
 
 # rsync lists a file before it finishes it, so a failed merge can list one that never changed.
 if [ "$status" -ne 0 ]; then
-  echo "the merge stopped early, so the last files listed may not have been added or replaced" >&2
+  echo "the merge stopped early, so some of the files listed may not have been added or replaced" >&2
 fi
 
 # These print after a failed merge too, since the next run will not list these files again.

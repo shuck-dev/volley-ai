@@ -293,7 +293,7 @@ pull
 chmod u+w "$root/Versions"
 check "pull fails when Versions cannot be written" [ "$code" != 0 ]
 check "pull warns listed files may be unchanged when merge fails" \
-  says "the merge stopped early, so the last files listed may not have been added or replaced"
+  says "the merge stopped early, so some of the files listed may not have been added or replaced"
 check "pull keeps Source file when Versions cannot be written" holds "$root/Source/art.kra" old
 
 start
