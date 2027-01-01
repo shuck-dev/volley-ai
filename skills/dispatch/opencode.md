@@ -1,6 +1,6 @@
 # Dispatch on OpenCode
 
-[SKILL.md](SKILL.md) holds here, apart from sending, codenames, the per-call model and effort, the `meta.json` check, and who opens the PR. The full rule is [[feedback_swarm_dispatch_tools]].
+[SKILL.md](SKILL.md) holds here, apart from the tool that sends, who makes the worktree, codenames, the per-call model and effort, the `meta.json` check, and who opens the PR. The full rule is [[feedback_swarm_dispatch_tools]].
 
 - **`swarm_dispatch`** `{ minions: [{ agent, task, label, isolate? }], concurrency? }` sends minions out in parallel and returns at once. Use it for any fan-out.
 - **`isolate: true` for every minion that writes.** The plugin makes the worktree. Read-only minions run on the main tree without it.
