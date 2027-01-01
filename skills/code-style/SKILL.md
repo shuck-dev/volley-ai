@@ -151,8 +151,8 @@ Our own names and comments use plain British spelling with -ise: `colour`, `cent
 `behaviour`, `grey`, `analyse`, `catalogue`, `serialise`, `initialise`. Godot API names
 keep the engine's spelling, so a line reads `@export var colour := Color.WHITE` and calls
 `get_center()`. The full-words check in CI reads `.ci/spelling/dictionary_en_gb.txt`, codespell's
-Oxford dictionary with -ize flipped to -ise. See `voice-technical` (Full words, Plain British
-spelling).
+Oxford dictionary with -ize flipped to -ise. See `voice-technical` (Full words, British
+spelling with -ise).
 
 ## Resource and script UIDs
 

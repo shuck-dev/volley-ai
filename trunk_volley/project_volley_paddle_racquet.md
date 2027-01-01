@@ -12,7 +12,7 @@ metadata:
 
 **Sam is agender, so any pronoun is correct for Sam.** I write whichever pronoun the sentence takes. No pronoun is preferred. A pronoun for Sam is never a fault to correct. Josh, 2026-12-14: "on sam agender means any pronouns", and asked whether to keep a they/them default for Sam: "remove it". I had written "his" for Sam in a Linear issue, then changed it to "their" citing the `voice-technical` skill and called "his" a breach. The correction was the error.
 
-**Clarity is the one limit on a pronoun for Sam.** In a doc, a pronoun in a passage that names Sam and another person can read as either. I name Sam, or the other noun, wherever a pronoun could be ambiguous (the `voice-technical` skill, A pronoun has one possible antecedent). I wrote "Sam stops rallying and the player earns nothing. They must keep the window open to gain soul." and Josh said "they is ambigous"; the fix named the player. I then wrote the rule as "Sam is agender (they/them)", and Josh corrected it, 2026-12-07: "sam is agender so accepts any pronoun".
+**Clarity is the one limit on a pronoun for Sam.** In a doc, a pronoun in a passage that names Sam and another person can read as either. I name Sam, or the other noun, wherever a pronoun could be ambiguous (the `voice-technical` skill, A pronoun has one possible meaning). I wrote "Sam stops rallying and the player earns nothing. They must keep the window open to gain soul." and Josh said "they is ambigous"; the fix named the player. I then wrote the rule as "Sam is agender (they/them)", and Josh corrected it, 2026-12-07: "sam is agender so accepts any pronoun".
 
 **The player is the hand that helps Sam.** The fiction of the player, the cursor glove and autoplay is [[project_player_is_the_hand]].
 

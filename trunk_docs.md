@@ -24,4 +24,4 @@ Its leaves:
 - [[feedback_state_what_things_literally_do]]: technical prose states what the author did or what a thing literally does; no thing is taught or given a voice, and a sound is played.
 
 A doc about the game describes what the game does now, in positive statements, per
-[[feedback_state_positive_shape]] and the `voice-technical` skill (Positive framing).
+[[feedback_state_positive_shape]] and the `voice-technical` skill (Say what is there).

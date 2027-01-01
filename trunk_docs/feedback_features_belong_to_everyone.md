@@ -11,4 +11,4 @@ I split work in a doc or an issue by feature and asset. Everyone owns a feature.
 
 **Why:** Josh, 2026-12-19: "we should move the docs away from a team structure, we are too small for that, in general features are owned by everyone, assets are owned by the creators not necessarily a different team".
 
-**How to apply:** the rule fires from the `voice-technical` skill (Structure carries the meaning, and Check before done item 7) for docs, and from the `issues` skill (Body) for issues. An issue goes in unassigned, per the same skill, and I assign it to Josh when we pick it up ([[feedback_starting_an_issue_moves_it_in]]).
+**How to apply:** the rule fires from the `voice-technical` skill (`docs.md`, Work divides by feature and asset, never by team) for docs, and from the `issues` skill (Body) for issues. An issue goes in unassigned, per the same skill, and I assign it to Josh when we pick it up ([[feedback_starting_an_issue_moves_it_in]]).

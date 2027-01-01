@@ -27,7 +27,7 @@ Dev UI (`scenes/dev/`, `scripts/dev/`) is the developer's overlay, not the playe
 
 ## Review procedure
 
-In-game copy sits mostly at the sentence and sound levels of `voice-technical`'s "Check before done": a line of copy is a sentence or two. The document and paragraph levels apply only to a set read together, such as a shop's ball descriptions, and step 3 covers that set.
+In-game copy sits mostly at the sentence and read-aloud checks of `voice-technical`'s "Check before done": a line of copy is a sentence or two. The paragraph check, and "Check the document" in its `docs.md`, apply only to a set read together, such as a shop's ball descriptions, and step 3 covers that set.
 
 1. **List every changed line of copy.** Pull the changed strings out of the diff, one per line, with its `path:line`.
 2. **Read each line aloud.** The sound rules weigh most. Judge each line for consonant clusters across a word boundary, sibilant runs, and stress at the end: the line ends on a stressed content word, not a pronoun.

@@ -10,4 +10,4 @@ I write plain British spelling with -ise, not Oxford -ize: "colour", "centre", "
 
 **Why:** 2026-12-08, Josh renamed the catalog to catalogue ("also british spelling"). The sweep in PR #1461 renamed our American identifiers. PR #1462 adds CI enforcement: a generated `.ci/dictionary_en_gb.txt`, from codespell's Oxford dictionary with -ize flipped to -ise, feeds a codespell pass over `.md` and the full-words check.
 
-**How to apply:** the rule lives in `voice-technical` (Plain British spelling, with -ise), which `voice-copy` and `voice-personal` share, and in `code-style` for names. The `copy-reviewer` checks player text for it.
+**How to apply:** the rule lives in `voice-technical` (British spelling with -ise), which `voice-copy` and `voice-personal` share, and in `code-style` for names. The `copy-reviewer` checks player text for it.

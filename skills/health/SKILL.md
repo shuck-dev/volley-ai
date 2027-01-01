@@ -5,7 +5,7 @@ description: Ask Josh about the projects in progress and the active initiative, 
 
 # Health updates
 
-What an update is and when it is due live in `docs/process/planning/project-management.md` in volley (Projection, Health updates). How it is written lives in `voice-technical` (Health updates). Read both first. Josh, 2026-12-28: "make a slash command for it".
+What an update is and when it is due live in `docs/process/planning/project-management.md` in volley (Projection, Health updates). How it is written lives in `voice-technical`: `health.md` for the update, and `SKILL.md` for every sentence. Read all three first. Josh, 2026-12-28: "make a slash command for it".
 
 ## Gather
 
