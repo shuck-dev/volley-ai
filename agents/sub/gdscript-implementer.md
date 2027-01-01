@@ -49,7 +49,7 @@ Before writing any code, read these in full:
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. Where a rename, an extracted function or a reordering would say what a comment would, change the code instead. A rewrite or a cut keeps every WHY the original carried.
 - `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule, and Write tunables as data below is how you apply it.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
-- `.claude/skills/dispatch/SKILL.md` for the ground rules: codename use, status flips, paired dispatch shape, error recovery, godot session tiers.
+- `.claude/skills/dispatch/SKILL.md` for The seven-step minion flow, from the claim to escalating a blocker, and the rules under Always.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
 
 These are loaded once, at the top of the session. Do not skip them on the assumption you remember them from a prior dispatch; the design updates and the brief shrinks under the assumption you have read it fresh.

@@ -103,7 +103,7 @@ The swarm inherits the session-tier system from `.claude/skills/dispatch/SKILL.m
 
 - **Tier 0 (static / headless)** runs `run_gut.sh`, grep, read, and `.gd` edits that do not touch scenes. Fully parallel, no editor. Most minions live here: a general-purpose minion briefed with the `issues` skill, `docs-tender`, `design-doc-reader`, `researcher`, `root-cause-analyst`, `refactor-planner` (analysis-only), and every reviewer in the pool (`code-quality`, `gdscript-conventions`, `godot-scene`, `signals-lifecycle`, `asset-pipeline`, `ci-and-workflows`, `docs-and-writing`, `copy-reviewer`, `test-coverage`, `save-format-warden`, plus `devils-advocate`).
 - **Tier 1 (scene edits)** covers edits to `.tscn` and `.tres` files. Dispatch requires `isolation: "worktree"`; parallelism is across worktrees. Minions that may escalate here: `integration-scenario-author` when scenarios stage scenes, `test-author` when tests need scene fixtures.
-- **Tier 2 (runtime)** runs the game. By request only. The minion files a `RUNTIME REQUEST` per the format in `.claude/skills/dispatch/SKILL.md` and waits for Josh's approval before the game runs. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
+- **Tier 2 (runtime)** runs the game. By request only (`.claude/skills/dispatch/SKILL.md`, Every brief). The minion files a `RUNTIME REQUEST` and waits for Josh's approval before the game runs. No swarm minion currently holds a Tier 2 ceiling; Josh does the play-testing.
 
 Gru picks the dispatch tier from the task, not from the minion's ceiling. An `integration-scenario-author` invoked for a signal-chain test stays at Tier 0; the same minion writing a scene-fixture test dispatches at Tier 1 with a worktree.
 
