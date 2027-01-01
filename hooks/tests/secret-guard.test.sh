@@ -80,6 +80,8 @@ bash_case allow "guard allows sed line range" "sed -n '1,20p' ~/.claude.json"
 bash_case allow "guard allows sed in place" "sed -i 's/a/b/' ~/.claude.json"
 bash_case allow "guard allows cat piped into grep" 'cat ~/.claude.json | grep model'
 bash_case allow "guard allows cat captured in variable" 'TOKEN="$(cat ~/.config/freesound/credentials)"'
+bash_case allow "guard allows cat captured after another command" 'cd /tmp && k=$(cat ~/.claude.json)'
+bash_case deny "guard denies echoed cat behind equals sign in quotes" 'echo "k=$(cat ~/.claude.json)"'
 bash_case allow "guard allows cat redirected to file" 'cat ~/.claude.json > zz-copy.json'
 bash_case allow "guard allows sourcing credentials" '( . ~/.config/freesound/credentials; curl -s url )'
 bash_case allow "guard allows write into settings" "echo '{}' > ~/.claude/settings.json"

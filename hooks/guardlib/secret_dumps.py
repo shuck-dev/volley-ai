@@ -26,7 +26,8 @@ WHOLE_FILTERS = {".", ".[]", "..", ".?", "to_entries", "tostream"}
 MATCH_EVERYTHING = {"", ".", ".*", "^", "$"}
 
 # A substitution stored in a variable is not printed.
-CAPTURED = re.compile(r"""\b[A-Za-z_]\w*="?\$\([^()]*\)"?""")
+# The name must start a word, so `"k=$(...)"` stays a printed string.
+CAPTURED = re.compile(r"""(?<![^\s;&|(])[A-Za-z_]\w*="?\$\([^()]*\)"?""")
 
 
 def full_path(word, working_directory):
