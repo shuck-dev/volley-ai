@@ -9,6 +9,7 @@ A blind test on 2027-01-01 gave two reviewers each version, and all four caught 
 ## Changes since
 
 - **One save moves an issue in and assigns it to Josh, after the chat has named it.** Josh, 2027-01-01, after Gru moved SH-691 (Helping Hand Halos) to Dispatched without assigning it: "you didn't assign dispatched to me again? what is stopping this?" Starting an issue had the move as step 2, in a save that "changes nothing else", and the naming and assignment as step 3, which never fired. The single save, with the naming before it, is Gru's reading, not Josh's words. The naming comes first because Josh asked "what issue is that?" on 2026-12-28, when a prompt showed only an ID.
+- **Research goes to `researcher` by default.** Josh, 2027-01-01, after Gru started a research question in the main thread: "any research should go minion by default". The table had no row for research. What counts as research, the single lookup that stays with Gru and what the brief carries are Gru's reading, not Josh's words. The full record is in [[feedback_stay_in_the_dispatcher_seat]].
 
 ## The skill before it was shortened
 

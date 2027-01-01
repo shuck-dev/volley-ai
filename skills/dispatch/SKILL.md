@@ -19,6 +19,7 @@ How I send work to minions and take it back. The memory behind it is [[feedback_
 | Off-main work, meaning work off the issue I am on: a sweep, chore, small fix, editor re-save | A minion from branch to PR, fixes included. This row wins over the file type |
 | volley-ai scripts, hooks and plugins | `infra-implementer` |
 | volley-ai memory nodes, skills and agent definitions, and "bubble X" | `memory-keeper`. Each landing goes to `memory-reviewer` before it counts as done |
+| Research: a question that takes several searches or sources to answer, whether Josh asks it or I need it | `researcher`, by default. Its brief carries what I already know, so it verifies rather than repeats. A single lookup stays with me: one grep, one file, or one docs page to ground a claim |
 | An issue draft | A minion under the `issues` and `voice-technical` skills. I review it and show Josh before any save ([[feedback_ask_before_saving_an_issue]]) |
 | A landing made on Opus 5.6 that looks wrong, or when Josh asks | `drift-researcher` |
 | Review | The `battle` skill |
