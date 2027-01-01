@@ -4,8 +4,8 @@ A PR that changes anything the player sees, or a dev tool that draws something, 
 
 ## Take it
 
-1. **Use the layout capture tool,** `scripts/dev/capture/capture.sh` in volley, with `--out build/layout-capture/<branch>`. Crop to the changed area.
-2. **When the change moves, add a GIF beside the stills:** a tween, a turn, a pop, a shake, a number writing on. `--frames N --frame-seconds S` writes `animation.gif` and `contact_sheet.png`. `--crop x,y,w,h --zoom K` crops and enlarges each frame.
+1. **Use the layout capture tool from the tree that holds the PR's branch,** since it pictures the tree it sits in: `scripts/dev/capture/capture.sh --out build/layout-capture/<branch> --scenarios <name>`, run from that tree's root. Its `README.md` lists the scenarios. Crop to the changed area: use the crops it writes beside `full.png`, or `magick full.png -crop WxH+X+Y +repage crop.png`.
+2. **When the change moves, add a GIF beside the stills:** a tween, a turn, a pop, a shake, a number writing on. `--frames N --frame-seconds S` writes `animation.gif` and `contact_sheet.png`. `--crop x,y,w,h --zoom K` crops and enlarges those two, never the stills.
 3. **Show the new thing as the player will use it,** never locked, hidden or covered. For an upgrade card, stage the save so the card is unlocked and its line shows. If its popup covers the line, add a second picture with the popup open.
 4. **If no scenario stages that state,** stage it in a throwaway worktree and commit nothing.
 5. **The picture is for Josh reading the PR.** It does not replace his playtest ([[feedback_visual_work_starts_from_reference]]).
