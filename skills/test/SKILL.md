@@ -59,7 +59,7 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     - Internal logic names the input and the exact result: `test_apex_returns_arc_bend_when_below_ceiling`.
     - The setup is the exact condition in the game's term at the moment the `when` names ("no ball in play", not "an empty court"). It names only what the test arranges, never that something was called.
 18. **An integration test names the player's flow, from the action to what the player gets or sees:** `test_buy_ball_and_drop_it_on_court`, `test_reopen_game_and_see_soul_earned_while_closed`.
-    - **Every verb in it is the player's:** buy, drop, choose, reopen, get, see. The player is implied and never named. I read the name verb by verb and ask who does each one. Sam counts as the player while the player drives him, so "score" or "hit ball" is the player's. When anything else acts, Sam under autoplay included, the name states an expectation and is wrong. What comes after "see" is what the player watches, so there anyone may act: "see Sam return it".
+    - **Every verb in it is the player's:** buy, drop, choose, reopen, get, see. The player is implied and never named. I read the name verb by verb and ask who does each one. Sam counts as the player while the player drives him, so "score" or "hit ball" is the player's. When anything else acts, Sam playing alone included, the name states an expectation and is wrong. What comes after "see" is what the player watches, so there anyone may act: "see Sam return it".
     - It ends on what the player gets or sees, which is what the test checks. A name that stops at the action is too short.
     - It has no `when`.
 
@@ -72,7 +72,9 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     | `test_press_autoplay_key_and_serve_ball`, where the test checks the return | The key is only setup here | `test_serve_ball_and_see_sam_return_it` |
     | `test_press_autoplay_key` | The press is what is tested, so it stays, but the name stops at the action | `test_press_autoplay_key_and_see_tag_say_off_then_on` |
 
-    - Setup stays out: a held key, an owned upgrade, and whatever the whole class assumes, such as autoplay being on. A key press is in the name only when the press is what is tested.
+    The code and its test names say `autoplay` until the Helping Hand issue merges ([[project_player_is_the_hand]]).
+
+    - Setup stays out: a held key, an owned upgrade, and whatever the whole class assumes, such as Sam playing alone. A key press is in the name only when the press is what is tested.
     - A step repeated across a class is a private helper at the bottom of the file.
 19. **Outside GUT, a test is a unit test** unless the player drives a flow. A string label is the same sentence with spaces and states the result: `guard denies sleep when inside loop body`. File names keep each tool's habit (`test_x.py`, `x.test.sh`, `x.test.js`).
 20. **A new test takes this shape even beside older ones that do not.**

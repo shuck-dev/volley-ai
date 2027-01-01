@@ -12,4 +12,4 @@ How items and upgrades are designed, and how long the game runs. Descend here be
 - [[project_items_are_gameplay_changers]]: every item, starters included, changes how the game plays.
 - [[project_only_powerful_items_get_names]]: ordinary items take a descriptor heading; only powerful items get names.
 - [[project_upgrade_card_holds_three_levels]]: an upgrade card holds at most three levels; a longer line splits into linked continuation cards.
-- [[project_game_length_and_pacing]]: 10 to 15 hours across three venues, the demo is the first; a 5-minute hook, then strategic upgrades, with buying ending the rally until autoplay.
+- [[project_game_length_and_pacing]]: 10 to 15 hours across three venues, the demo is the first; a 5-minute hook, then strategic upgrades, with buying ending the rally while the player controls Sam.

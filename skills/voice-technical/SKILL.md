@@ -27,19 +27,19 @@ A technical text makes a reader act correctly. State only what is verified, in a
 9. **Full words.** Only `id`, `url`, `ui` and `ms` are short.
 10. **British spelling with -ise.** Godot API names keep the engine's spelling.
 11. **One name per thing, every time.** Name it after something the system has, and define a new term in a short sentence just before its first use. A term the reader knows, or one that links to its page, needs no definition. Avoid a word with another common meaning ("offline" reads as network). Put the meaning in the verb, not behind "the stretch" or "the part where". Define a span by its start and end events: "Post-session time runs from a session's last save to the next launch." Where an event could be more than one thing ("the close"), write it as a clause: "when the game closes".
-12. **Exact verbs and named things.** "Handles", "manages" and "processes" hide the effect, so state the effect. "Some", "various" and "things" become the count or the names. A group word such as "automation" becomes its members (autoplay, the feeder and the dog) where they matter to the claim. It can stay in a heading, a table label or a topic sentence whose paragraph names them.
+12. **Exact verbs and named things.** "Handles", "manages" and "processes" hide the effect, so state the effect. "Some", "various" and "things" become the count or the names. A group word such as "automation" becomes its members (Sam playing alone, the feeder and the dog) where they matter to the claim. It can stay in a heading, a table label or a topic sentence whose paragraph names them.
 13. **Plain verbs over phrasal verbs,** unless the single verb is stiffer: "turns on" beats "activates".
 14. **Noun clusters of up to three words.** "The shop shelf slot refill timer" becomes "the timer that refills a shelf slot".
 15. **Say what a thing literally does.** Code, checks, resources and sounds do not learn, want, know, decide or have a voice. "Taught the check to want a blank line" becomes "Added a rule to the check for a blank line". A sound is played: "each mote pops" becomes "a pop is played when each mote lands".
 16. **No "own" after a possessive.** "Sam's own misses" becomes "Sam's misses". For contrast, say "separate".
-17. **Say what is there.** "No longer holds a list" becomes what it does now. "If the player does not own autoplay" becomes "Without autoplay". Name a retired approach once, as "replacing X".
+17. **Say what is there.** "No longer holds a list" becomes what it does now. "If the player does not own the dog" becomes "Without the dog". Name a retired approach once, as "replacing X".
 18. **No metaphor, no selling and no closing punch.** No em dashes. No exclamation marks except in `Volley!`. No other punctuation follows its `!`, apart from `Volley!'s` and a quoted trademark.
 
 ## Behaviour
 
 19. **Fill every slot the behaviour has:** trigger, actor, effect, amount, limit. "On a timer, the feeder serves loaded balls up to its set number in play." No actor is needed when the sentence is about the thing acted on: "When the player buys a ball, the slot on the shelf is emptied."
-20. **Condition first, by its keyword.** When: an event. While: a state that lasts. If ... then: an edge case or failure, straight after its rule. Where: an owned upgrade or option. With two conditions, the second may follow the effect: "While autoplay is on, the rally ends when the ball passes Sam."
-21. **The subject is whoever acts.** Places and modes do not act or own: "the court plays rallies" becomes "Sam runs rallies on the court under autoplay". The game acts only as software, such as saving or loading. The player earns, not the game. "With both, play continues" hides the actors, so name them.
+20. **Condition first, by its keyword.** When: an event. While: a state that lasts. If ... then: an edge case or failure, straight after its rule. Where: an owned upgrade or option. With two conditions, the second may follow the effect: "While Sam plays alone, the rally ends when the ball passes Sam."
+21. **The subject is whoever acts.** Places and modes do not act or own: "the court plays rallies" becomes "Sam runs rallies on the court". The game acts only as software, such as saving or loading. The player earns, not the game. "With both, play continues" hides the actors, so name them.
 22. **Present tense, active voice.** Use the passive when the sentence is about the thing acted on, after a noun (31), and in a health update.
 23. **Say what a part is for, then what follows from it,** in separate sentences. "The feeder and the dog complete the loop. Together, they keep Sam rallying."
 24. **Every quantity has an exact number, a unit and a limit,** and says what is counted. Give an unsettled number its starting value, marked as tuning. If a number is arbitrary, say so. A game doc states the relation instead of a tuning value (docs.md). "Up to" states a maximum. Put the unit inside the phrase: "the most hits in one rally", not "the longest rally, in hits". Name only a unit the claim has: "the hours the game is closed" is false for ten minutes.
@@ -61,7 +61,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 
 35. **Open on what the reader knows and end on what is new,** unless the sentence is about the new thing. "A notification of the total opens each session" becomes "Each session opens with a notification of the pool's total."
 36. **Keep the subject beside its verb, and long parts at the end.**
-37. **The one who acts is the subject, and the action is the verb.** "The activation of autoplay hands over the rally" becomes "While autoplay is on, Sam rallies".
+37. **The one who acts is the subject, and the action is the verb.** "The release of control hands over the rally" becomes "When the player lets go, Sam rallies alone".
 38. **Link each sentence to the last** by order, by keeping its subject, by repeating the name ("that pool"), with a word that continues ("keeps", "still"), or with "then", "therefore", "meanwhile" or "instead" at the start. "This" or "it" alone links only where it can mean one thing. "Its contents" opens on nothing the reader can picture, so name the thing. Do not add "therefore" where the order shows it.
 39. **A paragraph has one topic, up to six sentences and a first sentence that names where it goes.** Every sentence moves along that line. At most one semicolon.
 40. **Read it aloud.** Fix clusters that trip the tongue and runs of s. End on a stressed word: "Tap to collect the pool", not "collect it".

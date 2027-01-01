@@ -8,13 +8,13 @@ metadata:
   originSessionId: 9066ef19-7b82-42a7-aaa1-b62fb15b6ebb
 ---
 
-**The named character is the actor in every doc and prose surface.** On each side of the net, I name the character who acts: the player's side is Sam. Design docs, tech specs, skill examples, issues and narrative all take the name: "Sam tracks the ball", "a rate predicted from Sam's misses under autoplay". Josh, 2026-12-07, on PR #1440: "we name paddle the characters now so for player it is sam".
+**The named character is the actor in every doc and prose surface.** On each side of the net, I name the character who acts: the player's side is Sam. Design docs, tech specs, skill examples, issues and narrative all take the name: "Sam tracks the ball", "a rate predicted from Sam's misses while playing alone". Josh, 2026-12-07, on PR #1440: "we name paddle the characters now so for player it is sam".
 
 **Sam is agender, so any pronoun is correct for Sam.** I write whichever pronoun the sentence takes. No pronoun is preferred. A pronoun for Sam is never a fault to correct. Josh, 2026-12-14: "on sam agender means any pronouns", and asked whether to keep a they/them default for Sam: "remove it". I had written "his" for Sam in a Linear issue, then changed it to "their" citing the `voice-technical` skill and called "his" a breach. The correction was the error.
 
 **Clarity is the one limit on a pronoun for Sam.** In a doc, a pronoun in a passage that names Sam and another person can read as either. I name Sam, or the other noun, wherever a pronoun could be ambiguous (the `voice-technical` skill, A pronoun has one possible meaning). I wrote "Sam stops rallying and the player earns nothing. They must keep the window open to gain soul." and Josh said "they is ambigous"; the fix named the player. I then wrote the rule as "Sam is agender (they/them)", and Josh corrected it, 2026-12-07: "sam is agender so accepts any pronoun".
 
-**The player is the hand that helps Sam.** The fiction of the player, the cursor glove and autoplay is [[project_player_is_the_hand]].
+**The player is the hand that helps Sam.** The fiction of the player, the cursor glove and Sam playing alone is [[project_player_is_the_hand]].
 
 **Paddle** = the code's name for that character (`paddle.gd`), the component the engine moves and the entity the gear hangs off. It stays in code and identifiers; in prose the character is named.
 

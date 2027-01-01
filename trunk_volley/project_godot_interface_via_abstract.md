@@ -12,7 +12,7 @@ metadata:
 
 Two examples on volley main:
 
-- `PaddleAIController` (`scripts/core/paddle/ai/paddle_ai_controller.gd:1,51,53`) declares `_court_side_sign()` and `_get_paddle_speed()` abstract. `AutoplayController` and `PartnerAIController` implement them.
+- `PaddleAIController` (`scripts/core/paddle/ai/paddle_ai_controller.gd:1,51,53`) declares `_court_side_sign()` and `_get_paddle_speed()` abstract. `AutoplayController` and `PartnerAIController` implement them. `AutoplayController` keeps that name until the Helping Hand issue merges ([[project_player_is_the_hand]]).
 - `SoulMoteInstance` (`scripts/entities/effects/soul_mote_instance.gd:3,23`) declares `arrival_time()`, `position_at()` and the other per-flight methods abstract. `SoulMoteFlight` and `SteeredSoulMoteFlight` implement them.
 
 ```gdscript
