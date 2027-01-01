@@ -30,6 +30,9 @@ pre-commit:
     pr-script-tests:
       glob: "scripts/pr/**"
       run: printf '%s\n' scripts/pr/tests/*.test.sh | xargs -P 4 -n 1 bash
+    art-script-tests:
+      glob: "scripts/art/**"
+      run: printf '%s\n' scripts/art/tests/*.test.sh | xargs -P 4 -n 1 bash
     plugin-tests:
       glob: "plugins/**"
       run: node --test plugins/tests/
