@@ -550,6 +550,8 @@ const rmCases = [
   ["deny", "rm -rf when option follows -c", "bash -c -x 'rm -rf x'"],
   ["deny", "rm -rf when -o and value precede -c", "bash -o pipefail -c 'rm -rf x'"],
   ["deny", "rm -rf when timeout wraps sh -c", "timeout 5 sh -c 'rm -rf x'"],
+  ["deny", "rm -rf when timeout --signal takes value", "timeout --signal KILL 9 rm -rf x"],
+  ["deny", "rm -rf when timeout --kill-after takes value", "timeout --kill-after 5 9 rm -rf x"],
   ["deny", "rm -rf when string holds xargs placeholder", "xargs -I{} sh -c 'rm -rf {}'"],
   ["deny", "rm -rf when string expands variable", "sh -c \"rm -rf $X\""],
   ["none", "positional rm when shift moves operands", "sh -c 'shift; \"$@\"' _ ls rm x"],

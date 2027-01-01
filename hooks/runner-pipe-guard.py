@@ -18,6 +18,7 @@ from scannerlib.scanner import (  # noqa: F401
     PIPES,
     RESERVED_WORDS,
     SHELLS,
+    TIMEOUT_VALUE_FLAGS,
     WRAPPERS,
     Scanner,
     parse,

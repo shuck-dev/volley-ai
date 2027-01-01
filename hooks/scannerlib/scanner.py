@@ -25,6 +25,7 @@ WRAPPERS = {
     "nice": {"-n"},
     "sudo": {"-u", "-g"},
 }
+TIMEOUT_VALUE_FLAGS = {"-s", "--signal", "-k", "--kill-after"}
 SHELLS = {"bash", "sh", "zsh", "dash"}
 PIPES = {"|", "|&"}
 WHITESPACE = " \t"

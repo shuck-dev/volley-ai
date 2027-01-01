@@ -685,6 +685,8 @@ expect_decision deny "guard denies rm when env sets variable first" "env FOO=1 r
 expect_decision deny "guard denies rm when env takes -u" "env -u HOME rm foo"
 expect_decision deny "guard denies rm when wrapped in nice" "nice -n 5 rm foo"
 expect_decision deny "guard denies rm when wrapped in timeout" "timeout 5 rm foo"
+expect_decision deny "guard denies commit -n when timeout --signal takes value" "timeout --signal KILL 9 git commit -n -m x"
+expect_decision deny "guard denies commit -n when timeout --kill-after takes value" "timeout --kill-after 5 9 git commit -n -m x"
 expect_decision deny "guard denies rm when wrapped in nohup" "nohup rm foo"
 expect_decision deny "guard denies rm when xargs takes flag value" "xargs -n 1 rm"
 expect_decision deny "guard denies rm when xargs takes -I" "xargs -I {} rm {}"

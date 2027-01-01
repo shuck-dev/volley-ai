@@ -208,7 +208,7 @@ def strip_wrappers(scanner, words):
         elif name in scanner.WRAPPERS:
             words = scanner.strip_flags(words[1:], scanner.WRAPPERS[name])
         elif name == "timeout":
-            words = scanner.strip_flags(words[1:], {"-s", "-k"})[1:]
+            words = scanner.strip_flags(words[1:], scanner.TIMEOUT_VALUE_FLAGS)[1:]
         elif name in LAUNCHER_NAMES:
             via_xargs = via_xargs or name == "xargs"
             rest = split_xargs(words) if name == "xargs" else words[1:]
