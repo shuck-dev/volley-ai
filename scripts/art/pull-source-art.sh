@@ -40,8 +40,9 @@ staging="$(mktemp -d "$root/.staging-XXXXXX")"
 trap 'if [ -d "$staging" ]; then echo "staging kept at $staging" >&2; fi' EXIT
 
 status=0
+# The tool gets no lock to hold and no input to wait on.
 proton-drive filesystem download "$remote" "$staging/download" --json \
-  >"$staging/report.json" 2>"$staging/errors.txt" || status=$?
+  >"$staging/report.json" 2>"$staging/errors.txt" 9>&- </dev/null || status=$?
 cat "$staging/errors.txt" >&2
 
 if grep -q "You need to login first" "$staging/errors.txt" "$staging/report.json"; then
