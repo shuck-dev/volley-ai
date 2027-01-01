@@ -257,6 +257,7 @@ echo new >"$remote/art.kra"
 ln -s "$other_disk" "$root/Versions"
 pull
 check "pull fails when Versions is on another disk" says "Source and Versions are on different disks"
+check "pull downloads nothing when Versions is on another disk" [ ! -e "$case_folder/calls" ]
 
 start
 mkdir -p "$remote/mounted" "$root/Source/mounted"

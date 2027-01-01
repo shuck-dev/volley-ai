@@ -37,6 +37,13 @@ if ! flock -n 9; then
   stop "another pull is already running"
 fi
 
+source_disk="$(stat -Lc %d -- "$source_folder")"
+
+# Across two disks rsync would copy the old file, and an interruption could cut that copy short.
+if [ "$source_disk" != "$(stat -Lc %d -- "$root/Versions")" ]; then
+  stop "Source and Versions are on different disks"
+fi
+
 staging="$(mktemp -d "$root/.staging-XXXXXX")"
 trap 'if [ -d "$staging" ]; then echo "staging kept at $staging" >&2; fi' EXIT
 
@@ -75,8 +82,6 @@ if [ -n "$empty_files" ]; then
   stop "the download holds the empty files above. Re-upload or remove each one on Proton Drive"
 fi
 
-source_disk="$(stat -Lc %d -- "$source_folder")"
-
 # rsync would remove a local file or link that is in the way of a folder, so any mismatch stops here.
 while IFS= read -r -d '' path; do
   local_path="$source_folder/$path"
@@ -90,11 +95,6 @@ while IFS= read -r -d '' path; do
     stop "Source/$path is on a different disk from Source"
   fi
 done < <(find "$download" -mindepth 1 -printf '%P\0')
-
-# Across two disks rsync would copy the old file, and an interruption could cut that copy short.
-if [ "$(stat -Lc %d -- "$source_folder")" != "$(stat -Lc %d -- "$root/Versions")" ]; then
-  stop "Source and Versions are on different disks"
-fi
 
 # Each run that replaces a file gets its own folder, <date> and then <date>-2 and so on.
 today="$(date +%F)"
