@@ -7,7 +7,7 @@ description: Write technical prose for Volley (design docs, specs, READMEs, CONT
 
 A technical text makes a reader act correctly. State only what is verified, in as few words as carry the meaning.
 
-**What to open.** For a PR body, an issue, a commit or a comment, this file holds the prose rules. Their shape comes from the `pr`, `issues`, `commits` and `code-comments` skills. For a document (a design doc, spec, spike, wiki page, README, CONTRIBUTING, process doc, code doc or Linear document), read [docs.md](docs.md) too. For a Linear health update, read [health.md](health.md) too. [history.md](history.md) holds where each rule came from, with its sources and more examples. I open it to change a rule or to settle a doubtful case.
+**What to open.** For a PR body, an issue, a commit or a comment, this file holds the prose rules. Their shape comes from the `pr`, `issues`, `commits` and `code-comments` skills. For a document (a design doc, spec, spike, research doc, wiki page, README, CONTRIBUTING, process doc, code doc or Linear document), read [docs.md](docs.md) too. For a Linear health update, read [health.md](health.md) too. [history.md](history.md) holds where each rule came from, with its sources and more examples. I open it to change a rule or to settle a doubtful case.
 
 `voice-personal` and `voice-copy` take these rules from here: verified claims, no em dashes, exclamation marks only in `Volley!`, positive framing, full words, British spelling, saying what a thing literally does (15), the points to stress test in 29 without its word limits, and How information flows and sounds without the six-sentence limit. They link here and do not restate them.
 

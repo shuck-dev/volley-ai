@@ -219,6 +219,23 @@ Every new spike uses the fixed sections that `docs/process/design-docs.md` sets 
 
 `docs/` holds two things: `docs/spikes/` and the root game wiki. Old plans, concept docs and narrative docs are spikes. A spike is named `YYYY-MM-DD-name.md`, and the filename is the only place its date appears. The date is when the spike's content began, traced through splits, moves and rewrites with `git log -S` on its distinctive text as well as `git log --follow`. A split doc keeps its original date. The spikes index is one table, newest first, with the columns Date, Spike and The question, the question in the past tense. It carries no status label (Open, Standing, Replaced): a point-in-time record turns any status stale, and the wiki states what is true now. See [[feedback_design_docs_concise]].
 
+## Research docs
+
+Josh, 2027-01-01, in order, on a research essay about the history of the game cursor:
+
+- "look at the other research docs it needs more than that". Gru's first brief asked for a short summary of findings.
+- "make sure in personal/essay voice".
+- "i lt does not need me in it this is not persuasive". Gru had proposed Josh's "I" in it, and an argument to win.
+- "no volley research is focused on prior art". Gru had proposed ending on Volley's glove, and read this as "no, Volley research is focused on prior art".
+
+The rest is Gru's reading, not Josh's words:
+
+- The essay voice means told through people, dates and scenes, curious and plain, with no "I".
+- "Not persuasive" is about this kind of research essay. `docs/research/the-case-for-open-development.md` argues a case by design.
+- The prior art rule holds for new research docs. `docs/research/visual-positioning.md` has a section on Volley's position, and the rule does not ask for it to be changed.
+
+"Not an essay" and "Not a narrative" (What a technical doc is not) do not apply to a research doc. That exception was added when the rule landed, so that the two do not contradict.
+
 ## Match the review to the doc's state
 
 A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish.

@@ -1,6 +1,6 @@
 # Whole documents
 
-These rules add to [SKILL.md](SKILL.md) for design docs, spikes, wiki pages, READMEs and process docs. [history.md](history.md) holds their sources.
+These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, wiki pages, READMEs and process docs. [history.md](history.md) holds their sources.
 
 ## The opening
 
@@ -43,6 +43,11 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 23. **A spike is a record of its date and keeps its text.** When the build moves past it, leave it, and report that as no change needed. It links wiki pages and other spikes, or an issue where neither exists. Its links are the exception to keeping the text: when a wiki page appears, retarget spike links for that subject to it in the same change.
 24. **Use the sections in `docs/process/design-docs.md`.** Prose by default, a table to compare, a list only for parallel items. Older spikes keep their shape.
 25. **Name it `YYYY-MM-DD-name.md`,** the only place its date appears. The date is when the content began, traced with `git log -S` and `git log --follow`. A split spike keeps its original date. The index is one table, newest first: Date, Spike, The question, in the past tense, with no status.
+
+## Research docs
+
+26. **A new research doc in `docs/research/` is about prior art.** It covers what other games and people have done, and leaves Volley out, the ending included.
+27. **It is a full essay, not a short summary of findings.** The essay voice, by Gru's reading, is curious and plain, tells the history through people, dates and scenes, and has no "I". It may tell a story, which 18 rules out elsewhere, and it does not set out to persuade. [history.md](history.md) (Research docs) holds Josh's words and the two older docs this leaves as they are.
 
 ## Check the document
 
