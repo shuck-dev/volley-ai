@@ -230,8 +230,11 @@ start
 echo old >"$remote/art.kra"
 pull
 echo new >"$remote/art.kra"
+echo extra >"$remote/extra.kra"
 EXTRA_PATH="$work/partial" pull
 check "pull fails when merge fails partway" [ "$code" = 1 ]
+check "pull lists added file when merge fails partway" says "added: extra.kra"
+check "pull lists changed file when merge fails partway" says "changed: art.kra (old version in"
 check "pull names Versions folder when merge fails partway" says "replaced files are saved in Versions/$today"
 check "pull keeps staging when merge fails partway" [ "$(staging_count)" = 1 ]
 check "pull keeps old version when merge fails partway" holds "$root/Versions/$today/art.kra" old

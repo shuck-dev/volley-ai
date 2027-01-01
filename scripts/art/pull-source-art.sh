@@ -107,14 +107,6 @@ status=0
 rsync -rc -8 --backup --backup-dir="$root/$versions" --out-format='%i %n' -- \
   "$download/" "$source_folder/" >"$staging/merge.txt" || status=$?
 
-if [ "$status" -ne 0 ]; then
-  if [ -d "$root/$versions" ]; then
-    echo "replaced files are saved in $versions" >&2
-  fi
-
-  stop "the merge into Source failed with code $status"
-fi
-
 # rsync escapes a newline in a name, so each file stays on one line.
 while IFS= read -r line; do
   change="${line%% *}"
@@ -126,9 +118,7 @@ while IFS= read -r line; do
   esac
 done <"$staging/merge.txt"
 
-skipped="$(jq -r '.skippedItems' "$staging/report.json")"
-rm -rf -- "$staging"
-
+# These print after a failed merge too, since the next run will not list these files again.
 for path in "${added[@]}"; do
   echo "added: $path"
 done
@@ -136,5 +126,16 @@ done
 for line in "${changed[@]}"; do
   echo "changed: $line"
 done
+
+if [ "$status" -ne 0 ]; then
+  if [ -d "$root/$versions" ]; then
+    echo "replaced files are saved in $versions" >&2
+  fi
+
+  stop "the merge into Source failed with code $status"
+fi
+
+skipped="$(jq -r '.skippedItems' "$staging/report.json")"
+rm -rf -- "$staging"
 
 echo "done: ${#added[@]} added, ${#changed[@]} changed, $skipped skipped by Proton Drive"
