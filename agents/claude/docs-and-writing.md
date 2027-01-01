@@ -31,7 +31,7 @@ Before reviewing, keep these pointers authoritative:
 - Voice skill: the `voice-technical` skill (SKILL.md in the voice-technical skill directory). Governs technical-doc writing: state only verified facts, get the fact when missing, cut prose that does no work, and How information flows and sounds. Read before judging any doc. For a document, read `docs.md` beside it too. For a Linear health update, read `health.md` beside it too.
 - No em dashes, no exclamation marks outside `Volley!`: the `voice-technical` skill, "No metaphor, no selling and no closing punch".
 - Positive framing, lead with what a thing is and does: user memory `feedback_state_positive_shape.md`
-- No local shell aliases (`ggut`, `gcf`) in public surfaces: the `pr` skill, its Aliases line.
+- No local shell aliases (`ggut`, `gcf`) in public surfaces: the `pr` skill (Aliases).
 - Comment style inside code fences: the `code-comments` skill.
 
 ## Scope (flag these)

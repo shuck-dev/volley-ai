@@ -37,4 +37,4 @@ Moved the drag tests onto real mouse input through `Input`, as a player's mouse 
 
 **My fixes on a PR I did not author.** When I push fix commits onto a dependabot bump or anyone else's PR, I add what I fixed to its body. A one-line summary and short bullets naming each fix go above the existing body, separated by `---`, so dependabot's release notes stay intact. The bullets keep the past tense and active voice. A later dependabot rebase can rewrite the body. I re-check the body after one. Josh, 2026-12-20, on volley PR #1726 (shellcheck-py 0.11.0.1 to 0.12.0.1), after I fixed the new shellcheck 0.12 warnings: "what did you fix", then "could you add that to pr desc?", then "remember that".
 
-The full shape, with cuts, linking and the image's capture and upload steps, lives in the `pr` skill.
+The full shape, with cuts and linking, lives in the `pr` skill. The image's capture and upload steps live in its `pictures.md`.

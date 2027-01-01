@@ -13,4 +13,4 @@ Before, PR #1715's body: "Gave soul a voice: a bubbling build..." After: "Added 
 
 **Why:** Josh, 2026-12-19, on PR #1715: "same inanimate voicing issue Gave soul a voice:". "Same" because he had corrected "Taught `SoulMoteField` to" on PR #1668 the day before ("voicing note saying you taught a system something is an ai tic"). The `voice-technical` rule then covered only code and tools, so it did not fire for soul or a sound.
 
-**How to apply:** the rule fires from the `voice-technical` skill (Say what a thing literally does, and Check before done) and the `pr` skill's Tone line. In-game copy takes the same rule from `voice-copy` (Personifying every object).
+**How to apply:** the rule fires from the `voice-technical` skill (Say what a thing literally does, and Check before done) and the `pr` skill (Past tense, active voice, what the author did). In-game copy takes the same rule from `voice-copy` (Personifying every object).
