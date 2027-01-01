@@ -77,7 +77,11 @@ An exploration frames a question and leaves the answer to the doer. Title it as 
 
 ## A project's summary and description
 
-**A project description says what the project is and why it matters, never a list of its work.** The work lives in its issues. The summary says what the project gives: "Balls left out are at risk", "Earn while the game is closed". My reading of Josh's projects, not his words: the summary stays under ten words, and the description is empty or one or two sentences.
+**A project description says what the project is and why it matters, never a list of its work.** The work lives in its issues. The summary says what the project gives: "Balls left out are at risk", "Earn while the game is closed".
+
+**Both open on what the project changes or adds to the game,** not on a picture of how the game will be. Before: "The garden wall is only as tall as it looks, so a ball hit too high leaves the court." After: "Make the wall only as tall as it looks, so a ball hit too high leaves the court." A description opens on a verb (my reading, not Josh's words), and a summary can name the change itself, as "Balls left out are at risk" does.
+
+My reading of Josh's projects, not his words: the summary stays under ten words, and the description is empty or one or two sentences.
 
 ## Links over restatement
 
