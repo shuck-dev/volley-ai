@@ -3,6 +3,7 @@
 import re
 
 SPACED = re.compile(r"^\s+(if|for|while|match|return|await)\b")
+AWAIT = re.compile(r"^\s+await\b")
 SPREAD_DECLARATION = re.compile(r"^(?:(?:@\w+(?:\([^)]*\))?|static)\s+)*(const|var|enum)\b")
 TOP_ANNOTATION = re.compile(r"^@\w+(\(.*\))?\s*$")
 EMIT = re.compile(r"^\s+[\w.\[\]]*\.emit\(")
@@ -43,6 +44,13 @@ def bracket_delta(line):
     return delta
 
 
+def continues_awaits(line, previous):
+    if not AWAIT.match(line) or not AWAIT.match(previous):
+        return False
+
+    return indent_of(previous) == indent_of(line)
+
+
 def needs_blank(line, previous, head=None):
     if previous is None or previous.rstrip().endswith(":"):
         return False
@@ -67,6 +75,9 @@ def needs_blank(line, previous, head=None):
 
     if TREE_ENTRY.match(head or previous):
         return True
+
+    if continues_awaits(line, head or previous):
+        return False
 
     if SPACED.match(line):
         return True
