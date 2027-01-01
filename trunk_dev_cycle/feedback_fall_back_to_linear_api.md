@@ -1,6 +1,6 @@
 ---
 name: feedback_fall_back_to_linear_api
-description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Three carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue, and the issueArchive mutation, since no tool archives: a dropped issue after Josh's yes, or, during a sweep and with no per-sweep ask, a Closed issue that has no project or sits in a Completed one. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
+description: "Every Linear issue change (create, edit, state, cycle, labels, relations) goes through the Linear tools. A declined or failing tool call goes to Josh as a report; I do not route around it. Three carve-outs go outside the tools: the pr skill's attachmentLinkGitHubPR curl that links a PR with its link kind, a bulk move Josh asked me to script (scripts/linear/close_released.py), since a change across many issues gets one script run, not one approval prompt per issue, and the issueArchive mutation, since no tool archives: a dropped issue after Josh's yes, or, during a sweep and with no per-sweep ask, a Closed or Retired issue that has no project or sits in a Completed one. Workspace config with no tool (templates, custom views) still goes through the GraphQL API with $LINEAR_API_KEY. FIRES WHEN a Linear tool call is declined or errors, when I am about to reach for curl, python or the API to change an issue, or when a change spans many issues."
 metadata:
   parent: feedback_changing_an_issue
   node_type: memory
@@ -20,7 +20,7 @@ metadata:
 **The third carve-out is archiving an issue.** The Linear tools have no archive action, so I archive with the `issueArchive` mutation, in two cases:
 
 - **A dropped issue, after Josh's yes.** I retire it, then archive it ([[feedback_retire_and_archive_a_dropped_issue]]). Josh, 2026-12-19: "archive dont delete". The same day he confirmed this exception with "yes": archiving through the API, after his yes, settles against his 2026-12-10 "NEVER use a script to change issues", because no tool can archive.
-- **A finished issue (Closed, by my reading) that has no project or sits in a Completed one, during a sweep, with no per-sweep ask.** Josh gave the standing yes for finished issues in Completed projects on 2026-12-26, and for finished issues with no project on 2027-01-01 ([[feedback_sweep_archives_completed_projects_only]]).
+- **A finished issue (Closed, by my reading) or a Retired one that has no project or sits in a Completed one, during a sweep, with no per-sweep ask.** Josh gave the standing yes for finished issues in Completed projects on 2026-12-26, and for finished issues with no project on 2027-01-01. He added Retired issues that day: "don't forget about retired" ([[feedback_sweep_archives_completed_projects_only]]).
 
 ## Workspace config with no tool
 
