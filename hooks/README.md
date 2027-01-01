@@ -301,8 +301,7 @@ web tools it guards.
   cycle's remaining room, or when the no-project movers plus issues already in the cycle whose project
   the save clears would exceed the no-project cap. A batch of issues all already in the target cycle
   passes. Clearing a project on a listed issue counts as no-project whether the issue moves or stays,
-  and keeping an existing project is ignored for the cap. An Open Source Release member, or a save
-  setting that project (by name or id), is denied any cycle. A missing or unreadable `issues` list
+  and keeping an existing project is ignored for the cap. A missing or unreadable `issues` list
   fails open with a note on stderr, and so does any API failure. A bulk save into a full cycle cannot
   swap: the deny tells the caller to save fewer, or one at a time with `UpdateIssue`, which can take a
   swap.
@@ -317,14 +316,12 @@ web tools it guards.
   completed 3 or more issues (cycles 12 to 17 show 0 or 2 and are skipped), read through the GraphQL API
   with `$LINEAR_API_KEY`. A cycle's count leaves out Duplicate, Canceled and Retired issues. The current
   cycle, a past cycle, and the cycle the issue already sits in pass, except that clearing a project on an
-  issue in a future cycle is checked against the no-project cap. An issue in the Open Source Release
-  project is denied any cycle. An API failure or a missing key allows the save, with a note on stderr.
+  issue in a future cycle is checked against the no-project cap. An API failure or a missing key allows the save, with a note on stderr.
   The project-priority ordering and the cycle's project spread stay judgment; the no-project cap is
   enforced. `UpdateIssue` names the issue as `{issue: {id}}` and edits labels with `{type: add|remove, ids|labels}` operations, and only an add can make a spike. A cycle the hook cannot read or resolve allows the save with a stderr note, and a failed label lookup treats the issue as no spike. Tests, with `curl` stubbed on the PATH: `hooks/tests/cycle-capacity.test.sh`. Register it under the `mcp__linear__.*`
   `PreToolUse` matcher beside `caps.py`, and under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)` `PostToolUse` matcher. Both `volley/.claude/settings.json` matchers that call `cycle-capacity.py`, and any other hook or doc keyed on the old three-tool list, must add `BulkUpdateIssue` too.
   The cycle is a number, name or id, or `{type: current|next|previous}`, `{id}` or `{date}` resolved against the team's
-  cycles; the team is a key, name or id; a project given by id is resolved to its name before the Open Source
-  Release check; a label given by id is looked up to find a spike.
+  cycles; the team is a key, name or id; a label given by id is looked up to find a spike.
 - **injection-guard.py** (`PostToolUse` / `WebSearch`, `WebFetch`, tests in
   `hooks/tests/injection-guard.test.sh`): injects a
   standing untrusted-content directive (+ per-invocation nonce, + structural

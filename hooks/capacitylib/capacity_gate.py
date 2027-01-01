@@ -31,7 +31,6 @@ from capacitylib.queries import (
 )
 from capacitylib.swaps import SwapAdvice
 
-NO_CYCLE_PROJECT = "Open Source Release"
 NO_PROJECT_SHARE = 0.3
 
 
@@ -55,7 +54,6 @@ class CapacityGate(SwapAdvice):
             allow()
 
         self.read_existing_issue()
-        self.deny_no_cycle_project()
         self.require_team()
         cycles = self.read_cycles()
         target = self.resolve_target(cycles)
@@ -104,24 +102,6 @@ class CapacityGate(SwapAdvice):
 
     def saved_project(self):
         return "" if self.fields["project_cleared"] else self.project
-
-    def deny_no_cycle_project(self):
-        if self.event != "PreToolUse":
-            return
-
-        self.deny_no_cycle_project_of(self.incoming_project)
-
-    def deny_no_cycle_project_of(self, project):
-        if self.resolved_name(project).lower() == NO_CYCLE_PROJECT.lower():
-            self.deny(f"An issue in the {NO_CYCLE_PROJECT} project takes no cycle for now. Save it with the cycle empty.")
-
-    def resolved_name(self, project):
-        """A project given by id is resolved to its name, so the no-cycle project is found through it."""
-
-        if linear.is_uuid(project) and os.environ.get("LINEAR_API_KEY"):
-            return (self.projects.lookup(project) or {}).get("name", project)
-
-        return project
 
     def require_team(self):
         if not os.environ.get("LINEAR_API_KEY"):

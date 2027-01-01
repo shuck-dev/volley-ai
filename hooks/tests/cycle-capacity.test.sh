@@ -60,8 +60,7 @@ jq -n '[
   {id: "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d", name: "Pluck", slugId: "3d894846c76d", priority: 3},
   {id: "2b3c4d5e-6f7a-4b8c-9d0e-1f2a3b4c5d6e", name: "Menus", slugId: "fffd5ed0f44d", priority: 4},
   {id: "3c4d5e6f-7a8b-4c9d-8e1f-2a3b4c5d6e7f", name: "Timeout", slugId: "85da945d14ba", priority: 0},
-  {id: "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80", name: "Shipments", slugId: "a17e874635b6", priority: 4},
-  {id: "5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091", name: "Open Source Release", slugId: "c0ffee123456", priority: 3}
+  {id: "4d5e6f7a-8b9c-4d0e-9f2a-3b4c5d6e7f80", name: "Shipments", slugId: "a17e874635b6", priority: 4}
 ]' > "$STUB_PROJECTS"
 jq -n '{data: {issues: {pageInfo: {hasNextPage: false}, nodes: []}}}' > "$STUB_RECENT"
 printf '[]\n' > "$STUB_BULK_ISSUES"
@@ -212,12 +211,7 @@ stub_existing_issue 21 "Pipeline"
 expect "gate denies move when target cycle is full" "Cycle 20 is full" "$(run '{"id": "SH-9", "cycle": "20"}')"
 
 stub_existing_issue null "Open Source Release"
-expect "gate denies cycle when issue is in Open Source Release" "Open Source Release" "$(run '{"id": "SH-9", "cycle": "21"}')"
-expect "gate denies cycle when create names Open Source Release" "Open Source Release" "$(run '{"team": "Shuck", "title": "t", "project": "Open Source Release", "cycle": "21"}')"
-
-stub_issue_counts 20:10:5 21:5
-stub_existing_issue null "Open Source Release"
-expect "gate allows cycle when save clears Open Source Release project" "" "$(run '{"id": "SH-9", "cycle": "20", "project": null}')"
+expect "gate allows current cycle when issue is in Open Source Release" "" "$(run '{"id": "SH-9", "cycle": "19"}')"
 
 expect "gate allows save when it has no cycle argument" "" "$(run '{"id": "SH-9", "state": "Done"}')"
 expect "gate allows save when it clears cycle" "" "$(run '{"id": "SH-9", "cycle": null}')"
@@ -405,9 +399,6 @@ expect "gate denies full cycle when history is truncated" "Cycle 20 is full" "$(
 stub_recent '[]'
 stub_issue_counts 20:18 21:5
 expect "gate allows save without swap when cycle has room" "" "$(run "$(swap_in Automation)")"
-stub_issue_counts 20:23 21:5
-expect "gate denies cycle when swap candidate is in Open Source Release" "Open Source Release" "$(run "$(swap_in "Open Source Release")")"
-
 nodes="[$(cycle_twenty_issue SH-11 "Tidy menus" "$menus" 2), $(cycle_twenty_issue SH-12 "Loose chore" null 3),
   $(cycle_twenty_issue SH-13 "Sign work" "$timeout_project" 1), $(cycle_twenty_issue SH-14 "Sign polish" "$menus" 0),
   $(cycle_twenty_issue SH-15 "Core work" '{"name": "Core", "priority": 1}' 1), $(cycle_twenty_issue SH-16 "Same band" "$automation" 4),
@@ -509,11 +500,6 @@ expect "gate denies CreateIssue when other label is given by name" "Cycle 20 has
 jq -n '{errors: [{message: "no"}]}' > "$STUB_LABELS"
 expect "gate denies CreateIssue when label lookup is unreadable" "Cycle 20 has room" "$(run "$(labelled '[{"id": "5a8e37f2-5617-4aec-9d26-fdc9291d1c54"}]')")"
 expect "gate writes note to stderr when label lookup is unreadable" "could not read the labels" "$(cat "$workdir/stderr")"
-
-# The project arrives as an id, so the no-cycle project is found through it.
-osr='5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091'
-expect "gate denies CreateIssue when Open Source Release project is given by id" "Open Source Release" "$(run "$(jq -n --arg project "$osr" '{team: {key: "SH"}, title: "t", project: {id: $project}, cycle: {type: "next"}}')")"
-expect "gate allows CreateIssue when other project is given by id" "" "$(run "$(jq -n '{team: {key: "SH"}, title: "t", project: {id: "0f3c1d2e-5a6b-4c7d-8e9f-a0b1c2d3e4f5"}, cycle: {type: "next"}}')")"
 
 # UpdateIssue is checked like a save_issue with an id.
 TOOL=mcp__linear__UpdateIssue
@@ -662,22 +648,6 @@ stub_issue_counts 20:10:6 21:25 22:3
 stub_bulk_issues "$(bulk_issue bulk-a 19 Core)"
 expect "gate denies BulkUpdateIssue project mover when earlier cycle at cap has room" \
   "Cycle 20 has room (10 issues" "$(run "$(bulk_move 22 bulk-a)")"
-
-stub_issue_counts 20:10 21:5
-stub_bulk_issues "$(bulk_issue bulk-a 21 "Open Source Release")"
-expect "gate denies BulkUpdateIssue when member is in Open Source Release" "Open Source Release" "$(run "$(bulk_move 20 bulk-a)")"
-
-stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"
-expect "gate denies BulkUpdateIssue when save sets Open Source Release" "Open Source Release" \
-  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" '{issues: $issues, cycle: "20", project: "Open Source Release"}')")"
-
-osr='5e6f7a8b-9c0d-4e1f-8a3b-4c5d6e7f8091'
-expect "gate denies BulkUpdateIssue when Open Source Release is given by id" "Open Source Release" \
-  "$(run "$(jq -n --argjson issues "$(bulk_ids bulk-a)" --arg project "$osr" '{issues: $issues, cycle: "20", project: {id: $project}}')")"
-
-stub_issue_counts 20:10:5 21:5
-stub_bulk_issues "$(bulk_issue bulk-a 21 "Open Source Release")"
-expect "gate allows BulkUpdateIssue when save clears Open Source Release" "" "$(run "$(bulk_clear 20 bulk-a)")"
 
 stub_issue_counts 20:10:5 21:5
 stub_bulk_issues "$(bulk_issue bulk-a 21 Core)"

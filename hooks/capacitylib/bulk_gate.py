@@ -102,13 +102,6 @@ class BulkGate(CapacityGate):
 
         return data["issue"] if isinstance(data["issue"], dict) else None
 
-    def deny_no_cycle_project(self):
-        if self.event != "PreToolUse":
-            return
-
-        for member in self.members:
-            self.deny_no_cycle_project_of(self.project_of(member))
-
     def pass_cycles_that_need_no_check(self, target):
         """Passes a bulk save into the current or a past cycle while always returning False."""
 
