@@ -4,6 +4,10 @@
 
 The change is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000 tokens of a skill after compaction. At about 3 characters a token, measured from a session's usage log, this one ran over at 15,644 characters.
 
+## Changes since
+
+**Title length, 2027-01-01.** A title is about 30 characters at most, with the ceiling of 50 kept. It replaces the 25-30 range. Gru asked whether titles under 25 characters are fine and proposed about 30 at most. Josh, in a numbered reply: "3 sure no hook needed". No hook enforces the length.
+
 ## The skill before it was shortened
 
 # Writing an issue

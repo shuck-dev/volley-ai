@@ -23,7 +23,7 @@ System story example: "SPLIT the feeder's dial, wear and hover into parts of the
 
 ## Title
 
-Name what the work is about in a phrase of 25-30 characters (ceiling 50). Pick the noun that already implies the activity. The label carries the kind and the project carries the context, so the title spends its space on the subject alone.
+Name what the work is about in a phrase of about 30 characters at most (ceiling 50). Pick the noun that already implies the activity. The label carries the kind and the project carries the context, so the title spends its space on the subject alone.
 
 - **It reads alone.** It makes sense on the project list to someone who has not read the issue. A title that names only a trigger or a part fails.
 - **On a player-facing issue, it names what the player gets or meets,** not the place, screen or widget that shows it. Before: "Court on Return". After: "Rewards on Return".
@@ -60,7 +60,7 @@ Name what the work is about in a phrase of 25-30 characters (ceiling 50). Pick t
 
 ### Keep the body to the story
 
-The body holds only its story and criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
+The body holds only its story, its criteria and the link to its Linear document. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
 
 - **Combined issues:** the new one describes the work it delivers, and `duplicateOf` links the old.
 - **A split's children:** each describes one slice, linked by `parentId`.
