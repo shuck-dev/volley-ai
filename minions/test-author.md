@@ -72,4 +72,4 @@ Read `.claude/skills/code-style/SKILL.md` before writing or accepting GDScript. 
 
 ## Test efficiency
 
-Read the `test` skill (Keep tests fast) before writing any case that touches time, signals, or frames. Three free wins (drive the system directly, lift immutable fixtures to `before_all`, wait on signals not the clock), one foot-gun (no `autofree` in `before_all`), one tautology guard.
+Read the `test` skill (Keep tests fast) before writing any case that touches time, signals, or frames. Three free wins (drive the system directly in a unit test, lift immutable fixtures to `before_all`, wait on signals not the clock), one foot-gun (no `autofree` in `before_all`), one tautology guard.

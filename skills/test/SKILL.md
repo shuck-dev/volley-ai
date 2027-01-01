@@ -21,22 +21,24 @@ description: Test discipline for Volley and volley-ai. Read before writing the f
 | Node (`tests/node/`) | Only when the behaviour exists once nodes interact and can't be lifted into a pure function, such as a split goop merging on contact | Rare. A missing one is never a review finding |
 | None | Anything else, unless Josh asks. Dev tooling under `scripts/dev/`, its pure logic included | 0 |
 
+`tests/smoke/` holds the checks that load each scene and fail on broken setup. They cover new scenes by themselves, so I add nothing there.
+
 5. **Layout maths (where things are drawn, which thing a press lands on) gets the basic cases only,** such as pressing a ball and a ball in the second tube. No pixel edges, near misses, clamps or empty case, even one that catches a mistake ([[feedback_only_write_tests_when_asked]]).
 6. **Logic tangled with a node is lifted into a pure function first.** Call it directly rather than build a scene to reach it.
-7. **Cut on sight:** wiring and connection tests, a case written for coverage, a guard only an impossible call reaches, a property set on the subject that the code under test never reads, an engine guarantee checked again, and near copies, which become one table (21).
+7. **Cut on sight:** wiring and connection tests, a case written for coverage, a guard only an impossible call reaches, a property set on the subject that the code under test never reads, an engine guarantee checked again, and near copies (21).
 8. **Game code that a test reaches draws without art.** CI has no art files, so such a failure shows only there. Draw the shape in code, or guard the draw on a loaded texture.
 
 ## Integration tests
 
 The why behind these is [[feedback_test_logic_not_scenes]].
 
-9. **It drives a flow that a player starts, through real input.** A test in `tests/integration/` with no player action in it, such as a ball slowing by itself, is the wrong kind. One that calls the code for its main step (`_rack.store(ball)`) skips the input, and that is a fault even when the rest is right.
+9. **It drives a flow that a player starts, through real input,** sent with `InputTestHelpers` (`drag`, `press_at`, `press_key`). A test in `tests/integration/` with no player action in it, such as a ball slowing by itself, is the wrong kind. One that calls the code for its main step, such as storing the ball in the Kit directly, skips the input, and that is a fault even when the rest is right. Setting up the start directly is fine.
 10. **Name the player action that starts it and the critical path it covers,** before writing it, in a bug fix too. Then read the names already in the file. If the actions match one, change that test. A new name that swaps only the ball, key or place is the sign.
 11. **Edge cases do not get one.** They go in a unit test when the logic lifts out, or ride on the critical path.
 12. **A bug's reproduction is not a critical path.** It gets a unit test if its rule lifts out. If it needs a node, it is a node test that sends the action (`paddle_up`), not a key.
 13. **It covers one flow, with several checks along it, and stops there.** A step outside the player's action gets its own test. A name that joins two actions with "and" is the sign to check: buying a ball and dropping it on the court is one flow, but closing the board is not part of buying an upgrade.
 14. **It checks an effect:** a ball lands, soul is spent. An action with no effect gets no test of any kind. No test, and no assert inside one, claims that one system leaves another alone. The code path is the evidence for that.
-15. **Wiring only a developer reaches is not a flow.** Its pure logic gets unit tests and the rest stays untested, even when a reviewer asks.
+15. **Wiring only a developer reaches is not a flow.** Pure logic it calls in game code gets unit tests, and the rest stays untested, even when a reviewer asks.
 
 ## Naming
 
@@ -50,13 +52,14 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     - A number only when that number is the behaviour. `test_paddle_moving_away_reaches_target_with_time_to_reverse` says it in words, where `..._300_pixels_away_in_0_5_seconds` only names a measured point.
     - Any quantity, in a name or a test comment, is a number with its unit: `0_4_pixels_below`, not `a_hair_below` or "just past".
 17. **A unit or node test states its claim, then `when` and the setup:** `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`. With no setup, the claim stands alone: `test_zero_bend_returns_zero`.
+    - A state that says which subject is meant may sit beside it: `test_ball_resting_beside_drop_point_is_on_stack`. What the test sets up around the subject goes after `when`.
     - The subject is the thing under test in the game's words, not the function called. It is the player only when the player's action is under test.
     - The verb is what that thing literally does (serves, carries, excludes). A setting drives a character, and the character acts.
     - Every verb fits its subject, in the setup too: a count is recorded, a ball is played.
     - Internal logic names the input and the exact result: `test_apex_returns_arc_bend_when_below_ceiling`.
     - The setup is the exact condition in the game's term at the moment the `when` names ("no ball in play", not "an empty court"). It names only what the test arranges, never that something was called.
 18. **An integration test names the player's flow, from the action to what the player gets or sees:** `test_buy_ball_and_drop_it_on_court`, `test_reopen_game_and_see_soul_earned_while_closed`.
-    - **Every verb in it is the player's:** buy, drop, choose, reopen, get, see. The player is implied and never named. I read the name verb by verb and ask who does each one. Sam counts as the player while the player drives him, so "score" or "hit ball" is the player's. When anything else acts, Sam under autoplay included, the name states an expectation and is wrong.
+    - **Every verb in it is the player's:** buy, drop, choose, reopen, get, see. The player is implied and never named. I read the name verb by verb and ask who does each one. Sam counts as the player while the player drives him, so "score" or "hit ball" is the player's. When anything else acts, Sam under autoplay included, the name states an expectation and is wrong. What comes after "see" is what the player watches, so there anyone may act: "see Sam return it".
     - It ends on what the player gets or sees, which is what the test checks. A name that stops at the action is too short.
     - It has no `when`.
 
@@ -64,7 +67,7 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     |---|---|---|
     | `test_buy_two_balls_and_both_stay_on_court` | The balls stay, so it is an expectation | `test_buy_two_balls_and_drop_both_on_court` |
     | `test_serve_ball_and_sam_returns_it` | Sam returns it | `test_serve_ball_and_see_sam_return_it` |
-    | `test_ball_is_stored_when_dropped_on_rack` | A unit name: the ball is the subject, with a `when` | `test_drop_ball_on_rack_and_see_it_stored` |
+    | `test_ball_is_stored_when_dropped_on_kit` | A unit name: the ball is the subject, with a `when` | `test_drop_ball_on_kit_and_see_it_stored` |
     | `test_close_and_reopen_game` | Stops at the action | `test_reopen_game_and_see_soul_earned_while_closed` |
     | `test_press_autoplay_key_and_serve_ball`, where the test checks the return | The key is only setup here | `test_serve_ball_and_see_sam_return_it` |
     | `test_press_autoplay_key` | The press is what is tested, so it stays, but the name stops at the action | `test_press_autoplay_key_and_see_tag_say_off_then_on` |
@@ -78,16 +81,16 @@ One scheme names every test in both repos. A name that does not fit gets a full 
 
 gdlint's `max-public-methods: 20` guards the size, so each function stays one case in a flat file, with no inner test classes. Near the cap, in this order ([[feedback_test_file_size_by_table_fold_split]]):
 
-21. **First, one calculation over several values becomes one table:** `use_parameters` over `ParameterFactory.named_parameters`, each row named `row` and read by column (`row.time_to_contact`). The name is true of every row. A row may carry a short comment naming its case.
+21. **First, one calculation over several values becomes one table:** `use_parameters` over `ParameterFactory.named_parameters`, each row named `row` and read by column (`row.time_to_contact`). The name is true of every row. A row may carry a short comment naming its case. One or two rows stay plain tests. If plain tests still pass the cap, one function's tests move to a concern file (24).
 22. **Rows that prove the same behaviour at different numbers are one test.** In unit tests, a function that returns `true` or `false` gets one plain test per behaviour instead, named with its answer: `test_ball_out_of_reach_is_not_caught`.
-23. **Then, functions only ever called together are folded into one,** with their tests.
-24. **Last, a class that holds two concerns is split,** with one test file per class. Tests split by concern are named `test_<class_snake>.<concern>.gd`. `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example.
+23. **Then, functions only ever called together are folded into one,** with their tests. `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example of tables and folding.
+24. **Last, a class that holds two concerns is split,** and its tests follow each new class. A class's file is `test_<class_snake>.gd`, and one for a single concern of it is `test_<class_snake>.<concern>.gd`.
 
 ## Keep tests fast
 
-Under 5 ms each.
+A unit test runs in under 5 ms. An integration test keeps real input and real physics, and its waits cost almost no time, because the suite runs frames flat out.
 
-25. **Drive the system directly.** Emit the signal, or call `_process(delta)` or `_physics_process(delta)` with a made-up delta. Await a frame only when the scene tree is what is tested.
+25. **In a unit test, drive the system directly.** Call the function, or `_process(delta)` or `_physics_process(delta)` with a made-up delta. That never steps the physics server, so nothing collides, and it is no use in an integration test. Await a frame only when the scene tree is what is tested.
 26. **Move fixtures that never change to `before_all`:** scenes, parsed dictionaries, compiled RegEx. Never `autofree` or `add_child_autofree` there, because GUT frees them after the first test.
 27. **Wait on the condition, not the clock:** `wait_for_signal(obj.signal_name, timeout)` or `wait_until(func(): return obj.ready, timeout)`.
 28. **After either change, the test must still fail when production breaks.** If a stub that does nothing passes, undo it.

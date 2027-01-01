@@ -10,7 +10,7 @@ metadata:
 
 When authoring or reviewing a GUT test case, apply the patterns in the `test` skill (Keep tests fast) by default:
 
-1. Drive the system directly (signal emit, or `_process(delta)` / `_physics_process(delta)` call) instead of `await get_tree().process_frame`.
+1. In a unit test, drive the system directly (signal emit, or `_process(delta)` / `_physics_process(delta)` call) instead of `await get_tree().process_frame`.
 2. Lift immutable fixtures to `before_all` (PackedScene, dicts, regex). Never `autofree` in `before_all`.
 3. Wait on the actual signal or predicate (`wait_for_signal`, `wait_until`), not on `wait_seconds` or `create_timer().timeout`.
 

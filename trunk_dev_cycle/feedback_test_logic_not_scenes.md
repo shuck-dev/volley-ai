@@ -140,8 +140,8 @@ test, now split into `test_tap_buys_upgrade` and `test_tap_opens_and_closes_upgr
 
 **Tests never rely on assets.** CI checks out without Git LFS, so every art file there is a
 pointer. When a test fails only because its art is missing, I fix it in the test harness:
-`tests/hooks/missing_art_tracker.gd`, and the Leak gate in `.github/workflows/test.yml` and
-`.ci/run_gut.sh`. CI keeps checking out without LFS, and every scene stays under test. Josh,
+`tests/hooks/missing_art_tracker.gd`, and the output gate `.ci/check_gut_output.py`, which both the
+local runner and CI call. CI keeps checking out without LFS, and every scene stays under test. Josh,
 2026-12-09: "test dont rely on assets ever". A theme `.tres` that referenced PNGs had failed whole
 in CI. The fix forgives a `.tres` or `.tscn` whose load failed only because the art it references
 is an LFS pointer.

@@ -2,6 +2,8 @@
 
 These rules add to [SKILL.md](SKILL.md). [history.md](history.md) holds where they came from.
 
+Run the suite with `./.ci/run_gut.sh` from volley's root. Filter it with `-gdir` and `-gprefix`: `-gdir=res://tests/unit/ball -gprefix=test_ball_apex`.
+
 1. **Runtime checks go through the suite.** Booting the project (`godot --headless --path .`, or a scene) writes Josh's real save. Use a test, or `godot --headless --path . --import` ([[feedback_playtesting_is_joshs]]).
 2. **The suite, an import and any headless probe run in the background,** and I act when they finish ([[feedback_background_long_commands]]).
 3. **A layout capture is safe to run without asking.** `scripts/dev/capture/capture.sh` uses Xvfb and a throwaway save ([[reference_layout_capture_tool]]).
@@ -10,7 +12,7 @@ These rules add to [SKILL.md](SKILL.md). [history.md](history.md) holds where th
 ## Missing art
 
 5. **Tests never rely on assets.** CI has no Git LFS, so art there is pointer files. It stays that way, and every scene stays under test.
-6. **When a test fails only because art is missing, fix the harness:** `tests/hooks/missing_art_tracker.gd`, and the Leak gate in `.github/workflows/test.yml` and `.ci/run_gut.sh`.
+6. **When a test fails only because art is missing, fix the harness:** `tests/hooks/missing_art_tracker.gd`, and the output gate `.ci/check_gut_output.py`, which both the local runner and CI call.
 7. **When game code fails for want of art,** the game code is what changes (SKILL.md, Game code that a test reaches draws without art).
 
 ## Stale caches
