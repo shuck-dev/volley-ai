@@ -49,7 +49,9 @@ The substance, not a checklist to march:
   one PR; split into parallel independent PRs only when a shared contract makes
   units genuinely independent, and cap that. The rule is golden:
   [[feedback_feature_pr_decomposition]]. Dev tooling built beside a feature or
-  tune gets its own chore PR ([[feedback_sweeps_get_their_own_pr]]).
+  tune gets its own chore PR ([[feedback_sweeps_get_their_own_pr]]). So does a
+  folder split that a feature needs, and it merges first
+  ([[feedback_folder_splits_from_3_files]]).
 
 - **Seed the plan.** On go, write the units into the session todo, one entry each,
   state pending. That todo is the live plan I navigate by, reconcile on every

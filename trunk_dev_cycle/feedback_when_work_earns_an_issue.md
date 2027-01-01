@@ -30,6 +30,7 @@ Capacity and roll-forward live in [[feedback_new_issues_skip_the_current_cycle]]
 | A prefactor | An acceptance criterion on the issue it enables ([[feedback_prefactors_ride_in_the_enabled_issue]]) |
 | A sweep, one rule applied across files | A `chore/<slug>` branch off main and an unlinked PR ([[feedback_sweeps_get_their_own_pr]]) |
 | Dev tooling built beside a feature or tune, such as a dev overlay | A `chore/<slug>` branch off main and its own PR ([[feedback_sweeps_get_their_own_pr]]) |
+| A folder split that a feature needs | A `chore/<slug>` branch off main and its own PR, merged before the feature ([[feedback_folder_splits_from_3_files]]) |
 | Refactor-as-you-go cleanup | The PR already touching the file ([[feedback_refactor_as_you_go]]) |
 | A follow-on Josh asks for mid-session to land next | The next PR. The miss ease went straight to #1647 when Josh said "next pr". |
 | A chore that is not a sweep (dependency bumps, config) | Usually an automated PR |

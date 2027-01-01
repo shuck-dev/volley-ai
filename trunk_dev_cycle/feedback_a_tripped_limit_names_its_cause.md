@@ -14,7 +14,7 @@ metadata:
 
 **A structural suggestion I declined comes back when a limit trips in the same code.** A reviewer's split or extraction that I turned down is open again once that code hits a cap. I re-weigh it before any other fix, because the trip is new evidence for it.
 
-The test-file method cap is one instance, with its own order of fixes: [[feedback_test_file_size_by_table_fold_split]]. The 10-file folder limit is another, and its fix is a subfolder: [[feedback_folder_splits_from_3_files]].
+The test-file method cap is one instance, with its own order of fixes: [[feedback_test_file_size_by_table_fold_split]]. The 10-file folder limit is another, and its fix is a subfolder, made in a separate chore PR and not in the same PR: [[feedback_folder_splits_from_3_files]].
 
 **Why:** three symptom fixes on PR #1649 (SH-714 slice 1), all on 2026-12-17.
 

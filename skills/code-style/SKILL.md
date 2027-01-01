@@ -38,7 +38,8 @@ A limit tripping is a signal about a cause. The limits are a gdlint cap
 (`max-returns`, `max-file-lines`, `max-public-methods`), a length cap on an
 issue or a comment, and a check that fails in CI but passed locally. Before the
 minimal fix, I name what caused the trip and whether a greater problem sits
-under it. When that problem is in reach, I fix it in the same PR. When it is
+under it. When that problem is in reach, I fix it in the same PR, except a folder
+split, which gets its own (A folder splits from 3 files). When it is
 out of reach, I point it at an issue for later. Squeezing under the limit is the
 symptom fix: a helper added only to drop a return count, a file packed to the
 line cap. When a reviewer suggested splitting that code and I declined, I
@@ -68,6 +69,13 @@ folder form of squeezing under a limit (A tripped limit names a cause). Josh, 20
 "yes sub the other is trying to sidestep". The general rule is my reading, not Josh's
 words. Corrects: `hud.tscn` proposed for `scenes/` so that `scenes/hud` would land on
 exactly 10 files.
+
+The split goes in its own `chore/<slug>` PR off main, with no issue. It merges first, and
+then I merge main into the feature branch. A new file that goes into a subfolder that
+already exists stays in the feature PR. Josh, 2027-01-01: "next time do a subfolder as a
+chore pr instead of in same". The merge order and the new-file case are my reading, not
+Josh's words. Corrects: icon moves that made up most of the changed files in #1908 (feat!:
+let Sam play alone first).
 
 ## Assert setup arguments, not exports
 
