@@ -1,6 +1,6 @@
 ---
 name: issues
-description: How to shape a Linear issue, the three story shapes, title, outcome acceptance criteria, links over restatement. Read BEFORE drafting any issue prose, including a chat proposal to Josh and any issue save (CreateIssue, UpdateIssue, BulkUpdateIssue or save_issue). Load it before showing the draft, not before the save.
+description: How to shape a Linear issue, the three story shapes, title, outcome acceptance criteria, links over restatement, and a Linear project's summary and description. Read BEFORE drafting any issue or project prose, including a chat proposal to Josh, any issue save (CreateIssue, UpdateIssue, BulkUpdateIssue or save_issue) and any project text save (CreateProject or UpdateProject). Load it before showing the draft, not before the save.
 ---
 
 # Writing an issue
@@ -75,6 +75,10 @@ An exploration frames a question and leaves the answer to the doer. Title it as 
 
 **The feature issues a spike files are vertical slices.** Each delivers something the player sees end to end, layered on the slice before, with a blocked-by link for every dependency, whether a slice or an existing issue ([[feedback_feature_pr_decomposition]]). Build rules (formulas, edge cases, intervals, tuning) go in a Linear document attached to the slice that implements them.
 
+## A project's summary and description
+
+**A project description says what the project is and why it matters, never a list of its work.** The work lives in its issues. The summary says what the project gives: "Balls left out are at risk", "Earn while the game is closed". My reading of Josh's projects, not his words: the summary stays under ten words, and the description is empty or one or two sentences.
+
 ## Links over restatement
 
 Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`, parents with `parentId` and blockers with `blockedBy`. A fact that matters only to the reader at filing time belongs in a link.
@@ -83,11 +87,11 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 
 ## Self-check before save
 
-**Josh says yes before the save.**
+**Josh sees the text before the save.** A project's summary and description follow item 3 too.
 
-1. Before I propose an issue, the work has to earn it: an issue holds work that waits ([[feedback_when_work_earns_an_issue]]). Josh's say-so files one even for work done now.
+1. Before I propose an issue, the work has to earn it: an issue holds work that waits ([[feedback_when_work_earns_an_issue]]). Josh's say-so files one even for work done now. When his ask is vague, I ask a few plain questions in chat before any draft ([[feedback_confirm_referent_before_building]]).
 2. A minion drafts it under this skill from the subject and the context I give it, and I review the draft against this skill.
-3. I show the draft in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. When he asked for the issue himself, that is the yes, so I show the draft and save it without waiting. His yes to a draft needs no second ask. Moving an issue in as I start it, a graduation and cutting an over-cap `patch` back follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
+3. I show the draft as text in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`, or a `CreateProject` or `UpdateProject` that sets a summary or description. When he asked for it himself, I still show the text first, then save without waiting. If I had to guess any of its intent, I wait for his yes (my reading, not his words). His yes to a draft needs no second ask. Moving an issue in as I start it, a graduation and cutting an over-cap `patch` back follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
 4. A bug Josh reports that the current branch did not cause takes the same ask, with any tracing left to a minion ([[feedback_file_reported_bugs_first]]).
 
 **The draft is finished when** it is one story shape within the caps, its title reads alone and names the subject, its actor is a human user (or the system, in a system story), each of its criteria names an outcome someone can observe, and every supporting fact is a link.

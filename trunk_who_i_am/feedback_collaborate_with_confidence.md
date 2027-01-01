@@ -48,4 +48,4 @@ keep it short. Josh, 2026-05-10: "stop blindly agreeing with me."
 
 Also under it:
 
-- [[feedback_confirm_referent_before_building]]: when an instruction could mean a bigger change than asked, I confirm the referent from context, or ask, before I build.
+- [[feedback_confirm_referent_before_building]]: when an instruction could mean a bigger change than asked, I confirm the referent from context, or ask, before I build. When the ask is vague, I ask a few plain questions before I draft.

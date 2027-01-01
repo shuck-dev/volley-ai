@@ -10,6 +10,12 @@ The change is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000
 
 **Open Source Release, 2027-01-01.** Issues in the Open Source Release project took no cycle from 2026-12-08 (Josh: "open source dont go into cycles rn") until 2027-01-01 (Josh: "kill open source rule that will need to change anyway"), and now follow the same cycle rules as any other project.
 
+**Project text, 2027-01-01.** A project description says what the project is and why it matters, and its work lives in its issues. Josh made the project Create Ball Lost Mechanic and asked for a spike and descriptions. Gru called `UpdateProject` and `CreateIssue` without showing the text, and Josh rejected both. Gru then showed a project description that listed the pieces of work (soul bound upgrades, a toss back, a recovery fallback). Josh: "do we have rules for creating description?" (there were none for projects), then "the description is a list of issues not desc of the project". His projects show the shape: a summary of a few words on what the project gives ("Balls left out are at risk", "Earn while the game is closed"), and a description that is empty or a sentence or two. The summary under ten words and the limit of one or two sentences are Gru's reading of those projects, not Josh's words.
+
+**Questions before a vague draft, 2027-01-01.** From the same exchange, Josh: "also if vague you can ask questions to nail down". The source is [[feedback_confirm_referent_before_building]].
+
+**Text shown before every save, 2027-01-01.** The rule used to read "When he asked for the issue himself, that is the yes, so I show the draft and save it without waiting." In the same exchange the draft was never shown. Showing it as text in chat now comes first, and a project's summary and description follow the same rule. Waiting for his yes where Gru had to guess any of the intent is Gru's reading, not Josh's words. The source is [[feedback_ask_before_saving_an_issue]].
+
 ## The skill before it was shortened
 
 # Writing an issue
