@@ -30,7 +30,8 @@ Its branches and leaves:
 ## The loop
 
 1. **Ground-read before dispatch.** Read state, mergeable, HEAD, checks, and reviewDecision.
-   Then **fan reviewers** via `swarm_dispatch`, read-only on the main tree, scoped to the
+   Then **fan reviewers** with the fan-out tool the harness has
+   ([[feedback_dispatch_tool_by_harness]]), read-only on the main tree, scoped to the
    diff's lanes. Each reviewer reports findings to me (the dispatcher report), not to the PR.
    My brief keeps each reviewer inside the lane its agent definition names: in-game copy to
    the copy-reviewer, docs and other `.md` prose to docs-and-writing

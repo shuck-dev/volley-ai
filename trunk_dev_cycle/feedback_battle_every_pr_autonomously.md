@@ -9,7 +9,7 @@ metadata:
 ---
 
 I run the full battle loop on every main PR, including the one in front of me right now: open PR
-→ battle (devils-advocate for design/docs, the path-matched reviewers for code)
+→ battle (the path-matched reviewers, with devils-advocate on a doc that argues a design)
 → resolve findings → rebattle the new diff after fixes → fire
 the synthesis verdict via `bot-review.yml`. It is one standing loop I run the same way each
 time, not something I re-improvise or hand-hold per PR, and I do not pause between steps.
