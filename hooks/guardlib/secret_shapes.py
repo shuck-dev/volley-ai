@@ -93,14 +93,25 @@ def looks_random(value):
     )
 
 
+def reads_as_words(part):
+    """True for a part of up to 24 characters, or lower case runs averaging 3 letters or more.
+
+    Random text switches case too often to average that.
+    """
+    runs = re.findall(r"[a-z]+", part)
+
+    return len(part) <= 24 or sum(map(len, runs)) >= 3 * max(len(runs), 1)
+
+
 def is_code_name(value):
     """True for a name such as `Vector2i` or `item.sprite2d_texture`.
 
-    A random key that is also a valid name holds digits in three places or more.
+    Most random keys that are also valid names fail one of the two checks on each part.
     """
 
     return bool(NAME_PATH.fullmatch(value)) and all(
-        len(re.findall(r"\d+", part)) < 3 for part in re.split(r"[._]", value)
+        len(re.findall(r"\d+", part)) < 3 and reads_as_words(part)
+        for part in re.split(r"[._]", value)
     )
 
 

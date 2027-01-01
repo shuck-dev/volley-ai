@@ -119,6 +119,12 @@ keeps "private key header at end of quoted line" "marker = \"$begin\""
 runs="ab1Cd2""Ef3Gh4Ij5Kl"
 hides "key shaped like name with many digit runs" "FREESOUND_API_KEY=$runs" "FREESOUND_API_KEY=$mark"
 
+# Two digit runs, so only the length and the case switches mark it as random.
+long_key="aBcDeFgH1JkLmNoPqRsTuVwXyZaBcDeF2hIjKlMn"
+hides "long key shaped like name with few digit runs" "API_KEY=$long_key" "API_KEY=$mark"
+keeps "long camel case name with digit assigned to token" 'token = parseUtf8StringFromRawNetworkBytes'
+keeps "long dotted name with digit assigned to password" 'password = self.defaultVector2iCellPositionKey'
+
 named="$(jq -cn --arg line "if text == \"$begin\":" '{lines: [$line, "    return"]}')"
 check "filter keeps lines after line that only names private key header" "$(run "$named")" ""
 

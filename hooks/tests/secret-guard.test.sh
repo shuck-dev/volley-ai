@@ -118,6 +118,35 @@ bash_case allow "guard allows grep for client ID" 'grep CLIENT_ID ~/.config/free
 bash_case allow "guard allows key field of other file" 'jq .apiKey package.json'
 bash_case allow "guard allows echo of other variable after sourcing credentials" '. ~/.config/freesound/credentials && echo "$HOME"'
 
+bash_case allow "guard allows grep for hyphenated hook name" 'grep secret-filter ~/.claude/settings.json'
+bash_case deny "guard denies grep for hyphenated name ending in key" 'grep x-api-key ~/.claude.json'
+bash_case allow "guard allows jq listing entry names" "jq -r '.mcpServers | to_entries[] | .key' ~/.claude.json"
+bash_case allow "guard allows jq listing entry names beside one value field" "jq '.mcpServers | to_entries[] | {name: .key, type: .value.type}' ~/.claude.json"
+bash_case deny "guard denies jq printing key field of entry value" "jq -r '.mcpServers | to_entries[] | .value.key' ~/.claude.json"
+bash_case deny "guard denies jq printing whole entry value picked by name" "jq -r '.x | to_entries[] | select(.key | test(\"a\")) | .value' ~/.claude.json"
+bash_case deny "guard denies jq printing key field without entries" "jq -r '.mcpServers[] | .key' ~/.claude.json"
+
+bash_case allow "guard allows substitution into curl beside echo" 'curl -H "X: $(jq -r .apiKey ~/.claude.json)" url; echo done'
+bash_case allow "guard allows substitution into curl inside echoed substitution" 'echo "$(curl -H "X: $(jq -r .apiKey ~/.claude.json)" url)"'
+bash_case deny "guard denies echoed secret field beside curl" 'curl url; echo "k=$(jq -r .apiKey ~/.claude.json)"'
+bash_case deny "guard denies echoed secret field inside bash -c" "bash -c 'echo \$(jq -r .apiKey ~/.claude.json)'"
+
+sourced='. ~/.config/freesound/credentials && echo '
+bash_case deny "guard denies echo of braced key in quotes" "$sourced"'"${FREESOUND_API_KEY}"'
+bash_case deny "guard denies echo of braced key without quotes" "$sourced"'${FREESOUND_API_KEY}'
+bash_case deny "guard denies echo of braced key with default" "$sourced"'"${FREESOUND_API_KEY:-none}"'
+bash_case deny "guard denies echo of braced key before more text" "$sourced"'"${FREESOUND_API_KEY}_x"'
+bash_case allow "guard allows echo that only says braced key is set" "$sourced"'"${FREESOUND_API_KEY:+set}"'
+bash_case allow "guard allows echo of braced key length" "$sourced"'"${#FREESOUND_API_KEY}"'
+bash_case allow "guard allows echo of braced other variable" "$sourced"'"${HOME}"'
+
+bash_case allow "guard allows jq printing one harmless env field" "jq -r '.env.MODEL' ~/.claude/settings.json"
+bash_case allow "guard allows jq printing one bracketed harmless env field" "jq '.env[\"MODEL\"]' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing env field named token" "jq -r '.env.AUTH_TOKEN' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing env field named PAT" "jq -r '.env.GITHUB_PAT' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing every env value" "jq '.env[]' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing env block after one field" "jq '.env.MODEL, .env' ~/.claude/settings.json"
+
 bash_case deny "guard denies marker redirected into file" "echo 'k=$mark' > config.ini"
 bash_case deny "guard denies marker in heredoc written to file" "cat > f <<'EOF'"$'\n'"$mark"$'\n'"EOF"
 bash_case deny "guard denies marker in sed in place" "sed -i 's/x/$mark/' f"
