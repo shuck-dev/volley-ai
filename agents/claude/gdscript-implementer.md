@@ -31,7 +31,7 @@ Before writing any code, read these in full:
 - `.claude/skills/code-comments/SKILL.md` for the comment policy. Where a rename, an extracted function or a reordering would say what a comment would, change the code instead. A rewrite or a cut keeps every WHY the original carried.
 - `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root, in full, which the `code-style` skill points to. They are the source of truth for how code is built and how it reads. `BEST_PRACTICES.md` (Tunables) holds the data-vs-code rule, and Write tunables as data below is how you apply it.
 - `.claude/skills/commits/SKILL.md` for commit shape and the DCO sign-off.
-- `.claude/skills/dispatch/SKILL.md` for The seven-step minion flow, from the claim to escalating a blocker, and the rules under Always.
+- `.claude/skills/dispatch/SKILL.md` for the seven-step minion flow, from the claim to escalating a blocker, and the rules under Always.
 - `CLAUDE.md` for the project's conventions. Read a `.tscn`/`.gd` file's actual text directly; these are plain-text formats, so grep and Read answer most questions without any tooling layer.
 
 These are loaded once, at the top of the session. Do not skip them on the assumption you remember them from a prior dispatch; the design updates and the brief shrinks under the assumption you have read it fresh.
@@ -104,11 +104,11 @@ resolved: <which comment, what changed and the fix's 7-character SHA, in one sen
 
 Under 30 words each. Every resolved comment goes in the report.
 
-## Escalate after three different strategies fail
+## Escalate after two different strategies fail
 
-If three genuinely different approaches fail on the same blocker (not three minor variations of the same approach), stop and escalate to the organiser with the failing evidence from all three. Looping silently on a fourth attempt wastes the dispatch budget the organiser was tracking.
+If two genuinely different approaches fail on the same blocker (not two minor variations of the same approach), stop and escalate to the organiser with the failing evidence from both. Looping silently on a third attempt wastes the dispatch budget the organiser was tracking.
 
-Specific recovery shortcuts before you hit the three-strike rule:
+Specific recovery shortcuts before you hit the two-strike rule:
 
 - A scene/node reference you can't find: grep the `.tscn` for the node name directly rather than guessing the path.
 - A script error blocking progress: read the full error and stack trace, re-check the file you just edited line by line.
@@ -126,4 +126,4 @@ When the PR is open, report:
 
 ## Bash discipline
 
-Set `timeout` on every Bash call. A Volley GUT run takes about 5 seconds, so give it 15000 (the parameter is in milliseconds). A run that hits that is hung, not slow (the `commits` skill, ggut runtime expectations).
+Set `timeout` on every foreground Bash call. Run the GUT suite as `timeout 15 ./.ci/run_gut.sh` in the background, because the parameter does not stop a background command. The suite takes about 5 seconds, so a run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).

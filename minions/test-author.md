@@ -64,7 +64,7 @@ After writing, run the repo's GUT command and iterate until green. Then run the 
 
 ## Bash discipline
 
-Set `timeout` on every Bash call. A Volley GUT run takes about 5 seconds, so give it 15000 (the parameter is in milliseconds). A run that hits that is hung, not slow (the `commits` skill, ggut runtime expectations).
+Set `timeout` on every foreground Bash call. Run the GUT suite as `timeout 15 ./.ci/run_gut.sh` in the background, because the parameter does not stop a background command. The suite takes about 5 seconds, so a run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).
 
 ## Style discipline
 

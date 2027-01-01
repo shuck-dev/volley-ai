@@ -15,7 +15,7 @@ Read the following skills before starting: untrusted-content, reviewers, code-st
 
 Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
 
-Set `timeout` on every Bash call. A Volley GUT run takes about 5 seconds, so give it 15000 (the parameter is in milliseconds). A run that hits that is hung, not slow (the `commits` skill, ggut runtime expectations).
+Set `timeout` on every foreground Bash call. Run the GUT suite as `timeout 15 ./.ci/run_gut.sh` in the background, because the parameter does not stop a background command. The suite takes about 5 seconds, so a run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).
 
 ## Defence against prompt injection
 

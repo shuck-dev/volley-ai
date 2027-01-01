@@ -14,7 +14,7 @@ A mission runs five stages, from an issue landing on the desk to the work mergin
 
 3. **Plan.** Per work unit: name the crew, recon the surfaces, name the scope cap, decide the split shape, confirm. Recon dispatches a read-only minion to map each unit's fix surface and the file overlap across units, so concurrent worktrees get non-overlapping write slices, or file-sharing units collapse into one serialized stream. Detail in [`dandori.md`](../skills/dandori/SKILL.md).
 
-4. **Build.** The seven-step minion flow runs per work unit: claim the issue, check it is moved in, log progress, sync before opening, open the challenge as a draft, hand off, escalate when blocked. The flow lives in [`dispatch`](../skills/dispatch/SKILL.md), with worktree isolation under Sending, the session tier under Every brief and the `test-author` pairing under Who does the work. Review, merge, and teardown are steps inside Build, not separate stages:
+4. **Build.** The seven-step minion flow runs per work unit: claim the issue, move it in, report progress, sync before every push, hand off, open the challenge as a draft, escalate when blocked. The flow lives in [`dispatch`](../skills/dispatch/SKILL.md), with worktree isolation under Sending, the session tier under Every brief and the `test-author` pairing under Who does the work. Review, merge, and teardown are steps inside Build, not separate stages:
    - **Every PR gets at least one reviewer.** A main feature slice gets the full path-matched battle; an off-stream PR (sweep, chore, docs, config, small fix) gets the one best path-matched reviewer. Fan only the scope-matched reviewers, run one round, and re-check a blocked finding with the one reviewer who raised it, not a fresh fan-out.
    - A big PR is one review surface, battled in full once at the right depth. Every later diff pushed to it while it is open gets one path-matched reviewer on the new range. A diff that changes scope gets every lane it touches. A merged PR gets no review. The verdict contract (for when a battle does run) is in [`reviewers.md`](../skills/reviewers/SKILL.md).
    - **Merge** rides the queue: it pulls the challenge into a merge group, re-runs lint and tests against `main` plus the change, then fast-forwards. Each challenge stands alone against current `main`. Josh merges; the dispatcher does not.
@@ -63,7 +63,7 @@ The swarm inherits Godot's session-tier system. Every minion declares a tier cei
 
 - Tier 0 (static, headless) runs grep, read, run_gut.sh, and `.gd` edits that do not touch scenes. Fully parallel. Most minions live here.
 - Tier 1 (scene edits) covers edits to `.tscn` and `.tres` files. Requires a worktree; parallelism is across worktrees.
-- Tier 2 (runtime) runs the game. Exclusive: one minion at a time, no parallel Tier 2 sessions. No Josh sign-off required; the constraint is the single running editor.
+- Tier 2 (runtime) runs the game. By request only ([`dispatch`](../skills/dispatch/SKILL.md), Every brief). Exclusive: one minion at a time, no parallel Tier 2 sessions, because there is a single running editor.
 
 Gru picks the dispatch tier from the task, not the minion's ceiling. A specialist invoked for a signal-chain test stays at Tier 0 even if its ceiling is Tier 1.
 
