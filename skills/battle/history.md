@@ -4,6 +4,10 @@
 
 The split is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000 tokens of a skill after compaction, and this one had grown to 3,090 words. A check of its 130 instructions found 25 that the first draft had lost or changed, and every one that mattered was put back. On 12 cases with 27 planted faults, scored without knowing which version each review used, two reviewers with the short version caught 44 of 54 and two with this text caught 44, with no false alarms from either. The cases' author had seen this skill's description beforehand.
 
+## Changes since
+
+- **Step 5 checks that each picture is still true, not that its artifact sits on the head.** The source is Josh's rule of 2027-01-01 on #1908, quoted in the `pr` skill's [history.md](../pr/history.md), Changes since.
+
 ## The skill before it was split
 
 The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, check a UI PR's artifact sits on its head and carries a GIF when the change moves, fire the bot review. Read when battling any PR, or any change outside memory nodes and letters (scripts, hooks, skills, agent definitions, README, docs) pushed straight to main in volley-ai or office.

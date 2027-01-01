@@ -1,6 +1,6 @@
 ---
 name: battle
-description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), resolve every finding, write the fixes myself on main PRs (a minion on off-stream PRs), verify CI and acceptance criteria, check a visible change's picture sits on the head, fire the bot review. Read when battling any PR, or any change outside memory nodes and letters (scripts, hooks, skills, agent definitions, README, docs) pushed straight to main in volley-ai or office. approved.md, beside it, covers a PR that carries an approval, such as changing it, a merge queue kick or a move back to draft.
+description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), resolve every finding, write the fixes myself on main PRs (a minion on off-stream PRs), verify CI and acceptance criteria, check a visible change's pictures still show it truly, fire the bot review. Read when battling any PR, or any change outside memory nodes and letters (scripts, hooks, skills, agent definitions, README, docs) pushed straight to main in volley-ai or office. approved.md, beside it, covers a PR that carries an approval, such as changing it, a merge queue kick or a move back to draft.
 ---
 
 # Battle
@@ -56,7 +56,7 @@ Read the PR's review state, mergeable state, head, checks and review decision fi
 ### 5. Fire the bot review
 
 - **On a head the battle covered.** Compare the head with the commit last reviewed, and read what lies between. If no reviewer has read that, send it out first, as in step 3.
-- **With the picture current.** On a visible change, the artifact's newest version sits on the head, and has `animation.gif` if the change moves. If not, publish it again first (`pr`, [pictures.md](../pr/pictures.md), Keep it on the head).
+- **With the pictures true.** On a visible change, each picture still shows the change as the head draws it, and a change that moves has a GIF. I read the commits after each artifact's `commitOid` to check. If a picture is no longer true, I capture it and publish its artifact again first. An artifact that GitHub marks outdated can still be true (`pr`, [pictures.md](../pr/pictures.md), Keep it true).
 - **From `/home/josh/gamedev/volley`, the merge watch too,** because a hook removes the PR's worktree after the approval:
 
 ```

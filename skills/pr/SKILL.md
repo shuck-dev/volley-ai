@@ -79,11 +79,11 @@ curl -s https://api.linear.app/graphql -H "Content-Type: application/json" -H "A
 
 ## Keeping the PR mergeable
 
-24. **It opens as a draft and stays one until the bot approval is on it** (the `zaphod-approved` label). Then I run `gh pr ready` in the same turn, once any picture sits on the final head (pictures.md). Josh merges by hand.
+24. **It opens as a draft and stays one until the bot approval is on it** (the `zaphod-approved` label). Then I run `gh pr ready` in the same turn, once I have checked that each picture still shows the change truly (pictures.md, Keep it true). Josh merges by hand.
 25. **Every `gh` call, link, commit and push here runs in the background** (`commits`, Running commands).
 26. **After every push, straight away, run `/home/josh/gamedev/volley-ai/scripts/pr/watch-ci.sh <n> <sha>` in the background,** with no sleep before it and no pipe after it. Read every check line and the exit code. Anything but `success`, `neutral` or `skipped` is a failure, whatever the mergeable line says. `MERGEABLE (BLOCKED)` is not a pass.
 27. **Read the mergeable state after create and after every push** (`gh pr view <n> --json mergeable`, or the watch's last line). `UNKNOWN` means read again shortly.
 28. **On `CONFLICTING`, or the watch's `conflicting:` line and exit 5,** merge main in (`git fetch origin && git merge origin/main`, never a rebase), resolve, commit, push and read again until it is `MERGEABLE`. Edits made by hand in the merge go to a reviewer in the same turn (`battle`, step 3).
-29. **A push that changes the look is done once its new picture is on the PR** (pictures.md).
+29. **A push that changes the look of a picture is done once the new picture is on the PR** (pictures.md). An artifact with no changed picture stays as it is.
 
 The review of a PR lives in [`battle`](../battle/SKILL.md). The memory behind this skill is [[feedback_pr_description_brevity]].
