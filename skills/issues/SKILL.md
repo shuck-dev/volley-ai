@@ -73,18 +73,19 @@ An exploration frames a question and leaves the answer to the doer. Title it as 
 
 **A spike's criteria are its questions and its fidelity bar, and nothing else.** The `spike` label and `docs/process/planning/flow-shapes.md` carry the process: the spike files feature issues as its deliverable, and I settle the open calls with Josh in conversation. A criterion such as "Feature tickets filed for the first playable automation" restates that.
 
+**A spike in a project that will build the feature asks for no playable version,** because building it is the project's job. That means projects named "Create ..." (my reading, not Josh's words). A throwaway prototype for evidence is still allowed, and is never a criterion.
+
 **The feature issues a spike files are vertical slices.** Each delivers something the player sees end to end, layered on the slice before, with a blocked-by link for every dependency, whether a slice or an existing issue ([[feedback_feature_pr_decomposition]]). Build rules (formulas, edge cases, intervals, tuning) go in a Linear document attached to the slice that implements them.
 
 ## A project's summary and description
 
-**The description answers why we are building the project, so that it can be prioritised against the others.** It never lists the project's work, which lives in its issues. If I do not know why a project exists, I ask Josh before I draft.
+**The description says why we are building the project, so that it can be prioritised against the others.** It never lists the project's work, which lives in its issues. If I do not know why a project exists, I ask Josh before I draft. It holds, in this order:
 
-**The summary opens on the change, and the description opens on the why** (my reading, not Josh's words). The summary says what the project changes or adds: "Balls left out are at risk", "Earn while the game is closed". It is worded as the change, not as a picture of how the game will be. Before: "Balls can go over the wall". After: "Let balls go over the wall". It stays under ten words (my reading, not Josh's words).
+1. **A user story,** with no acceptance criteria: "As a player, I want balls hit too high to go over the wall. So that keeping a ball in play takes more care before I have a partner."
+2. **Context:** what is true today that bears on it.
+3. **Priority:** who or what needs it, what happens if we skip it, and anything that affects its timing. Linear's priority field still holds the level, which is Josh's ([[feedback_priority_is_joshs]]).
 
-The description can run past a sentence or two. Its shape is my reading of Josh's words:
-
-- **Why:** what is wrong or missing for the user now, and what this project changes.
-- **Context:** what is true today that bears on it, where there is any.
+The summary says what the project changes or adds: "Balls left out are at risk", "Earn while the game is closed". It stays under ten words (my reading, not Josh's words).
 
 ## Links over restatement
 
