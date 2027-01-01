@@ -366,6 +366,30 @@ web tools it guards.
   `usage-report.sh` (the reader) and `usage-lib.sh`. Never blocks, prints nothing, runs no git.
   Tests: `scripts/memory/test-usage-hook.sh` and `plugins/tests/usage.test.js`.
 
+## Keys in a session
+
+Both are for `~/.claude/settings.json`, so they cover every repo and every minion. Neither has an OpenCode twin.
+The marker below is the text that replaces a hidden key, written "key hidden" in square brackets.
+
+- **secret-filter.py** (`PostToolUse` / `*`, patterns in `guardlib/secret_shapes.py`): replaces each key in any string of
+  a tool's output with the marker, through `updatedToolOutput`, and keeps the output's shape. Output with no key
+  gets no reply. It knows keys by prefix (Linear, Context7, GitHub, Anthropic, OpenAI, AWS, Slack, JWT), private key
+  blocks, `Authorization` and `Bearer` values, and values assigned to a name ending in KEY, TOKEN, SECRET or PASSWORD.
+  An assigned value counts only when it looks random, a quoted password excepted. It fails closed: an error or a
+  5-second overrun replaces every string with a short message, and unparsable input exits 2 with a warning.
+  Not covered: a failed tool call (`PostToolUseFailure` cannot replace output), output that arrives as a
+  notification (Monitor events, a finished background agent's report), `!` commands, `@` file mentions, Claude
+  Code's notes on changed files, a key with no prefix printed alone, a value without digits, a value passed as
+  `--api-key value`, and a private key read from its middle. A hook timeout shows the output raw. The transcript and
+  telemetry keep the original. Tests: `hooks/tests/secret-filter.test.sh`.
+- **secret-guard.py** (`PreToolUse` / `Bash|Monitor|Read|Edit|Write`, rules in `guardlib/secret_dumps.py`): refuses a
+  command or Read that prints a file in `PROTECTED` whole, and refuses `env`, `printenv`, bare `set` and
+  `export -p`. A pipe into something that narrows the text, a redirect to a file or a capture in a variable passes. A
+  Read passes with a limit of 200 lines or fewer, or an offset past line 1. It also refuses an Edit, Write or Bash
+  command that would leave more markers in a file than before, since that writes over a real key. Not covered: a
+  program that opens the file itself (`python3 -c`, `cp` then `cat`), `xargs`, `find -exec`, `$(<file)`, brace
+  expansion, and the Grep tool. Fails open. Tests: `hooks/tests/secret-guard.test.sh`.
+
 ## Verified
 
 Each script was pipe-tested standalone with synthetic stdin JSON matching the

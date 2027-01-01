@@ -36,6 +36,7 @@ class Command:
     stdout_redirected: bool
     operator: str
     group_piped: bool = False
+    inputs: list = field(default_factory=list)
 
 
 @dataclass
@@ -48,6 +49,7 @@ class Builder:
     has_word: bool = False
     stdout_redirected: bool = False
     redirect: tuple = None
+    inputs: list = field(default_factory=list)
 
     def add_text(self, text):
         self.buffer += text
@@ -69,6 +71,8 @@ class Builder:
 
         if kind == "heredoc":
             self.heredoc_delimiters.append(word)
+        elif kind == "input":
+            self.inputs.append(word)
         elif kind == "stdout" and not (duplicates and word == "1"):
             self.stdout_redirected = True
 
@@ -305,7 +309,7 @@ class Scanner:
                 builder.start_redirect("heredoc")
             else:
                 self.position += self.text.startswith("&", self.position)
-                builder.start_redirect("other")
+                builder.start_redirect("input")
 
             return
 
@@ -356,9 +360,14 @@ class Scanner:
             self.brace_starts.append(len(self.commands))
 
         self.commands.append(
-            Command(builder.words, builder.stdout_redirected, operator or "")
+            Command(
+                builder.words,
+                builder.stdout_redirected,
+                operator or "",
+                inputs=builder.inputs,
+            )
         )
-        builder.words = []
+        builder.words, builder.inputs = [], []
         builder.stdout_redirected = False
 
     def mark_group(self, start, builder, operator):
