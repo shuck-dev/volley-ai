@@ -1,6 +1,6 @@
 ---
 name: project_player_is_the_hand
-description: "Volley fiction: the player is the hand, a helper for Sam. The cursor glove (the Pluck project) is the player's hand in the world, and it is the player's cursor. Sam plays alone from the start of a new game, and the player buys one upgrade, Helping Hand, to step in and control Sam and switch back. I write that Sam plays alone, never autoplay, and Autoplay Speed is Solo Speed. Progression is the same either way, so Sam playing alone never reads as a lesser or practice mode. Matching halos on Sam and the glove show the hand helping (SH-691). Pluck is a point-and-click style contextual cursor: the hand changes gesture over what it is on (SH-694, Sam's gestures SH-693). FIRES when writing about the player, the cursor, autoplay, Helping Hand, Solo Speed or Sam's relation to the player."
+description: "Volley fiction: the player is the hand, a helper for Sam. The cursor glove (the Pluck project) is the player's hand in the world, and it is the player's cursor. Sam plays alone from the start of a new game, and the player buys one upgrade, Helping Hand, to step in and control Sam and switch back. It is the first of several abilities, and the others come later. An old save loads without control of Sam. I write that Sam plays alone, never autoplay, and Autoplay Speed is Solo Speed. Progression is the same either way, so Sam playing alone never reads as a lesser or practice mode. Matching halos on Sam and the glove show the hand helping (SH-691). Pluck is a point-and-click style contextual cursor: the hand changes gesture over what it is on (SH-694, Sam's gestures SH-693). FIRES when writing about the player, the cursor, autoplay, Helping Hand, Solo Speed or Sam's relation to the player."
 metadata:
   parent: project_volley_paddle_racquet
   node_type: memory
@@ -11,9 +11,13 @@ metadata:
 
 **Sam plays alone from the start of a new game.** The player buys one upgrade, Helping Hand, which lets them step in and control Sam, and switch back. When the helper lets go, Sam keeps rallying alone. Progression is the same either way. I therefore write Sam playing alone as Sam playing on, never as a lesser mode or a practice mode.
 
+**Helping Hand is the first of several abilities.** It is the only one for now. Josh, 2027-01-01: "there will be more abilities just not yet".
+
+**An old save loads, and its Autoplay and Autoplay Speed levels stop counting.** Its player buys Helping Hand, at 100 soul, to control Sam. Saves carry no conversion code before v1 (volley's `docs/save/INDEX.md`). I told Josh this and asked to take the promise that existing saves keep control of Sam out of SH-849, and he answered, 2027-01-01: "y".
+
 **"Autoplay" goes from the game, its code and its docs.** The mode gets no new word: I write that Sam plays alone. The Autoplay Speed upgrade becomes Solo Speed. The code still says autoplay (`AutoplayController`, `autoplay.tres`, `autoplay_speed.tres`) until the Helping Hand issue merges, so until then I quote code symbols and test names as they stand on main. Dated quotes and history keep the word.
 
-**Halos show the help.** While the hand helps, Sam and the glove wear matching halos (SH-691). The halos mark the helper's state, so they come and go with the help. My reading, not Josh's words: the halos first appear when the player buys Helping Hand, and existing saves keep control of Sam.
+**Halos show the help.** While the hand helps, Sam and the glove wear matching halos (SH-691). The halos mark the helper's state, so they come and go with the help. My reading, not Josh's words: the halos first appear when the player buys Helping Hand.
 
 **Pluck is a point-and-click style contextual cursor.** The hand changes gesture over different things: open or resting over empty space, a grab while it holds a ball, a letting-go or reaching gesture over Sam. The starter issue is SH-694, and Sam's answering gestures are SH-693. The glove is the player's cursor. The ball drop ring is dev UI ([[project_overlay_reserved_for_dev_ui]]).
 
