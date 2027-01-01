@@ -104,9 +104,10 @@ def reads_as_words(part):
 
 
 def is_code_name(value):
-    """True for a name such as `Vector2i` or `item.sprite2d_texture`.
+    """True for a plain or dotted name such as `Vector2i` or `item.sprite2d_texture`.
 
-    Most random keys that are also valid names fail one of the two checks on each part.
+    No part has 3 or more digit runs, or is over 24 characters with lower case runs averaging under
+    3 letters.
     """
 
     return bool(NAME_PATH.fullmatch(value)) and all(
