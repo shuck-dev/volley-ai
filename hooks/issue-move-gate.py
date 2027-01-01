@@ -1,38 +1,131 @@
 #!/usr/bin/env python3
-"""Answers {} to an issue update that only moves the issue (state, cycle), and asks for any other change.
-The permissions.ask rule prompts on every UpdateIssue, so this hook is the second guard if that rule is dropped.
+"""Gates issue saves: denies a move to Dispatched that leaves the issue unassigned, and asks for an
+UpdateIssue that changes more than status, cycle or the assignee to Josh.
+The permissions.ask rule prompts on every UpdateIssue, so the ask is the second guard if that rule is dropped.
 """
 
 import json
+import os
 import sys
+
+sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
+
+from capacitylib.linear_access import dig, linear
 
 GATED_TOOL = "mcp__linear__UpdateIssue"
 MOVE_KEYS = {"issue", "state", "cycle"}
 ASK_REASON = "This issue update changes more than its status or cycle, so it needs Josh's yes."
+JOSH_ID = "19ea3ec5-a428-44f7-b085-a10fd3dd2cef"
+DENY_REASON = (
+    "A move to Dispatched needs an assignee. Add this field to the call and retry: "
+    f'assignee: {{"id": "{JOSH_ID}"}}'
+)
+LOOKUP_TIMEOUT_SECONDS = 3
+STATE_QUERY = "query StateById($id: String!) { workflowState(id: $id) { name } }"
+ASSIGNEE_QUERY = "query IssueAssignee($id: String!) { issue(id: $id) { assignee { id } } }"
 
 
 def is_move_only(tool_input):
-    return isinstance(tool_input, dict) and "issue" in tool_input and set(tool_input) <= MOVE_KEYS
+    if not isinstance(tool_input, dict) or "issue" not in tool_input:
+        return False
+
+    allowed = set(MOVE_KEYS)
+
+    if dig(tool_input, "assignee", "id") == JOSH_ID:
+        allowed.add("assignee")
+
+    return set(tool_input) <= allowed
 
 
-def ask_answer():
+def look_up(query, record_id):
+    """The query's data, or None when Linear cannot be read."""
+
+    try:
+        return linear.graphql(query, {"id": record_id}, LOOKUP_TIMEOUT_SECONDS)
+    # The error is never printed, since a timeout's message holds the API key.
+    except linear.GraphQLError:
+        print("issue-move-gate: could not read Linear, so the move is unchecked", file=sys.stderr)
+
+        return None
+
+
+def is_dispatched(state):
+    """True for Dispatched given as a name, the started type or a state id."""
+
+    if isinstance(state, dict):
+        references = [state.get(key) for key in ("name", "type", "id")]
+    else:
+        references = [state]
+
+    for reference in references:
+        if not isinstance(reference, str):
+            continue
+
+        if linear.is_uuid(reference):
+            reference = dig(look_up(STATE_QUERY, reference), "workflowState", "name") or ""
+
+        # Linear resolves the started type to Dispatched.
+        if linear.ascii_lower(reference) in ("dispatched", "started"):
+            return True
+
+    return False
+
+
+def moved_issue_ids(tool_name, tool_input):
+    if linear.is_bulk_update_tool(tool_name):
+        return linear.bulk_issue_ids(tool_input)
+
+    issue_id = linear.issue_id_of(tool_input)
+
+    return [issue_id] if issue_id else []
+
+
+def is_unassigned(issue_id):
+    """True only when Linear answers that the issue has no assignee."""
+
+    issue = dig(look_up(ASSIGNEE_QUERY, issue_id), "issue")
+
+    return isinstance(issue, dict) and "assignee" in issue and issue["assignee"] is None
+
+
+def leaves_dispatched_issue_unassigned(tool_name, tool_input):
+    if not isinstance(tool_input, dict) or "assignee" in tool_input:
+        return False
+
+    if not is_dispatched(tool_input.get("state")):
+        return False
+
+    return any(is_unassigned(issue_id) for issue_id in moved_issue_ids(tool_name, tool_input))
+
+
+def decision(verdict, reason):
     return {
         "hookSpecificOutput": {
             "hookEventName": "PreToolUse",
-            "permissionDecision": "ask",
-            "permissionDecisionReason": ASK_REASON,
+            "permissionDecision": verdict,
+            "permissionDecisionReason": reason,
         }
     }
 
 
 def answer_for(event):
-    if not isinstance(event, dict) or event.get("tool_name") != GATED_TOOL:
+    if not isinstance(event, dict):
         return {}
 
-    if is_move_only(event.get("tool_input")):
+    tool_name = event.get("tool_name")
+
+    if not (linear.is_issue_save_tool(tool_name) or linear.is_bulk_update_tool(tool_name)):
         return {}
 
-    return ask_answer()
+    tool_input = event.get("tool_input")
+
+    if leaves_dispatched_issue_unassigned(tool_name, tool_input):
+        return decision("deny", DENY_REASON)
+
+    if tool_name != GATED_TOOL or is_move_only(tool_input):
+        return {}
+
+    return decision("ask", ASK_REASON)
 
 
 def main():

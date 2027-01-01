@@ -150,18 +150,18 @@ def save_fields(tool_input):
     }
 
 
-def graphql(query, variables):
+def graphql(query, variables, timeout_seconds=API_TIMEOUT_SECONDS):
     """Runs one GraphQL query and returns the data object, raising GraphQLError on any failure."""
     body = json.dumps({"query": query, "variables": variables})
     command = [
-        "curl", "-sS", "--fail", "-m", str(API_TIMEOUT_SECONDS), LINEAR_API_URL,
+        "curl", "-sS", "--fail", "-m", str(timeout_seconds), LINEAR_API_URL,
         "-H", f"Authorization: {os.environ.get('LINEAR_API_KEY', '')}",
         "-H", "Content-Type: application/json",
         "-d", body,
     ]
 
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=API_TIMEOUT_SECONDS + 5, check=False)
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout_seconds + 5, check=False)
         response = json.loads(result.stdout)
     except (OSError, subprocess.SubprocessError, ValueError) as error:
         raise GraphQLError(str(error)) from error

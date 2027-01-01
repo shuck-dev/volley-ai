@@ -277,10 +277,13 @@ web tools it guards.
   command through `guardlib`'s shell parser, so the same flag on another program is counted, and so are steps run by a
   substitution inside a message. A script in a heredoc is counted. It cannot see steps moved into a script file, which the deny tells the agent
   not to do. Fails open. Tests: `hooks/tests/command-length-guard.test.sh`.
-- **issue-move-gate.py** (`PreToolUse` / `mcp__linear__UpdateIssue`): answers `{}` when the update holds only `issue` plus
-  `state` and `cycle`, and asks for any other key. `UpdateIssue` is in `permissions.ask` in
-  `~/.claude/settings.json`, so every update prompts, moves included. The hook is the second guard if that rule is
-  dropped. Fails closed: unparsable input asks. Any other tool answers `{}`. Register it under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`
+- **issue-move-gate.py** (`PreToolUse` / `mcp__linear__(save_issue|UpdateIssue|BulkUpdateIssue)`): answers `{}` to an
+  `UpdateIssue` that holds only `issue` plus `state`, `cycle` and an `assignee` with Josh's id, and asks for any other key
+  or assignee. `UpdateIssue` is in `permissions.ask` in `~/.claude/settings.json`, so every update prompts, moves
+  included. The ask is the second guard if that rule is dropped, and it fails closed: unparsable input asks. On all three
+  tools it denies a move to Dispatched (by name, the `started` type or a state id) when the call names no assignee and
+  the issue has none, and gives the field to add. Each lookup times out after 3 seconds, and a failed one never denies.
+  Any other tool answers `{}`. Register it under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`
   `PreToolUse` matcher in `volley/.claude/settings.json`. Tests: `hooks/tests/issue-move-gate.test.sh`.
 - **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`): denies a save that sets `cycle` to a
   future cycle already at or over capacity, and names the first later cycle with room, or the Vault when
