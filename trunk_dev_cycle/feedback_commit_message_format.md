@@ -28,12 +28,19 @@ global DCO check):
   I keep the subject terse, and any real detail goes in the PR body.
 
 **The sign-off is the only trailer, except on an artist's asset work.** When an asset issue is assigned to
-one of the artists, each `asset:` commit for it also carries `Co-authored-by: <Linear name> <their Linear email>`.
-I read both live from the issue's assignee (`RetrieveEntities` on the User, selecting `name` and `email`),
-and store no address here, because this repo is public. An issue assigned to Josh or to no one gets no such trailer.
+one of the artists, each `asset:` commit for it also carries `Co-authored-by: <Linear name> <<slug>@artist.invalid>`.
+I read the name live from the issue's assignee (`RetrieveEntities` on the User, selecting `name`).
+An issue assigned to Josh or to no one gets no such trailer.
 Josh, 2027-01-01: "for asset commits add the colab trailer depending on", then their addresses, then "on issue assigned to".
+Josh, 2027-01-01, asked whether the artists are happy for their email to be public in commits, and what name to
+credit: "2 scrub email leave name".
 
 Gru's additions, not Josh's words:
+- The slug is the Linear name in lower case with hyphens, so a made-up Jane Doe is
+  `Co-authored-by: Jane Doe <jane-doe@artist.invalid>`. The artist's real address never goes in a commit.
+- GitHub counts a co-author only with something in the email slot, and `.invalid` is reserved, so it matches no
+  account. A `users.noreply.github.com` address could credit a stranger. Release Drafter tells people without
+  accounts apart by email, so each artist's slug differs.
 - The line ends the message I write, after a blank line, or git reads it as body text. `-s` adds the sign-off
   below it in the same block, with no blank line between the two.
 - It goes on the branch commits, because volley's squash message is built from them, and it counts towards the 300.

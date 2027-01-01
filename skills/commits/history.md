@@ -7,6 +7,7 @@ The change is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000
 ## Changes since
 
 - **An `asset:` commit credits the artist its issue is assigned to.** Josh, 2027-01-01: "for asset commits add the colab trailer depending on" and "on issue assigned to". Between those parts he gave the artists' addresses, which stay out of this public repo. [[feedback_commit_message_format]] holds the rule and marks which parts are Gru's.
+- **That credit carries the artist's name and a placeholder address, in place of their Linear email.** Josh, 2027-01-01: "2 scrub email leave name". The `<slug>@artist.invalid` form is Gru's, chosen after two public commits read through GitHub's API listed their `.invalid` co-authors by name with no account.
 
 ## The skill before it was shortened
 

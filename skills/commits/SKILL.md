@@ -26,13 +26,13 @@ asset: <subject in the imperative mood>
 
 <short body if needed>
 
-Co-authored-by: <Linear name> <their Linear email>
+Co-authored-by: <Linear name> <<slug>@artist.invalid>
 EOF
 )"
 ```
 
 - **Let `-s` write the sign-off.** The DCO check blocks a PR without it, and one typed by hand drifts from the author's name and fails.
-- **The sign-off is the only trailer, except on an artist's asset commit.** If the issue is assigned to an artist, each `asset:` commit for it ends with the `Co-authored-by:` line after a blank line, even with no body, and `-s` adds the sign-off straight below. The dispatcher's brief gives that line, and it never credits an agent. If an asset brief has no such line, I add none and say so in my report ([[feedback_commit_message_format]]).
+- **The sign-off is the only trailer, except on an artist's asset commit.** If the issue is assigned to an artist, each `asset:` commit for it ends with the `Co-authored-by:` line after a blank line, even with no body, and `-s` adds the sign-off straight below. The slug is the name in lower case with hyphens (`Jane Doe <jane-doe@artist.invalid>`), and the artist's real email never goes in a commit. The dispatcher's brief gives that line, and it never credits an agent. If an asset brief has no such line, I add none and say so in my report ([[feedback_commit_message_format]]).
 - **Under 300 characters in all,** which volley's local hook enforces. Detail goes in the PR.
 - **Bare Conventional Commit subject.** No scope of any kind (`fix(ci):` is rejected), no `[Codename]` before or after it, no `SH-N`. The codename lives in the dispatch description.
 - **A message may name a deleting word.** The git-guards hook reads the message as data, so `rm -rf` in it passes.
