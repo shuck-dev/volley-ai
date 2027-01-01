@@ -1,6 +1,6 @@
 ---
 name: feedback_graduation_refills_upcoming_cycles
-description: "Graduation: when an upcoming cycle (any cycle after the current one) has room under its capacity, I refill it by moving issues forward from the cycle after it. The last upcoming cycle refills from the Vault. The cascade repeats down the line. The current cycle is never refilled this way. Within the source, the highest Linear priority graduates first, then the oldest. Graduation changes only the cycle, so Josh's priority calls stay as they are. FIRES when the cycle-capacity hook output after a save shows an upcoming cycle with room, e.g. after I move an issue out of a cycle."
+description: "Graduation: when an upcoming cycle (any cycle after the current one) has room under its capacity, I refill it by moving issues forward from the cycle after it. The last upcoming cycle refills from the Vault. The cascade repeats down the line. The current cycle is never refilled this way. Within the source, issues graduate one project at a time, from the most complete project to the least, then those with no project, each by highest Linear priority, then oldest. Graduation changes only the cycle, so Josh's priority calls stay as they are. FIRES when the cycle-capacity hook output after a save shows an upcoming cycle with room, e.g. after I move an issue out of a cycle."
 metadata:
   parent: feedback_tracking_issues_and_cycles
   node_type: memory
@@ -11,7 +11,7 @@ metadata:
 
 - **The source is the next cycle down.** When cycle 21 has room for 2, I move two issues forward from cycle 22 into it. The last upcoming cycle refills from the Vault. A Vault issue that graduates turns Ready as it enters the cycle, set by the Shuck automation ([[feedback_dispatched_on_dispatch]]).
 - **The cascade repeats down the line.** Each issue I move forward opens room in its source cycle. I refill that cycle from the one after it, and so on until the last cycle refills from the Vault. I start with the earliest cycle with room.
-- **Within the source, the highest Linear priority graduates first, then the oldest.**
+- **Within the source, issues graduate one project at a time, from the most complete project to the least, then those with no project.** Inside each, the highest Linear priority graduates first, then the oldest. This is the order I pick work in, so that projects get completed ([[feedback_only_surface_blocking_issues]], with Josh's words of 2027-01-01).
 - **A no-project issue graduates only while the cycle holds fewer than its no-project cap**, 30% of capacity rounded (6 at 18.7). That cap is the 70/30 split in [[feedback_new_issues_skip_the_current_cycle]].
 - **The current cycle is never refilled this way.** It takes a started issue or a breaking bug, as [[feedback_new_issues_skip_the_current_cycle]] sets out.
 - **Graduation changes only the cycle.** Each issue keeps the priority Josh gave it ([[feedback_priority_is_joshs]]).

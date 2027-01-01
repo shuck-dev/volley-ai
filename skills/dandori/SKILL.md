@@ -11,8 +11,8 @@ sharp: what the units are, what each touches, where the scope ends, how it lands
 and writing that down as the plan I navigate by.
 
 Before I start an issue I picked myself, I read the current cycle live. Ours in
-it go first, project issues before those with no project, the project under way
-before the next, then by priority, with a spike last
+it go first, project issues before those with no project, one project at a
+time from most complete to least, then by priority, with a spike last
 ([[feedback_only_surface_blocking_issues]]).
 
 On the go to start an issue, I move it in before the first recon: Dispatched,

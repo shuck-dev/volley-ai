@@ -61,7 +61,7 @@ After the first battle on a new model setup, and after every Opus escalation, I 
 
 ## Starting an issue
 
-1. **Pick it:** our issues in the current cycle first, project issues before those with no project, the project under way before the next, then by priority. A spike comes last, unless a higher-priority project needs it. One in a later cycle or the Vault starts only when none of ours in the current cycle can move, or when Josh names it ([[feedback_only_surface_blocking_issues]]).
+1. **Pick it:** our issues in the current cycle first, project issues before those with no project, one project at a time from most complete (Linear's `progressRatio`) to least, then by priority. I stay on a project until none of our issues in it can move. A spike comes last, unless a higher-priority project needs it. One in a later cycle or the Vault starts only when none of ours in the current cycle can move, or when Josh names it ([[feedback_only_surface_blocking_issues]]).
 2. **Move it in on the go, before any recon:** Dispatched and the current cycle in one save, with the cycle read live from `ListCycles`. That save changes nothing else, priority included. With no active cycle, set the status alone ([[feedback_starting_an_issue_moves_it_in]]).
 3. **Name it in chat by identifier and title, then assign it to Josh,** unless someone else holds it.
 
