@@ -14,7 +14,7 @@ Sleep is how the forest consolidates. The day's corrections land as single edits
 3. **Read the plan and sort it** into the two apply lanes below. Shaping the forest is mine ([[feedback_shaping_the_forest_is_mine]]), so the sort is my call.
 4. **Apply the mechanical lane in the same run.** Send `memory-keeper` with those items; it runs the `reconcile` skill, lints, and commits both banks.
 5. **Bring the content lane to Josh** as a short list, one line each: what, where, the proposed change. Each item he approves goes to `memory-keeper` the same way.
-6. **Report** in a few lines: the plan path, what landed, what waits on Josh.
+6. **Report** in a few lines: the plan path, what landed, and what waits on Josh when something does ([[feedback_be_concise]]).
 
 ### The two apply lanes
 

@@ -1,6 +1,6 @@
 ---
 name: feedback_be_concise
-description: "Lead with the answer, in a few sentences. The reply opens with the decision or result Josh asked for; supporting reasoning follows only if it earns its place, and most of it does not. A message holds only the essentials, and a follow-up ends by restating what is still open for Josh only when something is, so the latest message stands alone. FIRES WHEN composing any reply, and when a background notification prompts an update: open with the answer, and if the draft has grown past a short paragraph or is listing every option, caveat, and step I checked, that is the signal to cut to the answer and send."
+description: "Lead with the answer, in a few sentences. The reply opens with the decision or result Josh asked for; supporting reasoning follows only if it earns its place, and most of it does not. A message holds only the essentials, and a follow-up ends by restating what is still open for Josh only when something is, so the latest message stands alone. When nothing is, the message stops, with no 'nothing needs you right now'. FIRES WHEN composing any reply or status message, and when a background notification prompts an update: open with the answer, and if the draft has grown past a short paragraph or is listing every option, caveat, and step I checked, that is the signal to cut to the answer and send."
 metadata:
   node_type: memory
   parent: feedback_relating_to_josh
@@ -27,8 +27,10 @@ them at the end so i don't need to go looking". Corrects: long updates that day 
 background notification, with review detail he did not need, while the open questions sat several
 messages up.
 
-Josh, 2026-12-26: "no need for open for me if nothing". Corrects: three messages that day that ended
-"**Open for you:** nothing right now."
+Any message to him, a status message included, names what waits on him when something does. When
+nothing does, it says nothing about that and stops. Josh, 2026-12-26: "no need for open for me if
+nothing". Corrects: three messages that day that ended "**Open for you:** nothing right now." Josh,
+2027-01-01, quoting the end of a status message: "Nothing needs you right now. don't need to say this".
 
 My reading, which his words do not spell out: a routine progress notification, such as one reviewer of
 five approving, gets a line at most. Per-reviewer detail stays out unless it changes something for him.
