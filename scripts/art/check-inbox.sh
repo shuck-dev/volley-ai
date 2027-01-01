@@ -40,7 +40,7 @@ clean_entries='
   .[]
   | ((if .name.ok then .name.value | clean else "" end) | if . == "" then "(unreadable name)" else . end)
     as $name
-  | [.type, .uid, .activeRevision.uid // "",
+  | [.type, .uid, (.activeRevision.uid | if type == "string" then . else "" end),
      if .type == "folder" then $path + $name + "/"
      else ($path | within(100 - ($name | length))) + $name end]
   | join("\u001f")'
@@ -75,9 +75,6 @@ list_folder() {
 
   jq -e 'type == "array" and all(.[]; (.uid | type) == "string" and (.type | type) == "string")' \
     "$work/listing.json" >/dev/null || stop "the listing cannot be read"
-  # Without a revision, a later replacement of the file would go unnoticed.
-  jq -e 'all(.[] | select(.type == "file"); .activeRevision.uid | type == "string" and . != "")' \
-    "$work/listing.json" >/dev/null || stop "a file in the listing has no readable revision"
   jq -r --arg path "$2" "$clean_entries" "$work/listing.json" >"$work/entries.txt" ||
     stop "the listing cannot be read"
 }
@@ -99,6 +96,11 @@ for ((index = 0; index < ${#folders[@]}; index++)); do
       paths+=("$label")
 
       continue
+    fi
+
+    # Without a revision, a later replacement of the file would go unnoticed.
+    if [ "$type" = file ] && [ -z "$revision" ]; then
+      stop "$label has no readable revision. Remove or re-upload it on Proton Drive"
     fi
 
     current+=("$uid $revision")

@@ -281,6 +281,7 @@ check "check leaves no temporary list when write fails" [ -z "$(find "$root" -na
 unreadable_items=(
   'file without revision|{"uid":"one","type":"file","name":{"ok":true,"value":"a"}}'
   'file with empty revision|{"uid":"one","type":"file","name":{"ok":true,"value":"a"},"activeRevision":{"uid":""}}'
+  'file with numeric revision|{"uid":"one","type":"file","name":{"ok":true,"value":"a"},"activeRevision":{"uid":7}}'
   'item without uid|{"type":"file","name":{"ok":true,"value":"a"},"activeRevision":{"uid":"r1"}}'
   'item without type|{"uid":"one","name":{"ok":true,"value":"a"},"activeRevision":{"uid":"r1"}}'
 )
@@ -292,6 +293,18 @@ for row in "${unreadable_items[@]}"; do
   check "check fails on ${row%%|*}" [ "$code" = 1 ]
   check "check sends no notification on ${row%%|*}" silent
 done
+
+start
+listing Inbox "$(file one r1 'idle.kra')"
+run_check
+before="$(seen)"
+listing Inbox "$(file two r1 'run.kra')" "$(folder artist 'Artist One')"
+listing artist '{"uid":"three","type":"file","name":{"ok":true,"value":"jump.kra"}}'
+run_check
+check "check names file without revision by path" says \
+  "stopped: Artist One/jump.kra has no readable revision. Remove or re-upload it on Proton Drive"
+check "check sends no notification beside file without revision" silent
+check "check keeps seen list beside file without revision" [ "$(seen)" = "$before" ]
 
 start
 STUB_ERROR="You need to login first" run_check
