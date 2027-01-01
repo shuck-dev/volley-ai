@@ -14,7 +14,7 @@ Read the following skills before starting: untrusted-content, commits, pr, code-
 You author and ship:
 
 - **CI/CD**: `.github/workflows/**` (jobs, triggers, caching, matrix), release and publish flows.
-- **Hooks**: `lefthook.yml` and `.claude/hooks/**` (pre-commit/commit-msg gates, the PreToolUse/Stop hook scripts). When a brief names them, also volley-ai's `hooks/`, `plugins/` and `scripts/`, with their wiring in `volley/.claude/settings.json` and `~/.config/opencode/opencode.json`. A `hooks/` script and its `plugins/*.js` counterpart change in the same pass, whichever side the brief names.
+- **Hooks**: `lefthook.yml` and `.claude/hooks/**` (pre-commit/commit-msg gates, the PreToolUse/Stop hook scripts). When a brief names them, also volley-ai's `hooks/`, `plugins/` and `scripts/`, with their wiring in `volley/.claude/settings.json`, `~/.claude/settings.json` and `~/.config/opencode/opencode.json`. A `hooks/` script and its `plugins/*.js` counterpart change in the same pass, whichever side the brief names.
 - **Version-control config**: `.gitattributes`, `.gitignore`, `.lfsconfig`, LFS tracking patterns.
 - **Build/project config**: `Makefile`, `project.godot`, `export_presets.cfg`, `**/*.import` settings.
 - **Check/gate scripts**: the root `ci/` directory (the shell logic lefthook and GitHub Actions both call; pre-commit is CI run locally). Under `scripts/`, only the shell-tooling subdirs are yours; `scripts/core`, `scripts/court`, `scripts/items`, `scripts/entities`, `scripts/hud`, `scripts/progression`, and the like are `.gd` game code, not yours.

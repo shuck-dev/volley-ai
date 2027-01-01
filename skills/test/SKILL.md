@@ -25,7 +25,7 @@ description: Test discipline for Volley and volley-ai. Read before writing the f
 
 5. **Layout maths (where things are drawn, which thing a press lands on) gets the basic cases only,** such as pressing a ball and a ball in the second tube. No pixel edges, near misses, clamps or empty case, even one that catches a mistake ([[feedback_only_write_tests_when_asked]]).
 6. **Logic tangled with a node is lifted into a pure function first.** Call it directly rather than build a scene to reach it.
-7. **Cut on sight:** wiring and connection tests, a case written for coverage, a guard only an impossible call reaches, a property set on the subject that the code under test never reads, an engine guarantee checked again, and near copies (21).
+7. **Cut on sight:** wiring and connection tests, a case written for coverage, a guard only an impossible call reaches, a property set on the subject that the code under test never reads, an engine guarantee checked again, and a near copy that proves the same behaviour as another (22).
 8. **Game code that a test reaches draws without art.** CI has no art files, so such a failure shows only there. Draw the shape in code, or guard the draw on a loaded texture.
 
 ## Integration tests
@@ -49,7 +49,7 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     - No figure of speech: `..._when_soul_is_too_little`, not `an_item_out_of_reach`. A ball past Sam's racket is literally out of reach, so there it stays.
     - No more than the test shows. With one ball there is no "next" ball.
     - No "the", "a", "an", "its" or other words that carry nothing. Each word keeps its role, so a verb does not become a noun.
-    - A number only when that number is the behaviour. `test_paddle_moving_away_reaches_target_with_time_to_reverse` says it in words, where `..._300_pixels_away_in_0_5_seconds` only names a measured point.
+    - A number only when that number is the behaviour. `test_paddle_reaches_target_when_given_enough_time` says it in words, where `..._300_pixels_away_in_0_5_seconds` only names a measured point.
     - Any quantity, in a name or a test comment, is a number with its unit: `0_4_pixels_below`, not `a_hair_below` or "just past".
 17. **A unit or node test states its claim, then `when` and the setup:** `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`. With no setup, the claim stands alone: `test_zero_bend_returns_zero`.
     - A state that says which subject is meant may sit beside it: `test_ball_resting_beside_drop_point_is_on_stack`. What the test sets up around the subject goes after `when`.
@@ -81,7 +81,7 @@ One scheme names every test in both repos. A name that does not fit gets a full 
 
 gdlint's `max-public-methods: 20` guards the size, so each function stays one case in a flat file, with no inner test classes. Near the cap, in this order ([[feedback_test_file_size_by_table_fold_split]]):
 
-21. **First, one calculation over several values becomes one table:** `use_parameters` over `ParameterFactory.named_parameters`, each row named `row` and read by column (`row.time_to_contact`). The name is true of every row. A row may carry a short comment naming its case. One or two rows stay plain tests. If plain tests still pass the cap, one function's tests move to a concern file (24).
+21. **First, one calculation over several values becomes one table:** `use_parameters` over `ParameterFactory.named_parameters`, each row named `row` and read by column (`row.time_to_contact`). The name is true of every row. A row may carry a short comment naming its case. One or two rows stay plain tests. If plain tests still take the file over the cap, one function's tests move to a concern file (24).
 22. **Rows that prove the same behaviour at different numbers are one test.** In unit tests, a function that returns `true` or `false` gets one plain test per behaviour instead, named with its answer: `test_ball_out_of_reach_is_not_caught`.
 23. **Then, functions only ever called together are folded into one,** with their tests. `tests/unit/paddle/test_paddle_swing_math.gd` is the worked example of tables and folding.
 24. **Last, a class that holds two concerns is split,** and its tests follow each new class. A class's file is `test_<class_snake>.gd`, and one for a single concern of it is `test_<class_snake>.<concern>.gd`.
@@ -90,7 +90,7 @@ gdlint's `max-public-methods: 20` guards the size, so each function stays one ca
 
 A unit test runs in under 5 ms. An integration test keeps real input and real physics, and its waits cost almost no time, because the suite runs frames flat out.
 
-25. **In a unit test, drive the system directly.** Call the function, or `_process(delta)` or `_physics_process(delta)` with a made-up delta. That never steps the physics server, so nothing collides, and it is no use in an integration test. Await a frame only when the scene tree is what is tested.
+25. **In a unit test, drive the system directly.** Call the function, emit the signal, or call `_process(delta)` or `_physics_process(delta)` with a made-up delta. That never steps the physics server, so nothing collides, and it is no use in an integration test. Await a frame only when the scene tree is what is tested.
 26. **Move fixtures that never change to `before_all`:** scenes, parsed dictionaries, compiled RegEx. Never `autofree` or `add_child_autofree` there, because GUT frees them after the first test.
 27. **Wait on the condition, not the clock:** `wait_for_signal(obj.signal_name, timeout)` or `wait_until(func(): return obj.ready, timeout)`.
 28. **After either change, the test must still fail when production breaks.** If a stub that does nothing passes, undo it.
