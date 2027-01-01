@@ -13,7 +13,16 @@ failed=0
 cat >"$work/proton-drive" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >>"$CASE/calls"
-echo "$XDG_CACHE_HOME" >>"$CASE/caches"
+
+if [[ "$(readlink "/proc/$$/fd/9")" == */.pull.lock ]]; then
+  echo proton-drive >>"$CASE/inherited-lock"
+fi
+
+if [ -d "$XDG_CACHE_HOME" ] && [ -z "$(ls -A "$XDG_CACHE_HOME")" ]; then
+  echo "$(stat -c %a "$XDG_CACHE_HOME") $XDG_CACHE_HOME" >>"$CASE/caches"
+fi
+
+echo made-up >"$XDG_CACHE_HOME/cache-crypto.sqlite"
 
 if [ -n "${STUB_ERROR:-}" ]; then
   echo "$STUB_ERROR" >&2
@@ -32,12 +41,33 @@ STUB
 cat >"$work/notify-send" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$@" >>"$CASE/notified"
+
+if [[ "$(readlink "/proc/$$/fd/9")" == */.pull.lock ]]; then
+  echo notify-send >>"$CASE/inherited-lock"
+fi
+
 exit "${NOTIFY_STATUS:-0}"
 STUB
 chmod +x "$work/proton-drive" "$work/notify-send"
 
+# A mktemp whose seen list file refuses every write, as a full disk would.
+mkdir "$work/full"
+cat >"$work/full/mktemp" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+  *.inbox-seen-*)
+    ln -s /dev/full "${1%XXXXXX}full"
+    echo "${1%XXXXXX}full"
+    ;;
+  *) exec "$REAL_MKTEMP" "$@" ;;
+esac
+STUB
+chmod +x "$work/full/mktemp"
+REAL_MKTEMP="$(command -v mktemp)"
+export REAL_MKTEMP
+
 # Exported once, so no later line can reach an installed tool or the desktop.
-unset BASH_ENV DBUS_SESSION_BUS_ADDRESS
+unset BASH_ENV EXTRA_PATH DBUS_SESSION_BUS_ADDRESS
 export PATH="$work:$PATH"
 
 for tool in proton-drive notify-send; do
@@ -72,7 +102,9 @@ listing() {
 
 run_check() {
   rm -f "$case_folder/notified"
-  output="$(CASE="$case_folder" "$script" /shared-with-me/Inbox "$root" 2>&1)"
+  mkdir -p "$case_folder/user-cache"
+  output="$(XDG_CACHE_HOME="$case_folder/user-cache" CASE="$case_folder" \
+    PATH="${EXTRA_PATH:+$EXTRA_PATH:}$PATH" "$script" /shared-with-me/Inbox "$root" 2>&1)"
   code=$?
 }
 
@@ -89,6 +121,10 @@ check() {
   fi
 }
 
+gone() {
+  [ -n "$1" ] && [ ! -e "$1" ]
+}
+
 says() {
   [[ "$output" == *"$1"* ]]
 }
@@ -102,7 +138,10 @@ silent() {
 }
 
 seen() {
-  cat "$root/.inbox-seen" 2>/dev/null
+  # A broken script can leave a link to /dev/full here, which never stops reading.
+  if [ -f "$root/.inbox-seen" ]; then
+    cat "$root/.inbox-seen"
+  fi
 }
 
 start
@@ -114,7 +153,10 @@ check "check notifies name on first run" notified "run.kra"
 check "check keeps notification until dismissed" notified "--urgency=critical"
 check "check prints names" says "idle.kra"
 check "check only lists" [ "$(cat "$case_folder/calls")" = "filesystem list /shared-with-me/Inbox --json" ]
-check "check removes cache" [ ! -e "$(head -n 1 "$case_folder/caches")" ]
+cache="$(head -n 1 "$case_folder/caches" 2>/dev/null)"
+check "check gives tool empty cache only user can read" [ "${cache%% *}" = 700 ]
+check "check removes cache" gone "${cache#700 }"
+check "check keeps lock from both tools" [ ! -e "$case_folder/inherited-lock" ]
 
 run_check
 check "check succeeds when nothing is new" [ "$code" = 0 ]
@@ -129,6 +171,7 @@ check "check leaves announced file out" [ "$(grep -c 'idle.kra' "$case_folder/no
 listing Inbox "$(file one r2 'idle.kra')" "$(file two r1 'run.kra')" "$(file three r1 'jump.kra')"
 run_check
 check "check counts replaced file as new" notified "idle.kra"
+check "check replaces seen list with current files" [ "$(seen)" = $'one r2\ntwo r1\nthree r1' ]
 
 start
 listing Inbox "$(folder deeper)"
@@ -141,7 +184,7 @@ check "check lists subfolder by uid" grep -qx "filesystem list /shared-with-me/I
 start
 hostile=$'-n <b>&amp; $(touch "$CASE/ran")\n\t\e[31m\u202e \\074i\\076.kra'
 listing Inbox "$(file one r1 "$hostile")" "$(file two r1 "$(printf 'x%.0s' {1..200})")" \
-  '{"uid":"three","type":"file","name":{"ok":false,"error":{"name":"made up"}}}'
+  '{"uid":"three","type":"file","name":{"ok":false},"activeRevision":{"uid":"r1"}}'
 run_check
 check "check succeeds with hostile name" [ "$code" = 0 ]
 # shellcheck disable=SC2016
@@ -189,9 +232,31 @@ listing Inbox "$(file one r1 'idle.kra')"
 NOTIFY_STATUS=1 run_check
 check "check fails when notification fails" [ "$code" = 1 ]
 check "check saves no seen list when notification fails" [ ! -e "$root/.inbox-seen" ]
-check "check leaves no temporary list" [ -z "$(find "$root" -name '.inbox-seen-*')" ]
 run_check
 check "check notifies again after failed notification" notified "idle.kra"
+
+before="$(seen)"
+listing Inbox "$(file two r1 'run.kra')"
+EXTRA_PATH="$work/full" run_check
+check "check fails when seen list cannot be written" [ "$code" != 0 ]
+check "check keeps old seen list when write fails" [ "$(seen)" = "$before" ]
+check "check leaves no temporary list when write fails" [ -z "$(find "$root" -name '.inbox-seen-*')" ]
+
+# Each row lacks one thing the check needs from an item.
+unreadable_items=(
+  'file without revision|{"uid":"one","type":"file","name":{"ok":true,"value":"a"}}'
+  'file with empty revision|{"uid":"one","type":"file","name":{"ok":true,"value":"a"},"activeRevision":{"uid":""}}'
+  'item without uid|{"type":"file","name":{"ok":true,"value":"a"},"activeRevision":{"uid":"r1"}}'
+  'item without type|{"uid":"one","name":{"ok":true,"value":"a"},"activeRevision":{"uid":"r1"}}'
+)
+
+for row in "${unreadable_items[@]}"; do
+  start
+  listing Inbox "${row#*|}"
+  run_check
+  check "check fails on ${row%%|*}" [ "$code" = 1 ]
+  check "check sends no notification on ${row%%|*}" silent
+done
 
 start
 STUB_ERROR="You need to login first" run_check

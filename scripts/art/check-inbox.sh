@@ -39,14 +39,14 @@ clean_entries='
 exec 9>"$root/.pull.lock"
 
 if ! flock -w 600 9; then
-  stop "a pull has held the lock for 10 minutes"
+  stop "a source art pull or another Inbox check has held the lock for 10 minutes"
 fi
 
 # The tool's cache can hold decrypted keys, and a kept one can serve old entries.
 work="$(mktemp -d)"
 unsaved=""
 trap 'rm -rf -- "$work"; if [ -n "$unsaved" ]; then rm -f -- "$unsaved"; fi' EXIT
-mkdir "$work/cache"
+mkdir -m 700 "$work/cache"
 
 list_folder() {
   local status=0
@@ -65,6 +65,9 @@ list_folder() {
 
   jq -e 'type == "array" and all(.[]; (.uid | type) == "string" and (.type | type) == "string")' \
     "$work/listing.json" >/dev/null || stop "the listing cannot be read"
+  # Without a revision, a later replacement of the file would go unnoticed.
+  jq -e 'all(.[] | select(.type == "file"); .activeRevision.uid | type == "string" and . != "")' \
+    "$work/listing.json" >/dev/null || stop "a file in the listing has no readable revision"
   jq -r "$clean_entries" "$work/listing.json" >"$work/entries.txt" || stop "the listing cannot be read"
 }
 
