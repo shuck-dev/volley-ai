@@ -10,7 +10,7 @@ from capacitylib.facts import (
     priority_weight,
     was_in_cycle,
 )
-from capacitylib.linear_access import allow, dig, linear, note
+from capacitylib.linear_access import allow, dig, linear, lookup_project, note
 from capacitylib.queries import RECENT_QUERY
 
 SWAP_WINDOW_MINUTES = 60
@@ -23,7 +23,7 @@ class SwapAdvice:
 
     def settle_full_cycle(self, target):
         number = target["number"]
-        incoming = self.projects.lookup(self.incoming_project) if self.incoming_project else None
+        incoming = lookup_project(self.incoming_project) if self.incoming_project else None
         incoming_weight = priority_weight(incoming.get("priority")) if incoming else None
 
         if incoming_weight is not None:

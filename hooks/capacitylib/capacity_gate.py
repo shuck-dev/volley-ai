@@ -15,7 +15,6 @@ from capacitylib.facts import (
     remaining_fraction,
 )
 from capacitylib.linear_access import (
-    ProjectResolver,
     Verdict,
     allow,
     dig,
@@ -39,7 +38,6 @@ class CapacityGate(SwapAdvice):
         self.event = payload.get("hook_event_name") or "PreToolUse"
         self.tool_input = payload.get("tool_input") or {}
         self.fields = linear.save_fields(self.tool_input)
-        self.projects = ProjectResolver()
         self.totals = ""
         self.is_spike = is_spike(self.fields["labels"])
         self.current_cycle_number = ""

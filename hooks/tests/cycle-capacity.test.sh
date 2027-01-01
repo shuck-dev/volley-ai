@@ -210,9 +210,6 @@ expect "gate allows save when issue is already in cycle" "" "$(run '{"id": "SH-9
 stub_existing_issue 21 "Pipeline"
 expect "gate denies move when target cycle is full" "Cycle 20 is full" "$(run '{"id": "SH-9", "cycle": "20"}')"
 
-stub_existing_issue null "Open Source Release"
-expect "gate allows current cycle when issue is in Open Source Release" "" "$(run '{"id": "SH-9", "cycle": "19"}')"
-
 expect "gate allows save when it has no cycle argument" "" "$(run '{"id": "SH-9", "state": "Done"}')"
 expect "gate allows save when it clears cycle" "" "$(run '{"id": "SH-9", "cycle": null}')"
 

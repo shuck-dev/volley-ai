@@ -53,38 +53,27 @@ def dig(value, *keys):
     return value
 
 
-class ProjectResolver:
-    """Resolves a project given as a name, id, slug or identifier, asking Linear once per reference."""
+def lookup_project(reference):
+    """The id, name and priority of a project given as a name, id, slug or identifier, or None with a note on stderr."""
+    clauses = [
+        {"name": {"eqIgnoreCase": reference}},
+        {"slugId": {"eq": reference.split("-")[-1]}},
+        {"customIdentifier": {"eqIgnoreCase": reference}},
+    ]
 
-    def __init__(self):
-        self.found = {}
+    if linear.is_uuid(reference):
+        clauses.append({"id": {"eq": reference}})
 
-    def lookup(self, reference):
-        """The project's id, name and priority, or None with a note on stderr."""
+    try:
+        data = linear.graphql(PROJECT_QUERY, {"filter": {"or": clauses}})
+    except linear.GraphQLError:
+        data = None
 
-        if reference not in self.found:
-            self.found[reference] = self.query(reference)
+    projects = {project["id"]: project for project in dig(data, "projects", "nodes") or []}
 
-            if self.found[reference] is None:
-                note(f"could not resolve the project {reference}")
+    if len(projects) != 1:
+        note(f"could not resolve the project {reference}")
 
-        return self.found[reference]
+        return None
 
-    def query(self, reference):
-        clauses = [
-            {"name": {"eqIgnoreCase": reference}},
-            {"slugId": {"eq": reference.split("-")[-1]}},
-            {"customIdentifier": {"eqIgnoreCase": reference}},
-        ]
-
-        if linear.is_uuid(reference):
-            clauses.append({"id": {"eq": reference}})
-
-        try:
-            data = linear.graphql(PROJECT_QUERY, {"filter": {"or": clauses}})
-        except linear.GraphQLError:
-            return None
-
-        projects = {project["id"]: project for project in dig(data, "projects", "nodes") or []}
-
-        return next(iter(projects.values())) if len(projects) == 1 else None
+    return next(iter(projects.values()))
