@@ -5,21 +5,29 @@ model: deepseek/deepseek-flash:low
 variant: low
 permission:
   bash:
-    "git *": allow
-    "gh pr view*": allow
-    "gh pr diff*": allow
-    "gh pr checks*": allow
-    "gh pr list*": allow
-    "./.ci/run_gut*": allow
-    "grep*": allow
-    "rg*": allow
-    "cat*": allow
-    "head*": allow
-    "tail*": allow
-    "wc*": allow
-    "ls*": allow
     "*": deny
+    "git log *": allow
+    "git show *": allow
+    "git diff *": allow
+    "git *--output*": deny
+    "git *--ext-diff*": deny
+    "git *--textconv*": deny
+    "gh pr view *": allow
+    "gh pr diff *": allow
+    "gh pr checks *": allow
+    "gh pr list *": allow
+    "./.ci/run_gut.sh *": allow
+    "grep *": allow
+    "rg *": allow
+    "rg *--pre*": deny
+    "rg *--hostname-bin*": deny
+    "cat *": allow
+    "head *": allow
+    "tail *": allow
+    "wc *": allow
+    "ls *": allow
     "timeout 15 ./.ci/run_gut*": allow
+    "*>*": deny
   read: allow
   glob: allow
   grep: allow
