@@ -79,14 +79,12 @@ An exploration frames a question and leaves the answer to the doer. Title it as 
 
 **The description answers why we are building the project, so that it can be prioritised against the others.** It never lists the project's work, which lives in its issues. If I do not know why a project exists, I ask Josh before I draft.
 
-**The summary opens on the change, and the description opens on the why.** The summary says what the project changes or adds: "Balls left out are at risk", "Earn while the game is closed". It stays under ten words (my reading, not Josh's words).
+**The summary opens on the change, and the description opens on the why** (my reading, not Josh's words). The summary says what the project changes or adds: "Balls left out are at risk", "Earn while the game is closed". It is worded as the change, not as a picture of how the game will be. Before: "Balls can go over the wall". After: "Let balls go over the wall". It stays under ten words (my reading, not Josh's words).
 
 The description can run past a sentence or two. Its shape is my reading of Josh's words:
 
-- **Why:** what is wrong or missing for the player now, and what this project changes.
+- **Why:** what is wrong or missing for the user now, and what this project changes.
 - **Context:** what is true today that bears on it, where there is any.
-
-**The change is worded as a change or an addition,** not as a picture of how the game will be. Before: "The garden wall is only as tall as it looks, so a ball hit too high leaves the court." After: "Make the wall only as tall as it looks, so a ball hit too high leaves the court."
 
 ## Links over restatement
 
