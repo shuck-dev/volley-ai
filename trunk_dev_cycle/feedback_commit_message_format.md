@@ -21,7 +21,7 @@ with `.github/`: shared build/tooling infrastructure, not project content a huma
 `lefthook-local.yml`, this machine only, Josh's personal stricter preferences on top of the
 global DCO check):
 - Subject is `type: subject`, type in {fix, feat, chore, docs, refactor, test, style, perf, build,
-  ci}, optional `!` for breaking changes. No scope parens: `fix(ci):` is rejected, just `fix:`.
+  ci, asset, writing, audio, tune}, optional `!` for breaking changes. No scope parens: `fix(ci):` is rejected, just `fix:`.
 - No `SH-N` issue prefix in the subject (Linear syncs via the PR link, not the commit).
 - No `[Codename]` tag anywhere in the subject.
 - **Total message length (every line combined, including all trailers) must be under 300 chars.**

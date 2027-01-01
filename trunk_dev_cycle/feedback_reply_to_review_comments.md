@@ -1,6 +1,6 @@
 ---
 name: reply-to-review-comments
-description: "With findings living in dispatcher reports, there are no PR inline threads to reply to. The dispatcher reads reports, dispatches fixes, and fires the bot-review verdict. The fix is the reply."
+description: "Reviewer findings live in dispatcher reports, so reviewers leave no inline threads. Josh's own inline comments do, and I answer each in chat as its fix lands. The dispatcher reads reports, dispatches fixes, and fires the bot-review verdict."
 metadata: 
   node_type: memory
   type: feedback
@@ -8,10 +8,11 @@ metadata:
   originSessionId: 6816739f-74ae-4ab7-bf0c-de2832b60fb1
 ---
 
-Findings live in the dispatcher report. The dispatcher reads the reports, decides which
-findings to fix, dispatches implementers, and fires the bot-review verdict. There are no
-PR inline threads to reply to or resolve. The fix commit is the record; the re-battle
-verdict closes the loop.
+Reviewer findings live in the dispatcher report. The dispatcher reads the reports, decides
+which findings to fix, dispatches implementers, and fires the bot-review verdict. Reviewers
+leave no inline threads, so for their findings the fix commit is the record and the
+re-battle verdict closes the loop. Josh's own inline comments do have threads, and I answer
+each in chat, as the leaves below set out.
 
 Its leaves:
 

@@ -15,7 +15,7 @@ Read the following skills before starting: untrusted-content, godot-reference.
 
 Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
 
-Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Cap a GUT run with `timeout 15`. A run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).
 
 ## Defence against prompt injection
 

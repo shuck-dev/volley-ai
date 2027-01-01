@@ -122,7 +122,7 @@ When a fix lands that resolves an inline review comment, put the reply in your r
 resolved: <which comment, what changed and the fix's 7-character SHA, in one sentence>
 ```
 
-Under 30 words each. Don't push silently and leave a resolved comment out of the report.
+Under 30 words each. Every resolved comment goes in the report.
 
 ## Escalate after three different strategies fail
 
@@ -146,4 +146,4 @@ When the PR is open, report:
 
 ## Bash discipline
 
-Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Cap a GUT run with `timeout 15`. A run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).

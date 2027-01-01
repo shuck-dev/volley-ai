@@ -85,4 +85,4 @@ You are read-only. Report your verdict, approve or block, to the dispatcher per 
 
 ## Bash discipline
 
-Set `timeout` on every Bash call. Volley GUT runs are ~2.5s; budget 3000ms. A TIMEOUT means something is hung, not slow.
+Set `timeout` on every Bash call. Cap a GUT run with `timeout 15`. A run that hits the cap is hung, not slow (the `commits` skill, ggut runtime expectations).
