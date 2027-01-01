@@ -46,7 +46,7 @@ read_state() {
       }
     }' --jq '.data.repository.pullRequest
       | ([.timelineItems.nodes[] | select(.reason != "merged")] | last) as $removal
-      | [.state, .headRefName, .headRefOid, .mergeable,$removal.createdAt, $removal.reason] | @tsv'
+      | [.state, .headRefName, .headRefOid, .mergeable, $removal.createdAt, $removal.reason] | @tsv'
 }
 
 linear_state() {
@@ -115,7 +115,7 @@ delete_merged_branch() {
   else
     checkout_path="$(git -C "$main_tree" for-each-ref --format='%(worktreepath)' "refs/heads/$head_branch")"
 
-    # A squash merge leaves the branch unmerged in git's eyes, so only -D deletes it.
+    # After a squash merge git can call the branch unmerged, which -d refuses.
     if [ -n "$checkout_path" ]; then
       echo "branch: '$head_branch' is checked out at $checkout_path, left alone"
     elif git -C "$main_tree" branch -D "$head_branch" >/dev/null; then
