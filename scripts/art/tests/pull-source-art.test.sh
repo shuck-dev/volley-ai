@@ -30,7 +30,7 @@ start() {
   case_folder="$(mktemp -d "$work/case-XXXXXX")"
   remote="$case_folder/remote"
   root="$case_folder/local root"
-  mkdir -p "$remote"
+  mkdir -p "$remote" "$root"
 }
 
 pull() {
@@ -138,13 +138,18 @@ check "pull keeps local file standing where remote has folder" holds "$root/Sour
 
 start
 echo new >"$remote/art.kra"
-mkdir -p "$root"
 exec 8>"$root/.pull.lock"
 flock -n 8
 pull
 exec 8>&-
 check "pull fails when another run holds lock" says "another pull is already running"
 check "pull downloads nothing when another run holds lock" [ ! -e "$case_folder/calls" ]
+
+start
+rmdir "$root"
+pull
+check "pull fails when local root is missing" says "stopped: the local root $root is not a folder"
+check "pull makes nothing when local root is missing" [ ! -e "$root" ]
 
 echo "passed=$passed failed=$failed"
 [ "$failed" = 0 ]

@@ -11,18 +11,23 @@ if [ "$#" -ne 2 ]; then
   exit 2
 fi
 
+stop() {
+  echo "stopped: $1" >&2
+
+  exit 1
+}
+
+# A mistyped root would otherwise start a second copy somewhere else.
+if [ ! -d "$2" ]; then
+  stop "the local root $2 is not a folder"
+fi
+
 remote="$1"
 mkdir -p -- "$2/Source" "$2/Versions"
 root="$(cd -- "$2" && pwd)"
 source_folder="$root/Source"
 added=()
 changed=()
-
-stop() {
-  echo "stopped: $1" >&2
-
-  exit 1
-}
 
 # Proton's tool fails when two copies of it run at once.
 exec 9>"$root/.pull.lock"
