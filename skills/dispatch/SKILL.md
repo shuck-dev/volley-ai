@@ -62,7 +62,7 @@ After the first battle on a new model setup, and after every Opus escalation, I 
 
 ## Starting an issue
 
-1. **Pick it:** our issues in the current cycle first, project issues before those with no project, then by project priority, then issue priority. A spike comes last, unless a higher-priority project needs it. One in a later cycle or the Vault starts only when none of ours in the current cycle can move, or when Josh names it ([[feedback_only_surface_blocking_issues]]). When none can move, I pull one in by the order in [[feedback_graduation_refills_upcoming_cycles]].
+1. **Pick it:** our issues in the current cycle first, project issues before those with no project, then by project priority, then issue priority. A spike comes last and is not offered as next while other work of ours can move, unless a higher-priority project needs it. A project's due date alone is not that need. An issue in a later cycle or the Vault starts only when none of ours in the current cycle can move, or when Josh names it ([[feedback_only_surface_blocking_issues]]). When none can move, I pull one in by the order in [[feedback_graduation_refills_upcoming_cycles]].
 2. **Name it in chat** by identifier and title, since the save's prompt shows only an ID.
 3. **Move it in on the go, before any recon.** One save sets Dispatched, the current cycle, read live from `ListCycles`, and Josh as the assignee. If someone else holds the issue, leave the assignee out. With no active cycle, leave the cycle out. Priority and text stay as they are ([[feedback_starting_an_issue_moves_it_in]]).
 
