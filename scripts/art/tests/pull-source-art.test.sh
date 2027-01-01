@@ -5,7 +5,9 @@ set -uo pipefail
 
 script="$(cd "$(dirname "$0")/.." && pwd)/pull-source-art.sh"
 work="$(mktemp -d)"
-trap 'rm -rf "$work"' EXIT
+# /dev/shm stands in for a second disk.
+other_disk="$(mktemp -d -p /dev/shm)"
+trap 'rm -rf "$work" "$other_disk"' EXIT
 passed=0
 failed=0
 today="$(date +%F)"
@@ -26,6 +28,26 @@ exit "${STUB_STATUS:-0}"
 STUB
 chmod +x "$work/proton-drive"
 
+# An rsync that first saves a local file, as an editor would just before the merge.
+mkdir "$work/late"
+cat >"$work/late/rsync" <<'STUB'
+#!/usr/bin/env bash
+echo late >"$LATE_FILE"
+exec "$REAL_RSYNC" "$@"
+STUB
+chmod +x "$work/late/rsync"
+
+# An rsync that copies and then reports a partial transfer.
+mkdir "$work/partial"
+cat >"$work/partial/rsync" <<'STUB'
+#!/usr/bin/env bash
+"$REAL_RSYNC" "$@"
+exit 23
+STUB
+chmod +x "$work/partial/rsync"
+REAL_RSYNC="$(command -v rsync)"
+export REAL_RSYNC
+
 start() {
   case_folder="$(mktemp -d "$work/case-XXXXXX")"
   remote="$case_folder/remote"
@@ -34,7 +56,7 @@ start() {
 }
 
 pull() {
-  output="$(CALLS="$case_folder/calls" REMOTE="$remote" PATH="$work:$PATH" \
+  output="$(CALLS="$case_folder/calls" REMOTE="$remote" PATH="${EXTRA_PATH:+$EXTRA_PATH:}$work:$PATH" \
     "$script" /shared-with-me/Source "$root" 2>&1)"
   code=$?
 }
@@ -146,6 +168,50 @@ pull
 exec 8>&-
 check "pull fails when another run holds lock" says "another pull is already running"
 check "pull downloads nothing when another run holds lock" [ ! -e "$case_folder/calls" ]
+
+start
+echo old >"$remote/art.kra"
+pull
+check "pull makes no Versions folder when nothing is replaced" [ -z "$(ls -A "$root/Versions")" ]
+inode="$(stat -c %i "$root/Source/art.kra")"
+echo new >"$remote/art.kra"
+pull
+check "pull moves replaced file into Versions without copying it" \
+  [ "$(stat -c %i "$root/Versions/$today/art.kra")" = "$inode" ]
+
+start
+echo old >"$remote/art.kra"
+pull
+echo new >"$remote/art.kra"
+LATE_FILE="$root/Source/art.kra" EXTRA_PATH="$work/late" pull
+check "pull keeps file saved just before merge" holds "$root/Versions/$today/art.kra" late
+check "pull still updates file saved just before merge" holds "$root/Source/art.kra" new
+
+start
+odd_name=$'-lead [x]\nline.kra'
+echo old >"$remote/$odd_name"
+pull
+echo new >"$remote/$odd_name"
+pull
+check "pull saves old version of name with newline and leading dash" \
+  holds "$root/Versions/$today/$odd_name" old
+check "pull reports name with newline on one line" says 'changed: -lead [x]\#012line.kra (old'
+
+start
+echo old >"$remote/art.kra"
+pull
+echo new >"$remote/art.kra"
+EXTRA_PATH="$work/partial" pull
+check "pull fails when merge fails partway" [ "$code" = 1 ]
+check "pull names Versions folder when merge fails partway" says "replaced files are saved in Versions/$today"
+check "pull keeps staging when merge fails partway" [ "$(staging_count)" = 1 ]
+check "pull keeps old version when merge fails partway" holds "$root/Versions/$today/art.kra" old
+
+start
+echo new >"$remote/art.kra"
+ln -s "$other_disk" "$root/Versions"
+pull
+check "pull fails when Versions is on another disk" says "Source and Versions are on different disks"
 
 start
 rmdir "$root"

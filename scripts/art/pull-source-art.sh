@@ -86,31 +86,44 @@ while IFS= read -r -d '' path; do
   fi
 done < <(find "$download" -mindepth 1 -printf '%P\0')
 
-# A later change on the same day goes to <date>-2, <date>-3 and so on.
-save_old_version() {
-  local path="$1" today folder count=1
-  today="$(date +%F)"
-  folder="Versions/$today"
+# Across two disks rsync would copy the old file, and an interruption could cut that copy short.
+if [ "$(stat -Lc %d -- "$source_folder")" != "$(stat -Lc %d -- "$root/Versions")" ]; then
+  stop "Source and Versions are on different disks"
+fi
 
-  while [ -e "$root/$folder/$path" ]; do
-    count=$((count + 1))
-    folder="Versions/$today-$count"
-  done
+# Each run that replaces a file gets its own folder, <date> and then <date>-2 and so on.
+today="$(date +%F)"
+versions="Versions/$today"
+count=1
 
-  mkdir -p -- "$(dirname -- "$root/$folder/$path")"
-  cp -p -- "$source_folder/$path" "$root/$folder/$path"
-  changed+=("$path (old version in $folder/$path)")
-}
+while [ -e "$root/$versions" ]; do
+  count=$((count + 1))
+  versions="Versions/$today-$count"
+done
 
-while IFS= read -r -d '' path; do
-  if [ ! -e "$source_folder/$path" ]; then
-    added+=("$path")
-  elif ! cmp -s -- "$download/$path" "$source_folder/$path"; then
-    save_old_version "$path"
+# rsync moves each file it replaces into that folder, so a save made during this run is kept too.
+status=0
+rsync -rc -8 --backup --backup-dir="$root/$versions" --out-format='%i %n' -- \
+  "$download/" "$source_folder/" >"$staging/merge.txt" || status=$?
+
+if [ "$status" -ne 0 ]; then
+  if [ -d "$root/$versions" ]; then
+    echo "replaced files are saved in $versions" >&2
   fi
-done < <(find "$download" -type f -printf '%P\0')
 
-rsync -rc -- "$download/" "$source_folder/" || stop "the merge into Source failed"
+  stop "the merge into Source failed with code $status"
+fi
+
+# rsync escapes a newline in a name, so each file stays on one line.
+while IFS= read -r line; do
+  change="${line%% *}"
+  path="${line#* }"
+
+  case "$change" in
+    ">f+++++++++") added+=("$path") ;;
+    ">f"*) changed+=("$path (old version in $versions/$path)") ;;
+  esac
+done <"$staging/merge.txt"
 
 skipped="$(jq -r '.skippedItems' "$staging/report.json")"
 rm -rf -- "$staging"
