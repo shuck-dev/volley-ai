@@ -73,9 +73,9 @@ exactly 10 files.
 The split goes in its own `chore/<slug>` PR off main, with no issue. It merges first, and
 then I merge main into the feature branch. A new file that goes into a subfolder that
 already exists stays in the feature PR. Josh, 2027-01-01: "next time do a subfolder as a
-chore pr instead of in same". The merge order and the new-file case are my reading, not
-Josh's words. Corrects: icon moves that made up most of the changed files in #1908 (feat!:
-let Sam play alone first).
+chore pr instead of in same". The no-issue rule, the merge order and the new-file case are
+my reading, not Josh's words. Corrects: icon moves that made up most of the changed files
+in #1908 (feat!: let Sam play alone first).
 
 ## Assert setup arguments, not exports
 
