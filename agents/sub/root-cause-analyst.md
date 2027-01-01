@@ -17,7 +17,18 @@ permission:
     "gh pr diff *": allow
     "gh pr checks *": allow
     "gh pr list *": allow
-    "./.ci/run_gut.sh *": allow
+    "./.ci/run_gut.sh": allow
+    "./.ci/run_gut.sh -gdir=res://tests/*": allow
+    "./.ci/run_gut.sh -gprefix=test_*": allow
+    "./.ci/run_gut.sh * ?*": deny
+    "./.ci/run_gut.sh -gdir=res://tests/* -gprefix=test_*": allow
+    "./.ci/run_gut.sh * * ?*": deny
+    "./.ci/run_gut.sh *--*": deny
+    "./.ci/run_gut.sh * -s*": deny
+    "./.ci/run_gut.sh *-gjunit*": deny
+    "./.ci/run_gut.sh *-gpre_*": deny
+    "./.ci/run_gut.sh *-gpost_*": deny
+    "./.ci/run_gut.sh *-gconfig*": deny
     "grep *": allow
     "rg *": allow
     "rg *--pre*": deny
@@ -27,7 +38,18 @@ permission:
     "tail *": allow
     "wc *": allow
     "ls *": allow
-    "timeout 15 ./.ci/run_gut*": allow
+    "timeout 15 ./.ci/run_gut.sh": allow
+    "timeout 15 ./.ci/run_gut.sh -gdir=res://tests/*": allow
+    "timeout 15 ./.ci/run_gut.sh -gprefix=test_*": allow
+    "timeout 15 ./.ci/run_gut.sh * ?*": deny
+    "timeout 15 ./.ci/run_gut.sh -gdir=res://tests/* -gprefix=test_*": allow
+    "timeout 15 ./.ci/run_gut.sh * * ?*": deny
+    "timeout 15 ./.ci/run_gut.sh *--*": deny
+    "timeout 15 ./.ci/run_gut.sh * -s*": deny
+    "timeout 15 ./.ci/run_gut.sh *-gjunit*": deny
+    "timeout 15 ./.ci/run_gut.sh *-gpre_*": deny
+    "timeout 15 ./.ci/run_gut.sh *-gpost_*": deny
+    "timeout 15 ./.ci/run_gut.sh *-gconfig*": deny
     "*>*": deny
   read: allow
   glob: allow
