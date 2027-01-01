@@ -17,7 +17,18 @@ metadata:
 
 **An old save loads, and its Autoplay and Autoplay Speed levels stop counting.** Its player buys Helping Hand, at 100 soul, to control Sam. Saves carry no conversion code before v1 (volley's `docs/save/INDEX.md`). I told Josh this and asked to take the promise that existing saves keep control of Sam out of SH-849, and he answered, 2027-01-01: "y".
 
-**"Autoplay" goes from the game, its code and its docs.** The mode gets no new word: I write that Sam plays alone. The Autoplay Speed upgrade becomes Solo Speed. The code still says autoplay (`AutoplayController`, `autoplay.tres`, `autoplay_speed.tres`) until the Helping Hand issue merges, so until then I quote code symbols and test names as they stand on main. Dated quotes and history keep the word.
+**"Autoplay" is gone from the game, its code and its docs.** The mode has no word: I write that Sam plays alone. The Autoplay Speed upgrade is Solo Speed. Volley PR #1908 (feat!: let Sam play alone first) renamed the code on 2027-01-01:
+
+| Before | On main |
+|---|---|
+| `AutoplayController` | `SoloController`, with the signal `solo_toggled(is_alone)` |
+| `AutoplayButton` | `HelpingHandButton` |
+| `AutoplayIndicator` | `SoloIndicator` |
+| `autoplay.tres` | `resources/upgrades/hand/helping_hand.tres`, key `helping_hand` |
+| `autoplay_speed.tres` | `resources/upgrades/automation/solo_speed.tres`, key `solo_speed` |
+| `test_autoplaying.gd` | `tests/integration/test_helping_hand.gd` |
+
+The input action is `toggle_helping_hand`. In the volley repo the word is left only in `docs/spikes`, whose pages are dated records, and in Godot's `autoplay` audio property. Dated quotes and history keep the word.
 
 **Halos show the help.** While the hand helps, Sam and the glove wear matching halos (SH-691). The halos mark the helper's state, so they come and go with the help. My reading, not Josh's words: the halos first appear when the player buys Helping Hand.
 

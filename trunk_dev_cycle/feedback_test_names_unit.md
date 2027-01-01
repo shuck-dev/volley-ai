@@ -39,7 +39,7 @@ The final names are `test_shop_excludes_starting_balls`, `test_shop_excludes_old
 
 **The name claims no more than the test sets up.** Each word in the statement matches something the test arranges or checks. A test with one ball has no "next" ball. Josh rejected a seventh name, `test_autoplay_drives_sam_to_return_the_next_ball_when_switched_on_with_no_ball_in_play`: "too specific now we dont test next ball as only one ball in test".
 
-He accepted `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`. It is an integration test named in the unit shape, so it is due a flow-style rename. I take the flow shape from the integration examples in [[feedback_test_names_integration]], not from this name.
+He accepted `test_autoplay_drives_sam_to_return_ball_when_switched_on_with_no_ball_in_play`. It was an integration test named in the unit shape, and it is now `test_serve_ball_and_see_sam_return_it`. I take the flow shape from the integration examples in [[feedback_test_names_integration]], not from this name.
 
 Wrong-style tell (prose creep on an internal test): adjectives/adverbs doing felt work (`gentle`, `harder`), verbs describing a feeling not a result (`lands`, `loft`). State the input and the literal outcome.
 

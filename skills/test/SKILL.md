@@ -71,9 +71,9 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     | `test_ball_is_stored_when_dropped_on_kit` | A unit name: the ball is the subject, with a `when` | `test_drop_ball_on_kit_and_see_it_stored` |
     | `test_close_and_reopen_game` | Stops at the action | `test_reopen_game_and_see_soul_earned_while_closed` |
     | `test_press_autoplay_key_and_serve_ball`, where the test checks the return | The key is only setup here | `test_serve_ball_and_see_sam_return_it` |
-    | `test_press_autoplay_key` | The press is what is tested, so it stays, but the name stops at the action | `test_press_autoplay_key_and_see_tag_say_off_then_on` |
+    | `test_press_helping_hand_key` | The press is what is tested, so it stays, but the name stops at the action | `test_press_helping_hand_key_and_see_tag_say_on_then_off` |
 
-    The code and its test names say `autoplay` until the Helping Hand issue merges ([[project_player_is_the_hand]]).
+    `test_press_autoplay_key_and_serve_ball` is a past name. "Autoplay" is gone from the code and its test names ([[project_player_is_the_hand]]).
 
     - Setup stays out: a held key, an owned upgrade, and whatever the whole class assumes, such as Sam playing alone. A key press is in the name only when the press is what is tested.
     - A step repeated across a class is a private helper at the bottom of the file.
