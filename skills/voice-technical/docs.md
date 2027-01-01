@@ -5,13 +5,13 @@ These rules add to [SKILL.md](SKILL.md) for design docs, spikes, wiki pages, REA
 ## The opening
 
 1. **Say what it does and why it exists,** in a short paragraph. Then state the one idea the rest turns on.
-2. **The why is what the change gives that today does not.** "Because the design says so" is no reason. Describe the change, not today's state in its place.
+2. **The why names the problem today and what the change gives.** "Because the design says so" is no reason. Describe the change, not today's state in its place.
 3. **Write for someone who knows the game but not this doc.** Leave out what they know.
 4. **A TL;DR opens with why, then gives the main results,** in short sentences with no questions. It states each main quantity once in real units before it uses a label such as "the rate".
 
 ## Order and sections
 
-5. **Least detail to most.** TL;DR, Problem, Answer, Why, Alternatives, Open Questions, then Terms. The Answer runs from overview to rules to edge cases.
+5. **Least detail to most.** A spike runs TL;DR, Problem, Answer, Why, Alternatives, Open Questions, then Terms. The Answer runs from overview to rules to edge cases.
 6. **Order by need.** A concept comes before the thing that uses it.
 7. **One topic, one section, each rule once.** Cut a second statement. Only the TL;DR and the Terms table may repeat.
 8. **Rules in the Answer, reasons in Why,** under the same few group headings in the same order. A behaviour's cause stays with the behaviour.
@@ -30,11 +30,11 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 16. **A wiki page or process doc about the game says only what the game does now, in positive statements.** Plans live in spikes and issues. No list of what the game leaves out.
 17. **Work divides by feature and asset, never by team.** Everyone owns a feature. An asset belongs to the person who made it. Name that person, with no hand-off between groups.
 18. **It states. It does not argue, sell or tell a story.** Give a choice's trade-off plainly and let it stand. Short and complete beats long.
-19. **`docs/` holds two things:** `docs/spikes/` and the game wiki. Old plans, concept docs and narrative docs are spikes. `docs/process/design-docs.md` sets out what a design doc contains.
+19. **Old plans, concept docs and narrative docs are spikes,** and live in `docs/spikes/`. The game wiki says what is true now. `docs/process/design-docs.md` sets out what a design doc contains.
 
 ## Wiki pages
 
-20. **What it is, how it plays, then how it is built.** The build section is short. It gives the few facts the code does not show at a glance: the states everything depends on, which class owns what, a surprise, how to add one. Member lists, signal names and full diagrams go stale, so they stay in the code.
+20. **What it is, how it plays, then how it is built.** The build section is short. It gives the few facts the code does not show at a glance: the states everything depends on, which class owns what, a surprise, how to add one. Member lists, signal names, call order and full diagrams go stale, so they stay in the code.
 21. **A rule about one class goes in that thing's build section.** A rule for the whole codebase goes in a code doc.
 22. **A wiki page links wiki pages and issues, never spikes.**
 
@@ -46,7 +46,7 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 
 ## Check the document
 
-- Could a reader say in one sentence what this changes, and what the player loses without it?
+- Could a reader say in one sentence what this changes, and what the player, or the doc's reader, loses without it?
 - Do the TL;DR, Answer, Why and Terms agree?
 - Is each rule stated once, in the section that owns it?
 - Is anything used before it is defined?

@@ -26,43 +26,43 @@ A technical text makes a reader act correctly. State only what is verified, in a
 8. **Cut words that carry nothing:** preamble, "it is worth noting", "in order to", decorative hedges ("fairly", "usually"), a heading said again. If there is an exception, name it.
 9. **Full words.** Only `id`, `url`, `ui` and `ms` are short.
 10. **British spelling with -ise.** Godot API names keep the engine's spelling.
-11. **One name per thing, every time.** Name it after something the system has, and define it in a short sentence just before its first use. Avoid a word with another common meaning ("offline" reads as network). Put the meaning in the verb, not behind "the stretch" or "the part where". Define a span by its start and end events: "Post-session time runs from a session's last save to the next launch." Where an event could be more than one thing ("the close"), write it as a clause: "when the game closes".
+11. **One name per thing, every time.** Name it after something the system has, and define a new term in a short sentence just before its first use. A term the reader knows, or one that links to its page, needs no definition. Avoid a word with another common meaning ("offline" reads as network). Put the meaning in the verb, not behind "the stretch" or "the part where". Define a span by its start and end events: "Post-session time runs from a session's last save to the next launch." Where an event could be more than one thing ("the close"), write it as a clause: "when the game closes".
 12. **Exact verbs and named things.** "Handles", "manages" and "processes" hide the effect, so state the effect. "Some", "various" and "things" become the count or the names. A group word such as "automation" becomes its members (autoplay, the feeder and the dog) where they matter to the claim. It can stay in a heading, a table label or a topic sentence whose paragraph names them.
 13. **Plain verbs over phrasal verbs,** unless the single verb is stiffer: "turns on" beats "activates".
 14. **Noun clusters of up to three words.** "The shop shelf slot refill timer" becomes "the timer that refills a shelf slot".
-15. **Say what a thing literally does.** Code, checks, resources and sounds do not learn, want, know, decide or have a voice. "Taught the check to want a blank line" becomes "Added a rule to the check for a blank line". A sound is played: "each mote pops" becomes "a pop plays as each mote lands".
+15. **Say what a thing literally does.** Code, checks, resources and sounds do not learn, want, know, decide or have a voice. "Taught the check to want a blank line" becomes "Added a rule to the check for a blank line". A sound is played: "each mote pops" becomes "a pop is played when each mote lands".
 16. **No "own" after a possessive.** "Sam's own misses" becomes "Sam's misses". For contrast, say "separate".
 17. **Say what is there.** "No longer holds a list" becomes what it does now. "If the player does not own autoplay" becomes "Without autoplay". Name a retired approach once, as "replacing X".
 18. **No metaphor, no selling and no closing punch.** No em dashes. No exclamation marks except in `Volley!`. No other punctuation follows its `!`, apart from `Volley!'s` and a quoted trademark.
 
 ## Behaviour
 
-19. **Fill every slot:** trigger, actor, effect, amount, limit. "When the player buys a ball, the slot on the shelf is emptied."
+19. **Fill every slot the behaviour has:** trigger, actor, effect, amount, limit. "On a timer, the feeder serves loaded balls up to its set number in play." No actor is needed when the sentence is about the thing acted on: "When the player buys a ball, the slot on the shelf is emptied."
 20. **Condition first, by its keyword.** When: an event. While: a state that lasts. If ... then: an edge case or failure, straight after its rule. Where: an owned upgrade or option. With two conditions, the second may follow the effect: "While autoplay is on, the rally ends when the ball passes Sam."
 21. **The subject is whoever acts.** Places and modes do not act or own: "the court plays rallies" becomes "Sam runs rallies on the court under autoplay". The game acts only as software, such as saving or loading. The player earns, not the game. "With both, play continues" hides the actors, so name them.
-22. **Present tense, active voice.** Use the passive when the sentence is about the thing acted on, and in a health update.
+22. **Present tense, active voice.** Use the passive when the sentence is about the thing acted on, after a noun (31), and in a health update.
 23. **Say what a part is for, then what follows from it,** in separate sentences. "The feeder and the dog complete the loop. Together, they keep Sam rallying."
 24. **Every quantity has an exact number, a unit and a limit,** and says what is counted. Give an unsettled number its starting value, marked as tuning. If a number is arbitrary, say so. A game doc states the relation instead of a tuning value (docs.md). "Up to" states a maximum. Put the unit inside the phrase: "the most hits in one rally", not "the longest rally, in hits". Name only a unit the claim has: "the hours the game is closed" is false for ten minutes.
 25. **"After", "once" and "when" claim an order.** Use them only where the first thing must come first.
 26. **A linking word has one clear meaning.** "As" and "since" can mean time or cause, and "while", "with" and "by" have several senses too. Where the sentence does not settle which, use "because", "during", "whereas" or "if", or restate.
-27. **Verbs keep their objects, and giving verbs say who receives.** "The rally pays" becomes "its soul goes into the pool". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
+27. **Verbs keep their objects, and giving verbs say who receives.** "The rally pays" becomes "the rally gives the player soul". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
 28. **A summary says what gets what, and how it is worked out.** "These endings give every rally a chance" says nothing. "Chained hit by hit, the miss chances give the probability that a rally ends at each length" does.
 
 ## Sentences
 
-29. **One fact, with its cause.** Up to 25 words, 40 with a cause, 20 for an instruction. Two short facts about one thing can share an "and". Split anything else, including a trailing "each reaching ...". Within those limits, a sentence is too long when it has more points to stress than places to stress them.
-30. **One comma at most outside a list, and none before a "because" that gives the reason.** After a negative, add the comma only where it decides the meaning: "Sam didn't miss, because the ball was slow."
+29. **One fact, with its cause.** Up to 25 words, 40 with a cause, 20 for an instruction. Two short facts about one thing can share an "and". A semicolon may join two tightly bound facts. Split anything else, including a trailing "each reaching ...". Within those limits, a sentence is too long when it has more points to stress than places to stress them. The place is the end of the sentence, and a semicolon adds one.
+30. **One comma at most outside a list, and none before a "because" that gives the reason.** After a negative, add the comma only where it decides the meaning: "Sam didn't miss, because the ball was slow." Without it, Sam may have missed for another reason.
 31. **Put the action after the noun, then who did it.** "An upgrade the player buys" becomes "an upgrade bought by the player". Keep the order for a pronoun ("the card you tapped") and a verb with no passive ("types that JSON doesn't have"). If the change would drop a "can" or "used to", write a different sentence.
 32. **Do not stack "the X that Y with the Z".** Use a possessive or a short participle. Hang no participle after a list: "serve, rally and fetch, repeated" becomes "the cycle of serve, rally and fetch that runs without input".
 33. **A pronoun has one possible meaning,** or the noun is repeated. Any pronoun is right for Sam. Where another person is near, name Sam.
-34. **Keep two forms of one word apart.** "Plays rallies ... play continues" becomes "runs rallies ... rallies continue". "Starts at X and ends at Y" becomes "from X to Y".
+34. **Keep two forms of one word apart.** "Plays rallies ... play continues" becomes "runs rallies ... rallies continue". Do not repeat a preposition across a pair either: "starts at X and ends at Y" becomes "from X to Y".
 
 ## How information flows and sounds
 
 35. **Open on what the reader knows and end on what is new,** unless the sentence is about the new thing. "A notification of the total opens each session" becomes "Each session opens with a notification of the pool's total."
 36. **Keep the subject beside its verb, and long parts at the end.**
 37. **The one who acts is the subject, and the action is the verb.** "The activation of autoplay hands over the rally" becomes "While autoplay is on, Sam rallies".
-38. **Link each sentence to the last** by order, by keeping its subject, by repeating the name ("that pool"), with a verb that continues ("keeps", "still"), or with "then", "therefore", "meanwhile" or "instead" at the start. "This" or "it" alone links only where it can mean one thing. "Its contents" opens on nothing the reader can picture, so name the thing. Do not add "therefore" where the order shows it.
+38. **Link each sentence to the last** by order, by keeping its subject, by repeating the name ("that pool"), with a word that continues ("keeps", "still"), or with "then", "therefore", "meanwhile" or "instead" at the start. "This" or "it" alone links only where it can mean one thing. "Its contents" opens on nothing the reader can picture, so name the thing. Do not add "therefore" where the order shows it.
 39. **A paragraph has one topic, up to six sentences and a first sentence that names where it goes.** Every sentence moves along that line. At most one semicolon.
 40. **Read it aloud.** Fix clusters that trip the tongue and runs of s. End on a stressed word: "Tap to collect the pool", not "collect it".
 
@@ -72,7 +72,7 @@ Read from the top: the whole text, then each paragraph, then each sentence. For 
 
 - **Claims:** I read the source for each one.
 - **Each paragraph:** I can name its one line, and no sentence leaves it.
-- **Each behaviour:** I point to its trigger, actor, effect, amount and limit, or mark the gap as open.
+- **Each behaviour:** I point to each slot it has (19), or mark the gap as open.
 - **Each subject, verb and possessive:** it is who acts, what happens and who owns it, literally.
 - **Each term:** it has one name and was defined before use.
 - **Each sentence:** I count its facts, commas and words.

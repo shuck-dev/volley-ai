@@ -8,6 +8,7 @@ The skill had grown to 11,595 words. Claude Code keeps the first 5,000 tokens of
 
 ## The skill before it was split
 
+Write technical documentation for Volley (design docs, specs, READMEs, CONTRIBUTING, code-adjacent docs, PR and issue-adjacent prose). Read before drafting or revising any technical document. Governs what a good technical doc states, how it stays factual, and what prose to cut. First-person writing is voice-personal, in-game copy is voice-copy.
 
 A technical document exists to make a reader act correctly: build the thing, understand the decision, use the interface. It succeeds when the reader finishes with an accurate model and no unanswered question that the doc was responsible for. It fails when it reads well but says something untrue, or when a reader has to guess what the writer meant.
 
