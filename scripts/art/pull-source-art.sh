@@ -67,11 +67,11 @@ if [ ! -d "$download" ] || [ -z "$(find "$download" -type f -print -quit)" ]; th
 fi
 
 # The tool can report success for a file it left empty, github.com/ProtonDriveApps/sdk/issues/95.
-empty_files="$(find "$download" -type f -empty)"
+empty_files="$(find "$download" -type f -empty -printf '  %P\n')"
 
 if [ -n "$empty_files" ]; then
-  echo "$empty_files" >&2
-  stop "the download holds empty files"
+  printf 'empty files:\n%s\n' "$empty_files" >&2
+  stop "the download holds the empty files above. Re-upload or remove each one on Proton Drive"
 fi
 
 # rsync would remove a local file or link that is in the way of a folder, so any mismatch stops here.

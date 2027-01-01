@@ -116,6 +116,8 @@ echo new >"$remote/art.kra"
 : >"$remote/broken.kra"
 pull
 check "pull fails when download holds 0-byte file" [ "$code" = 1 ]
+check "pull names 0-byte file" says "  broken.kra"
+check "pull says to fix 0-byte file on Proton Drive" says "Re-upload or remove each one on Proton Drive"
 check "pull leaves Source untouched when download holds 0-byte file" holds "$root/Source/art.kra" old
 check "pull adds nothing when download holds 0-byte file" [ ! -e "$root/Source/broken.kra" ]
 
