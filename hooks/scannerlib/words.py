@@ -75,7 +75,7 @@ def resolve(words):
         elif name in WRAPPERS:
             words = strip_flags(words[1:], WRAPPERS[name])
         elif name == "timeout":
-            words = strip_flags(words[1:], {"-s", "-k"})[1:]
+            words = strip_flags(words[1:], {"-s", "--signal", "-k", "--kill-after"})[1:]
         elif name in SHELLS or name.startswith("python"):
             return interpreter_target(name, words[1:])
         else:

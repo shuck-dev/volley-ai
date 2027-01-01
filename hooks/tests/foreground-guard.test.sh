@@ -34,9 +34,9 @@ expect() {
 }
 
 expect deny "guard denies layout capture called by path" 'scripts/dev/capture/capture.sh --out build/layout-capture/x'
-expect deny "guard denies godot import" 'godot --path /tmp/tree --import'
 expect deny "guard denies headless godot called by absolute path" '/usr/bin/godot --headless --path . -s tool.gd'
 expect deny "guard denies suite when wrapped in timeout" 'timeout 15 ./.ci/run_gut.sh'
+expect deny "guard denies import when timeout long flags take values" 'timeout --kill-after 5 --signal KILL 15 godot --import'
 expect deny "guard denies godot when environment assignment comes first" 'HOME=/tmp/zz godot --headless --path .'
 expect deny "guard denies suite when chained after cd" 'cd /tmp/tree && ./.ci/run_gut.sh'
 expect deny "guard denies capture when bash runs script" 'bash scripts/dev/capture/capture.sh'

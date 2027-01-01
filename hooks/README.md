@@ -267,8 +267,10 @@ web tools it guards.
   output file. Fails open on bad input. Not registered in any settings file, and no OpenCode twin.
   Tests: `hooks/tests/foreground-guard.test.sh`.
   It does not catch, by design: `.ci/gut.sh`, `lefthook run`, a script that runs Godot inside, and a slow command
-  reached through `xargs`, `setsid`, `xvfb-run`, `eval` or a script piped into a shell. `bash -n` on one of the
-  two scripts is denied, though it only checks syntax.
+  reached through `xargs`, `setsid`, `xvfb-run`, `flock` (`flock l godot --import`), `eval` or a script piped into
+  a shell. Nor does it catch a sourced script (`source .ci/run_gut.sh`, `. ./.ci/run_gut.sh`), a shell option that
+  takes a value (`bash -o pipefail .ci/run_gut.sh`) or a variable as the command word (`$GODOT --headless`).
+  `bash -n` on one of the two scripts is denied, though it only checks syntax.
 - **command-length-guard.py** (`PreToolUse` / `Bash`): denies a command over 400 characters, for the dispatcher and
   every minion, so each permission prompt can be read at a glance. The deny asks for one step per Bash call. The message of
   a `git commit`, and a title, body or notes given to `gh`, is not counted, a heredoc message included. It reads each
