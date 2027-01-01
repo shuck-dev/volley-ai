@@ -45,7 +45,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 24. **Every quantity has an exact number, a unit and a limit,** and says what is counted. Give an unsettled number its starting value, marked as tuning. If a number is arbitrary, say so. A game doc states the relation instead of a tuning value (docs.md). "Up to" states a maximum. Put the unit inside the phrase: "the most hits in one rally", not "the longest rally, in hits". Name only a unit the claim has: "the hours the game is closed" is false for ten minutes.
 25. **"After", "once" and "when" claim an order.** Use them only where the first thing must come first.
 26. **A linking word has one clear meaning.** "As" and "since" can mean time or cause, and "while", "with" and "by" have several senses too. Where the sentence does not settle which, use "because", "during", "whereas" or "if", or restate.
-27. **Verbs keep their objects, and giving verbs say who receives.** "The rally pays" becomes "the rally gives the player soul". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
+27. **Verbs keep their objects, and giving verbs say who receives.** "The rally pays" becomes "the player earns soul from the rally". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
 28. **A summary says what gets what, and how it is worked out.** "These endings give every rally a chance" says nothing. "Chained hit by hit, the miss chances give the probability that a rally ends at each length" does.
 
 ## Sentences
@@ -74,7 +74,7 @@ Read from the top: the whole text, then each paragraph, then each sentence. For 
 - **Each paragraph:** I can name its one line, and no sentence leaves it.
 - **Each behaviour:** I point to each slot it has (19), or mark the gap as open.
 - **Each subject, verb and possessive:** it is who acts, what happens and who owns it, literally.
-- **Each term:** it has one name and was defined before use.
+- **Each term:** it has one name, and is known, linked or defined before use.
 - **Each sentence:** I count its facts, commas and words.
 - **Last pass:** I read it aloud and cut every word that can go. A first draft often loses a quarter.
 

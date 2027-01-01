@@ -49,7 +49,7 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 - Could a reader say in one sentence what this changes, and what the player, or the doc's reader, loses without it?
 - Do the TL;DR, Answer, Why and Terms agree?
 - Is each rule stated once, in the section that owns it?
-- Is anything used before it is defined?
+- Is each new term defined or linked before it is used?
 - In a game doc, would a refactor or a retune make any sentence false?
 - In a wiki page or process doc about the game, does every sentence describe the game as it is now?
 - After a rewrite, do the links still resolve and do the main claims survive?
