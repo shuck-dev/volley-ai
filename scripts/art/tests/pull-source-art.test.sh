@@ -23,7 +23,7 @@ fi
 
 mkdir -p "$4/$(basename "$3")"
 cp -r "$REMOTE/." "$4/$(basename "$3")"
-echo "{\"transferredItems\":1,\"skippedItems\":0,\"failedItems\":${FAILED_ITEMS:-0},\"failures\":[]}"
+echo "{\"transferredItems\":1,\"skippedItems\":0,\"failedItems\":${FAILED_ITEMS:-0},\"failures\":${FAILURES:-[]}}"
 exit "${STUB_STATUS:-0}"
 STUB
 chmod +x "$work/proton-drive"
@@ -130,6 +130,10 @@ check "pull prints kept staging path" says "staging kept at $root/.staging-"
 FAILED_ITEMS=1 pull
 check "pull fails when report lists failed item" [ "$code" = 1 ]
 check "pull leaves Source untouched when report lists failed item" holds "$root/Source/art.kra" old
+FAILURES='[{"name":"art.kra","error":"made up"}]' pull
+check "pull fails when report lists failure but counts none" [ "$code" = 1 ]
+check "pull leaves Source untouched when report lists failure but counts none" \
+  holds "$root/Source/art.kra" old
 
 start
 echo old >"$remote/art.kra"
@@ -159,6 +163,31 @@ echo mine >"$root/Source/poses"
 pull
 check "pull fails when local file stands where remote has folder" [ "$code" = 1 ]
 check "pull keeps local file standing where remote has folder" holds "$root/Source/poses" mine
+
+start
+echo new >"$remote/art.kra"
+mkdir -p "$root/Source/art.kra"
+pull
+check "pull fails when local folder stands where remote has file" [ "$code" = 1 ]
+check "pull keeps local folder standing where remote has file" [ -d "$root/Source/art.kra" ]
+
+start
+mkdir -p "$remote/poses" "$root/Source" "$case_folder/elsewhere"
+echo new >"$remote/poses/idle.kra"
+ln -s "$case_folder/elsewhere" "$root/Source/poses"
+pull
+check "pull fails when local folder is link" says "Source/poses is a link on disk"
+check "pull keeps linked folder" [ -L "$root/Source/poses" ]
+check "pull writes nothing through linked folder" [ -z "$(ls -A "$case_folder/elsewhere")" ]
+
+start
+mkdir -p "$root/Source"
+echo new >"$remote/art.kra"
+echo mine >"$case_folder/elsewhere.kra"
+ln -s "$case_folder/elsewhere.kra" "$root/Source/art.kra"
+pull
+check "pull fails when local file is link" says "Source/art.kra is a link on disk"
+check "pull keeps linked file" [ -L "$root/Source/art.kra" ]
 
 start
 echo new >"$remote/art.kra"
