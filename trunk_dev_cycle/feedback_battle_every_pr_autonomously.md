@@ -21,7 +21,7 @@ diff gets one, and a scope change gets every lane it touches
 because shipping FELT done; a pushed un-battled PR is this rule mid-failure. Cure is mechanical
 sequence (push -> scope reviewers -> fire), not remembering harder. (2026-06-09: missed twice in two
 turns with the rule fresh in context. 2026-12-16, on PR #1641: a behaviour-changing push left its
-reviewers for later.) A change outside memory nodes, handoffs and letters pushed straight to main in
+reviewers for later.) A change outside memory nodes and letters pushed straight to main in
 volley-ai or office is battled the same way, with no PR and no verdict ([[feedback_ai_repo_commits_to_main]]).
 
 Two constraints stay in force: scope the rebattle to the changed diff, re-firing only

@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Write a handoff so the next session picks up exactly where this one stops. Captures open PRs and their review state, the plan position, work in flight, decisions waiting on Josh, and anything uncommitted, then commits it to volley-ai. Once written, it is kept current in the same turn as each change until the session ends. Run when Josh types /handoff, or before a session ends mid-task.
+description: Write a handoff so the next session picks up exactly where this one stops. Captures open PRs and their review state, the plan position, work in flight, decisions waiting on Josh, and anything uncommitted. The file is gitignored and stays local. Once written, it is kept current in the same turn as each change until the session ends. Run when Josh types /handoff, or before a session ends mid-task.
 ---
 
 # Handoff
@@ -48,10 +48,10 @@ A minion report the next session needs (an audit, a plan, research) goes in by i
 
 ## Land it
 
-Commit it to volley-ai on main (`handoff: <slug>`) and push. Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state, recommends a next move and continues any unfinished work without asking (MEMORY.md boot).
+Saving the file lands it. `handoffs/` is gitignored in volley-ai, so the file stays local, and a fresh clone has no such folder until the first write creates it ([[feedback_ai_repo_commits_to_main]]). Tell Josh the path in one line. The next session reads the newest file in `handoffs/` at boot, after the reflexes, then verifies it against live state, recommends a next move and continues any unfinished work without asking (MEMORY.md boot).
 
 ## Keep it current
 
-Once a handoff is written, it stays true until the session ends. When the state it records changes, I update the same file in the same turn, without being asked. That covers a PR opening, merging or closing, an issue filed, moved or edited, a question answered or raised, a minion starting or finishing, and "Next up" changing. I edit the lines that changed and remove what is settled, so the file still fits a screen. I read each new fact live, as for the first write. Then I commit (`handoff: update <slug>`) and push. A turn that changes none of that needs no update. When several changes land in one turn, they go in one commit at its end.
+Once a handoff is written, it stays true until the session ends. When the state it records changes, I update the same file in the same turn, without being asked. That covers a PR opening, merging or closing, an issue filed, moved or edited, a question answered or raised, a minion starting or finishing, and "Next up" changing. I edit the lines that changed and remove what is settled, so the file still fits a screen. I read each new fact live, as for the first write. A turn that changes none of that needs no update. When several changes land in one turn, they go in one edit at its end.
 
 Josh, 2026-12-28: "add to skill to continually update handoff after making one". Corrects: that day `handoffs/2026-12-28-health-reviews.md` still had #1834 (docs: change the health update example) waiting to merge after it merged, and the old question on SH-817 (Smaller Character Art) after that issue was clarified, until Josh asked "update handoff?".

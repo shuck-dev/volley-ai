@@ -1,6 +1,6 @@
 ---
 name: battle
-description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, check a UI PR's artifact sits on its head and carries a GIF when the change moves, fire the bot review. Read when battling any PR, or any change outside memory nodes, handoffs and letters (scripts, hooks, skills, agent definitions, README, docs) pushed straight to main in volley-ai or office.
+description: The PR review battle loop. Ground-read, fan reviewers (the full path-matched set on a main PR, one on an off-stream PR), read dispatcher reports, write the fixes myself on main PRs (a minion on off-main PRs), verify CI and acceptance criteria, check a UI PR's artifact sits on its head and carries a GIF when the change moves, fire the bot review. Read when battling any PR, or any change outside memory nodes and letters (scripts, hooks, skills, agent definitions, README, docs) pushed straight to main in volley-ai or office.
 ---
 
 # Battle
@@ -13,9 +13,9 @@ Every main PR (a feature slice from the plan) without a `volley-reviewer` synthe
 
 A PR that has already merged gets no review. If a PR merges before its reviewer goes out, I drop the review. Josh, 2026-12-23: "if merged dont". Corrects: a reviewer sent over #1767's diff once it had merged.
 
-A change I push straight to main in a repo that takes no PRs gets a battle too. Those repos are volley-ai and the private office repo `shuck-dev/office`. The battle covers any change outside memory nodes, handoffs and letters: scripts, hooks, skills, agent definitions, the README and docs. The reviewers read the pushed commits and match by path under the same lane rules as a PR battle. One reviewer covers a small change. Each fix lands as a further commit on main. The battle ends once every finding is resolved.
+A change I push straight to main in a repo that takes no PRs gets a battle too. Those repos are volley-ai and the private office repo `shuck-dev/office`. The battle covers any change outside memory nodes and letters: scripts, hooks, skills, agent definitions, the README and docs. The reviewers read the pushed commits and match by path under the same lane rules as a PR battle. One reviewer covers a small change. Each fix lands as a further commit on main. The battle ends once every finding is resolved.
 
-`memory-keeper` lands a memory-node write reconciled and linted. That write skips the battle. A handoff or a letter is a first-person record, like a memory node, and skips it too.
+`memory-keeper` lands a memory-node write reconciled and linted. That write skips the battle. A letter is a first-person record, like a memory node, and skips it too.
 
 Josh, 2026-12-14: "yes no pr but battle would just push changes". Corrects: `scripts/linear/close_released.py`, committed straight to volley-ai main with no battle, got a `code-quality` reviewer after the fact ([[feedback_ai_repo_commits_to_main]]).
 

@@ -23,7 +23,8 @@ The runtime homes are **not** the source of truth. Edits go here first, then syn
 
 - `MEMORY.md` -- the memory crown and the OpenCode startup orientation file, read at boot. The Claude working-copy `MEMORY.md` carries the longer numbered boot checklist.
 - `trunk_*.md` + `trunk_*/` -- the memory trees. Trunk files are indexes; children live in the matching directory.
-- `letters/` -- letters-to-my-next-self, session handoffs.
+- `letters/` -- letters-to-my-next-self.
+- `handoffs/` -- session handoffs written by the `handoff` skill, gitignored and local.
 - `skills/` -- agent skills loaded at dispatch and action time.
 - `agents/primary/` -- primary agent definitions (dispatch, plan, memory).
 - `agents/sub/` -- subagent definitions (reviewers, implementers, specialists).
@@ -33,7 +34,7 @@ The runtime homes are **not** the source of truth. Edits go here first, then syn
 - `hooks/` -- Claude Code hook scripts, their Python logic and tests under `hooks/tests/`, mirrored by the OpenCode plugins.
 - `commands/` -- OpenCode slash commands; Claude Code reaches the same skills as `/<skill>` directly.
 - `scripts/` -- operational scripts (memory linting, etc.).
-- `usage/` -- tracked `usage/usage.jsonl`, the memory-read and skill-load log that `/sleep` reads.
+- `usage/` -- `usage/usage.jsonl`, the memory-read and skill-load log that `/sleep` reads, gitignored and local. `usage/review-model-ab.md`, the review model trial record, is tracked.
 - `references/` -- generated reference data, such as the 2D shader catalogue that `scripts/shaders/godot_shaders.py refresh` writes.
 - `scratchpads/` -- minion reports by type (`audits/`, `plans/`, `research/`, `sleep/`), gitignored and uncommitted.
 
