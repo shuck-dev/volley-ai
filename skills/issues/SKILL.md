@@ -1,6 +1,6 @@
 ---
 name: issues
-description: How to shape a Linear issue, the three story shapes, title, outcome acceptance criteria, links over restatement. Read BEFORE drafting any issue prose, including a chat proposal to Josh and any issue save (CreateIssue, UpdateIssue or save_issue). Load it before showing the draft, not before the save.
+description: How to shape a Linear issue, the three story shapes, title, outcome acceptance criteria, links over restatement. Read BEFORE drafting any issue prose, including a chat proposal to Josh and any issue save (CreateIssue, UpdateIssue, BulkUpdateIssue or save_issue). Load it before showing the draft, not before the save.
 ---
 
 # Writing an issue
@@ -17,7 +17,7 @@ Load `voice-technical` before drafting, since its rules govern an issue's prose.
 | **System story** | Every refactor or change to code structure, and work that is genuinely about the system, with no human user to name | A bare verb (`ADD`, `MOVE`, `EXTRACT`, `SPLIT`, `REWRITE`, no brackets) and the statement, then `So that`. Never `As a developer,` |
 | **Bug report** | Bugs | Summary, Steps to Reproduce, Expected, Actual, Environment |
 
-Each ends with its acceptance criteria under an `**Acceptance criteria**` line, which the hook needs to count them. Punctuate each as full sentences.
+Each ends with its acceptance criteria under an `**Acceptance criteria**` line, which the criteria hook (`hooks/caps.py`) needs to count them. Punctuate each shape as full sentences.
 
 System story example: "SPLIT the feeder's dial, wear and hover into parts of their own. So that each can change and be tested without touching how the feeder serves."
 
@@ -32,9 +32,9 @@ Name what the work is about in a phrase of 25-30 characters (ceiling 50). Pick t
 
 ## Body
 
-**Keep it under twelve lines and 600 characters.** It holds the so-that and its acceptance criteria. A hook refuses a longer full description. It can measure a `patch` only after the call, so when the saved body is over, I cut it back at once with a full-description save. When a draft overflows, I cut it to fit: design depth moves to a linked doc and build details drop. What I cut never goes into a comment, a second issue or any other way round the cap.
+**Keep it under twelve lines and 600 characters.** It holds the so-that (for a bug, the five report sections) and the acceptance criteria. A hook refuses a full description over 600 characters. It can measure a `patch` only after the call, so when the saved body is over, I cut it back at once, with no new ask, by a full-description save. When a draft overflows, I cut it to fit: design depth moves to a linked doc and build details drop. What I cut never goes into a comment, a second issue or any other way round the cap.
 
-**A refactor's so-that gives the architectural reason:** each concern has one owner and can change and be tested alone, a new case needs no change elsewhere, or ownership is clear. A file near a line cap is a symptom of that cause, not the goal ([[feedback_a_tripped_limit_names_its_cause]]). Before: "So that the feeder file stops filling to the line limit." After: "So that each can change and be tested without touching how the feeder serves."
+**A refactor's so-that gives the architectural reason:** each concern has one owner and can change and be tested alone, a new case needs no change elsewhere, or ownership is clear. A file near a line cap is a symptom of that cause, not the goal ([[feedback_a_tripped_limit_names_its_cause]]). Before: "So that the feeder file stops filling to the line limit and each piece changes alone." After: "So that each can change and be tested without touching how the feeder serves."
 
 **An issue frames its work as a feature or an asset, never as a team's or a discipline's share.** Everyone owns a feature, so the story names no team to build it. An asset belongs to the person who made it, so its issue names the asset and the outcome, with no hand-off to another group ([[feedback_features_belong_to_everyone]]).
 
@@ -53,14 +53,14 @@ Name what the work is about in a phrase of 25-30 characters (ceiling 50). Pick t
   - It holds one fact, with its cause if it has one, or two short facts about one behaviour joined with "and".
   - A count names the counted noun.
 
-  Before: "The player sees how many balls the feeder keeps in play, and an upgrade raises that number." After, as two: "Hovering over the feeder shows how many balls it keeps in play." and "Each level of the balls-in-play upgrade adds one ball to that number."
-- **Each is phrased fresh, as the result.** A shared subject or lead-in is said once, and this wins over the keyword-first rule. Before: "When the player buys…", "When the player owns…", "When the player opens…". After: "When the feeder or dog is bought, it stands in the court at once." and "The shop shelf has no catalogue button."
+  Before: "The player sees how many balls the feeder keeps in play, and an upgrade raises that number." After, as two: "When the player hovers over the feeder, it shows how many balls it keeps in play." and "Each level of the balls-in-play upgrade adds one ball to that number."
+- **No two criteria open on the same words.** Each is phrased fresh, as the result. A shared subject or lead-in is said once, and this wins over the keyword-first rule. Before: "When the player buys…", "When the player owns…", "When the player opens…". After: "When the feeder or dog is bought, it stands in the court at once." and "The shop shelf has no catalogue button."
 - **They name only new behaviour.** What an existing pattern already gives takes no criterion. The upgrade pattern already keeps an upgrade across a reload, shows it as owned on the board and places it in its board grouping.
 - **A design or in-flight issue's criteria are the open questions the work must answer.** Label it `spec` or `narrative`. Feature is for settled work.
 
 ### Keep the body to the story
 
-Everything but the so-that and its criteria lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
+Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
 
 - **Combined issues:** the new one describes the work it delivers, and `duplicateOf` links the old.
 - **A split's children:** each describes one slice, linked by `parentId`.
@@ -85,9 +85,9 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 
 **Josh says yes before the save.**
 
-1. The work has to earn an issue, which holds work that waits ([[feedback_when_work_earns_an_issue]]). Josh's say-so files one even for work done now.
-2. A minion drafts it under this skill from the subject and context I brief, and I review the draft against this skill.
-3. I show the draft in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. Moving an issue in as I start it, and a graduation, follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. When he asks for an issue or says yes to its draft, I save without asking again. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
+1. Before I propose an issue, the work has to earn it: an issue holds work that waits ([[feedback_when_work_earns_an_issue]]). Josh's say-so files one even for work done now.
+2. A minion drafts it under this skill from the subject and the context I give it, and I review the draft against this skill.
+3. I show the draft in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. His request for an issue, or his yes to its draft, is that yes, and I save without asking again. Moving an issue in as I start it, and a graduation, follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
 4. A bug Josh reports that the current branch did not cause takes the same ask, with any tracing left to a minion ([[feedback_file_reported_bugs_first]]).
 
 **The draft is finished when** it is one story shape within the caps, its title reads alone and names the subject, its actor is a human user (or the system, in a system story), each of its criteria names an outcome someone can observe, and every supporting fact is a link.
@@ -97,7 +97,7 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 | Field | Value |
 |---|---|
 | Project | The one the work belongs to. List the team's projects in both the Planned and In Progress states first. When none fits, leave it empty and still file |
-| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room, or the Vault when every upcoming cycle is full. A spike looks one cycle further. A breaking bug goes in the current cycle. Open Source Release issues take no cycle |
+| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room, or the Vault when every upcoming cycle is full, unless a higher-priority project swaps it in. A spike looks one cycle further. A breaking bug goes in the current cycle. Open Source Release issues take no cycle |
 | Assignee | None. I assign it to Josh when we pick it up ([[feedback_starting_an_issue_moves_it_in]]) |
 | Estimate | None |
 | Priority | None, unless Josh names one ([[feedback_priority_is_joshs]]) |

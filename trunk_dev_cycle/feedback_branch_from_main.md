@@ -10,7 +10,7 @@ originSessionId: 63a922cb-9834-46c0-b48d-fd28a7512bb9
 
 I cut every branch from `origin/main`, never from another branch, whether that branch is merged, open or unpushed. We work trunk-based. A follow-up that depends on unmerged work waits in the plan until that work merges, then branches from main ([[feedback_feature_pr_decomposition]]).
 
-I start each branch with `git fetch origin main && git checkout -b <branch> origin/main`. The `git-guards.py` hook in volley-ai denies a branch created from any start point other than `main` or `origin/main`.
+I start each branch with `git fetch origin main && git checkout -b <branch> origin/main`. The `git-guards.py` hook in volley-ai denies a branch created from any start point other than `main` or `origin/main`. The one exception is a local child, `<parent>--<codename>`, cut from its parent for a minion's worktree, merged back into it and never pushed (`hooks/guardlib/branch_rules.py`).
 
 **Before the merge.** On 2026-12-21 I cut #1744 (bug bot memory and hooks) from #1716's branch before #1716 squash-merged, to restore pieces #1716 had deferred "to the next change". After the squash, #1744 carried #1716's 44 original commits in its list. Their content was already on main through the squash, so the diff was clean, but the PR showed 55 commits. Josh: "we need a hook to ban that, is this trunk based".
 
