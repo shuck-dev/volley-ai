@@ -179,8 +179,8 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 ## What a technical doc is not
 
-- Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense.
-- Not a narrative. Events are ordered by dependency and causation, not told as a story.
+- Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense. A research doc is the exception (Research docs, below).
+- Not a narrative. Events are ordered by dependency and causation, not told as a story. A research doc is the exception here too (Research docs, below).
 - Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. `docs/process/design-docs.md` sets out what a design doc contains and what it leaves out. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
 - Not decorated. No metaphor, no rhetorical build, no loaded close, no folksy turn ("the kinder call"): state the instruction plainly. The last sentence states a fact or ends; it does not land a punch.
@@ -230,11 +230,14 @@ Josh, 2027-01-01, in order, on a research essay about the history of the game cu
 
 The rest is Gru's reading, not Josh's words:
 
-- The essay voice means told through people, dates and scenes, curious and plain, with no "I".
+- The essay voice means told through people, dates and scenes, curious and plain.
+- Josh's "does not need me in it" is the ground for leaving Josh's "I" out. That it means no first person at all is Gru's reading.
 - "Not persuasive" is about this kind of research essay. `docs/research/the-case-for-open-development.md` argues a case by design.
-- The prior art rule holds for new research docs. `docs/research/visual-positioning.md` has a section on Volley's position, and the rule does not ask for it to be changed.
+- The prior art rule holds for new research docs, and every existing one stays as it is. `the-case-for-open-development.md` is one example. `visual-positioning.md`, which has a section on Volley's position, is another.
 
-"Not an essay" and "Not a narrative" (What a technical doc is not) do not apply to a research doc. That exception was added when the rule landed, so that the two do not contradict.
+**The exceptions are not Josh's words.** `docs.md` (Research docs) lists the rules a research essay does not take. `memory-keeper` added the first of them when the rule landed on 2027-01-01: a research doc may tell a story, and "Not an essay" and "Not a narrative" (What a technical doc is not) do not apply to it. Gru confirmed that exception and added the rest after a review the same day. All of it is Gru's reading, and Josh has not been asked.
+
+**Open conflict, 2027-01-01.** Volley's `docs/process/planning/flow-shapes.md` (Spike, Shape) promotes a spike's writeup to "the research folder" when the work earns it. A spike is about Volley, and a new research doc leaves Volley out. Gru is taking this to Josh, and the volley doc stays unedited until he answers.
 
 ## Match the review to the doc's state
 
