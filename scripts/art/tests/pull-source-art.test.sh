@@ -35,6 +35,7 @@ STUB
 chmod +x "$work/proton-drive"
 
 # Exported once, so no later line can reach an installed proton-drive.
+unset BASH_ENV EXTRA_PATH
 export PATH="$work:$PATH"
 
 if [ "$(command -v proton-drive)" != "$work/proton-drive" ]; then
@@ -108,6 +109,14 @@ holds() {
   [ "$(cat "$1" 2>/dev/null)" = "$2" ]
 }
 
+gone() {
+  [ -n "$1" ] && [ ! -e "$1" ]
+}
+
+differ() {
+  [ -n "$1" ] && [ -n "$2" ] && [ "$1" != "$2" ]
+}
+
 says() {
   [[ "$output" == *"$1"* ]]
 }
@@ -132,15 +141,16 @@ echo new >"$remote/art.kra"
 pull
 pull
 STUB_STATUS=1 pull
+caches=()
 mapfile -t caches <"$case_folder/calls.caches"
-first_cache="${caches[0]#700 }"
-second_cache="${caches[1]#700 }"
-failed_cache="${caches[2]#700 }"
+first="${caches[0]-}"
+second="${caches[1]-}"
+failed_run="${caches[2]-}"
 check "pull gives each download an empty cache" [ "${#caches[@]}" = 3 ]
-check "pull lets only user read download cache" [ "${caches[0]%% *}" = 700 ]
-check "pull gives two runs different caches" [ "$first_cache" != "$second_cache" ]
-check "pull removes cache after successful run" [ ! -e "$second_cache" ]
-check "pull removes cache after failed run" [ ! -e "$failed_cache" ]
+check "pull lets only user read download cache" [ "${first%% *}" = 700 ]
+check "pull gives two runs different caches" differ "${first#700 }" "${second#700 }"
+check "pull removes cache after successful run" gone "${second#700 }"
+check "pull removes cache after failed run" gone "${failed_run#700 }"
 
 start
 echo one >"$remote/ball [blue].kra"
