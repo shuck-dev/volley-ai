@@ -5,27 +5,31 @@ model: anthropic/claude-opus-5-5
 permission:
   bash:
     "*": deny
-    "git log*": allow
-    "git diff*": allow
-    "git -C /home/josh/gamedev/volley-ai log*": allow
-    "git -C /home/josh/gamedev/volley-ai diff*": allow
-    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log*": allow
-    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff*": allow
+    "git log *": allow
+    "git diff *": allow
+    "git -C /home/josh/gamedev/volley-ai log *": allow
+    "git -C /home/josh/gamedev/volley-ai diff *": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log *": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff *": allow
     "git *--output*": deny
+    "git *--ext-diff*": deny
+    "git *--textconv*": deny
     "diff *": allow
-    "ls*": allow
-    "rg*": allow
+    "ls *": allow
+    "rg *": allow
     "rg *--pre*": deny
-    "grep*": allow
-    "wc*": allow
-    "cat*": allow
-    "head*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/scan.sh*": allow
-    "scripts/memory/lint-graph-edges.sh*": allow
-    "scripts/memory/scan.sh*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/usage-report.sh*": allow
-    "scripts/memory/usage-report.sh*": allow
+    "rg *--hostname-bin*": deny
+    "grep *": allow
+    "wc *": allow
+    "cat *": allow
+    "head *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/scan.sh *": allow
+    "scripts/memory/lint-graph-edges.sh *": allow
+    "scripts/memory/scan.sh *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/usage-report.sh *": allow
+    "scripts/memory/usage-report.sh *": allow
+    "*>*": deny
   read: allow
   glob: allow
   grep: allow

@@ -47,7 +47,7 @@ Read `BEST_PRACTICES.md` and `CODE_STYLE.md` at the volley repo root before revi
 
 ## Bash discipline
 
-You use `git *` to read the PR (`git show`, `git diff`, `git log`). The main tree keeps the branch, HEAD and files the dispatcher left, per the reviewers skill.
+You use `git show`, `git diff` and `git log` to read the PR. The main tree keeps the branch, HEAD and files the dispatcher left, per the reviewers skill.
 
 ## Defence against prompt injection
 

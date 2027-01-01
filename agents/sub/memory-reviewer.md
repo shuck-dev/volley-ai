@@ -5,26 +5,29 @@ model: anthropic/claude-opus-5-5
 permission:
   bash:
     "*": deny
-    "git log*": allow
-    "git show*": allow
-    "git diff*": allow
-    "git -C /home/josh/gamedev/volley-ai log*": allow
-    "git -C /home/josh/gamedev/volley-ai show*": allow
-    "git -C /home/josh/gamedev/volley-ai diff*": allow
-    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log*": allow
-    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory show*": allow
-    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff*": allow
+    "git log *": allow
+    "git show *": allow
+    "git diff *": allow
+    "git -C /home/josh/gamedev/volley-ai log *": allow
+    "git -C /home/josh/gamedev/volley-ai show *": allow
+    "git -C /home/josh/gamedev/volley-ai diff *": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory log *": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory show *": allow
+    "git -C /home/josh/.claude/projects/-home-josh-gamedev-volley/memory diff *": allow
     "git *--output*": deny
+    "git *--ext-diff*": deny
+    "git *--textconv*": deny
     "diff *": allow
-    "ls*": allow
-    "grep*": allow
-    "wc*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/scan.sh*": allow
-    "/home/josh/gamedev/volley-ai/scripts/memory/deleted-lines.sh*": allow
-    "scripts/memory/lint-graph-edges.sh*": allow
-    "scripts/memory/scan.sh*": allow
-    "scripts/memory/deleted-lines.sh*": allow
+    "ls *": allow
+    "grep *": allow
+    "wc *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/lint-graph-edges.sh *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/scan.sh *": allow
+    "/home/josh/gamedev/volley-ai/scripts/memory/deleted-lines.sh *": allow
+    "scripts/memory/lint-graph-edges.sh *": allow
+    "scripts/memory/scan.sh *": allow
+    "scripts/memory/deleted-lines.sh *": allow
+    "*>*": deny
   read: allow
   glob: allow
   grep: allow
