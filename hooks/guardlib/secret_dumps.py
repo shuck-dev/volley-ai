@@ -103,6 +103,16 @@ def query_tool(name, args):
     if name == "yq" and args[:1] in (["e"], ["eval"]):
         args = args[1:]
 
+    rest = jq_operands(args)
+
+    if not rest:
+        return []
+
+    return rest[1:] if rest[0].replace(" ", "") in WHOLE_FILTERS else None
+
+
+def jq_operands(args):
+    """The filter and files of a jq or yq, without flags and their values."""
     rest = []
     index = 0
 
@@ -117,10 +127,18 @@ def query_tool(name, args):
             rest.append(args[index])
             index += 1
 
-    if not rest:
-        return []
+    return rest
 
-    return rest[1:] if rest[0].replace(" ", "") in WHOLE_FILTERS else None
+
+def script_and_files(args, flags_with_value):
+    """The patterns or scripts of a grep or sed, given by `-e` or as the first word, and its files."""
+    rest = plain_words(args, flags_with_value)
+    scripts = [args[index + 1] for index, arg in enumerate(args[:-1]) if arg == "-e"]
+
+    if scripts:
+        return scripts, rest
+
+    return rest[:1], rest[1:]
 
 
 def search_tool(name, args):
@@ -129,11 +147,7 @@ def search_tool(name, args):
     if any(re.match(r"-[a-zA-Z]*[clLq]", arg) for arg in args):
         return None
 
-    rest = plain_words(args, ("-e", "-f", "-A", "-B", "-C", "-m"))
-    patterns = [args[index + 1] for index, arg in enumerate(args[:-1]) if arg == "-e"]
-
-    if not patterns:
-        patterns, rest = rest[:1], rest[1:]
+    patterns, rest = script_and_files(args, ("-e", "-f", "-A", "-B", "-C", "-m"))
 
     return rest if patterns and patterns[0] in MATCH_EVERYTHING else None
 
@@ -143,12 +157,7 @@ def stream_editor(args):
         return None
 
     quiet = any(re.match(r"-[a-zA-Z]*n|--quiet|--silent", arg) for arg in args)
-    rest = plain_words(args, ("-e", "-f"))
-    scripts = [args[index + 1] for index, arg in enumerate(args[:-1]) if arg == "-e"]
-
-    if not scripts:
-        scripts, rest = rest[:1], rest[1:]
-
+    scripts, rest = script_and_files(args, ("-e", "-f"))
     script = "".join(scripts).replace(" ", "")
 
     if quiet:

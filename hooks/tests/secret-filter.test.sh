@@ -106,6 +106,21 @@ keeps "bearer in prose" 'Bearer authentication-is-required'
 keeps "private key header named in code" "if line.startswith(\"$begin\"):"
 keeps "kebab case word starting sk" 'sk-this-is-a-very-long-css-class'
 keeps "empty output" ''
+keeps "call with digits in name assigned to token" 'token = parseUtf8String(bytes)'
+keeps "Vector2i typed variable" 'var key: Vector2i = Vector2i(1, 2)'
+keeps "Vector2i typed parameter" 'func open(cell_key: Vector2i) -> void:'
+keeps "Transform2D typed variable" 'var key: Transform2D = Transform2D.IDENTITY'
+keeps "PackedInt32Array typed field" 'var secret: PackedInt32Array'
+keeps "dotted path with digits assigned to key" 'key = item.sprite2d_texture'
+keeps "class with digits calling method" 'private_key = Ed25519PrivateKey.generate()'
+keeps "dotted path assigned to password" 'password = line_edit2.text'
+keeps "private key header at end of quoted line" "marker = \"$begin\""
+
+runs="ab1Cd2""Ef3Gh4Ij5Kl"
+hides "key shaped like name with many digit runs" "FREESOUND_API_KEY=$runs" "FREESOUND_API_KEY=$mark"
+
+named="$(jq -cn --arg line "if text == \"$begin\":" '{lines: [$line, "    return"]}')"
+check "filter keeps lines after line that only names private key header" "$(run "$named")" ""
 
 nested="$(jq -cn --arg key "ghp_$body" '{type: "text", file: {content: $key, numLines: 3}, list: [[{deep: $key}]]}')"
 want="$(jq -cn --arg mark "$mark" '{type: "text", file: {content: $mark, numLines: 3}, list: [[{deep: $mark}]]}')"
@@ -128,6 +143,8 @@ check "filter names PostToolUse event" "$event" "PostToolUse"
 deep="$(python3 -c 'print("{\"tool_response\": " + "[" * 900 + "\"x\"" + "]" * 900 + "}")')"
 withheld="$(printf '%s' "$deep" | "$hook" | grep -c 'output withheld')"
 check "filter withholds output when hiding fails" "$withheld" "1"
+named_error="$(printf '%s' "$deep" | "$hook" | grep -c 'with RecursionError]')"
+check "filter names error type when withholding" "$named_error" "1"
 
 printf 'not json' | "$hook" >/dev/null 2>&1
 check "filter exits 2 when input is not JSON" "$?" "2"

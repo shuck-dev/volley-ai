@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 from guardlib.secret_shapes import hide_in
 
 TIME_LIMIT_SECONDS = 5
-WITHHELD = "[output withheld: the key filter failed on it]"
+WITHHELD = "[output withheld: the key filter failed on it with {error_name}]"
 UNREADABLE = "secret-filter could not read this tool output, so it may hold keys. Do not repeat any of it."
 
 # Claude Code checks these values, so withholding keeps them to keep the output's shape.
@@ -30,16 +30,16 @@ def stop_waiting(signal_number, frame):
     raise TookTooLong
 
 
-def withhold(value):
+def withhold(value, message):
     if isinstance(value, str):
-        return WITHHELD
+        return message
 
     if isinstance(value, list):
-        return [withhold(item) for item in value]
+        return [withhold(item, message) for item in value]
 
     if isinstance(value, dict):
         return {
-            name: item if name in SHAPE_FIELDS else withhold(item)
+            name: item if name in SHAPE_FIELDS else withhold(item, message)
             for name, item in value.items()
         }
 
@@ -53,8 +53,9 @@ def hidden_or_withheld(response):
     try:
         return hide_in(response)
     # Any failure withholds the output, since showing it raw could print a key.
-    except Exception:  # noqa: BLE001
-        return withhold(response)
+    except Exception as error:  # noqa: BLE001
+        # The exception's text could quote the output, so only its type is shown.
+        return withhold(response, WITHHELD.format(error_name=type(error).__name__))
     finally:
         signal.alarm(0)
 

@@ -94,6 +94,30 @@ bash_case allow "guard allows set with flags" 'set -euo pipefail'
 bash_case allow "guard allows export of one name" 'export FOO=1'
 bash_case allow "guard allows unreadable eval" 'eval "$x"'
 
+bash_case deny "guard denies jq printing API key field" "jq -r '.mcp.sound.apiKey' ~/.claude.json"
+bash_case deny "guard denies jq printing env block" "jq '.env' ~/.claude/settings.json"
+bash_case deny "guard denies jq printing headers" "jq -r '.mcpServers.x.headers' ~/.claude.json"
+bash_case deny "guard denies jq printing Authorization" "jq -r '.x.Authorization' ~/.config/opencode/opencode.json"
+bash_case deny "guard denies jq printing bracketed token field" "jq -r '.[\"access_token\"]' ~/.claude.json"
+bash_case deny "guard denies grep for Freesound key" 'grep FREESOUND_API_KEY ~/.config/freesound/credentials'
+bash_case deny "guard denies secret field cut by later stage" "jq -r .env.API_KEY ~/.claude.json | cut -d_ -f2"
+bash_case deny "guard denies secret field from cat piped into jq" "cat ~/.claude.json | jq -r .primaryApiKey"
+bash_case deny "guard denies secret field echoed from substitution" 'echo "$(jq -r .apiKey ~/.claude.json)"'
+bash_case deny "guard denies echo of key after sourcing credentials" '. ~/.config/freesound/credentials && echo "$FREESOUND_API_KEY"'
+bash_case deny "guard denies printenv of key after sourcing credentials" '( source ~/.config/freesound/credentials; printenv FREESOUND_API_KEY )'
+
+bash_case allow "guard allows secret field captured in variable" 'VALUE="$(jq -r .env.API_KEY ~/.claude.json)"; curl -H "X: $VALUE" url'
+bash_case allow "guard allows secret field substituted into curl" 'curl -H "X: $(jq -r .apiKey ~/.claude.json)" url'
+bash_case allow "guard allows secret field piped into another command" 'jq -r .apiKey ~/.claude.json | gh secret set NAME'
+bash_case allow "guard allows write of secret field" "jq '.env.API_KEY = \"x\"' ~/.claude.json > zz-new.json"
+bash_case allow "guard allows sed in place of secret field" "sed -i 's/API_KEY=.*/API_KEY=x/' ~/.config/freesound/credentials"
+bash_case allow "guard allows jq listing env names" "jq '.env | keys' ~/.claude/settings.json"
+bash_case allow "guard allows jq deleting env block" "jq 'del(.env) | .model' ~/.claude/settings.json"
+bash_case allow "guard allows grep count of key lines" 'grep -c API_KEY ~/.config/freesound/credentials'
+bash_case allow "guard allows grep for client ID" 'grep CLIENT_ID ~/.config/freesound/credentials'
+bash_case allow "guard allows key field of other file" 'jq .apiKey package.json'
+bash_case allow "guard allows echo of other variable after sourcing credentials" '. ~/.config/freesound/credentials && echo "$HOME"'
+
 bash_case deny "guard denies marker redirected into file" "echo 'k=$mark' > config.ini"
 bash_case deny "guard denies marker in heredoc written to file" "cat > f <<'EOF'"$'\n'"$mark"$'\n'"EOF"
 bash_case deny "guard denies marker in sed in place" "sed -i 's/x/$mark/' f"

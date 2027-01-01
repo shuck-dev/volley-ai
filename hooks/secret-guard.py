@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Refuses a whole dump of a key file or the environment, and writing the hidden-key marker to a file.
+"""Refuses printing a key file whole, one of its secrets or the environment, and writing the hidden-key marker.
 
 A PreToolUse hook on Bash, Monitor, Read, Edit and Write.
 Partial reads and other writes pass, and secret-filter.py hides any key they show.
@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
 from guardlib.secret_dumps import dumped_in, read_dumps
+from guardlib.secret_fields import field_printed_in
 from guardlib.secret_shapes import MARKER
 from scannerlib.scanner import parse
 from scannerlib.words import base_name, resolve
@@ -24,7 +25,12 @@ FILE_DUMP = (
 )
 ENVIRONMENT_DUMP = (
     "This prints the whole environment, which holds API keys. Read one variable instead: "
-    "`printenv NAME`, or `env | grep '^NAME_PREFIX'`."
+    "`printenv NAME` for one that holds no key, or `env | grep '^NAME_PREFIX'`."
+)
+FIELD_PRINT = (
+    "This prints a secret from {name}, and a key printed alone cannot be hidden. Pass the value on "
+    'without printing it: `VALUE="$(jq -r \'.path\' <file>)"` and then `"$VALUE"` in the command '
+    "that needs it, or pipe it straight into that command. Writing the field is fine."
 )
 MARKER_WRITE = (
     "This would write the text that stands for a hidden key into a file, over the real key. "
@@ -111,7 +117,15 @@ def refusal(payload):
     if dumped == "the environment":
         return ENVIRONMENT_DUMP
 
-    return FILE_DUMP.format(name=dumped) if dumped else None
+    if dumped:
+        return FILE_DUMP.format(name=dumped)
+
+    if tool not in ("Bash", "Monitor"):
+        return None
+
+    printed = field_printed_in(tool_input.get("command") or "", working_directory)
+
+    return FIELD_PRINT.format(name=printed) if printed else None
 
 
 def main():

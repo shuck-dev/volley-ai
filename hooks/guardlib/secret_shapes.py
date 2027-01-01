@@ -1,6 +1,6 @@
 """Finds API keys by their shape and hides them, for secret-filter.py.
 
-Every pattern is bounded or runs forward without backtracking over itself, so a long line cannot hang it.
+A long line of near-matches can cost quadratic time, so secret-filter.py stops after a time limit.
 """
 
 import re
@@ -27,8 +27,9 @@ PRIVATE_KEY = re.compile(
     r"(?=[\s\S]{0,300}?[A-Za-z0-9+/]{40})"
     r"[\s\S]*?(?:-----END [A-Z0-9 ]{0,50}-----|\Z)"
 )
-PRIVATE_KEY_BEGIN = re.compile(
-    r"-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY[A-Z ]{0,10}-----"
+# A diff splits the key after its header line, while code that names the header carries on.
+PRIVATE_KEY_OPENS = re.compile(
+    r"-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY[A-Z ]{0,10}-----[ \t\r]*$"
 )
 PRIVATE_KEY_END = re.compile(r"-----END [A-Z0-9 ]{0,40}PRIVATE KEY")
 
@@ -42,10 +43,10 @@ BEARER = re.compile(r"\b[Bb]earer[ \t]+(?P<value>[A-Za-z0-9._~+/=-]{16,})")
 # Matches from the name's last word, so `LINEAR_API_KEY=`, `"apiKey":` and `--token=` all start at the suffix.
 ASSIGNED = re.compile(
     r"""(?P<name>key|token|secret|password|passwd)\\?["']?"""
-    r"""(?:[ \t]*:[ \t]*[A-Za-z_]{1,40}(?=[ \t]*=))?"""
+    r"""(?:[ \t]*:[ \t]*[A-Za-z_][A-Za-z0-9_]{0,40}(?=[ \t]*=))?"""
     r"""[ \t]*(?::=|=>|[:=])[ \t]*"""
     r"""(?:&?\\?(?P<quote>["'])(?P<quoted>[^"'\\\n]{4,4096})"""
-    r"""|(?P<bare>[^\s"',;<>(){}\[\]`\\|]{4,4096})(?![(\[]))""",
+    r"""|(?P<bare>[^\s"',;<>(){}\[\]`\\|]{4,4096}+)(?![(\[]))""",
     re.IGNORECASE,
 )
 
@@ -54,6 +55,7 @@ PLACEHOLDER = re.compile(
     re.IGNORECASE,
 )
 LOCATION = re.compile(r"^(?:/|~|\.\.?/|res:|uid:|user:|https?:)")
+NAME_PATH = re.compile(r"[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*")
 UUID = re.compile(r"^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$", re.IGNORECASE)
 
 
@@ -91,6 +93,17 @@ def looks_random(value):
     )
 
 
+def is_code_name(value):
+    """True for a name such as `Vector2i` or `item.sprite2d_texture`.
+
+    A random key that is also a valid name holds digits in three places or more.
+    """
+
+    return bool(NAME_PATH.fullmatch(value)) and all(
+        len(re.findall(r"\d+", part)) < 3 for part in re.split(r"[._]", value)
+    )
+
+
 def is_password(value, quoted):
     if quoted:
         return len(value) >= 6 and value.lower() not in ("password", "secret")
@@ -102,8 +115,14 @@ def is_assigned_secret(name, value, quoted):
     if PLACEHOLDER.search(value) or LOCATION.match(value):
         return False
 
+    if not quoted and "." in value and is_code_name(value):
+        return False
+
     if name.lower() in ("password", "passwd"):
         return is_password(value, quoted)
+
+    if not quoted and is_code_name(value):
+        return False
 
     return looks_random(value)
 
@@ -172,8 +191,8 @@ def hide_in_list(items):
             hidden.append(hide_in(item))
             continue
 
-        if PRIVATE_KEY_BEGIN.search(item) and not PRIVATE_KEY_END.search(item):
-            inside_private_key = "\n" not in item
+        if PRIVATE_KEY_OPENS.search(item):
+            inside_private_key = True
             hidden.append(hide(item))
         elif inside_private_key:
             inside_private_key = not PRIVATE_KEY_END.search(item)
