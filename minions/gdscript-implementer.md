@@ -90,7 +90,7 @@ For scripts you create or rename in this session, instantiate via `load("res://p
 
 ## Validate as you go
 
-After every `.gd` change, run the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks) and re-run `./.ci/run_gut.sh`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
+After every `.gd` change, run the lefthook `gdlint` and `gdformat` commands on the touched file (`lefthook run pre-commit --command gdlint --command gdformat --file <path>`, never a `.ci/` script or linter with your own file list, per the `commits` skill, Hooks) and re-run `timeout 15 ./.ci/run_gut.sh`. Don't batch validation to the end; the loop is tighter when the script you just wrote is the script that errored.
 
 When a lint cap trips (`max-returns`, `max-file-lines`, `max-public-methods`) or a check fails in CI but passed locally, name what caused it and whether a greater problem sits under it before the minimal fix, per the `code-style` skill (A tripped limit names a cause). Fix that problem in the same PR when it is in reach; otherwise name it in your report for an issue. A helper added only to get under a cap, or a file packed to the line cap, is the symptom fix. When a reviewer suggested splitting the code that tripped, re-weigh that suggestion first.
 

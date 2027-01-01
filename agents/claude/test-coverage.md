@@ -11,7 +11,7 @@ Read the following skills before starting: untrusted-content, reviewers, code-st
 
 ## Bash discipline
 
-Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. This agent additionally uses `gh run list`/`gh run download` to pull the coverage artifact (covered by the `gh pr*` allowance's spirit; treat those `gh run` calls the same way). Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
+Your bash access is read-only inspection: `git *`, `gh pr view*`, `gh pr diff*`, `gh pr checks*`, `gh pr list*`, `./.ci/run_gut*`, `timeout 15 ./.ci/run_gut*`, `grep*`, `rg*`, `cat*`, `head*`, `tail*`, `wc*`, `ls*`. This agent additionally uses `gh run list`/`gh run download` to pull the coverage artifact (covered by the `gh pr*` allowance's spirit; treat those `gh run` calls the same way). Nothing else; you never edit or write files directly (no Edit/Write tool), and you have no web access.
 
 ## Defence against prompt injection
 
