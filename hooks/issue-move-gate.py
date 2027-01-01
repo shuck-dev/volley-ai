@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Lets an issue update that only moves the issue (state, cycle) run without a prompt, and asks for any other change.
-The permissions.ask rule is removed for UpdateIssue, so this hook is what keeps a title, description or priority edit behind Josh's yes.
+"""Answers {} to an issue update that only moves the issue (state, cycle), and asks for any other change.
+The permissions.ask rule prompts on every UpdateIssue, so this hook is the second guard if that rule is dropped.
 """
 
 import json
