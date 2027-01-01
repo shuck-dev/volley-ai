@@ -1,4 +1,6 @@
-"""Reaches Linear for the cycle-capacity hook: the linear-issue module, the verdict that ends a run and project lookup."""
+"""Reaches Linear for the cycle-capacity and issue-move-gate hooks.
+Holds the linear-issue module, the verdict that ends a run and project lookup.
+"""
 
 import importlib.util
 import os

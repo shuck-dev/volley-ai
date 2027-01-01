@@ -121,8 +121,8 @@ web tools it guards.
   Registered in the volley repo's `.claude/settings.json`. OpenCode mirror:
   `plugins/code-style-skill-gate.js`. Tests:
   `hooks/tests/code-style-skill-gate.test.sh`.
-- **linear-issue.py** (loaded by path, not registered): shared by the Python Linear issue hooks (`caps.py` and
-  `cycle-capacity.py`). `is_issue_save_tool` names the three tools that save an issue (`save_issue`,
+- **linear-issue.py** (loaded by path, not registered): shared by the Python Linear issue hooks (`caps.py`,
+  `cycle-capacity.py` and `issue-move-gate.py`). `is_issue_save_tool` names the three tools that save an issue (`save_issue`,
   `CreateIssue`, `UpdateIssue`), `is_bulk_update_tool` and `bulk_issue_ids` handle `BulkUpdateIssue`'s
   `issues: [{id}]` list, `save_fields` reads a save's team, project, cycle and labels in one shape from either
   input style, and `graphql` is the API call. The connector renamed its tools once already, and a hook keyed on
@@ -282,7 +282,8 @@ web tools it guards.
   or assignee. `UpdateIssue` is in `permissions.ask` in `~/.claude/settings.json`, so every update prompts, moves
   included. The ask is the second guard if that rule is dropped, and it fails closed: unparsable input asks. On all three
   tools it denies a move to Dispatched (by name, the `started` type or a state id) when the call names no assignee and
-  the issue has none, and gives the field to add. Each lookup times out after 3 seconds, and a failed one never denies.
+  the issue has none, or sets `assignee` to null, and gives the field to add. Each lookup times out after 3 seconds. A
+  failed one never denies, and ends a bulk move's lookups.
   Any other tool answers `{}`. Register it under the `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`
   `PreToolUse` matcher in `volley/.claude/settings.json`. Tests: `hooks/tests/issue-move-gate.test.sh`.
 - **cycle-capacity.py** (`PreToolUse` / `mcp__linear__(save_issue|CreateIssue|UpdateIssue|BulkUpdateIssue)`): denies a save that sets `cycle` to a

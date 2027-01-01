@@ -14,7 +14,10 @@ from capacitylib.linear_access import dig, linear
 
 GATED_TOOL = "mcp__linear__UpdateIssue"
 MOVE_KEYS = {"issue", "state", "cycle"}
-ASK_REASON = "This issue update changes more than its status or cycle, so it needs Josh's yes."
+ASK_REASON = (
+    "This issue update changes more than its status, its cycle or Josh as its assignee, "
+    "so it needs his yes."
+)
 JOSH_ID = "19ea3ec5-a428-44f7-b085-a10fd3dd2cef"
 DENY_REASON = (
     "A move to Dispatched needs an assignee. Add this field to the call and retry: "
@@ -80,22 +83,36 @@ def moved_issue_ids(tool_name, tool_input):
     return [issue_id] if issue_id else []
 
 
-def is_unassigned(issue_id):
-    """True only when Linear answers that the issue has no assignee."""
+def holds_unassigned_issue(issue_ids):
+    """True when Linear answers that one of the issues has no assignee."""
 
-    issue = dig(look_up(ASSIGNEE_QUERY, issue_id), "issue")
+    for issue_id in issue_ids:
+        data = look_up(ASSIGNEE_QUERY, issue_id)
 
-    return isinstance(issue, dict) and "assignee" in issue and issue["assignee"] is None
+        # One failed lookup ends the search, so a hanging Linear costs a single timeout.
+        if data is None:
+            return False
+
+        issue = dig(data, "issue")
+
+        if isinstance(issue, dict) and "assignee" in issue and issue["assignee"] is None:
+            return True
+
+    return False
 
 
 def leaves_dispatched_issue_unassigned(tool_name, tool_input):
-    if not isinstance(tool_input, dict) or "assignee" in tool_input:
+    if not isinstance(tool_input, dict) or tool_input.get("assignee") is not None:
         return False
 
     if not is_dispatched(tool_input.get("state")):
         return False
 
-    return any(is_unassigned(issue_id) for issue_id in moved_issue_ids(tool_name, tool_input))
+    # An explicit null unassigns the issue, whoever holds it now.
+    if "assignee" in tool_input:
+        return True
+
+    return holds_unassigned_issue(moved_issue_ids(tool_name, tool_input))
 
 
 def decision(verdict, reason):

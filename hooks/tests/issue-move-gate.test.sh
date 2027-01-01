@@ -13,6 +13,7 @@ cat > "$workdir/curl" <<'STUB'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$STUB_LOG"
 [ -z "${STUB_FAIL:-}" ] || exit 28
+[ -z "${STUB_HANG:-}" ] || exec sleep 10
 id="$(jq -r '.variables.id' <<<"${*: -1}")"
 case "$*" in
   *StateById*)
@@ -99,7 +100,14 @@ expect pass "gate passes call to case variant of UpdateIssue" '{"tool_name":"mcp
 expect pass "gate passes move with Josh as assignee" \
   "$(move_call VOL-FREE "$dispatched" "\"cycle\":{\"type\":\"current\"},\"assignee\":$josh")"
 expect ask "gate asks about another assignee" "$(move_call VOL-FREE "$dispatched" '"assignee":{"id":"someone"}')"
-expect ask "gate asks about null assignee" "$(move_call VOL-FREE "$dispatched" '"assignee":null')"
+expect ask "gate asks about null assignee outside Dispatched" \
+  "$(move_call VOL-TAKEN '{"name":"Challenged"}' '"assignee":null')"
+expect deny "gate denies Dispatched move with null assignee on assigned issue" \
+  "$(move_call VOL-TAKEN "$dispatched" '"assignee":null')"
+expect deny "gate denies save_issue move to Dispatched with null assignee" \
+  "$(tool_call save_issue '{"id":"VOL-TAKEN","state":"Dispatched","assignee":null}')"
+expect deny "gate denies bulk move to Dispatched with null assignee" \
+  "$(tool_call BulkUpdateIssue "{\"issues\":[{\"id\":\"VOL-TAKEN\"}],\"state\":$dispatched,\"assignee\":null}")"
 expect ask "gate asks about priority change when Josh is assignee" \
   "$(move_call VOL-FREE "$dispatched" "\"priority\":2,\"assignee\":$josh")"
 
@@ -132,6 +140,19 @@ expect ask "gate asks about title change when Linear times out" "$(move_call VOL
 unset STUB_FAIL
 
 : > "$STUB_LOG"
+expect pass "gate passes bulk move to Dispatched when first lookup fails" \
+  "$(bulk_call '{"id":"VOL-GONE"},{"id":"VOL-FREE"}')"
+check "gate stops looking up after first failed lookup" 1 "$(grep -c IssueAssignee "$STUB_LOG")"
+
+# Prints how often the API key shows in the hook's stdout and stderr.
+key_mentions() {
+  move_call VOL-FREE "$dispatched" | "$hook" 2>&1 | grep -c "$LINEAR_API_KEY"
+}
+
+check "gate keeps API key out of output when lookup fails" 0 "$(STUB_FAIL=1 key_mentions)"
+check "gate keeps API key out of output when lookup times out" 0 "$(STUB_HANG=1 key_mentions)"
+
+: > "$STUB_LOG"
 decide "$(update_call '{"issue":{"id":"VOL-FREE"},"cycle":{"type":"next"}}')" >/dev/null
 check "gate reads nothing from Linear when update is cycle move" "" "$(cat "$STUB_LOG")"
 decide "$(move_call VOL-FREE "$dispatched")" >/dev/null
@@ -141,8 +162,8 @@ move_output="$(move_call VOL-TAKEN "$dispatched" | "$hook")"
 check "gate returns empty object when update is state move" "{}" "$move_output"
 
 ask_reason="$(update_call '{"issue":{"id":"VOL-1"},"title":"x"}' | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason')"
-check "gate says in ask reason that update changes more than status or cycle" \
-  "This issue update changes more than its status or cycle, so it needs Josh's yes." "$ask_reason"
+check "gate says in ask reason that update changes more than status, cycle or Josh as assignee" \
+  "This issue update changes more than its status, its cycle or Josh as its assignee, so it needs his yes." "$ask_reason"
 
 deny_reason="$(move_call VOL-FREE "$dispatched" | "$hook" | jq -r '.hookSpecificOutput.permissionDecisionReason')"
 check "gate gives assignee field in deny reason" \
