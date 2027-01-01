@@ -14,4 +14,4 @@ To find which comments still need a reply or fix, ALWAYS use GraphQL with `isRes
 gh api graphql -f query='{ repository(owner:"shuck-dev",name:"volley") { pullRequest(number:N) { reviewThreads(first:50) { nodes { isResolved comments(first:5) { nodes { databaseId author { login } path line body } } } } } } }' --jq '.data.repository.pullRequest.reviewThreads.nodes[] | select(.isResolved == false)'
 ```
 
-The `databaseId` from this query is the comment id the reply endpoint needs. Resolving a thread is Josh's action, not mine ([[feedback_reply_mechanism]]); I do not treat an OPEN-but-replied thread as a gap. Reinforced 2026-04-24 after I listed a pile of #345 comments as "unreplied" when half were already resolved.
+The `path`, `line` and `body` from this query say which comment my reply in chat is about. Resolving a thread is Josh's action, not mine ([[feedback_reply_mechanism]]); I do not treat an OPEN-but-replied thread as a gap. Reinforced 2026-04-24 after I listed a pile of #345 comments as "unreplied" when half were already resolved.

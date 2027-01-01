@@ -16,4 +16,4 @@ only that synthesis verdict.
 Its leaves:
 
 - [[feedback_inline_findings_and_synthesis_are_detached]]: `bot-review.yml` posts a body-only synthesis verdict, the one PR-facing output per review round.
-- [[feedback_reply_on_threads_maintainer_resolves]]: after fixing findings I reply on each inline thread with what changed and the SHA, and Josh resolves the thread.
+- [[feedback_reply_on_threads_maintainer_resolves]]: after fixing findings I reply to Josh in chat for each inline thread with what changed and the SHA, and Josh resolves the thread.

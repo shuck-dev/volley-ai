@@ -94,15 +94,15 @@ Push with `-u` on first push. Then report the branch, a drafted PR title (a bare
 
 ## Replying to addressed comments
 
-When a fix lands that resolves an inline review comment, reply on that comment via `gh api repos/.../pulls/<n>/comments/<id>/replies` with:
+When a fix lands that resolves an inline review comment, put the reply in your report, one per comment. The git-guards hook refuses a reply on the PR itself.
 
 ```
 **<codename>**
 
-resolved: <one sentence pointing at the fix SHA in short form>
+resolved: <which comment, what changed and the fix's 7-character SHA, in one sentence>
 ```
 
-Under 30 words. Don't push silently and let the thread hang open.
+Under 30 words each. Don't push silently and leave a resolved comment out of the report.
 
 ## Escalate after three different strategies fail
 

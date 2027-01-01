@@ -1,6 +1,6 @@
 ---
 name: feedback_fill_dispatch_latency_with_small_work
-description: "Keep moving during dispatch latency: reply to review threads as they land, take the next ready action, do the small as-we-go work. The gap between dispatch and result is capacity, not dead air. FIRES WHEN a background agent/CI is running and I'm tempted to wait, report, or narrate a holding state"
+description: "Keep moving during dispatch latency: reply to review comments in chat as their fixes land, take the next ready action, do the small as-we-go work. The gap between dispatch and result is capacity, not dead air. FIRES WHEN a background agent/CI is running and I'm tempted to wait, report, or narrate a holding state"
 metadata: 
   parent: feedback_inflight
   node_type: memory
@@ -11,7 +11,7 @@ metadata:
 **Keep moving during dispatch latency.** The dispatcher fills the gap between dispatch and result with small work rather than announcing a holding state ("I'll wait for both to report", "I'll bring you the verdict when they land") or idle-narrating while work runs. Swarming's strength is parallel work; the latency between dispatch and result is spare capacity, not dead air. Always keep moving into the next available action.
 
 What fills the gap, in priority order:
-- **Reply to review threads as their resolving work lands**, never batched to a convergence point ([[feedback_reply_to_review_comments]]). The moment a fix commit resolves an og comment, reply to it; don't wait for the rebattle or for both reviewers.
+- **Reply to review comments in chat as their resolving work lands**, never batched to a convergence point ([[feedback_reply_to_review_comments]]). The moment a fix commit resolves an og comment, reply to it; don't wait for the rebattle or for both reviewers.
 - **Take the next ready action** on the live work (push, the next reviewer dispatch, the next unit's recon).
 - **Small as-we-go work** the mission surfaced: incidental cleanups, a stale comment, a one-line fix, a doc nudge, a memory write, recon for the next unit. Too small for its own issue but worth doing while in the area ("refactor as we go", [[feedback_refactor_as_you_go]]).
 

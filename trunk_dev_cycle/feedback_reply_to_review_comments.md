@@ -15,7 +15,7 @@ verdict closes the loop.
 
 Its leaves:
 
-- [[feedback_reply_mechanism]]: I thread a reply under the original through the replies endpoint; Josh resolves threads.
+- [[feedback_reply_mechanism]]: I reply to Josh in chat, since the git-guards hook refuses a reply on the PR; Josh resolves threads.
 - [[feedback_reply_find_unresolved]]: I find open threads with GraphQL `reviewThreads` filtered to `isResolved == false`.
-- [[feedback_reply_as_you_go]]: I reply to each comment the same turn its fix lands.
-- [[feedback_reply_then_rebattle]]: push, reply per comment, re-battle the new SHA, report the verdict.
+- [[feedback_reply_as_you_go]]: I reply to each comment in chat the same turn its fix lands.
+- [[feedback_reply_then_rebattle]]: push, reply in chat per comment, re-battle the new SHA, report the verdict.
