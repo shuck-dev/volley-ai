@@ -25,8 +25,8 @@ made the fixture a second implementation to keep in sync with the first, and the
   node signals to reach it. If the behaviour under test is "does `BallManager.add_to_kit`
   transition placement correctly," construct the manager and call it; do not build a `KitSlot`,
   put it in a tree, and click it.
-- Signal-wiring itself (does pressing X connect to Y) is wiring, not logic; per the `test` skill's
-  existing "cut on sight: wiring / plumbing," it does not earn a test on its own.
+- Signal-wiring itself (does pressing X connect to Y) is wiring, not logic; per the `test` skill
+  (Cut on sight), it does not earn a test on its own.
 - If building the fixture requires more setup than the logic under test, that is the tell to
   stop and find the narrower unit to call directly instead.
 

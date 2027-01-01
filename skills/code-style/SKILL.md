@@ -177,7 +177,8 @@ For a `class_name X` added in the current session: use
 updates async; the load form bypasses it. See CLAUDE.md's "Known quirks."
 A cache that stays stale clears with
 `/home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh <tree>` and a
-reimport, as the `test` skill sets out.
+reimport, as the `test` skill's `running.md` sets out (Clear a stale cache with its
+script, by full path).
 
 ## Tests
 

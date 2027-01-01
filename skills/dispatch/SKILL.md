@@ -97,7 +97,8 @@ Through the swarm tools ([[feedback_swarm_dispatch_tools]] is the full rule):
   background. A stale Godot or
   Python cache clears with `/home/josh/gamedev/volley-ai/scripts/dev/clear-godot-cache.sh <tree>`
   or `clear-pycache.sh <tree>` beside it, called by full path, which the rm -rf hook
-  passes. The `test` skill has what each removes.
+  passes. The `test` skill's `running.md` (Clear a stale cache with its script, by
+  full path) has what each removes.
 - **Pair `test-author` after every `gdscript-implementer` dispatch.** On the rarer
   occasions implementation IS dispatched (bulk/parallel work), the implementer
   writes the feature and opens a PR; once they report, dispatch `test-author`
