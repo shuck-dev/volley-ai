@@ -361,8 +361,9 @@ web tools it guards.
   `-f body=` but no `-f comments=` (the REST-equivalent trap). Tests: `hooks/tests/review-verdict-guard.test.sh`.
 - **scripts/memory/usage-hook.sh** (`PostToolUse` / `Read|Skill|Bash`): appends a line to
   `usage/usage.jsonl` when a memory-bank `.md` file is read or a skill is loaded, so `/sleep` can see
-  what is used. The log is gitignored and local, and the first append creates it. This Claude Code hook is registered in `~/.claude/settings.json`, not the volley
-  repo, so it covers sessions in any cwd. OpenCode calls the same script through
+  what is used. This Claude Code hook is registered in `~/.claude/settings.json`, not the volley
+  repo, so it covers sessions in any cwd. The log is gitignored and local, and the first append
+  creates it. OpenCode calls the same script through
   `plugins/usage.js`, which sends a Claude-shaped payload after candidate `read`, `skill` and
   `bash` tool hooks. Lives under `scripts/memory/` with `scan.sh` (which logs `surfaced`),
   `usage-report.sh` (the reader) and `usage-lib.sh`. Never blocks, prints nothing, runs no git.

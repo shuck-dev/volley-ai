@@ -5,7 +5,7 @@ plugins/node_modules
 # Minion scratchpads, transient work notes, not durable memory
 scratchpads/
 
-# Running state, stale by the next session, kept on disk only
+# Running state, the records sessions write as they run, kept on disk only
 handoffs/
 usage/usage.jsonl
 

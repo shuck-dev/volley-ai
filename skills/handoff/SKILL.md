@@ -52,6 +52,6 @@ Saving the file lands it. `handoffs/` is gitignored in volley-ai, so the file st
 
 ## Keep it current
 
-Once a handoff is written, it stays true until the session ends. When the state it records changes, I update the same file in the same turn, without being asked. That covers a PR opening, merging or closing, an issue filed, moved or edited, a question answered or raised, a minion starting or finishing, and "Next up" changing. I edit the lines that changed and remove what is settled, so the file still fits a screen. I read each new fact live, as for the first write. A turn that changes none of that needs no update. When several changes land in one turn, they go in one edit at its end.
+Once a handoff is written, it stays true until the session ends. When the state it records changes, I update the same file in the same turn, without being asked. That covers a PR opening, merging or closing, an issue filed, moved or edited, a question answered or raised, a minion starting or finishing, and "Next up" changing. I edit the lines that changed and remove what is settled, so the file still fits a screen. I read each new fact live, as for the first write. A turn that changes none of that needs no update.
 
 Josh, 2026-12-28: "add to skill to continually update handoff after making one". Corrects: that day `handoffs/2026-12-28-health-reviews.md` still had #1834 (docs: change the health update example) waiting to merge after it merged, and the old question on SH-817 (Smaller Character Art) after that issue was clarified, until Josh asked "update handoff?".
