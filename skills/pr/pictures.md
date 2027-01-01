@@ -20,7 +20,7 @@ gh pr-artifact publish <pr url> --name "<name>" --body-file report.md --attach "
 
 7. **The path in the report and in `--attach` must be the same:** `![alt](full.png)` with `--attach "full.png#alt"`. Otherwise the report keeps a broken link.
 8. **Then read it back** with `gh pr-artifact view <artifact url> --json body --jq .body`. Every image link is a `github.com/user-attachments` URL.
-9. **Each artifact keeps one name for the life of the PR,** chosen at its first publish after its domain. The same name adds a version, and a new name makes another artifact. The name is letters and digits joined by a space, dot, underscore or dash. A comma fails. `gh pr-artifact edit --restore-version` brings back an old version. `edit` takes a name only for my own artifact. Anyone else's needs its number or URL.
+9. **Each artifact keeps one name for the life of the PR,** named for its domain at its first publish. The same name adds a version, and a new name makes another artifact. The name is letters and digits joined by a space, dot, underscore or dash. A comma fails. `gh pr-artifact edit --restore-version` brings back an old version. `edit` takes a name only for my own artifact. Anyone else's needs its number or URL.
 
 ## Keep it true
 
