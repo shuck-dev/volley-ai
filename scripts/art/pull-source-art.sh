@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy a Proton Drive folder into <local root>/Source, only ever adding to what is on disk.
-# A file that changed is first saved under <local root>/Versions/<date>.
+# Copy a Proton Drive folder into <local root>/Source, deleting nothing under the local root.
+# A replaced file is kept under <local root>/Versions.
 # The download lands in a staging folder that stays on disk after a failure.
 
 set -euo pipefail
