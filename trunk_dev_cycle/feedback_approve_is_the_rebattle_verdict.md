@@ -11,7 +11,7 @@ metadata:
 The bot synthesis verdict carries what the battle concluded. After reviewers block: push the fix,
 re-dispatch the blocked reviewers on the incremental (`git diff <reviewed-sha>..<fix-sha>`, their
 scope only), and post APPROVE once their re-battle returns clean (each re-checks the fix
-SHA and reports approve to me). The organiser synthesises the re-battle's verdicts.
+SHA and reports approve to me). I synthesise the re-battle's verdicts.
 
 The ditch: posting APPROVE myself because I fixed the blocks. My edits are my internal coherence
 ([[feedback_self_judgment_is_coherence_not_accuracy]]); the reviewer re-checking is the external

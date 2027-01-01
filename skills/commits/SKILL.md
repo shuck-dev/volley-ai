@@ -26,7 +26,7 @@ EOF
 
 ## Running commands
 
-**Before every Bash call I ask whether it is a quick read:** git status, log or diff, grep, a small file read, or a lint on a few files, whose output I need in the same step. Every other call goes out with `run_in_background: true` from the start, however short I expect it to be. That covers the test suite and anything chained with it, a Godot import or headless run, a layout capture, `git commit`, `git push`, `git fetch`, every `gh` call, curl to Linear and a PR watch. I read the result when its notification comes, with no poll loop and no `sleep`, which a hook refuses. A `.ci/` script, a watch script or `lefthook run` runs with no pipe after it, since a pipe hides its exit code. This holds for Gru and every minion ([[feedback_background_long_commands]]).
+**Before every Bash call I ask whether it is a quick read:** git status, log or diff, grep, a small file read, or a lint on a few files, whose output I need in the same step. Every other call goes out with `run_in_background: true` from the start, however short I expect it to be. That covers the test suite and anything chained with it, a Godot import or headless run, a layout capture, `git commit`, `git push`, `git fetch`, every `gh` call, curl to Linear and a PR watch. I read the result when its notification comes, with no poll loop and no `sleep`, which a hook refuses. A `.ci/` script, a watch script or `lefthook run` takes no pipe after it, since a pipe hides its exit code. This holds for Gru and every minion ([[feedback_background_long_commands]]).
 
 **An `rm` of a scratch file or folder is its own Bash command,** with absolute paths, never joined to another with `&&` or `;`. A scratch folder's name starts with `zz`, sits in my worktree or the session scratchpad, and goes with `rm -r`, never `rm -rf`. Scratch clean-up never prompts Josh ([[feedback_temporary_files_carry_zz]]).
 
@@ -35,7 +35,7 @@ EOF
 ## What goes in the subject
 
 - **Imperative mood, present tense, lowercase:** `feat: fast timeout tests via custom_step`. No file paths, no symptoms, and no issue number in a branch commit.
-- **A type the local hook allows** (`.ci/local/check_commit_msg.sh`, gitignored, run by `lefthook-local.yml`): `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, `asset`, `writing`, `audio` and `tune` (the asset, narrative, sfx and tune labels). The PR title's type becomes the PR's label.
+- **A type the local hook allows** (`.ci/local/check_commit_msg.sh`, gitignored, run by `lefthook-local.yml`): `feat`, `fix`, `refactor`, `style`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, and `asset`, `writing`, `audio` and `tune`, which become the asset, narrative, sfx and tune labels. The PR title's type becomes the PR's label.
 - **The PR title is the subject that lands on `main`,** since PRs are squash-merged. It ends with its GitHub issue number and keeps to the limit in the `pr` skill. Branch commits collapse in the squash, so that title limit is not theirs.
 - **A breaking change takes the bang on the PR title:** `feat!:`, `fix!:`, `refactor!:`. Branch commits need none. Breaking means a change to a player's saved data or to a contract others build on:
   - a save wipe
@@ -67,7 +67,7 @@ EOF
 - **Stage by path.** `git add <paths>`, naming the files I changed, never `git add -A`, which would sweep in the resaves Josh's editor leaves in the main tree. A resave that only rewrites the current file the editor's way (a default dropped, a `unique_id` stamped) gets its own commit, `chore: resave X as the editor writes it`, and is never left out. A save that carries another branch's content (a dropped node, a reset value, an old UID) is restored with `git checkout -- <path>` ([[feedback_editor_resaves_over_switched_branch]]).
 - **Never rebase. Merge `main` in** with `git fetch origin && git merge origin/main`, since the local `main` can be stale. If a rebase is really needed, stop and ask Josh. The `pr` skill (Keeping the PR mergeable) says when to check for conflicts.
 - **No amending and no force-push,** `--force-with-lease` included, unless Josh asks. Add a new commit on top. The squash collapses the noise.
-- **Branch from `origin/main`:** `git fetch origin main && git checkout -b <branch> origin/main`, never from another branch, whatever its state. Work that depends on an unmerged branch waits for its merge. A hook denies any other start point but a local child, `<parent>--<codename>`, cut from its parent for a minion's worktree, merged back into it and never pushed ([[feedback_branch_from_main]]).
+- **Branch from `origin/main`:** `git fetch origin main && git checkout -b <branch> origin/main`. Work that depends on an unmerged branch waits for its merge. The one exception is a local child, `<parent>--<codename>`, cut from its parent for a minion's worktree, merged back into it and never pushed. A hook denies any other start from a branch ([[feedback_branch_from_main]]).
 - **A merged branch takes no more commits.** If `git push` says `remote: Create a pull request for '<branch>'` on a branch I thought was live, origin deleted it. Stop and cut a fresh one.
 - **Strip debug logs before committing.** The commit that ships the fix holds no `print_debug` line. Removing them is part of the work, not a later pass.
 - **Every temporary file and folder carries `zz` in its name:** a scratch test, a trace, a check render, a draft (`tests/integration/test_zz_scratch_dog.gd`).
@@ -107,4 +107,4 @@ They are the `pr` skill's. Load it before every `gh pr create` or `gh pr edit`, 
 
 ## Replying to Josh's review comments
 
-When a fix resolves an inline comment from Josh, tell him in chat in the same turn: which comment, what changed, and the fix's 7-character SHA. The reply leads with my codename in bold. A minion puts that in its report. The git-guards hook refuses a reply on the PR itself, because comments and reviews there are for people ([[feedback_reply_to_review_comments]]).
+When a fix resolves an inline comment from Josh, tell him in chat in the same turn: which comment, what changed, and the fix's 7-character SHA. A minion puts those three in its report. My reply leads with my codename in bold. The git-guards hook refuses a reply on the PR itself, because comments and reviews there are for people ([[feedback_reply_to_review_comments]]).

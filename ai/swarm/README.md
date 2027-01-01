@@ -12,7 +12,7 @@ Ten roles and a general-purpose minion, grouped by what they produce. The **impl
 
 | Role | Produces |
 |---|---|
-| A general-purpose minion briefed with the `issues` skill | Linear issue drafts (title and body). The fields set at the save are in the skill's table |
+| A general-purpose minion briefed with the `issues` skill | Linear issue drafts (title and body). The fields set at the save are in the skill's Fields at the save table |
 | [`docs-tender`](../../.claude/agents/authors/docs-tender.md) | Repo docs upkeep: `README`, `ai/*.md`, `designs/**`, `CONTRIBUTING`, `SECURITY` |
 | [`design-doc-reader`](../../.claude/agents/analysts/design-doc-reader.md) | Issue-to-design resolution at session start and branch switch; AC summary |
 | [`test-author`](../../.claude/agents/authors/test-author.md) | GUT unit tests per `tests/TESTING.md` |

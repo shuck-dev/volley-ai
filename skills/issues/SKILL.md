@@ -54,13 +54,13 @@ Name what the work is about in a phrase of 25-30 characters (ceiling 50). Pick t
   - A count names the counted noun.
 
   Before: "The player sees how many balls the feeder keeps in play, and an upgrade raises that number." After, as two: "When the player hovers over the feeder, it shows how many balls it keeps in play." and "Each level of the balls-in-play upgrade adds one ball to that number."
-- **No two criteria open on the same words.** Each is phrased fresh, as the result. A shared subject or lead-in is said once, and this wins over the keyword-first rule. Before: "When the player buys…", "When the player owns…", "When the player opens…". After: "When the feeder or dog is bought, it stands in the court at once." and "The shop shelf has no catalogue button."
+- **No two criteria share a lead-in.** Each is phrased fresh, as the result. A shared subject or lead-in is said once, and this wins over the keyword-first rule. Before: "When the player buys…", "When the player owns…", "When the player opens…". After: "When the feeder or dog is bought, it stands in the court at once." and "The shop shelf has no catalogue button."
 - **They name only new behaviour.** What an existing pattern already gives takes no criterion. The upgrade pattern already keeps an upgrade across a reload, shows it as owned on the board and places it in its board grouping.
 - **A design or in-flight issue's criteria are the open questions the work must answer.** Label it `spec` or `narrative`. Feature is for settled work.
 
 ### Keep the body to the story
 
-Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
+The body holds only its story and criteria. Everything else lives elsewhere: design detail in a linked doc, sibling and parent links in their fields, the kind in the label. Trust the reader to follow a link.
 
 - **Combined issues:** the new one describes the work it delivers, and `duplicateOf` links the old.
 - **A split's children:** each describes one slice, linked by `parentId`.
@@ -87,7 +87,7 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 
 1. Before I propose an issue, the work has to earn it: an issue holds work that waits ([[feedback_when_work_earns_an_issue]]). Josh's say-so files one even for work done now.
 2. A minion drafts it under this skill from the subject and the context I give it, and I review the draft against this skill.
-3. I show the draft in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. His request for an issue, or his yes to its draft, is that yes, and I save without asking again. Moving an issue in as I start it, and a graduation, follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
+3. I show the draft in chat and wait for his yes in his next message before any `CreateIssue`, `UpdateIssue`, `BulkUpdateIssue` or `save_issue`. When he asked for the issue himself, that is the yes, so I show the draft and save it without waiting. His yes to a draft needs no second ask. Moving an issue in as I start it, a graduation and cutting an over-cap `patch` back follow their own rules ([[feedback_starting_an_issue_moves_it_in]], [[feedback_graduation_refills_upcoming_cycles]]). The permission prompt is a backstop, not the ask, since a connector rename silently drops it. Linear documents I save without asking ([[feedback_ask_before_saving_an_issue]]).
 4. A bug Josh reports that the current branch did not cause takes the same ask, with any tracing left to a minion ([[feedback_file_reported_bugs_first]]).
 
 **The draft is finished when** it is one story shape within the caps, its title reads alone and names the subject, its actor is a human user (or the system, in a system story), each of its criteria names an outcome someone can observe, and every supporting fact is a link.
@@ -97,7 +97,7 @@ Attach design docs, PRs and commits as `links`. Relate siblings with `relatedTo`
 | Field | Value |
 |---|---|
 | Project | The one the work belongs to. List the team's projects in both the Planned and In Progress states first. When none fits, leave it empty and still file |
-| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room, or the Vault when every upcoming cycle is full, unless a higher-priority project swaps it in. A spike looks one cycle further. A breaking bug goes in the current cycle. Open Source Release issues take no cycle |
+| Cycle | Read [[feedback_new_issues_skip_the_current_cycle]] before setting it. In short: the next cycle, or the first existing one after it with room. When every upcoming cycle is full, it swaps with an issue from a lower-priority project or no project, or else goes to the Vault. A spike looks one cycle further. A breaking bug goes in the current cycle. Open Source Release issues take no cycle |
 | Assignee | None. I assign it to Josh when we pick it up ([[feedback_starting_an_issue_moves_it_in]]) |
 | Estimate | None |
 | Priority | None, unless Josh names one ([[feedback_priority_is_joshs]]) |
