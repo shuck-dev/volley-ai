@@ -50,7 +50,8 @@ One scheme names every test in both repos. A name that does not fit gets a full 
     - No more than the test shows. With one ball there is no "next" ball.
     - No "the", "a", "an", "its" or other words that carry nothing. Each word keeps its role, so a verb does not become a noun.
     - A number only when that number is the behaviour. `test_paddle_reaches_target_when_given_enough_time` says it in words, where `..._300_pixels_away_in_0_5_seconds` only names a measured point.
-    - Any quantity, in a name or a test comment, is a number with its unit: `0_4_pixels_below`, not `a_hair_below` or "just past".
+    - The exact relation, with neither a vague amount nor a measured one: `..._when_paddle_rests_below_floor_bound`, not `a_hair_below` or `0_4_pixels_below`. The exact amount goes in the test's named constant (`RESTING_OVERSHOOT_Y`).
+    - A quantity stated in a test comment is a number with its unit: "1.1 px past the floor bound", not "just past".
 17. **A unit or node test states its claim, then `when` and the setup:** `test_shop_excludes_owned_ball_when_no_extra_copies_allowed`. With no setup, the claim stands alone: `test_zero_bend_returns_zero`.
     - A state that says which subject is meant may sit beside it: `test_ball_resting_beside_drop_point_is_on_stack`. What the test sets up around the subject goes after `when`.
     - The subject is the thing under test in the game's words, not the function called. It is the player only when the player's action is under test.
