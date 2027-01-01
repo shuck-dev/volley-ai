@@ -53,7 +53,7 @@ Code-writing minions dispatch with `isolation: "worktree"` so each gets a clean 
 
 ## Commit discipline
 
-Minions commit like a proper team. Each code-writing minion stages and commits its own work from its worktree with a DCO sign-off and a role tag in the commit body. The commit author is Josh per DCO, so the role identity lives in the body, not the author field. Gru merges worktrees back without squashing, preserving per-minion attribution in the history. The reader can scan the commit list and see which minion produced which change.
+Minions commit like a proper team. Each code-writing minion stages and commits its own work from its worktree with a bare Conventional Commit subject and a DCO sign-off, in the shape the [`commits`](../skills/commits/SKILL.md) skill gives. The commit author is Josh per DCO, and the codename lives in the dispatch description, so the history does not name the minion. PRs are squash-merged, so the PR title is the subject that lands on `main`.
 
 Review happens in the Dandori Challenge, never on local files. A reviewer's verdict only reflects reality when its findings are posted to the actual review surface.
 

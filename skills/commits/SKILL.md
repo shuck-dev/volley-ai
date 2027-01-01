@@ -97,7 +97,7 @@ In volley, run `./.ci/run_gut.sh` in the background after every change to game c
 
 ## ggut runtime expectations
 
-The full suite takes about 5 seconds from start to finish. I cap it with `timeout 15 ./.ci/run_gut.sh`, in the background. A run that hits the cap is a hang, such as a stuck test, a start-up deadlock or an endless loop in game code. I look for the hang and never raise the timeout.
+The full suite takes about 5 seconds from start to finish. I cap it with `timeout 15 ./.ci/run_gut.sh`, in the background. The cap is the shell's `timeout`, because the Bash tool's `timeout` parameter does not stop a background command. A run that hits the cap is a hang, such as a stuck test, a start-up deadlock or an endless loop in game code. I look for the hang and never raise the timeout.
 
 ## Push and merge
 

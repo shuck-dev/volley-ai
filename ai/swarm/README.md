@@ -144,7 +144,7 @@ Two shapes work:
 
 Known pair triggers today:
 
-- **Failing tests and implementation**: GUT runs in lefthook pre-commit; red tests block commits. `test-author` pairs with an implementer.
+- **Failing tests and implementation**: GUT runs in lefthook pre-commit; red tests block commits. `test-author` pairs with an implementer when the change holds pure logic.
 - Any future "docs with code" gate would pair `docs-tender` with the implementer.
 - Integration-scenario-author may pair with an implementer on the same worktree when the scenario is as load-bearing as the unit tests for the same commit.
 
@@ -277,7 +277,7 @@ This layer is a **directive, not a fence**. PostToolUse `additionalContext` is p
 
 **Re-review drift.** Every diff pushed to an open PR gets a reviewer, per the PR-verdicts section. The ruleset's native dismiss-stale-reviews-on-push also clears the bot synthesis review's approval, so Gru posts the verdict again on the new head. The maintainer merges by hand; that gate is theirs alone.
 
-**Author attribution collapses to Josh.** DCO sign-off signs every commit as Josh; role attribution lives in the commit subject, not the author field. Git-blame cannot identify which minion produced which line directly. Acceptable for now: the subject tag is stable, the role is searchable, and audit trails live in the Dandori Challenge rather than blame.
+**Author attribution collapses to Josh.** DCO sign-off signs every commit as Josh; the codename lives in the dispatch description, not in the commit. Git-blame cannot identify which minion produced which line directly. Acceptable for now: audit trails live in the Dandori Challenge rather than blame.
 
 ## Git discipline
 
