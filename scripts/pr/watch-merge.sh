@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Wait until a PR is merged or closed, or the merge queue removes it unmerged.
-# On merge it fast-forwards a clean main tree, deletes the branch's layout captures and its worktree.
+# On merge it fast-forwards a clean main tree and deletes the branch's layout captures and worktree.
+# It deletes the local head branch only when its tip is the merged commit and no worktree holds it.
 # It then prints the linked Linear issue's state.
-# It is read-only on GitHub, never forces, never deletes a branch and never runs git in a dirty tree.
+# It is read-only on GitHub, never deletes main and never removes a dirty worktree.
 # It never deletes anything outside build/layout-capture/<branch>.
 # Prints "merged:", "closed:", "conflicting:", "watch failed:", or "dequeued:" with reason and time.
 # A PR that merged or closed after a removal prints "dequeued:" first and exits as merged or closed.
@@ -37,7 +38,7 @@ read_state() {
     query($owner: String!, $name: String!, $number: Int!) {
       repository(owner: $owner, name: $name) {
         pullRequest(number: $number) {
-          state headRefName mergeable
+          state headRefName headRefOid mergeable
           timelineItems(last: 10, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
             nodes { ... on RemovedFromMergeQueueEvent { createdAt reason } }
           }
@@ -45,7 +46,7 @@ read_state() {
       }
     }' --jq '.data.repository.pullRequest
       | ([.timelineItems.nodes[] | select(.reason != "merged")] | last) as $removal
-      | [.state, .headRefName, .mergeable, $removal.createdAt, $removal.reason] | @tsv'
+      | [.state, .headRefName, .headRefOid, .mergeable,$removal.createdAt, $removal.reason] | @tsv'
 }
 
 linear_state() {
@@ -102,6 +103,29 @@ remove_captures() {
   done
 }
 
+delete_merged_branch() {
+  local head_branch="$1" merged_commit="$2" tip checkout_path
+
+  if [ "$head_branch" = "main" ]; then
+    echo "branch: 'main' is never deleted"
+  elif ! tip="$(git -C "$main_tree" rev-parse --verify --quiet "refs/heads/$head_branch")"; then
+    echo "branch: none for '$head_branch'"
+  elif [ "$tip" != "$merged_commit" ]; then
+    echo "branch: '$head_branch' differs from the merged commit, left alone"
+  else
+    checkout_path="$(git -C "$main_tree" for-each-ref --format='%(worktreepath)' "refs/heads/$head_branch")"
+
+    # A squash merge leaves the branch unmerged in git's eyes, so only -D deletes it.
+    if [ -n "$checkout_path" ]; then
+      echo "branch: '$head_branch' is checked out at $checkout_path, left alone"
+    elif git -C "$main_tree" branch -D "$head_branch" >/dev/null; then
+      echo "branch: deleted $head_branch"
+    else
+      echo "branch: deleting $head_branch failed, left alone"
+    fi
+  fi
+}
+
 # Runs a command, waiting out each delay in turn after a failure, and once more after the last.
 retry() {
   local label="$1" delays="$2" delay
@@ -121,7 +145,7 @@ retry() {
 
 # Prints the state line only when every field the loop needs is there.
 read_complete_state() {
-  local line complete=$'^(OPEN|CLOSED|MERGED)\t[^\t]+\t(MERGEABLE|CONFLICTING|UNKNOWN)\t'
+  local line complete=$'^(OPEN|CLOSED|MERGED)\t[^\t]+\t[^\t]+\t(MERGEABLE|CONFLICTING|UNKNOWN)\t'
   line="$(read_state)" || return 1
   [[ "$line" =~ $complete ]] || return 1
   printf '%s\n' "$line"
@@ -155,7 +179,7 @@ give_up() {
 }
 
 on_merged() {
-  local head_branch="$1"
+  local head_branch="$1" merged_commit="$2"
   echo "merged: PR #$pr_number"
   local current_branch
   current_branch="$(git -C "$main_tree" branch --show-current)"
@@ -192,6 +216,7 @@ on_merged() {
   else
     echo "worktree: removing $worktree_path failed, left alone"
   fi
+  delete_merged_branch "$head_branch" "$merged_commit"
 
   linear_state
 }
@@ -213,7 +238,7 @@ fi
 while :; do
   # The delays add up to over three minutes, to ride out a short network drop.
   state_line="$(retry read "5 10 20 40 60 60" read_complete_state)" || give_up
-  IFS=$'\t' read -r state head_branch mergeable removed_at removal_reason <<<"$state_line"
+  IFS=$'\t' read -r state head_branch head_commit mergeable removed_at removal_reason <<<"$state_line"
 
   # Without WATCH_SINCE the first read sets this, so a removal older than the watch is not reported.
   if [ -z "${removed_at_start+set}" ]; then
@@ -230,7 +255,7 @@ while :; do
 
   case "$state" in
     MERGED)
-      on_merged "$head_branch"
+      on_merged "$head_branch" "$head_commit"
 
       exit 0
       ;;

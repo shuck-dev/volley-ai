@@ -17,6 +17,7 @@ git init -q -b main "$work/origin"
 git -C "$work/origin" -c user.name=test -c user.email=test@example.invalid commit -q --allow-empty -m start
 git clone -q "$work/origin" "$work/main"
 head_sha="$(git -C "$work/main" rev-parse --short HEAD)"
+merged_commit="$(git -C "$work/main" rev-parse HEAD)"
 
 # The last fixture repeats once the reads run past it.
 cat >"$work/gh" <<'STUB'
@@ -56,8 +57,9 @@ respond() {
   mkdir -p "$folder"
   nodes="$(printf '%s\n' "$@" | jq -R 'select(. != "") | split("=") | {createdAt: .[0], reason: .[1]}' | jq -s .)"
   jq -n --arg state "$state" --arg mergeable "$mergeable" --argjson nodes "$nodes" \
-    '{data: {repository: {pullRequest: {state: $state, headRefName: "feature/1-x", mergeable: $mergeable,
-      timelineItems: {nodes: $nodes}}}}}' >"$folder/$number.json"
+    --arg branch "${HEAD_BRANCH:-feature/1-x}" --arg commit "$merged_commit" \
+    '{data: {repository: {pullRequest: {state: $state, headRefName: $branch, headRefOid: $commit,
+      mergeable: $mergeable, timelineItems: {nodes: $nodes}}}}}' >"$folder/$number.json"
 }
 
 check() {
@@ -80,7 +82,8 @@ merged="merged: PR #1765
 Already up to date.
 main tree: fast-forwarded to $head_sha
 captures: none for 'feature/1-x' in $work/main
-worktree: none for 'feature/1-x'"
+worktree: none for 'feature/1-x'
+branch: none for 'feature/1-x'"
 old="2026-12-23T11:21:22Z=failed_checks"
 new="2026-12-23T11:58:39Z=failed_checks"
 at_merge="2026-12-23T12:30:00Z=merged"
@@ -220,6 +223,48 @@ WATCH_SINCE="2026-12-23 11:30" check "watch-merge exits 2 when WATCH_SINCE is ma
 
 respond still-open 1 OPEN MERGEABLE "$old"
 WATCH_TIMEOUT=1 check "watch-merge exits 8 when PR stays open until timeout" still-open 8 ""
+
+merged_to_captures="merged: PR #1765
+Already up to date.
+main tree: fast-forwarded to $head_sha
+captures: none for 'feature/1-x' in $work/main"
+respond local-branch 1 MERGED UNKNOWN
+
+# The worktree has to go first, or its branch counts as checked out.
+git -C "$work/main" worktree add -q -b feature/1-x "$work/tree"
+check "watch-merge deletes local branch when its tip is merged commit" local-branch 0 "$merged_to_captures
+captures: none for 'feature/1-x' in $work/tree
+worktree: removed $work/tree
+branch: deleted feature/1-x"
+
+unmerged_commit="$(git -C "$work/main" -c user.name=test -c user.email=test@example.invalid \
+  commit-tree -p HEAD -m unmerged "HEAD^{tree}")"
+git -C "$work/main" branch feature/1-x "$unmerged_commit"
+check "watch-merge keeps local branch when its tip differs from merged commit" local-branch 0 "$merged_to_captures
+worktree: none for 'feature/1-x'
+branch: 'feature/1-x' differs from the merged commit, left alone"
+
+git -C "$work/main" checkout -q -B feature/1-x main
+check "watch-merge keeps local branch when main tree has it checked out" local-branch 0 "merged: PR #1765
+main tree: on 'feature/1-x', left alone
+captures: none for 'feature/1-x' in $work/main
+worktree: none for 'feature/1-x'
+branch: 'feature/1-x' is checked out at $work/main, left alone"
+
+# A leftover lock file makes git refuse the delete.
+git -C "$work/main" checkout -q main
+: >"$work/main/.git/refs/heads/feature/1-x.lock"
+check "watch-merge exits 0 when branch delete fails" local-branch 0 "$merged_to_captures
+worktree: none for 'feature/1-x'
+branch: deleting feature/1-x failed, left alone"
+
+HEAD_BRANCH=main respond main-branch 1 MERGED UNKNOWN
+check "watch-merge keeps main when PR head branch is main" main-branch 0 "merged: PR #1765
+Already up to date.
+main tree: fast-forwarded to $head_sha
+captures: none for 'main' in $work/main
+worktree: none for 'main'
+branch: 'main' is never deleted"
 
 echo "passed=$passed failed=$failed"
 [ "$failed" -eq 0 ]
