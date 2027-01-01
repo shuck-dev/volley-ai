@@ -17,8 +17,8 @@ The `verifier` agent fires at two sync points:
 2. **Pre-verdict AC gate.** Before firing `APPROVE` via `bot-review.yml`, the dispatcher fires the
    verifier to confirm the issue's acceptance criteria are met against the diff and CI evidence.
    If `ac_not_met`, the dispatcher dispatches an implementer. If `ac_satisfied`, the dispatcher
-   proceeds to fire the verdict. If any AC requires runtime confirmation (unverifiable from static
-   evidence), the dispatcher escalates to Josh.
+   proceeds to fire the verdict. A criterion that only playing the game can show does not hold the
+   approval. The dispatcher names it to Josh (the `battle` skill, step 4).
 
 The verifier pins its scope to CI output and ACs. Code quality, style, and runtime behaviour are
 separate lanes.
