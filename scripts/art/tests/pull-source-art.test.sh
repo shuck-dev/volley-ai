@@ -16,6 +16,10 @@ cat >"$work/proton-drive" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >>"$CALLS"
 
+if [[ "$(readlink "/proc/$$/fd/9")" == */.pull.lock ]]; then
+  touch "$CALLS.inherited-lock"
+fi
+
 if [ -d "$XDG_CACHE_HOME" ] && [ -z "$(ls -A "$XDG_CACHE_HOME")" ]; then
   echo "$(stat -c %a "$XDG_CACHE_HOME") $XDG_CACHE_HOME" >>"$CALLS.caches"
 fi
@@ -133,6 +137,7 @@ check "pull succeeds on first run" [ "$code" = 0 ]
 check "pull copies file with spaces and brackets" holds "$root/Source/Sam poses/idle (v2) [final].kra" first
 check "pull reports added file" says "added: Sam poses/idle (v2) [final].kra"
 check "pull removes staging after success" [ "$(staging_count)" = 0 ]
+check "pull keeps lock from Proton tool" [ ! -e "$case_folder/calls.inherited-lock" ]
 check "pull asks only for download with JSON report" \
   grep -qx "filesystem download /shared-with-me/Source $root/.staging-....../download --json" "$case_folder/calls"
 
@@ -250,7 +255,7 @@ exec 8>"$root/.pull.lock"
 flock -n 8
 pull
 exec 8>&-
-check "pull fails when another run holds lock" says "another pull is already running"
+check "pull fails when another run holds lock" says "a source art pull or an Inbox check is already running"
 check "pull downloads nothing when another run holds lock" [ ! -e "$case_folder/calls" ]
 
 start

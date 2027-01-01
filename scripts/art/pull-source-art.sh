@@ -34,7 +34,7 @@ changed=()
 exec 9>"$root/.pull.lock"
 
 if ! flock -n 9; then
-  stop "another pull is already running"
+  stop "a source art pull or an Inbox check is already running"
 fi
 
 source_disk="$(stat -Lc %d -- "$source_folder")"
