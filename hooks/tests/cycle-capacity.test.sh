@@ -225,7 +225,7 @@ expect "post hook reports totals when save is allowed" "Cycle 20: 17 of 18.7, ro
 expect "post hook reports every upcoming cycle" "Cycle 21: 5 of 18.7, room for 14" "$post"
 expect "post hook graduates issues from next cycle into cycle with room" "Cycle 20 has room for 2: graduate issues into it from cycle 21." "$post"
 expect "post hook graduates issues into each cycle with room" "Cycle 21 has room for 14: graduate issues into it from cycle 22." "$post"
-expect "post hook states graduation order" "Take one project at a time, by earliest target date, then project priority, then most complete,with no-project issues last. Inside each, take the highest issue priority first, then the oldest." "$post"
+expect "post hook states graduation order" "Take one project at a time, by earliest target date, then project priority, then most complete, with no-project issues last. Inside each, take the highest issue priority first, then the oldest." "$post"
 expect_absent "post hook leaves full cycle out of graduation" "Cycle 22 has room" "$post"
 expect_absent "post hook never refills current cycle" "Cycle 19 has room" "$post"
 

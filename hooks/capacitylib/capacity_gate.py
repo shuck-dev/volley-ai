@@ -272,7 +272,7 @@ class CapacityGate(SwapAdvice):
 
         return (
             "\nGraduation: refill each upcoming cycle with room from the one after it. "
-            "Take one project at a time, by earliest target date, then project priority, then most complete,"
+            "Take one project at a time, by earliest target date, then project priority, then most complete, "
             "with no-project issues last. Inside each, take the highest issue priority first, then the oldest. "
             f"A no-project issue graduates only while the cycle holds fewer than {future_full_cap} no-project issues. "
             "The current cycle is never refilled. Priority stays as Josh set it.\n" + "\n".join(lines)
