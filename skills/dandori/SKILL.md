@@ -14,8 +14,9 @@ Before I start an issue I picked myself, I read the current cycle live. Ours in
 it go first, project issues before those with no project, then by
 project priority, then issue priority, with a spike last ([[feedback_only_surface_blocking_issues]]).
 
-On the go to start an issue, I move it in before the first recon: Dispatched,
-current cycle, assigned to Josh ([[feedback_starting_an_issue_moves_it_in]]).
+On the go to start an issue, I name it in chat, then move it in before the first
+recon. One save sets Dispatched, the current cycle and Josh as the assignee, unless
+someone else holds it ([[feedback_starting_an_issue_moves_it_in]]).
 
 The substance, not a checklist to march:
 

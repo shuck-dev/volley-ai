@@ -6,6 +6,10 @@ One rule was settled in the trim. The old text paired `test-author` with every i
 
 A blind test on 2027-01-01 gave two reviewers each version, and all four caught all 39 planted faults.
 
+## Changes since
+
+- **One save moves an issue in and assigns it to Josh, after the chat has named it.** Josh, 2027-01-01, after Gru moved SH-691 (Helping Hand Halos) to Dispatched without assigning it: "you didn't assign dispatched to me again? what is stopping this?" Starting an issue had the move as step 2, in a save that "changes nothing else", and the naming and assignment as step 3, which never fired. The single save, with the naming before it, is Gru's reading, not Josh's words. The naming comes first because Josh asked "what issue is that?" on 2026-12-28, when a prompt showed only an ID.
+
 ## The skill before it was shortened
 
 Description: Dispatcher-side summary for sending minions, the swarm tools, the seven-step flow, and where in memory the detail lives. Read on every dispatch. Memory is the authority; this is the high-level entry into it.
