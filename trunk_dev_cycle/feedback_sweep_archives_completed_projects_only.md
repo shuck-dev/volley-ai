@@ -1,11 +1,18 @@
 ---
 name: feedback_sweep_archives_completed_projects_only
-description: "When I sweep Linear issues, I archive an issue that sits in a project only once that project's status is Completed, read live from Linear. Issues in a project with any other status stay unarchived, finished ones included, even at 100% progress. In a Completed project I archive the finished issues through the issueArchive GraphQL mutation, with no per-sweep ask. FIRES WHEN I sweep, tidy, clean up or bulk-archive Linear issues, or pick which finished issues to archive. A single dropped issue is feedback_retire_and_archive_a_dropped_issue."
+description: "Archiving Linear issues is my standing job. When the workspace passes 200 unarchived issues, I run the sweep without asking. It archives finished issues that have no project and finished issues in a project whose status is Completed, read live from Linear, through the issueArchive GraphQL mutation. Issues in a project with any other status stay unarchived, finished ones included, even at 100% progress. FIRES WHEN I read the workspace's issue count, at boot or after filing issues, when I sweep, tidy, clean up or bulk-archive Linear issues, or pick which finished issues to archive. A single dropped issue is feedback_retire_and_archive_a_dropped_issue."
 metadata:
   parent: feedback_changing_an_issue
   node_type: memory
   type: feedback
 ---
+
+**Archiving Linear issues is my standing job.** When the workspace passes 200 unarchived issues, I run the sweep without asking each time. The sweep archives two kinds of finished issue:
+
+- finished issues that have no project
+- finished issues in a project whose status is Completed
+
+**Why:** Josh, 2027-01-01: "issue archiving is just a bit annoying". I asked him: "Shall I take over Linear archiving? Whenever the count passes 200, I'd archive finished issues that have no project, as well as the ones in completed projects you've already cleared." Josh: "y". I had also offered to shorten the team's auto-archive period, and he chose the sweep, so that setting stays as [[reference_linear_cycle_archive]] records it.
 
 **When I sweep Linear issues, I archive an issue that sits in a project only once that project's status is Completed.** Issues in a project with any other status stay unarchived, finished ones included.
 
@@ -15,6 +22,7 @@ metadata:
 
 The rest is my reading, not Josh's words:
 
-- **Finished means the issue's status is Completed or Closed.**
+- **Finished means the issue's status is Completed or Closed.** That holds for an issue with no project too.
+- **I read the count when I have a reason to look at the workspace,** such as at boot or after filing issues. Nothing triggers the sweep automatically.
 - **I read the project's status live, from Linear, at the time of the sweep.** A project whose issues are all done can still have another status. On 2026-12-26 Create Automation Loop had every active issue Completed and progress at 100%, while its status still said In Progress. Its issues stay unarchived until that status changes to Completed.
 - **This rule covers sweeps.** A single dropped issue is retired and archived after Josh's yes, as [[feedback_retire_and_archive_a_dropped_issue]] sets out.

@@ -14,7 +14,7 @@ metadata:
 - **The sync carries on.** While Linear refused new issues, a new GitHub issue arrived in Triage within 10 seconds. Renaming a linked GitHub issue came across too.
 - **Not tested:** whether a second cut-off sits well above 275, and whether archived issues count. I believe archived issues do not count, but I have not measured it.
 
-The workspace held 122 unarchived issues that day.
+The workspace held 122 unarchived issues that day. When the count passes 200, I run the archive sweep ([[feedback_sweep_archives_completed_projects_only]]).
 
 **To test it again, I put the filler in a temporary second team.** The sync is tied to the Shuck team, so filler there would open issues on the public repo. Afterwards I delete each filler issue with `issueDelete(permanentlyDelete: true)`, then the team with `teamDelete`. Josh, 2026-12-31: "make sure filler is deleted not archived after". That covers filler only: a real issue we drop is archived ([[feedback_retire_and_archive_a_dropped_issue]]). I ask Josh before another run, as before any issue save ([[feedback_ask_before_saving_an_issue]]).
 
