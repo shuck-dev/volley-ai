@@ -14,16 +14,16 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## Telling it
 
-3. **Open on a person, a date or a moment.** "Somewhere tonight, a developer is finishing a Steam page no one will read." Never on a thesis, or on what the section will cover.
+3. **Open on a person, a date or a moment.** "On 25 August 1991, at 20:57 GMT, a Finnish computer-science student named Linus Torvalds posted [...]." Never on a thesis, or on what the section will cover. By the end of the first section the reader wants to know something.
 4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they made. Show what is ordinary before what is odd.
 5. **Each paragraph answers a question the last one raised.** The link between two is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next paragraph.
 6. **Each sentence reaches back to the one before.** Join short sentences that share a subject or a cause. Let long ones carry the detail and a short one land now and then. One that needs three commas is two sentences.
    - Flat: "An arrow points with its tip. It is harder to say which part of a man does the pointing." Nothing made the reader ask.
-   - Joined: "They ran a thirty-day Kickstarter [...]. The first people through the door were not strangers; they were people who had been watching." The second sentence says what the first one meant for somebody.
+   - Joined: "[...] when forum users said the bachelorette portraits looked too similar, Barone redrew every villager portrait [...]." The complaint is why he redrew them.
 
 ## Trusting the reader
 
-7. **When the picture makes the point, stop.** No sentence says what an example showed. No signposts, no moral, no comment on the essay itself.
+7. **When the picture makes the point, stop.** No sentence says what an example showed. No signposts, no moral, no comment on the essay itself. This covers headings too.
 8. **Say what happens.** No line is there for its sound: no neat opposed pair, no aphorism, no rhetorical question. One figure of speech in a paragraph at most, where the plain version says less.
 9. **Warmth is in names and small true details,** not in adjectives.
 
@@ -38,4 +38,5 @@ A new research doc is a full essay on prior art, with no Volley, no "I" and no c
 - Read it aloud. A paragraph that sounds like a list is one.
 - Read it as someone who knows none of the games. Where would they stop?
 - Cut every sentence that explains a scene. Does the thread still show?
+- A reader who has not seen the thread says what it is, and I compare.
 - Point to the source for each thing that happens.

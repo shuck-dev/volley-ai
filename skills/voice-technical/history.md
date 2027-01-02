@@ -180,7 +180,8 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 ## What a technical doc is not
 
 - Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense. Essays follow the `voice-essay` skill, which has its own history.
-- Not a narrative. Events are ordered by dependency and causation, not told as a story.- Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. `docs/process/design-docs.md` sets out what a design doc contains and what it leaves out. If a choice needs defending, give the trade-off plainly and let it stand.
+- Not a narrative. Events are ordered by dependency and causation, not told as a story.
+- Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. `docs/process/design-docs.md` sets out what a design doc contains and what it leaves out. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
 - Not decorated. No metaphor, no rhetorical build, no loaded close, no folksy turn ("the kinder call"): state the instruction plainly. The last sentence states a fact or ends; it does not land a punch.
 - Not em dashes. Full stops, colons and commas, with a semicolon once per paragraph at most (see How information flows and sounds).
@@ -192,7 +193,7 @@ Before: "*Maniac Mansion* (1987), the game he had been stuck on, kept the words 
 
 Gru's reading, not Josh's words: the fault is wider than that one shape. A line written to sound clever makes the reader work out what a plain sentence would have told them. Two more examples are "the verb is already in your hand" and "A finger gives nothing away until it lands". The fix is to say what happens. SKILL.md 18 holds the rule for all prose. `voice-personal` and `voice-copy` take from it the ban on a neat opposed pair, and not this wider reading.
 
-The original voice skill had "Not parallel for parallel's sake" until 4b11249 (2026-07-25). It also praised "Polish is cheap; credibility is not", so its ban was on pairs that do no work.
+The original voice skill had "Not parallel for parallel's sake" until 4b11249 (2026-07-25). It also praised "Polish is cheap; credibility is not". Gru's reading is that its ban was on pairs that do no work.
 
 ## Positive framing
 
@@ -229,6 +230,7 @@ Every new spike uses the fixed sections that `docs/process/design-docs.md` sets 
 ## Match the review to the doc's state
 
 A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish.
+
 ## Check before done
 
 Read the doc top-down in three levels: document, then paragraph, then sentence. Structure comes first, so that sentence polish is not spent on text that moves.

@@ -11,6 +11,11 @@ Josh, 2027-01-02, on a line in the game cursor essay (volley PR #1918): "ai tic 
 
 Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it slightly short because it had no examples, and added the examples, how a paragraph ends, and saying what a person made before quoting them.
 
+Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers each judged a draft of the game cursor essay and the guide. The changes that followed are Gru's.
+
+- The first found the essay "dull", and nothing in the guide that asks for interest. Rule 3 now asks that the reader wants to know something, the examples in rules 3 and 6 no longer break rules 2 and 8, rule 7 covers headings, and a reader who has not seen the thread says what it is.
+- The second read a later draft, would read on "mildly to strongly", and was about 60% sure of the thread. One heading gave away what its section was about to show, which rule 7 now covers.
+
 ## Josh's corrections on the game cursor essay
 
 2027-01-01:
@@ -19,14 +24,13 @@ Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it sl
   - Fault: the brief asked for a short summary of findings.
   - Now: What carries over, "a full essay".
 - "make sure in personal/essay voice"
-  - Fault: the brief named no voice.
   - Now: the whole skill.
 - "i lt does not need me in it this is not persuasive"
   - Fault: Gru had proposed Josh's "I" and an argument to win.
   - Now: What carries over. No first person at all is Gru's reading.
 - "no volley research is focused on prior art"
   - Fault: Gru had proposed ending on Volley's glove, and read this as "no, Volley research is focused on prior art".
-  - Now: What carries over. It holds for new research docs, and every existing one stays as it is. Both are Gru's reading.
+  - Now: What carries over. It holds for new research docs, and every existing one stays as it is (also `voice-technical`'s docs.md 26). Both are Gru's reading.
 
 2027-01-02:
 
