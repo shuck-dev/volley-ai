@@ -434,6 +434,11 @@ export default Plugin.define({
           if (swarm) {
             for (const minion of swarm.minions.values()) {
               if (!minion.worktreePath) continue
+
+              if (!minion.done) {
+                cleaned.push(`  ${minion.codename}: SKIPPED ${minion.worktreePath}: still running`)
+                continue
+              }
               const removal = await removeWorktree(directory, minion.worktreePath)
               cleaned.push(`  ${minion.codename}: ${removal}`)
 
@@ -443,14 +448,19 @@ export default Plugin.define({
 
           // DB fallback: scan for orphaned child sessions and their worktrees.
           try {
-            const res = await context.session.list()
-            const sessions = res?.data ?? []
+            const sessions = await listSessions(context)
             let dbCleaned = 0
 
             for (const session of sessions) {
               if (session.parentID !== dispID) continue
-              try { await context.session.remove({ sessionID: session.id }) } catch {}
-              dbCleaned++
+              if (swarm?.minions.get(session.id)?.done === false) continue
+
+              try {
+                await context.session.remove({ sessionID: session.id })
+                dbCleaned++
+              } catch (error) {
+                cleaned.push(`  db: could not delete session ${session.id}: ${error}`)
+              }
             }
 
             if (dbCleaned) cleaned.push(`  db: deleted ${dbCleaned} orphaned child session(s)`)
@@ -464,17 +474,19 @@ export default Plugin.define({
 
             for (const session of sessions) {
               if (session.parentID !== dispID) continue
-              const name = session.title?.replace(/\s*\([^)]+\)\s*$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-")
-              const wtPath = `${directory}/../volley-${name}`
+              const codename = session.title?.match(/\(([^()]+)\)$/)?.[1]
 
-              if (known.has(wtPath)) continue
-              try {
-                const removal = await removeWorktree(directory, wtPath)
+              if (!codename) continue
+              const wtPath = worktreePathFor(directory, codename)
 
-                if (removal.startsWith("removed")) cleaned.push(`  worktree: ${removal}`)
-              } catch {}
+              if (known.has(wtPath) || !existsSync(wtPath)) continue
+              const holder = holderOf(wtPath, sessions, dispID)
+              const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
+              cleaned.push(`  worktree: ${removal}`)
             }
-          } catch {}
+          } catch (error) {
+            cleaned.push(`  db: could not read the sessions: ${error}`)
+          }
 
           return { content: cleaned.length ? "Cleanup:\n" + cleaned.join("\n") : "Nothing to clean." }
         },
