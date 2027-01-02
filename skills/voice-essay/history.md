@@ -96,7 +96,8 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
   - Now: What carries over, `voice-technical` 33. Taking that rule is Gru's reading.
 - "called alan switch around"
   - Fault: "a computer scientist called Alan Kay". It became "Alan Kay, a computer scientist,".
-  - Now: rule 4. Holding it for every person is Gru's reading. "Built, wrote or founded" in the same rule is from Naming in the old `ai/STYLE.md`. The example in rule 3 lost "a Finnish computer-science student named", which broke it.
+  - Now: no rule. The note was about that one sentence. Josh's published essay has "a Finnish computer-science student named Linus Torvalds", so either order can be right.
+  - Rule 4's "built, wrote or founded" came in the same day, from Naming in the old `ai/STYLE.md`.
 - "stood straight up little clunky"
   - Fault: a clumsy phrase in a plain statement about an arrow. It became "the arrow pointed up".
   - Now: no new rule. Exact verbs (`voice-technical` 12) already carried over.
