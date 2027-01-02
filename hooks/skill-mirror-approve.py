@@ -35,7 +35,8 @@ def split_copy(command):
     while operands and operands[0] in COPY_FLAGS:
         operands = operands[1:]
 
-    if len(operands) < 2 or any(word.startswith("-") for word in operands):
+    # Any other flag stays among the operands, where skill_path refuses it as a relative path.
+    if len(operands) < 2:
         return None
 
     return operands[:-1], operands[-1]
@@ -93,12 +94,16 @@ def approves(command):
     if not all(source and source[0] == skill and source[1] for source in found):
         return False
 
-    into_skill_folder = not inside and (
-        destination.endswith("/") or os.path.isdir(destination)
+    destination_is_folder = destination.endswith("/") or os.path.isdir(destination)
+    into_mirror_folder = destination_is_folder and all(
+        os.path.dirname(path_inside) == inside for _, path_inside in found
     )
-    onto_same_file = len(found) == 1 and found[0][1] == inside
+    # cp would nest the source inside a destination that is already a folder.
+    onto_same_file = (
+        len(found) == 1 and found[0][1] == inside and not os.path.isdir(destination)
+    )
 
-    if not (into_skill_folder or onto_same_file):
+    if not (into_mirror_folder or onto_same_file):
         return False
 
     # cp writes through a symlink in the destination and copies one from the source.
@@ -110,8 +115,11 @@ def approves(command):
 def main():
     try:
         payload = json.load(sys.stdin)
-        approved = payload["tool_name"] == "Bash" and approves(
-            payload["tool_input"]["command"]
+        approved = (
+            payload["tool_name"] == "Bash"
+            # Plan mode should write nothing unasked.
+            and payload.get("permission_mode") != "plan"
+            and approves(payload["tool_input"]["command"])
         )
     # Any failure leaves the prompt in place.
     except Exception:  # noqa: BLE001

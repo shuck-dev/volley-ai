@@ -11,8 +11,9 @@ home="$(realpath "$(mktemp -d)")"
 trap 'rm -rf "$home"' EXIT
 golden="$home/gamedev/volley-ai/skills"
 bank="$home/.claude/projects/-home-josh-gamedev-volley/memory/skills"
-mkdir -p "$golden/brew-tea/steps" "$golden/fold-map" "$bank/brew-tea" "$bank/fold-map"
+mkdir -p "$golden/brew-tea/steps" "$golden/fold-map" "$golden/new-skill" "$bank/brew-tea/steps" "$bank/fold-map"
 touch "$golden/brew-tea/SKILL.md" "$golden/brew-tea/history.md" "$golden/brew-tea/steps/boil.md"
+touch "$golden/brew-tea/steps/SKILL.md" "$golden/new-skill/SKILL.md"
 
 check() {
   local label="$1" want="$2" got="$3"
@@ -51,18 +52,31 @@ skill="$golden/brew-tea/SKILL.md"
 history="$golden/brew-tea/history.md"
 mirror="$bank/brew-tea"
 
-real_golden=/home/josh/gamedev/volley-ai/skills/voice-essay
-real_bank=/home/josh/.claude/projects/-home-josh-gamedev-volley/memory/skills/voice-essay
-real_command="cp $real_golden/SKILL.md $real_golden/history.md $real_bank/"
-output="$(jq -n --arg command "$real_command" '{tool_name: "Bash", tool_input: {command: $command}}' | HOME=/home/josh "$hook")"
-check "hook approves cp of two voice-essay files under real paths" "$approval" "$output"
-
 expect_allow "hook approves cp of two files into matching skill folder" "cp $skill $history $mirror/"
 expect_allow "hook approves cp into existing skill folder named without slash" "cp $skill $mirror"
 expect_allow "hook approves cp onto same file" "cp $skill $mirror/SKILL.md"
 expect_allow "hook approves cp onto same nested file" "cp $golden/brew-tea/steps/boil.md $mirror/steps/boil.md"
 expect_allow "hook approves recursive cp of folder inside skill" "cp -r $golden/brew-tea/steps $mirror/"
 expect_allow "hook approves cp with preserve and archive flags" "cp -p -a $skill $mirror/"
+
+expect_allow "hook approves cp of nested file into matching folder" "cp $golden/brew-tea/steps/boil.md $mirror/steps/"
+
+expect_silent "hook stays silent when nested file goes to skill folder" "cp $golden/brew-tea/steps/SKILL.md $mirror/"
+expect_silent "hook stays silent when folder would nest inside its mirror" "cp -r $golden/brew-tea/steps $mirror/steps"
+expect_silent "hook stays silent when destination folder is deeper than source" "cp $skill $mirror/sub/"
+expect_silent "hook stays silent when source steps out of folder inside skill" "cp $golden/brew-tea/steps/../SKILL.md $mirror/"
+expect_silent "hook stays silent when target flag follows source" "cp $skill -t $mirror/"
+expect_silent "hook stays silent when new skill has no bank folder" "cp $golden/new-skill/SKILL.md $bank/new-skill"
+expect_silent "hook stays silent when path is quoted" "cp \"$skill\" $mirror/"
+expect_silent "hook stays silent when path starts with tilde" "cp ~/gamedev/volley-ai/skills/brew-tea/SKILL.md $mirror/"
+expect_silent "hook stays silent when assignment comes first" "X=1 cp $skill $mirror/"
+expect_silent "hook stays silent when flag makes hard link" "cp -l $skill $mirror/"
+expect_silent "hook stays silent when flag makes symlink" "cp -s $skill $mirror/"
+expect_silent "hook stays silent when flag keeps backup" "cp --backup $skill $mirror/"
+expect_silent "hook stays silent when options end marker is given" "cp -- $skill $mirror/"
+
+planning="$(jq -n --arg command "cp $skill $mirror/" '{tool_name: "Bash", permission_mode: "plan", tool_input: {command: $command}}' | HOME="$home" "$hook")"
+check "hook stays silent when session is in plan mode" "" "$planning"
 
 expect_silent "hook stays silent when second command follows" "cp $skill $mirror/ && rm $skill"
 expect_silent "hook stays silent when commands are split by semicolon" "cp $skill $mirror/; ls"
