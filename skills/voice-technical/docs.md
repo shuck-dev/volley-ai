@@ -54,12 +54,12 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
     - Saying only what is there (SKILL.md 17), but only where the history has to say what stopped or what was missing.
     - The opening and its order (1, 2, 4, 5 and 8), because an essay opens on a scene and has no TL;DR, Answer or Why.
     - The reader who knows the game (3), because an essay's reader may not know the games (30).
-    - The Terms table (13), the definition just before a term's first use (13 and SKILL.md 11) and the checks for it, because the scene explains a term (30).
+    - The Terms table (13) and the definition just before a term's first use (13 and SKILL.md 11), because the scene explains a term (30). Two checks go with them: "Is each new term defined or linked before it is used?" in Check the document, and only the "known, linked or defined before use" half of "Each term" in SKILL.md. One name per thing still holds.
     - The ban on telling a story (18). The rest of 18 holds, so it does not argue or sell.
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
     - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
 29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
-30. **By Gru's reading, the reader learns who or what something is from what it does in the scene.** Write for a reader who has played none of the games, and let no sentence or section stop the story to define a thing. An idea comes out of a comparison between two games, after the reader has seen both. A detail from a later section waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
+30. **By Gru's reading, the reader learns who or what something is from what it does in the scene.** The reader has played none of the games, and no sentence or section stops the story to define a thing. The scene gives the reader what they act with before it tells them to act. An idea comes out of a comparison between two games already shown. A later section's detail waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
 
 ## Check the document
 
