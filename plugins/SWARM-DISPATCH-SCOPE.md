@@ -82,15 +82,15 @@ Here the plugin controls session.create, so it does it RIGHT at spawn:
 ## Worktree isolation (opt-in, writers only) , BUILD
 
 Recreates Claude's `isolation: "worktree"` so parallel write-capable minions do
-not clobber each other. Buildable because the plugin has `$` (Bun shell) and
-controls each child's `directory`.
+not clobber each other. The plugin makes each worktree with git, but on OpenCode
+2.6.7 a child session takes the dispatcher's `directory`.
 
 Per write-capable minion dispatched with `isolate: true`:
 1. `git -C /home/josh/gamedev/volley worktree add ../volley-<codename> -b
    <label>/<gh-number>-<slug>` , a real worktree + branch (branch name
    follows the dispatch rule: issue label, GitHub number, not SH-N).
-2. Pin the child session `directory` to `../volley-<codename>` so its file tools
-   resolve there.
+2. The child session's `directory` is the dispatcher's on 2.6.7, not the
+   worktree, so the prompt gives the worktree's absolute path.
 3. Track {codename, worktreePath, branch, childSessionID} in plugin state.
 4. On minion completion: leave the worktree for the dispatcher to inspect/land
    (the minion commits on its branch; landing = PR, the maintainer merges). The
