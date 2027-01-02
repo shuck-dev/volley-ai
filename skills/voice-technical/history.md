@@ -269,6 +269,18 @@ Rule 30 in `docs.md` is Gru's reading of the six quotes, not Josh's words:
 - A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
 - The comma rule (SKILL.md 30) already covered the commas. It did not fire because the first draft was approved with its comma findings left for later, so a comma finding on an essay is fixed when it is found.
 
+**One thread.** Josh, 2027-01-02, on a later draft of the same essay: "have another look at the rules and what other essays do stuff like An arrow points with its tip does not work there needs to be flow what areas you trying to say and convey to the reader".
+
+The fault: "Where you might expect an arrow there is a little drawing of a walking man. An arrow points with its tip. It is harder to say which part of a man does the pointing." To cut commas and exposition, Gru had chopped the essay into short flat statements. Each was true, and none led to the next. The paragraph rule (SKILL.md 35 to 39, and "A paragraph has one line of progression" above) already covered this and did not fire.
+
+Gru then read two published essays: Marcin Wichary, ["The curse of the cursor"](https://unsung.aresluna.org/the-curse-of-the-cursor/), and Jimmy Maher, ["Sam and Max Hit the Road"](https://www.filfre.net/2019/06/sam-and-max-hit-the-road/). By Gru's account, each paragraph in them answers a question that the one before it raised. The links are spoken (but, so, yet, because), and a fact appears only where the thread needs it.
+
+Josh asked for flow and for what the essay is trying to convey. The rest of rule 31 in `docs.md` is Gru's reading, not Josh's words:
+
+- Before drafting, the writer puts what the essay says to its reader into one sentence. Each paragraph then has one job on that thread.
+- A sentence that could move elsewhere without loss is a fact with no job.
+- Cutting commas must not cost the links between sentences, so rule 30's comma sentence now says so.
+
 ## Match the review to the doc's state
 
 A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish. A research essay's commas are the exception, by Gru's reading (Research docs).
