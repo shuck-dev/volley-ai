@@ -13,8 +13,21 @@ Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it sl
 
 Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers each judged a draft of the game cursor essay and the guide. The changes that followed are Gru's.
 
-- The first found the essay "dull", and nothing in the guide that asks for interest. Rule 3 now asks that the reader wants to know something, the examples in rules 3 and 6 no longer break rules 2 and 8, rule 7 covers headings, and a reader who has not seen the thread says what it is.
+- The first found the essay "dull", and nothing in the guide that asks for interest. Rule 3 now asks that the reader wants to know something, the examples in rules 3 and 6 no longer break rules 2 and 8, rule 7 covers headings, and a reader who has not seen the thread says what it is (now step 5 of `workflow.md`).
 - The second read a later draft, would read on "mildly to strongly", and was about 60% sure of the thread. One heading gave away what its section was about to show, which rule 7 now covers.
+
+## The workflow
+
+Josh, 2027-01-02: "we should also write down this workflow for essay writing as the blind testing works different from a battle". On the first finished draft, the same day: "this length is unsatisfying as it does not work that well as research we want to understand all the different ways of cursor controls and how that developed over time, the human element works well".
+
+The steps in `workflow.md`, and the reasons here, are Gru's reading of what worked and what did not on that essay:
+
+- **Scope first (1):** the essay was polished line by line before its scope was settled, and then had to grow from about 900 words to about 5,000.
+- **People in the research and the plan (2, 3):** Josh said the human element works well.
+- **A new blind reader each time (5, 9):** a reader who has seen a draft is not blind.
+- **A separate fact check (6):** Gru had invented an event to open on a scene, and Josh caught it ("but is this true?", below).
+- **The same fault elsewhere (8):** Josh quotes one line, and the fault can sit in others.
+- **The docs review last (10):** a pass on wording is wasted on parts that will still change.
 
 ## Josh's corrections on the game cursor essay
 

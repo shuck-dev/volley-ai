@@ -5,18 +5,18 @@ description: Write an essay for Volley (a research essay in docs/research, a dev
 
 # Essays
 
-First read the opening four sections of volley's `docs/research/the-case-for-open-development.md` for the voice. The rules here win over it. [history.md](history.md) holds their sources.
+First read the opening four sections of volley's `docs/research/the-case-for-open-development.md` for the voice. The rules here win over it. The steps are in [workflow.md](workflow.md), the sources in [history.md](history.md).
 
 ## Before writing
 
 1. **Write the thread in one sentence, for myself.** Every paragraph has a job on it. The essay never states it.
-2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything in it comes from a source.
+2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything that happens in it comes from a source.
 
 ## Telling it
 
 3. **Open on a person, a date or a moment.** "On 25 August 1991, at 20:57 GMT, a Finnish computer-science student named Linus Torvalds posted [...]." Never on a thesis or what the section will cover. By the end of the first section the reader wants to know something.
 4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they made. What a game does takes the present tense, and what people did takes the past. Show what is ordinary before what is odd.
-5. **Each paragraph answers a question the last one raised.** A new section answers that question through its subject, with no line that only links back. The link between paragraphs is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next.
+5. **Each paragraph answers a question the last one raised.** A new section answers that question through its subject, with no line that only links back. The link between paragraphs is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next paragraph.
 6. **Each sentence reaches back to the one before.** Join short sentences that share a subject or a cause. Let long ones carry the detail and a short one land now and then. One that needs three commas is two sentences.
    - Flat: "An arrow points with its tip. It is harder to say which part of a man does the pointing." Nothing made the reader ask.
    - Joined: "[...] when forum users said the bachelorette portraits looked too similar, Barone redrew every villager portrait [...]." The complaint is why he redrew them.
@@ -38,5 +38,4 @@ A new research doc is a full essay on prior art, with no Volley, no "I" and no c
 - Read it aloud. A paragraph that sounds like a list is one.
 - Read it as someone who knows none of the games. Where would they stop?
 - Cut every sentence that explains a scene. Does the thread still show?
-- A reader who has not seen the thread says what it is, and I compare.
-- Point to the source for everything that happens.
+- Point to the source for everything that happens in it.

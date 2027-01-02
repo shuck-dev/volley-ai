@@ -19,6 +19,7 @@ A *challenge* is the PR, or the pushed commits in a repo with no PRs. A *battle*
 | A memory node landed by `memory-keeper`, or a letter | None |
 | A PR that has already merged | None. If it merges before the reviewer goes out, drop the review |
 | A PR that argues a design, in a spike, design doc or plan | `devils-advocate` is required beside the match by path, and again after a real rewrite. The battle may change the design. Any other docs PR is off-stream |
+| An essay | Until it is whole, the blind read and fact check in `voice-essay`'s [workflow.md](../voice-essay/workflow.md). Then it is off-stream |
 
 If the battle-check hook names a PR whose reviewer is already out, the hook is wrong. I say so in one line and send `infra-implementer` to fix it and its tests in the same turn ([[feedback_fix_overzealous_hooks]]).
 
