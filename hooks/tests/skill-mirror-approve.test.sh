@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# A plain cp of a skill's files onto their mirror is approved. Anything else gets no reply.
+# shellcheck disable=SC2016
+set -uo pipefail
+
+hook="$(cd "$(dirname "$0")/.." && pwd)/skill-mirror-approve.py"
+passed=0
+failed=0
+
+home="$(realpath "$(mktemp -d)")"
+trap 'rm -rf "$home"' EXIT
+golden="$home/gamedev/volley-ai/skills"
+bank="$home/.claude/projects/-home-josh-gamedev-volley/memory/skills"
+mkdir -p "$golden/brew-tea/steps" "$golden/fold-map" "$bank/brew-tea" "$bank/fold-map"
+touch "$golden/brew-tea/SKILL.md" "$golden/brew-tea/history.md" "$golden/brew-tea/steps/boil.md"
+
+check() {
+  local label="$1" want="$2" got="$3"
+
+  if [ "$got" = "$want" ]; then
+    passed=$((passed + 1))
+  else
+    failed=$((failed + 1))
+    echo "FAIL ($label): wanted $want, got $got"
+  fi
+}
+
+run_hook() {
+  jq -n --arg command "$1" '{tool_name: "Bash", tool_input: {command: $command}}' | HOME="$home" "$hook"
+}
+
+approval='{"hookSpecificOutput": {"hookEventName": "PermissionRequest", "decision": {"behavior": "allow"}}}'
+
+expect_allow() {
+  local output status
+
+  output="$(run_hook "$2")"
+  status=$?
+  check "$1" "0:$approval" "$status:$output"
+}
+
+expect_silent() {
+  local output status
+
+  output="$(run_hook "$2")"
+  status=$?
+  check "$1" "0:" "$status:$output"
+}
+
+skill="$golden/brew-tea/SKILL.md"
+history="$golden/brew-tea/history.md"
+mirror="$bank/brew-tea"
+
+real_golden=/home/josh/gamedev/volley-ai/skills/voice-essay
+real_bank=/home/josh/.claude/projects/-home-josh-gamedev-volley/memory/skills/voice-essay
+real_command="cp $real_golden/SKILL.md $real_golden/history.md $real_bank/"
+output="$(jq -n --arg command "$real_command" '{tool_name: "Bash", tool_input: {command: $command}}' | HOME=/home/josh "$hook")"
+check "hook approves cp of two voice-essay files under real paths" "$approval" "$output"
+
+expect_allow "hook approves cp of two files into matching skill folder" "cp $skill $history $mirror/"
+expect_allow "hook approves cp into existing skill folder named without slash" "cp $skill $mirror"
+expect_allow "hook approves cp onto same file" "cp $skill $mirror/SKILL.md"
+expect_allow "hook approves cp onto same nested file" "cp $golden/brew-tea/steps/boil.md $mirror/steps/boil.md"
+expect_allow "hook approves recursive cp of folder inside skill" "cp -r $golden/brew-tea/steps $mirror/"
+expect_allow "hook approves cp with preserve and archive flags" "cp -p -a $skill $mirror/"
+
+expect_silent "hook stays silent when second command follows" "cp $skill $mirror/ && rm $skill"
+expect_silent "hook stays silent when commands are split by semicolon" "cp $skill $mirror/; ls"
+expect_silent "hook stays silent when command has pipe" "cp $skill $mirror/ | cat"
+expect_silent "hook stays silent when command has redirect" "cp $skill $mirror/ > $home/log"
+expect_silent "hook stays silent when command has substitution" "cp $skill \$(echo $mirror)/"
+expect_silent "hook stays silent when command has backticks" "cp $skill \`echo $mirror\`/"
+expect_silent "hook stays silent when command has variable" "cp \$HOME/gamedev/volley-ai/skills/brew-tea/SKILL.md $mirror/"
+expect_silent "hook stays silent when source has glob" "cp $golden/brew-tea/*.md $mirror/"
+expect_silent "hook stays silent when source has brace expansion" "cp $golden/brew-tea/{SKILL,history}.md $mirror/"
+expect_silent "hook stays silent when command has newline" "cp $skill $mirror/"$'\n'"ls"
+expect_silent "hook stays silent when command ends with newline" "cp $skill $mirror/"$'\n'
+expect_silent "hook stays silent when source has parent step" "cp $golden/brew-tea/../fold-map/SKILL.md $mirror/"
+expect_silent "hook stays silent when destination has parent step" "cp $skill $mirror/../fold-map/"
+expect_silent "hook stays silent when skill names differ" "cp $skill $bank/fold-map/"
+expect_silent "hook stays silent when one source is from another skill" "cp $skill $golden/fold-map/SKILL.md $mirror/"
+expect_silent "hook stays silent when copy goes from bank to golden" "cp $mirror/SKILL.md $golden/brew-tea/"
+expect_silent "hook stays silent when source is outside skills" "cp $home/notes.md $mirror/"
+expect_silent "hook stays silent when destination is outside skills" "cp $skill $home/.claude/settings.json"
+expect_silent "hook stays silent when destination is whole skills folder" "cp -r $golden/brew-tea/steps $bank/"
+expect_silent "hook stays silent when source is whole skill folder" "cp -r $golden/brew-tea $mirror/"
+expect_silent "hook stays silent when destination is another file" "cp $skill $mirror/history.md"
+expect_silent "hook stays silent when two sources go to one file" "cp $skill $history $mirror/SKILL.md"
+expect_silent "hook stays silent when paths are relative" "cp skills/brew-tea/SKILL.md $mirror/"
+expect_silent "hook stays silent when flag is not allowed" "cp -f $skill $mirror/"
+expect_silent "hook stays silent when flag follows source" "cp $skill --target-directory=$home $mirror/"
+expect_silent "hook stays silent when command is not cp" "mv $skill $mirror/"
+expect_silent "hook stays silent when cp has wrapper" "sudo cp $skill $mirror/"
+expect_silent "hook stays silent when cp has no destination" "cp $skill"
+
+mkdir -p "$home/elsewhere" "$golden/link-out" "$bank/link-out" "$golden/fold-map/steps"
+ln -s "$home/elsewhere" "$bank/sort-mail"
+mkdir -p "$golden/sort-mail"
+expect_silent "hook stays silent when skill folder in bank is symlink" "cp $golden/sort-mail/SKILL.md $bank/sort-mail/"
+ln -s "$home/elsewhere/secret" "$golden/link-out/SKILL.md"
+expect_silent "hook stays silent when source is symlink" "cp $golden/link-out/SKILL.md $bank/link-out/"
+ln -s "$home/elsewhere/secret" "$golden/fold-map/steps/crease.md"
+expect_silent "hook stays silent when source folder holds symlink" "cp -r $golden/fold-map/steps $bank/fold-map/"
+ln -s "$home/elsewhere/secret" "$mirror/history.md"
+expect_silent "hook stays silent when file in destination folder is symlink" "cp $history $mirror/"
+
+not_bash="$(jq -n --arg command "cp $skill $mirror/" '{tool_name: "Monitor", tool_input: {command: $command}}' | HOME="$home" "$hook")"
+check "hook stays silent when tool is not Bash" "" "$not_bash"
+
+garbage="$(printf 'not json' | HOME="$home" "$hook" 2>&1)"
+check "hook stays silent when stdin is not JSON" "0:" "$?:$garbage"
+
+wrong_shape="$(printf '{"tool_name": "Bash", "tool_input": "cp a b"}' | HOME="$home" "$hook" 2>&1)"
+check "hook stays silent when tool_input is not an object" "0:" "$?:$wrong_shape"
+
+echo "skill-mirror-approve: $passed passed, $failed failed"
+[ "$failed" -eq 0 ]
