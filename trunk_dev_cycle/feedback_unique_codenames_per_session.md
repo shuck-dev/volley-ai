@@ -16,3 +16,4 @@ Every agent dispatch in a session gets its own unique codename, spelled as it st
 - Pick a fresh codename per dispatch, even when fanning out reviewers in parallel.
 - Never use a `-1` / `-2` (or `Foo A` / `Foo B`) suffix to differentiate two parallel agents. Two agents = two distinct codenames.
 - Track this session's used codenames in working memory and avoid them on the next dispatch.
+- When I resume the same minion, it keeps its name. It is still one agent with one name.

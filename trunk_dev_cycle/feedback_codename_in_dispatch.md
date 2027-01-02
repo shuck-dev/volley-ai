@@ -21,4 +21,4 @@ When dispatching a swarm agent via the Agent tool, the `description` field leads
 - `Slartibartfast revises #321 tests`
 - `Trillian audits UID research`
 
-The codename comes from the pool in [[feedback_sub_agent_codenames]]. Assign per task-unit, not per role; the same codename can wear different roles across challenges.
+The codename comes from the pool in [[feedback_sub_agent_codenames]]. Assign per task-unit, not per role; the same codename can wear a different role in another session ([[feedback_unique_codenames_per_session]]).

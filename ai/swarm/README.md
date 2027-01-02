@@ -42,9 +42,9 @@ Claude Code caches the agent registry at session start. A new `.claude/agents/*.
 Roles are the slots. Codenames are the people filling them today.
 
 - Roles are permanent. `docs-tender` is always `docs-tender`, every swarm, forever.
-- Codenames rotate per work unit. Gru picks a name whose personality matches the case, then releases it when the unit closes.
-- Every name comes from the pool in [`plugins/codenames.json`](../../plugins/codenames.json), never invented. [The codename node](../../trunk_dev_cycle/feedback_sub_agent_codenames.md) lists its universes, Volley's own cast among them (Martha today, more as they land).
-- Names are unique within a live swarm. No handle resolves to two agents at once.
+- Codenames rotate per work unit. Gru picks a name whose personality matches the case, and uses it once in a session. A resumed minion keeps its name.
+- Every name comes from the pool in [`plugins/codenames.json`](../../plugins/codenames.json), never invented. Its keys are the universes, Volley's own cast among them (Martha today, more as they land). [The codename node](../../trunk_dev_cycle/feedback_sub_agent_codenames.md) says how a name is picked.
+- Names are unique within a session. No handle resolves to two agents.
 - Off limits: famous puppets (Linear cycles already march A to Z through those) and real public figures.
 
 A tense save-integrity bug reads one way: **Marvin** as root-cause-analyst, gloomy and forensic; **Stan** as save-format-warden, suspicious by trade; **Basil** as test-author, writing the failing repro. A warm narrative copy Dandori Challenge reads another: **Mabel** as a general-purpose minion briefed with the `issues` skill, **Martha** as docs-tender. The cast tells you what the case feels like before you read a word of it.
@@ -251,7 +251,7 @@ A unit closes when the issue merges, the research ships, the design lands, or th
 1. Promote any keepers to `memory/` or repo docs.
 2. Delete the unit's `ai/swarm/agents/*.md` and `ai/swarm/tasks/*.md`.
 3. Remove every worktree the unit spawned.
-4. Release the codenames back to the pool.
+4. Pick fresh codenames for the next unit. The ones used this session stay used until the next session.
 
 Scrubbing is not housekeeping; it is how the swarm stays a swarm and not a graveyard. Long-lived minions accumulate context that stops being true. A clean cast each unit is cheaper than a wise one.
 
