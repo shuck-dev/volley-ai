@@ -477,7 +477,7 @@ export default Plugin.define({
               const codename = session.title?.match(/\(([^()]+)\)$/)?.[1]
 
               if (!codename) continue
-              const wtPath = worktreePathFor(directory, codename)
+              const wtPath = worktreePathFor(directory, codenameToken(codename))
 
               if (known.has(wtPath) || !existsSync(wtPath)) continue
               const holder = holderOf(wtPath, sessions, dispID)
@@ -652,7 +652,7 @@ export default Plugin.define({
           } catch (error) {
             failed.push(`could not list sessions: ${error}`)
           }
-          const orphanPath = worktreePathFor(directory, args.codename)
+          const orphanPath = worktreePathFor(directory, codenameToken(args.codename))
 
           if (existsSync(orphanPath)) {
             const holder = sessions
@@ -807,14 +807,18 @@ function spillReport(rec, body) {
   }
 }
 
-function worktreePathFor(mainTree, codename) {
-  return `${mainTree}/../volley-${safeToken(codename) || "minion"}`
+function codenameToken(codename) {
+  return safeToken(codename) || "minion"
+}
+
+function worktreePathFor(mainTree, token) {
+  return `${mainTree}/../volley-${token}`
 }
 
 async function makeWorktree(mainTree, codename, label, task) {
   const slug = safeToken(label)
-  const name = safeToken(codename) || "minion"
-  const path = worktreePathFor(mainTree, codename)
+  const name = codenameToken(codename)
+  const path = worktreePathFor(mainTree, name)
   const branch = `feature/${slug || name}`
   const result = await git(mainTree, ["worktree", "add", path, "-b", branch])
 
