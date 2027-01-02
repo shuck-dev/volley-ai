@@ -237,9 +237,19 @@ The rest is Gru's reading, not Josh's words:
 
 **The exceptions are not Josh's words.** `docs.md` (Research docs) lists the rules a research essay does not take. `memory-keeper` added the first of them when the rule landed on 2027-01-01: a research doc may tell a story, and "Not an essay" and "Not a narrative" (What a technical doc is not) do not apply to it. Gru confirmed that exception and added the rest after reviews on 2027-01-01 and 2027-01-02. All of it is Gru's reading, and Josh has not been asked.
 
+**Context at the first mention, and commas.** Josh, 2027-01-02, on the opening of the game cursor essay (volley PR #1918): "in the essay i think you are overusing commas and some sentences don't have enough context earlier to be understandable".
+
+Before: "Ron Gilbert has told of watching his eight-year-old cousin play a King's Quest from the days of typed commands." After, in Gru's rewrite: "The early games in the series had no clicking. You typed what you wanted Graham to do and hoped that the game knew the words. Ron Gilbert, who went on to design *Monkey Island*, watched his eight-year-old cousin play one of them."
+
+Rule 30 in `docs.md` is Gru's reading of that, not Josh's words:
+
+- Each person, studio, game and idea gets a few words at its first mention, for a reader who has played none of the games. The draft named King Graham and Sierra without saying who they were.
+- A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
+- The comma rule (SKILL.md 30) already covered the commas. It did not fire because the first draft was approved with its comma findings left for later, so a comma finding on an essay is fixed when it is found.
+
 ## Match the review to the doc's state
 
-A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish.
+A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish. A research essay's commas are the exception, by Gru's reading (Research docs).
 
 ## Check before done
 

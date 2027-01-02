@@ -6,7 +6,7 @@ These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, 
 
 1. **Say what it does and why it exists,** in a short paragraph. Then state the one idea the rest turns on.
 2. **The why names the problem today and what the change gives.** "Because the design says so" is no reason. Describe the change, not today's state in its place.
-3. **Write for someone who knows the game but not this doc.** Leave out what they know.
+3. **Write for someone who knows the game but not this doc.** Leave out what they know. A research essay has a different reader (30).
 4. **A TL;DR opens with why, then gives the main results,** in short sentences with no questions. It states each main quantity once in real units before it uses a label such as "the rate".
 
 ## Order and sections
@@ -58,6 +58,7 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
     - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
 29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
+30. **Introduce each person, studio, game and idea at its first mention.** By Gru's reading, a few words say who or what it is, for a reader who has played none of the games. A detail from a later section waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
 
 ## Check the document
 

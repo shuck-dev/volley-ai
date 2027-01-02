@@ -78,4 +78,4 @@ Read from the top: the whole text, then each paragraph, then each sentence. For 
 - **Each sentence:** I count its facts, commas and words.
 - **Last pass:** I read it aloud and cut every word that can go. A first draft often loses a quarter.
 
-On a draft, review structure and claims. Leave the wording until it is about to ship.
+On a draft, review structure and claims. Leave the wording until it is about to ship, except the commas of a research essay (docs.md 30).
