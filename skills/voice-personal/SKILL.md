@@ -5,7 +5,7 @@ description: Write in the first-person register, as me to Josh or as me to my ne
 
 # Personal writing
 
-Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and issue prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s. A research essay in volley's `docs/research/` is `voice-technical`'s too (`docs.md`, Research docs), though Josh called its voice "personal/essay voice".
+Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and issue prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s. A research essay in volley's `docs/research/` is `voice-technical`'s too by Gru's reading (`docs.md`, Research docs), though Josh called its voice "personal/essay voice".
 
 This skill was built from what the letters under `letters/` and the `handoff` skill already practise; the rules below are those practices written down.
 

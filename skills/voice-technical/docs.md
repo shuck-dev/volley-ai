@@ -1,6 +1,6 @@
 # Whole documents
 
-These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, wiki pages, READMEs and process docs. A research doc takes only some of them, and 28 says which. [history.md](history.md) holds their sources.
+These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, wiki pages, READMEs and process docs. A research doc takes every rule in both files except those listed in 28. [history.md](history.md) holds their sources.
 
 ## The opening
 
@@ -48,8 +48,8 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 
 26. **A new research doc in `docs/research/` is about prior art.** It covers what other games and people have done, and leaves Volley out, the ending included.
 27. **It is a full essay, not a short summary of findings.** The essay voice, by Gru's reading, is curious and plain, and tells the history through people, dates and scenes. Josh's "I" stays out because he said the essay "does not need me in it". No first person at all is Gru's reading of that.
-28. **It takes the Facts, Words and Sentences rules of [SKILL.md](SKILL.md), no em dashes included.** It does not take these:
-    - Present tense (SKILL.md 22), because history is told in the past.
+28. **By Gru's reading, it takes every rule in [SKILL.md](SKILL.md) and this file except these:**
+    - Present tense (SKILL.md 3 and 22), because history is told in the past.
     - The opening order of TL;DR, Answer and Why (5 and 8).
     - The ban on telling a story (18). The rest of 18 holds, so it does not argue or sell.
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
