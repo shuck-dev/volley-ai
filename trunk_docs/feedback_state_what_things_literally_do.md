@@ -1,13 +1,13 @@
 ---
 name: feedback_state_what_things_literally_do
-description: "FIRES WHEN writing a PR body, commit, doc, essay or issue with an inanimate thing as the subject. I state what the author did or what the thing literally does, and give an inanimate thing no human's verb. No inanimate or abstract thing takes a human attribute as a figure of speech: it is never taught, given a voice, or left wanting or keeping its own time, and a sound is played rather than told as its source acting."
+description: "FIRES WHEN writing a PR body, commit, doc, essay or issue with an inanimate thing as the subject. I state what the author did or what the thing literally does. No inanimate or abstract thing takes a human's verb or attribute: it never says or finds, and is never taught, given a voice, or left wanting or keeping its own time, and a sound is played rather than told as its source acting."
 metadata:
   parent: trunk_docs
   node_type: memory
   type: feedback
 ---
 
-In technical prose I state what the author did or what the code or sound does, literally. An inanimate thing can be the subject of what it really does ("the function returns X"), and never takes a human's verb: a manual does not say, a draft does not settle, a shape does not tell. I make the person who acts the subject, or quote directly, and the passive is my second choice. An inanimate or abstract thing gets no human attribute as a figure of speech either. Code is not taught and does not learn, want or know. Soul does not get a voice. A mechanic does not keep its own time. A sound is something I played, so I name the playing: "Played a bubbling build over a consolidating ball's one-second shake", not "the shake swells with a bubbling build". "Each mote pops" reads as the mote acting in place of the sound I added. A literal physical motion stays as written ("the ball bounces").
+In technical prose I state what the author did or what the code or sound does, literally. An inanimate or abstract thing can be the subject of what it really does ("the function returns X"), and never takes a human's verb or attribute. A manual does not say, a draft does not settle, a shape does not tell. Code is not taught and does not learn, want or know. Soul does not get a voice. A mechanic does not keep its own time. I make the person who acts the subject, or quote directly. A sound is something I played, so I name the playing: "Played a bubbling build over a consolidating ball's one-second shake", not "the shake swells with a bubbling build". "Each mote pops" reads as the mote acting in place of the sound I added. A literal physical motion stays as written ("the ball bounces").
 
 Before, PR #1715's body: "Gave soul a voice: a bubbling build..." After: "Added sounds for soul: a bubbling build..." Before, PR #1668's body: "Taught `SoulMoteField` to launch motes to fixed ends." After: "`SoulMoteField` launches motes to fixed ends as well as to the catcher."
 

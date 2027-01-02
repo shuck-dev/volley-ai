@@ -15,7 +15,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 ## Telling it
 
 3. **Open on a person, a date or a moment.** "On 25 August 1991, at 20:57 GMT, a Finnish computer-science student named Linus Torvalds posted [...]." Never on a thesis or what the section will cover. Give the exact year when a source has it, and look for one before writing "the mid-1980s". By the end of the first section the reader wants to know something.
-4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they built, wrote or founded. What a game does takes the present tense, and what people did takes the past. Show what is ordinary before what is odd.
+4. **Place each new thing as it arrives.** Say in a few plain words who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they built, wrote or founded. What a game does takes the present tense, and what people did takes the past. Show what is ordinary before what is odd.
 5. **Each paragraph answers a question the last one raised.** A new section answers that question through its subject, with no line that only links back. The link between paragraphs is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next paragraph.
 6. **Each sentence reaches back to the one before.** Join short sentences that share a subject or a cause. Let long ones carry the detail and a short one land now and then. One that needs three commas is two sentences.
    - Flat: "An arrow points with its tip. It is harder to say which part of a man does the pointing." Nothing made the reader ask.
@@ -23,7 +23,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## Trusting the reader
 
-7. **When the picture makes the point, stop.** No sentence says what an example showed. No signposts, no moral, no comment on the essay itself. This covers headings too.
+7. **When the picture makes the point, stop.** Add no sentence to explain an example. No signposts, no moral, no comment on the essay itself. This covers headings too.
 8. **Say what happens.** No line is there for its sound: no neat opposed pair, no aphorism, no rhetorical question. One figure of speech in a paragraph at most, where the plain version says less.
 9. **Warmth is in names and small true details,** not in adjectives.
 

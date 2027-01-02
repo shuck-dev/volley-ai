@@ -4,12 +4,12 @@
 
 ## The guidance it brings back
 
-- The original voice skill: `git show 16254a9:skills/voice/SKILL.md` in volley-ai. It was rewritten for technical documents in 4b11249 on 2026-07-25.
+- The original voice skill: `git show 4b11249^:skills/voice/SKILL.md` in volley-ai, its last version before it was rewritten for technical documents in 4b11249 on 2026-07-25.
 - `ai/STYLE.md`: `git show 2ee37a93^:ai/STYLE.md` in volley. It was removed in #1135 on 2026-07-25.
 
 Josh, 2027-01-02, on a line in the game cursor essay (volley PR #1918): "ai tic kept the words and lost the typing is that one in the rules?", then "was it in the og skill?". Gru found that the two old files covered most of his essay corrections that day, and asked whether to bring the old guidance back, for essays only. Josh: "the voice skill is important and so are those rules but I don't want it bloated either". The skill therefore stays short.
 
-Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it slightly short because it had no examples, and added the examples, how a paragraph ends, and saying what a person made before quoting them.
+Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it slightly short because it had no examples, and added the examples, how a paragraph ends, and saying what a person made before quoting them. Later that day "made" became "built, wrote or founded" in rule 4, from Naming in the old `ai/STYLE.md`.
 
 Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers each judged a draft of the game cursor essay and the guide. The changes that followed are Gru's.
 
@@ -28,7 +28,7 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
 - **A separate fact check (6):** Gru had invented an event to open on a scene, and Josh caught it ("but is this true?", below).
 - **The same fault elsewhere (8):** Josh quotes one line, and the fault can sit in others.
 - **The two originals, before drafting and before Josh sees a draft (4):** Josh, 2027-01-02, after his notes on the manual and Alan Kay: "did you take another look at the old skill ?" Gru had not, and found that both originals covered his corrections.
-- **Every line he has rejected (8):** Josh rejected "An arrow points with its tip" on 2027-01-02. Gru kept it in two later drafts, and Josh cut it himself the same day.
+- **Every line he has rejected (8):** Josh rejected "An arrow points with its tip" on 2027-01-02. Gru kept it in two later drafts, and Josh asked for it to be cut the same day.
 - **The docs review last (10):** a pass on wording is wasted on parts that will still change.
 
 ## Josh's corrections on the game cursor essay
@@ -84,7 +84,7 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
   - Now: rule 5. That a new section answers the last paragraph's question through its subject, with no line that only links back, is Gru's reading.
 - "says the manual doesn't speak", then "the rule is using active for inanimate"
   - Fault: "says the manual" after a quotation. Gru first read it as a rule about manuals, and Josh corrected that.
-  - Now: What carries over, `voice-technical` 15, which was widened from "Inanimate things doing human work" in the old `ai/STYLE.md`.
+  - Now: What carries over, `voice-technical` 15, widened to match "Inanimate things doing human work" in the old `ai/STYLE.md`.
 - "no year? mid-1980s"
   - Fault: "went home one Christmas in the mid-1980s". The year, 1985, was one search away.
   - Now: rule 3. Looking for the year before writing a vague date is Gru's reading.
@@ -96,8 +96,13 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
   - Now: What carries over, `voice-technical` 33. Taking that rule is Gru's reading.
 - "called alan switch around"
   - Fault: "a computer scientist called Alan Kay". It became "Alan Kay, a computer scientist,".
-  - Now: no rule. The note was about that one sentence. Josh's published essay has "a Finnish computer-science student named Linus Torvalds", so either order can be right.
-  - Rule 4's "built, wrote or founded" came in the same day, from Naming in the old `ai/STYLE.md`.
+  - Now: no rule. By Gru's reading, the note was about that one sentence. Josh's published essay has "a Finnish computer-science student named Linus Torvalds", so either order can be right.
 - "stood straight up little clunky"
   - Fault: a clumsy phrase in a plain statement about an arrow. It became "the arrow pointed up".
   - Now: no new rule. Exact verbs (`voice-technical` 12) already carried over.
+- "this acts as a question and answer but doesn't answer", then "don't think the quote works"
+  - Fault: a split quotation from Tim Schafer. The team "asked themselves why the verbs couldn't "just appear right where your cursor is"", and "Because that's where your eye is" came after it as if in reply. A second try still split the quotation. It became "So the team moved the verbs to the pointer, where you were already looking".
+  - Now: no new rule.
+- "later game what game?"
+  - Fault: "In a later game from the same company" left the game unnamed. It became "In *The Curse of Monkey Island* (1997)".
+  - Now: no new rule.

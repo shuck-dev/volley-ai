@@ -16,7 +16,7 @@ These rules add to [SKILL.md](SKILL.md) for design docs, spikes, wiki pages, REA
 7. **One topic, one section, each rule once.** Cut a second statement. Only the TL;DR and the Terms table may repeat.
 8. **Rules in the Answer, reasons in Why,** under the same few group headings in the same order. A behaviour's cause stays with the behaviour.
 9. **A heading names its content.** One grammatical form across the doc, no links.
-10. **Repeated mechanics become a table.** Its header asks the question every cell answers.
+10. **Repeated mechanics become a table.** Head it with one question, and put an answer to it in each cell.
 11. **A diagram for states, sequences and node trees.** Use `mermaid`.
 12. **Link a term at its first mention in each major section where it matters,** to the most specific page that defines it. With no page yet, link the public GitHub issue. Everyday words stay plain.
 13. **A Terms table holds the formal definitions.** The casual one still comes just before the first use.
@@ -27,10 +27,10 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 
 14. **What a thing does and why.** Paths, class, method and variable names and call order stay in the code, so a small code change leaves the doc true. Name a tool by what it does. Two places are exceptions: a wiki page's build section (20), and docs about the code, such as `BEST_PRACTICES.md`, a refactor plan or a build-detail doc, which name real code.
 15. **No tuning values in a game doc.** State the relation: "the top tier's ceiling is the ball's max speed". A spike or an issue's build-detail doc gives the starting value, marked as tuning.
-16. **A wiki page or process doc about the game says only what the game does now, in positive statements.** Plans live in spikes and issues. No list of what the game leaves out.
+16. **A wiki page or process doc about the game holds only what the game does now, in positive statements.** Plans live in spikes and issues. No list of what the game leaves out.
 17. **Work divides by feature and asset, never by team.** Everyone owns a feature. An asset belongs to the person who made it. Name that person, with no hand-off between groups.
 18. **It states. It does not argue, sell or tell a story.** Give a choice's trade-off plainly and let it stand. Short and complete beats long.
-19. **Old plans, concept docs and narrative docs are spikes,** and live in `docs/spikes/`. The game wiki says what is true now. `docs/process/design-docs.md` sets out what a design doc contains.
+19. **Old plans, concept docs and narrative docs are spikes,** and live in `docs/spikes/`. The game wiki holds what is true now. `docs/process/design-docs.md` sets out what a design doc contains.
 
 ## Wiki pages
 
