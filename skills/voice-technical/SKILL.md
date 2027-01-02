@@ -59,7 +59,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 
 ## How information flows and sounds
 
-35. **Open on what the reader knows and end on what is new,** unless the sentence is about the new thing. "A notification of the total opens each session" becomes "Each session opens with a notification of the pool's total." When a sentence is clunky or ends weakly, try it in reverse before writing a new one (1).
+35. **Open on what the reader knows and end on what is new,** unless the sentence is about the new thing. "A notification of the total opens each session" becomes "Each session opens with a notification of the pool's total." When a sentence is clunky or ends weakly, try it in reverse before writing a new one.
 36. **Keep the subject beside its verb, and long parts at the end.**
 37. **The one who acts is the subject, and the action is the verb.** "The release of control hands over the rally" becomes "When the player lets go, Sam rallies alone".
 38. **Link each sentence to the last** by order, by keeping its subject, by repeating the name ("that pool"), with a word that continues ("keeps", "still"), or with "then", "therefore", "meanwhile" or "instead" at the start. "This" or "it" alone links only where it can mean one thing. "Its contents" opens on nothing the reader can picture, so name the thing. Do not add "therefore" where the order shows it.
