@@ -324,7 +324,7 @@ export default Plugin.define({
 
             // A worktree with no record would stay locked with nothing to remove it.
             async function failLaunch(error) {
-              const removal = worktreePath ? await removeWorktree(directory, worktreePath, dispatcherID) : ""
+              const removal = worktreePath ? await removeWorktree(directory, worktreePath, dispatcherID, true) : ""
               const left = removal && !removal.startsWith("removed") ? `; its worktree stays: ${removal}` : ""
 
               return { codename, label: minion.label, error: `${error}${left}` }
@@ -458,7 +458,7 @@ export default Plugin.define({
                 cleaned.push(`  ${minion.codename}: SKIPPED ${minion.worktreePath}: still running`)
                 continue
               }
-              const removal = await removeWorktree(directory, minion.worktreePath, swarm.dispatcherID)
+              const removal = await removeWorktree(directory, minion.worktreePath, swarm.dispatcherID, true)
               cleaned.push(`  ${minion.codename}: ${removal}`)
 
               if (removal.startsWith("removed")) swarm.minions.delete(minion.childID)
@@ -489,7 +489,7 @@ export default Plugin.define({
               if (existsSync(wtPath)) {
                 if (!known.has(wtPath)) {
                   const holder = holderOf(wtPath)
-                  const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
+                  const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath, dispID)
                   cleaned.push(`  worktree: ${removal}`)
                 }
 
@@ -595,7 +595,7 @@ export default Plugin.define({
 
       editor.add({
         name: "swarm_kill",
-        description: "Kill a running minion by codename. Aborts its session, removes its worktree if isolated, and cleans up. Falls back to DB and filesystem cleanup when the minion is not in the current swarm state (e.g. after a restart).",
+        description: "Kill a running minion by codename. Aborts its session, removes its worktree if isolated, and cleans up. For a minion this process holds no record of, as after a restart or reload, it interrupts and cleans up its sessions, but a worktree that is still locked stays until unlocked by hand.",
         input: {
           type: "object",
           properties: { codename: { type: "string", description: "the codename of the minion to kill" } },
@@ -631,7 +631,7 @@ export default Plugin.define({
             let worktreeRemains = false
 
             if (found.worktreePath && existsSync(found.worktreePath)) {
-              const removal = await removeWorktree(directory, found.worktreePath, swarm.dispatcherID)
+              const removal = await removeWorktree(directory, found.worktreePath, swarm.dispatcherID, true)
               worktreeRemains = !removal.startsWith("removed")
 
               if (worktreeRemains) failed.push(`could not remove worktree at ${found.worktreePath}: ${removal}`)
@@ -654,7 +654,7 @@ export default Plugin.define({
 
           if (existsSync(orphanPath)) {
             const holder = holderOf(orphanPath)
-            const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath)
+            const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath, toolContext.sessionID)
 
             if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
             else failed.push(`could not remove orphaned worktree at ${orphanPath}: ${removal}`)
@@ -893,14 +893,18 @@ async function lockOf(path) {
   return existsSync(file) ? readFileSync(file, "utf8").trim() : null
 }
 
-// Only a caller holding the record of a worktree passes the dispatcher that may unlock it.
-async function removeWorktree(mainTree, path, dispatcherID) {
+// A lock is lifted only for the dispatcher it names, and only while that caller holds the record.
+async function removeWorktree(mainTree, path, callerID, holdsRecord = false) {
   const lock = await lockOf(path)
+  const isOwn = lock === ownerReason(callerID)
 
-  if (lock !== null && (!dispatcherID || lock !== ownerReason(dispatcherID))) {
+  if (lock !== null && !(isOwn && holdsRecord)) {
     const unlock = `git -C ${mainTree} worktree unlock ${resolve(path)}`
+    const advice = isOwn
+      ? `This session locked it, and the record was lost in a restart or reload. Once no minion works there, run ${unlock}`
+      : `If that session has crashed, run ${unlock}`
 
-    return `SKIPPED ${path}: locked, reason "${lock}". If that session has crashed, run ${unlock} and try again`
+    return `SKIPPED ${path}: locked, reason "${lock}". ${advice} and try again`
   }
   const unlinked = unlinkMirrors(mainTree, path)
   const removal = await removeUnlocked(mainTree, path, lock)
