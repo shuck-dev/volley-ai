@@ -16,9 +16,14 @@ reads approved, and Josh can merge it without the change.
 I dismiss through the bot-review workflow's DISMISS verdict, in the background
 ([[feedback_background_long_commands]]):
 
-    gh workflow run bot-review.yml -f pr=<n> -f event=DISMISS
+    gh workflow run bot-review.yml -f pr=<n> -f event=DISMISS -f body="..."
 
-The body is optional and defaults to "Changes requested". The workflow dismisses only
+I always write the body. In a sentence or two, it says what is wrong with the approved version and so
+why it is changing, under the same rules as an approval's body (the `battle` skill's `approved.md`,
+rule 1). Josh, 2027-01-02, on the dismissal of #1918: "dismiss desc does not say why". Corrects: that
+dismissal's body, "The conclusion is changing."
+
+The workflow dismisses only
 `volley-reviewer[bot]`'s APPROVED reviews and hides each one as outdated. PR #1526 added the verdict
 and has merged, so the workflow runs from main. I go through the workflow because a PreToolUse hook
 blocks my writes to the comments and reviews endpoints, so a

@@ -8,6 +8,7 @@ The split is part of SH-814 (Shorter Skills). Claude Code keeps the first 5,000 
 
 - **Step 5 checks that each picture is still true, not that its artifact sits on the head.** The source is Josh's rule of 2027-01-01 on #1908, quoted in the `pr` skill's [history.md](../pr/history.md), Changes since.
 - **The merge watch also deletes the merged local branch if its last commit is the one that merged** (volley-ai `9ff8f9f`, 2027-01-01). Josh, 2027-01-01: "gh does not auto delete branches on merge? or jus local?", then "y" to my proposal that the watch does it.
+- **A dismissal's body is always written and says why the approved version is changing** (`approved.md`, rule 1, which called the body optional). Josh, 2027-01-02, on the dismissal of #1918: "dismiss desc does not say why". Corrects: that dismissal's body, "The conclusion is changing." What the body holds, and its limits, are Gru's wording.
 
 ## The skill before it was split
 
