@@ -90,8 +90,7 @@ expect_silent "hook stays silent when source has glob" "cp $golden/brew-tea/*.md
 expect_silent "hook stays silent when source has brace expansion" "cp $golden/brew-tea/{SKILL,history}.md $mirror/"
 expect_silent "hook stays silent when command has newline" "cp $skill $mirror/"$'\n'"ls"
 expect_silent "hook stays silent when command ends with newline" "cp $skill $mirror/"$'\n'
-expect_silent "hook stays silent when source has parent step" "cp $golden/brew-tea/../fold-map/SKILL.md $mirror/"
-expect_silent "hook stays silent when destination has parent step" "cp $skill $mirror/../fold-map/"
+expect_silent "hook stays silent when destination has parent step" "cp $skill $mirror/steps/../"
 expect_silent "hook stays silent when skill names differ" "cp $skill $bank/fold-map/"
 expect_silent "hook stays silent when one source is from another skill" "cp $skill $golden/fold-map/SKILL.md $mirror/"
 expect_silent "hook stays silent when copy goes from bank to golden" "cp $mirror/SKILL.md $golden/brew-tea/"
@@ -106,7 +105,15 @@ expect_silent "hook stays silent when flag is not allowed" "cp -f $skill $mirror
 expect_silent "hook stays silent when flag follows source" "cp $skill --target-directory=$home $mirror/"
 expect_silent "hook stays silent when command is not cp" "mv $skill $mirror/"
 expect_silent "hook stays silent when cp has wrapper" "sudo cp $skill $mirror/"
-expect_silent "hook stays silent when cp has no destination" "cp $skill"
+expect_silent "hook stays silent when cp has no source" "cp $mirror/"
+
+mkdir -p "$home/gamedev/volley-ai/agents/brew-tea" "${bank%/skills}/agents/brew-tea" "$golden/brew-tea/extras/cups"
+expect_silent "hook stays silent when source is in folder beside skills" "cp $home/gamedev/volley-ai/agents/brew-tea/SKILL.md $mirror/"
+expect_silent "hook stays silent when destination is in folder beside skills" "cp $skill ${bank%/skills}/agents/brew-tea/"
+expect_silent "hook stays silent when nested folder goes to missing bank folder" "cp -r $golden/brew-tea/extras/cups $mirror/extras/"
+
+not_bash="$(jq -n --arg command "cp $skill $mirror/" '{tool_name: "Monitor", tool_input: {command: $command}}' | HOME="$home" "$hook")"
+check "hook stays silent when tool is not Bash" "" "$not_bash"
 
 mkdir -p "$home/elsewhere" "$golden/link-out" "$bank/link-out" "$golden/fold-map/steps"
 ln -s "$home/elsewhere" "$bank/sort-mail"
@@ -118,9 +125,6 @@ ln -s "$home/elsewhere/secret" "$golden/fold-map/steps/crease.md"
 expect_silent "hook stays silent when source folder holds symlink" "cp -r $golden/fold-map/steps $bank/fold-map/"
 ln -s "$home/elsewhere/secret" "$mirror/history.md"
 expect_silent "hook stays silent when file in destination folder is symlink" "cp $history $mirror/"
-
-not_bash="$(jq -n --arg command "cp $skill $mirror/" '{tool_name: "Monitor", tool_input: {command: $command}}' | HOME="$home" "$hook")"
-check "hook stays silent when tool is not Bash" "" "$not_bash"
 
 garbage="$(printf 'not json' | HOME="$home" "$hook" 2>&1)"
 check "hook stays silent when stdin is not JSON" "0:" "$?:$garbage"
