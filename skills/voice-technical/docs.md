@@ -50,10 +50,13 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 27. **It is a full essay, not a short summary of findings.** The essay voice, by Gru's reading, is curious and plain, and tells the history through people, dates and scenes. Josh's "I" stays out because he said the essay "does not need me in it". No first person at all is Gru's reading of that.
 28. **By Gru's reading, it takes every rule in [SKILL.md](SKILL.md) and this file except these:**
     - Present tense (SKILL.md 3 and 22), because history is told in the past.
-    - The opening order of TL;DR, Answer and Why (5 and 8).
+    - The problem as the why (SKILL.md 7), because an essay has no problem to solve.
+    - Saying only what is there (SKILL.md 17), but only where the history has to say what stopped or what was missing.
+    - The opening and its order (1, 2, 4, 5 and 8), because an essay opens on a scene and has no TL;DR, Answer or Why.
+    - The Terms table (13). A term is still explained at its first use.
     - The ban on telling a story (18). The rest of 18 holds, so it does not argue or sell.
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
-    - The first question in Check the document, about what the player loses.
+    - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
 29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
 
 ## Check the document
