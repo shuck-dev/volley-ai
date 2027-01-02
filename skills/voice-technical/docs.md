@@ -59,7 +59,7 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
     - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
 29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
-30. **By Gru's reading, the reader learns who or what something is from what it does in the scene.** The reader has played none of the games, and no sentence or section stops the story to define a thing. The scene gives the reader what they act with before it tells them to act. An idea comes out of a comparison between two games already shown. A later section's detail waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
+30. **By Gru's reading, the reader learns who or what something is from what it does in the scene.** A scene is a claim too, so each thing that happens in it comes from a source (SKILL.md 2). The reader has played none of the games, and no sentence or section stops the story to define a thing. The scene gives the reader what they act with before it tells them to act. An idea comes out of a comparison between two games already shown. A later section's detail waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
 
 ## Check the document
 

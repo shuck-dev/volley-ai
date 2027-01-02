@@ -247,10 +247,15 @@ Before: "*King's Quest V* is an adventure game that the studio Sierra released i
 
 Josh, 2027-01-02, quoting that opening back and stopping where it lost him: "King Graham will not take a step until you have lined up his feet. Choose ?"
 
-Before: "Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride." After, in Gru's third rewrite, which Josh has not judged: "He stands on the screen in *King's Quest V* and waits while you work the mouse. Each click of the right button turns your pointer into something else, and one of its shapes is a little figure in mid-stride."
+Before: "Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride." Gru's third rewrite, now superseded because it kept the false line about Graham's feet before this text: "He stands on the screen in *King's Quest V* and waits while you work the mouse. Each click of the right button turns your pointer into something else, and one of its shapes is a little figure in mid-stride."
 
-Rule 30 in `docs.md` is Gru's reading of the three quotes, not Josh's words:
+Josh, 2027-01-02, on that line: "but is this true? King Graham will not take a step until you have lined up his fee". It was not true. Gru invented it to open on a scene, and the game's manual (p. 10) also moves Graham with the direction keys. SKILL.md 2 already covered this and did not fire, because Gru read the line as scene-setting and not as a claim.
 
+Before: "King Graham will not take a step until you have lined up his feet." After, in Gru's fourth rewrite, which Josh has not judged: "If you play *King's Quest V* with a mouse, you aim with your feet."
+
+Rule 30 in `docs.md` is Gru's reading of the four quotes, not Josh's words:
+
+- A scene is a claim too, so each thing that happens in it comes from a source.
 - The reader is not told to do something until the scene has given them what they do it with.
 - The reader learns who or what something is from what it does in the scene, and no sentence or section stops the story to define it. The reader has played none of the games.
 - An idea such as "where" and "what" comes out of a comparison between two games, after the reader has seen both.
