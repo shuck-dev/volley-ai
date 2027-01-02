@@ -239,24 +239,26 @@ The rest is Gru's reading, not Josh's words:
 
 **Context inside the scene, and commas.** Josh, 2027-01-02, on the opening of the game cursor essay (volley PR #1918): "in the essay i think you are overusing commas and some sentences don't have enough context earlier to be understandable".
 
-Before: "Ron Gilbert has told of watching his eight-year-old cousin play a King's Quest from the days of typed commands." Gru's first rewrite, which Josh then corrected: "The early games in the series had no clicking. You typed what you wanted Graham to do and hoped that the game knew the words. Ron Gilbert, who went on to design *Monkey Island*, watched his eight-year-old cousin play one of them."
+The fault: "Ron Gilbert has told of watching his eight-year-old cousin play a King's Quest from the days of typed commands."
 
-Josh, 2027-01-02, on that rewrite: "should be more integrated, i don't want to know I'm reading expo". Rule 30 had asked for a few words at each first mention, saying who or what a thing is. It led Gru to answer "not enough context" with blocks of explanation and a section that defined "the three questions in this history".
+Josh, 2027-01-02, on Gru's first rewrite: "should be more integrated, i don't want to know I'm reading expo". Rule 30 had asked for a few words at each first mention, saying who or what a thing is. It led Gru to answer "not enough context" with blocks of explanation and a section that defined "the three questions in this history".
 
-Before: "*King's Quest V* is an adventure game that the studio Sierra released in 1990. You play as King Graham and see his world as a series of painted scenes." Gru's second rewrite, which Josh then corrected: "King Graham will not take a step until you have lined up his feet. Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride."
+The fault: "*King's Quest V* is an adventure game that the studio Sierra released in 1990."
 
-Josh, 2027-01-02, quoting that opening back and stopping where it lost him: "King Graham will not take a step until you have lined up his feet. Choose ?"
+Josh, 2027-01-02, quoting the second rewrite's opening back and stopping where it lost him: "King Graham will not take a step until you have lined up his feet. Choose ?"
 
-Before: "Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride." Gru's third rewrite, now superseded because it kept the false line about Graham's feet before this text: "He stands on the screen in *King's Quest V* and waits while you work the mouse. Each click of the right button turns your pointer into something else, and one of its shapes is a little figure in mid-stride."
+The fault: "Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride."
 
-Josh, 2027-01-02, on that line: "but is this true? King Graham will not take a step until you have lined up his fee". It was not true. Gru invented it to open on a scene, and the game's manual (p. 10) also moves Graham with the direction keys. SKILL.md 2 already covered this and did not fire, because Gru read the line as scene-setting and not as a claim.
+Josh, 2027-01-02, on the first line of that opening, which the third rewrite kept: "but is this true? King Graham will not take a step until you have lined up his fee". It was not true. Gru invented it to open on a scene, and the game's manual (p. 10) also moves Graham with the direction keys. SKILL.md 2 already covered this and did not fire, because Gru read the line as scene-setting and not as a claim.
 
-Before: "King Graham will not take a step until you have lined up his feet." After, in Gru's fourth rewrite, which Josh has not judged: "If you play *King's Quest V* with a mouse, you aim with your feet."
+Josh, 2027-01-02, on the fourth rewrite: "i don't understand what aim with feet means". It stated the point before the reader had seen that the pointer is a drawing of a walking man, the same fault as "Choose ?".
 
-Rule 30 in `docs.md` is Gru's reading of the four quotes, not Josh's words:
+Before, in Gru's fourth rewrite, which Josh then corrected: "If you play *King's Quest V* with a mouse, you aim with your feet." After, in Gru's fifth rewrite, which Josh has not judged: "Click on a patch of ground in *King's Quest V* (1990) and King Graham walks over to it. The mouse pointer you do this with is not an arrow. It is a drawing of a little walking man, and only his feet count."
+
+Rule 30 in `docs.md` is Gru's reading of the five quotes, not Josh's words:
 
 - A scene is a claim too, so each thing that happens in it comes from a source.
-- The reader is not told to do something until the scene has given them what they do it with.
+- The scene shows a thing first, then tells the reader to use it or says what is odd about it.
 - The reader learns who or what something is from what it does in the scene, and no sentence or section stops the story to define it. The reader has played none of the games.
 - An idea such as "where" and "what" comes out of a comparison between two games, after the reader has seen both.
 - A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
