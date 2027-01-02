@@ -612,7 +612,6 @@
       "Kicks",
       "Leif",
       "Flick",
-      "C.J.",
       "Wisp",
       "Harvey",
       "Luna",
@@ -855,7 +854,6 @@
       "Zoe",
       "Chops",
       "Cobb",
-      "Crackle",
       "Curly",
       "Gala",
       "Hugh",
@@ -953,7 +951,7 @@
       "Paya",
       "Hestu",
       "Kilton",
-      "Koga",
+      "Kohga",
       "Sonia",
       "Mineru",
       "Tulin",
@@ -1105,8 +1103,7 @@
       "Mingella",
       "Blobbelda",
       "Gnawty",
-      "Loggo",
-      "L.O.G."
+      "Loggo"
     ],
     "sonic": [
       "Sonic",
@@ -1209,7 +1206,6 @@
       "Flamberge",
       "Hyness",
       "Elfilin",
-      "Carol",
       "Nightmare",
       "Daroach",
       "Galacta",
@@ -1251,8 +1247,7 @@
       "Nippolyte",
       "Alec",
       "Ionia",
-      "Lydia",
-      "Kumiko"
+      "Lydia"
     ],
     "stardew-valley": [
       "Abigail",
@@ -1283,9 +1278,7 @@
       "Vincent",
       "Willy",
       "Gunther",
-      "Governor",
       "Qi",
-      "Bouncer",
       "Maru",
       "Clint"
     ],
@@ -1307,7 +1300,6 @@
       "Gerson",
       "Grillby",
       "Burgerpants",
-      "Temmie",
       "Kris",
       "Ralsei",
       "Lancer",
@@ -1361,7 +1353,6 @@
       "Marissa",
       "Jiji",
       "Jinn",
-      "Midwife",
       "Bardoon",
       "Willoh",
       "Emilitia",
@@ -1475,7 +1466,6 @@
       "Elka",
       "Elton",
       "Franke",
-      "J.T.",
       "Maloof",
       "Mikhail",
       "Milka",
@@ -1602,7 +1592,6 @@
       "Seymour",
       "Jecht",
       "Braska",
-      "Brother",
       "Paine",
       "Vaan",
       "Penelo",
@@ -1909,7 +1898,6 @@
       "Rekke",
       "Callistege",
       "Aligern",
-      "Tin",
       "Erritis",
       "Matkina",
       "Oom"
@@ -1936,7 +1924,6 @@
       "Dante",
       "Vergil",
       "Trish",
-      "Lady",
       "Nero",
       "Kyrie",
       "Griffon",
@@ -1959,7 +1946,6 @@
       "Asher",
       "Royce",
       "Farrah",
-      "Breach",
       "Hedwyn",
       "Jodariel",
       "Rukey",
@@ -2019,7 +2005,6 @@
       "Errol",
       "Gol",
       "Maia",
-      "Pecker",
       "Onin",
       "Damas",
       "Kleiver",
@@ -2046,7 +2031,6 @@
       "Magnusson",
       "Grigori",
       "Lamarr",
-      "Dog",
       "Russell",
       "Rosenberg"
     ],
@@ -2054,7 +2038,6 @@
       "Madeline",
       "Badeline",
       "Theo",
-      "Granny",
       "Oshiro",
       "Ori",
       "Ku",
@@ -2080,6 +2063,25 @@
       "Beppi",
       "Kahl",
       "Glumstone"
+    ],
+    "mass-effect": [
+      "Garrus",
+      "Tali",
+      "Wrex",
+      "Liara",
+      "Kaidan",
+      "Mordin",
+      "Grunt",
+      "Thane",
+      "Samara",
+      "Legion",
+      "Zaeed",
+      "Javik",
+      "Traynor",
+      "Chakwas",
+      "Kirrahe",
+      "Drack",
+      "Jaal"
     ]
   }
 }

@@ -35,7 +35,7 @@ Existing reviewers, unchanged: `code-quality`, `gdscript-conventions`, `signals-
 
 ### Registry reload
 
-Claude Code caches the agent registry at session start. A new `.claude/agents/*.md` that lands mid-session does not route to its declared `subagent_type` until the session is reloaded; calls return "Agent type not found". The fallback that works without a reload is to dispatch as `general-purpose` with the role's codename at the front of the description and the full brief in the prompt; the minion runs the same work, just without the automatic routing hint. New roles should be added at the start of a session, or the fallback used deliberately until the next reload.
+Claude Code caches the agent registry at session start. A new `.claude/agents/*.md` that lands mid-session does not route to its declared `subagent_type` until the session is reloaded; calls return "Agent type not found". The fallback that works without a reload is to dispatch as `general-purpose` with a codename from the pool at the front of the description and the full brief in the prompt; the minion runs the same work, just without the automatic routing hint. New roles should be added at the start of a session, or the fallback used deliberately until the next reload.
 
 ## Naming
 
