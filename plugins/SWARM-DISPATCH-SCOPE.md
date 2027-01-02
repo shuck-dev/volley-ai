@@ -69,14 +69,13 @@ so dispatch kept a codename LOG (agent-codenames.tsv) to map hash -> codename
 after the fact. That ritual existed only to recover readability.
 
 Here the plugin controls session.create, so it does it RIGHT at spawn:
-- At dispatch, pick an UNUSED codename from the themed pool (Gravity Falls,
-  Hitchhiker's, Oddworld, Omori, Outer Wilds [Hearthians + Nomai], Martha).
+- At dispatch, pick an UNUSED codename from the pool in `codenames.json`.
 - Set the child session TITLE to `<Codename> (<agent-role>): <task-label>`,
   e.g. `Feldspar (code-quality): SH-254`. So session.children and the TUI show
   readable names natively, no hash, no after-the-fact log.
-- Track in-flight codenames per dispatcher; do not reuse until the minion frees.
-  Pool exhausted within one fan-out -> fall back to `<role> #<n>` (do not
-  auto-invent names; keep the curated pool curated).
+- Each codename is used once per dispatcher session, finished minions included.
+  Pool exhausted -> the launch fails (do not auto-invent names; keep the curated
+  pool curated).
 - RETIRE agent-codenames.tsv and the codename-log step from the dispatch skill.
   Titles are the record now. (The tsv is already empty.)
 
