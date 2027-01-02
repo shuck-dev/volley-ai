@@ -27,6 +27,8 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
 - **A new blind reader each time (5, 9):** a reader who has seen a draft is not blind.
 - **A separate fact check (6):** Gru had invented an event to open on a scene, and Josh caught it ("but is this true?", below).
 - **The same fault elsewhere (8):** Josh quotes one line, and the fault can sit in others.
+- **The two originals, before drafting and before Josh sees a draft (4):** Josh, 2027-01-02, after his notes on the manual and Alan Kay: "did you take another look at the old skill ?" Gru had not, and found that both originals covered his corrections.
+- **Every line he has rejected (8):** Josh rejected "An arrow points with its tip" on 2027-01-02. Gru kept it in two later drafts, and Josh cut it himself the same day.
 - **The docs review last (10):** a pass on wording is wasted on parts that will still change.
 
 ## Josh's corrections on the game cursor essay
@@ -80,3 +82,21 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
 - "what does this add Dogz* and *Catz* had no Graham in them"
   - Fault: the line was there only to hook onto the section before, and it said what the games lack before the reader knew what they are.
   - Now: rule 5. That a new section answers the last paragraph's question through its subject, with no line that only links back, is Gru's reading.
+- "says the manual doesn't speak", then "the rule is using active for inanimate"
+  - Fault: "says the manual" after a quotation. Gru first read it as a rule about manuals, and Josh corrected that.
+  - Now: What carries over, `voice-technical` 15, which was widened from "Inanimate things doing human work" in the old `ai/STYLE.md`.
+- "no year? mid-1980s"
+  - Fault: "went home one Christmas in the mid-1980s". The year, 1985, was one search away.
+  - Now: rule 3. Looking for the year before writing a vague date is Gru's reading.
+- "cut That is most likely the arrow on your screen now." and "arrow points with its tip, whichever way it leans cut"
+  - Fault: both lines only commented on what came before.
+  - Now: rule 7, which already covered them.
+- "picture of what?"
+  - Fault: "when you choose what he should do next, the pointer becomes a picture of it". No noun stood behind "it".
+  - Now: What carries over, `voice-technical` 33. Taking that rule is Gru's reading.
+- "called alan switch around"
+  - Fault: "a computer scientist called Alan Kay". It became "Alan Kay, a computer scientist,".
+  - Now: rule 4. Holding it for every person is Gru's reading. "Built, wrote or founded" in the same rule is from Naming in the old `ai/STYLE.md`. The example in rule 3 lost "a Finnish computer-science student named", which broke it.
+- "stood straight up little clunky"
+  - Fault: a clumsy phrase in a plain statement about an arrow. It became "the arrow pointed up".
+  - Now: no new rule. Exact verbs (`voice-technical` 12) already carried over.
