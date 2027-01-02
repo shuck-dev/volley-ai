@@ -10,7 +10,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 ## Before writing
 
 1. **Write the thread in one sentence, for myself.** Every paragraph has a job on it. The essay never states it.
-2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything that happens in it comes from a source.
+2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything that happens in it comes from a source. Quote only where you can hear the person, or the exact words matter. Put a manual's plain instruction in your own words.
 
 ## Telling it
 

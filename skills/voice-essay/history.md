@@ -102,7 +102,10 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
   - Now: no new rule. Exact verbs (`voice-technical` 12) already carried over.
 - "this acts as a question and answer but doesn't answer", then "don't think the quote works"
   - Fault: a split quotation from Tim Schafer. The team "asked themselves why the verbs couldn't "just appear right where your cursor is"", and "Because that's where your eye is" came after it as if in reply. A second try still split the quotation. It became "So the team moved the verbs to the pointer, where you were already looking".
-  - Now: no new rule.
+  - Now: rule 2, with the next note.
+- "why quote the deploy cursor will not appe" (he stopped typing there)
+  - Fault: a split quotation from the *Command & Conquer* manual, "the deploy cursor will not appear", where the exact words did not matter. It became "the pointer for unpacking it never appears".
+  - Now: rule 2. This was his second note that day on a quotation, after "don't think the quote works", so it earned a rule. The wording is Gru's.
 - "later game what game?"
   - Fault: "In a later game from the same company" left the game unnamed. It became "In *The Curse of Monkey Island* (1997)".
   - Now: no new rule.
