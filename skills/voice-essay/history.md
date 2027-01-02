@@ -112,3 +112,6 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
 - "later game what game?"
   - Fault: "In a later game from the same company" left the game unnamed. It became "In *The Curse of Monkey Island* (1997)".
   - Now: no new rule.
+- "second half looses the thread a little and just describes cursors, we also don't have a conclusion of what makes a good game cursor"
+  - Fault: later sections added examples without moving the question on, and the essay stopped with no conclusion. Gru had left one out because of "no case to argue" and "no moral".
+  - Now: What carries over, rules 1 and 7, and step 3 of `workflow.md`. Keeping the conclusion to the last section, and resting it on cases already met, is Gru's reading.

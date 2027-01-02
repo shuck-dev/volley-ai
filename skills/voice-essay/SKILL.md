@@ -9,7 +9,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## Before writing
 
-1. **Write the thread in one sentence, for myself.** Every paragraph has a job on it. The essay never states it.
+1. **Write the thread in one sentence, for myself.** Every paragraph has a job on it. The essay never states it before its conclusion.
 2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything in it comes from a source. Quote only where you can hear the person, or the exact words matter. Put a manual's plain statement in your own words.
 
 ## Telling it
@@ -23,7 +23,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## Trusting the reader
 
-7. **When the picture makes the point, stop.** Add no sentence to explain an example. No signposts, no moral, no comment on the essay itself. This covers headings too.
+7. **When the picture makes the point, stop.** Add no sentence to explain an example. No signposts, no moral before the conclusion, no comment on the essay itself. This covers headings too.
 8. **Say what happens.** No line is there for its sound: no neat opposed pair, no aphorism, no rhetorical question. One figure of speech in a paragraph at most, where the plain version says less.
 9. **Warmth is in names and small true details,** not in adjectives.
 
@@ -31,7 +31,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 Only these from `voice-technical`: check every claim and cite it (2, 4), cut empty words (8), full words (9), British spelling (10), exact verbs (12), what a thing literally does (15), no em dashes, exclamation marks only in `Volley!` (18), and one meaning for each pronoun (33).
 
-A new research doc is a full essay on prior art, with no Volley, no "I" and no case to argue.
+A new research doc is a full essay on prior art, with no Volley, no "I" and no persuading. Its last section, and only that one, concludes: what the prior art shows, in plain terms somebody could use, each point resting on cases the reader has already met.
 
 ## Before it is done
 
