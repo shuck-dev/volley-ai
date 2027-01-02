@@ -281,6 +281,12 @@ Josh asked for flow and for what the essay is trying to convey. The rest of rule
 - A sentence that could move elsewhere without loss is a fact with no job.
 - Cutting commas must not cost the links between sentences, so rule 30's comma sentence now says so.
 
+Josh, 2027-01-02, on the draft that rule 31 led to: "it's too self explanatory".
+
+The fault: Gru wrote the thread into the essay. Two examples are "The history of the game cursor is largely the story of games trying to get the rest of that message into the one small picture that follows your hand" and "which means that 1990 had two good answers to one question".
+
+Gru's reading, not Josh's words: the thread is for the writer. The essay does not state it or say what an example showed. The order of the examples lets the reader see it.
+
 ## Match the review to the doc's state
 
 A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish. A research essay's commas are the exception, by Gru's reading (Research docs).
