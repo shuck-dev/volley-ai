@@ -82,13 +82,14 @@ async function listSessions(context) {
 }
 
 // OpenCode 2.6.7 gives a child session its parent's directory, so only the prompt names the worktree.
-function taskText(task, worktreePath) {
+function taskText(task, worktreePath, mainTree) {
   if (!worktreePath) return task
 
   return (
     `Work only in the git worktree ${resolve(worktreePath)}. ` +
     `Your session starts in the main tree, so give file tools absolute paths under that worktree, ` +
-    `and start each shell command with cd into it.\n\n${task}`
+    `and start each shell command with cd into it. ` +
+    `A path in the task under the main tree ${resolve(mainTree)} means the same file under the worktree.\n\n${task}`
   )
 }
 
@@ -374,7 +375,7 @@ export default Plugin.define({
             // Fire and do not await, because the result comes back via reportToDispatcher.
             // If the prompt itself fails the minion never starts, so auto-report the error.
             context.session
-              .prompt({ sessionID: childID, text: taskText(minion.task, worktreePath) })
+              .prompt({ sessionID: childID, text: taskText(minion.task, worktreePath, directory) })
               .catch((error) => {
                 rec.error = `prompt failed: ${error}`
                 markDone(swarm, rec)
