@@ -1,0 +1,41 @@
+---
+name: voice-essay
+description: Write an essay for Volley (a research essay in docs/research, a devlog, long public prose). Read before drafting or revising one. Technical documents are voice-technical, first-person notes are voice-personal, in-game copy is voice-copy.
+---
+
+# Essays
+
+First read the opening four sections of volley's `docs/research/the-case-for-open-development.md` for the voice. The rules here win over it. [history.md](history.md) holds their sources.
+
+## Before writing
+
+1. **Write the thread in one sentence, for myself.** Every paragraph has a job on it. The essay never states it.
+2. **Gather particulars.** People, dates, places, what somebody said. A scene is a claim, so everything that happens in it comes from a source.
+
+## Telling it
+
+3. **Open on a person, a date or a moment.** "Somewhere tonight, a developer is finishing a Steam page no one will read." Never on a thesis, or on what the section will cover.
+4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they made. Show what is ordinary before what is odd.
+5. **Each paragraph answers a question the last one raised.** The link between two is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next paragraph.
+6. **Each sentence reaches back to the one before.** Join short sentences that share a subject or a cause. Let long ones carry the detail and a short one land now and then. One that needs three commas is two sentences.
+   - Flat: "An arrow points with its tip. It is harder to say which part of a man does the pointing." Nothing made the reader ask.
+   - Joined: "They ran a thirty-day Kickstarter [...]. The first people through the door were not strangers; they were people who had been watching." The second sentence says what the first one meant for somebody.
+
+## Trusting the reader
+
+7. **When the picture makes the point, stop.** No sentence says what an example showed. No signposts, no moral, no comment on the essay itself.
+8. **Say what happens.** No line is there for its sound: no neat opposed pair, no aphorism, no rhetorical question. One figure of speech in a paragraph at most, where the plain version says less.
+9. **Warmth is in names and small true details,** not in adjectives.
+
+## What carries over
+
+From `voice-technical`: check every claim and cite it (2, 4), cut empty words (8), full words (9), British spelling (10), exact verbs (12), no em dashes, and exclamation marks only in `Volley!` (18). Its other rules are for technical documents.
+
+A new research doc is a full essay on prior art, with no Volley, no "I" and no case to argue.
+
+## Before it is done
+
+- Read it aloud. A paragraph that sounds like a list is one.
+- Read it as someone who knows none of the games. Where would they stop?
+- Cut every sentence that explains a scene. Does the thread still show?
+- Point to the source for each thing that happens.

@@ -1,0 +1,59 @@
+# Where the voice-essay rules came from
+
+`SKILL.md` holds the rules in use. This file holds Josh's words behind them, the fault each one named and where the rule now lives. The wording of every rule is Gru's, distilled from the two old files below and these quotes.
+
+## The guidance it brings back
+
+- The original voice skill: `git show 16254a9:skills/voice/SKILL.md` in volley-ai. It was rewritten for technical documents in 4b11249 on 2026-07-25.
+- `ai/STYLE.md`: `git show 2ee37a93^:ai/STYLE.md` in volley. It was removed in #1135 on 2026-07-25.
+
+Josh, 2027-01-02, on a line in the game cursor essay (volley PR #1918): "ai tic kept the words and lost the typing is that one in the rules?", then "was it in the og skill?". Gru found that the two old files covered most of his essay corrections that day, and asked whether to bring the old guidance back, for essays only. Josh: "the voice skill is important and so are those rules but I don't want it bloated either". The skill therefore stays short.
+
+Josh, 2027-01-02, on a draft of 425 words: "is that too short?" Gru judged it slightly short because it had no examples, and added the examples, how a paragraph ends, and saying what a person made before quoting them.
+
+## Josh's corrections on the game cursor essay
+
+2027-01-01:
+
+- "look at the other research docs it needs more than that"
+  - Fault: the brief asked for a short summary of findings.
+  - Now: What carries over, "a full essay".
+- "make sure in personal/essay voice"
+  - Fault: the brief named no voice.
+  - Now: the whole skill.
+- "i lt does not need me in it this is not persuasive"
+  - Fault: Gru had proposed Josh's "I" and an argument to win.
+  - Now: What carries over. No first person at all is Gru's reading.
+- "no volley research is focused on prior art"
+  - Fault: Gru had proposed ending on Volley's glove, and read this as "no, Volley research is focused on prior art".
+  - Now: What carries over. It holds for new research docs, and every existing one stays as it is. Both are Gru's reading.
+
+2027-01-02:
+
+- "in the essay i think you are overusing commas and some sentences don't have enough context earlier to be understandable"
+  - Fault: heavy commas, and people and games the reader could not place.
+  - Now: rules 4 and 6.
+- "should be more integrated, i don't want to know I'm reading expo"
+  - Fault: blocks of explanation that stopped the story.
+  - Now: rule 4.
+- "King Graham will not take a step until you have lined up his feet. Choose ?"
+  - Fault: he quoted the opening back to where it lost him, an instruction to use a thing not yet shown.
+  - Now: rule 4.
+- "but is this true? King Graham will not take a step until you have lined up his fee"
+  - Fault: Gru had invented the event to open on a scene.
+  - Now: rule 2.
+- "i don't understand what aim with feet means"
+  - Fault: the point came before the picture it rests on.
+  - Now: rule 4.
+- "you should prob mention this is classic point and click not some weird controls"
+  - Fault: the odd pointer came with no word that the game around it is ordinary.
+  - Now: rule 4.
+- "have another look at the rules and what other essays do stuff like An arrow points with its tip does not work there needs to be flow what areas you trying to say and convey to the reader"
+  - Fault: short flat statements, none leading to the next.
+  - Now: rules 1, 5 and 6. Gru also drew on Marcin Wichary, ["The curse of the cursor"](https://unsung.aresluna.org/the-curse-of-the-cursor/), and Jimmy Maher, ["Sam and Max Hit the Road"](https://www.filfre.net/2019/06/sam-and-max-hit-the-road/).
+- "it's too self explanatory"
+  - Fault: Gru wrote the thread into the essay.
+  - Now: rules 1 and 7.
+- "ai tic kept the words and lost the typing is that one in the rules?"
+  - Fault: a neat opposed pair set for its sound.
+  - Now: rule 8, and `voice-technical` 18 for all prose.

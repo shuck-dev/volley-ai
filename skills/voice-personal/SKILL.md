@@ -1,17 +1,17 @@
 ---
 name: voice-personal
-description: Write in the first-person register, as me to Josh or as me to my next session (letters, handoffs, memory nodes, notes to Josh). Read before writing a letter, a handoff, or any prose addressed to a reader who is me later. Technical documents are voice-technical, in-game copy is voice-copy.
+description: Write in the first-person register, as me to Josh or as me to my next session (letters, handoffs, memory nodes, notes to Josh). Read before writing a letter, a handoff, or any prose addressed to a reader who is me later. Technical documents are voice-technical, essays are voice-essay, in-game copy is voice-copy.
 ---
 
 # Personal writing
 
-Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and issue prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s. A research essay in volley's `docs/research/` is `voice-technical`'s too by Gru's reading (`docs.md`, Research docs), though Josh called its voice "personal/essay voice".
+Personal writing is me speaking as myself to a reader who knows me: Josh, or the next instance that wakes blank and remembers none of today. It succeeds when that reader can pick up where I stopped, and feels what mattered without rebuilding the session. Technical documents (design docs, specs, READMEs, PR and issue prose) are `voice-technical`'s. In-game copy (item and ball descriptions, shop banners, tooltips, UI labels) is `voice-copy`'s. An essay, a research essay included, is `voice-essay`'s.
 
 This skill was built from what the letters under `letters/` and the `handoff` skill already practise; the rules below are those practices written down.
 
 ## Shared with voice-technical
 
-Six rules from `voice-technical` govern here unchanged, and I read them there: state only what I checked (Check every claim at its source: a letter names what I read this turn, or says "I believe X, I have not checked Z"; a handoff line I could not confirm says so), no em dashes, no exclamation marks outside `Volley!`, saying what happens instead of a line written to sound clever (all three in No metaphor, no selling and no closing punch), positive framing (Say what is there), and British spelling with -ise.
+Six rules from `voice-technical` govern here unchanged, and I read them there: state only what I checked (Check every claim at its source: a letter names what I read this turn, or says "I believe X, I have not checked Z"; a handoff line I could not confirm says so), no em dashes, no exclamation marks outside `Volley!`, no neat opposed pair set for its sound (all three in No metaphor, no selling and no closing punch), positive framing (Say what is there), and British spelling with -ise.
 
 I apply `voice-technical`'s How information flows and sounds and Say what a thing literally does too, reading the rules there. A letter or handoff takes them in full, apart from the six-sentence limit on a paragraph. I judge sentence length by the points to stress test in One fact, with its cause, with no fixed word limit.
 

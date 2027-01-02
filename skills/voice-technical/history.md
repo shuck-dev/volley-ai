@@ -179,9 +179,8 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 ## What a technical doc is not
 
-- Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense. A research doc is the exception (Research docs, below).
-- Not a narrative. Events are ordered by dependency and causation, not told as a story. A research doc is the exception here too (Research docs, below).
-- Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. `docs/process/design-docs.md` sets out what a design doc contains and what it leaves out. If a choice needs defending, give the trade-off plainly and let it stand.
+- Not an essay. It argues nothing for effect; it states what is and, in a design, what the build makes it, in present tense. Essays follow the `voice-essay` skill, which has its own history.
+- Not a narrative. Events are ordered by dependency and causation, not told as a story.- Not persuasive prose. A design doc lays out an idea and its rough shape, and a decision record states a choice and its reasoning; neither sells it. `docs/process/design-docs.md` sets out what a design doc contains and what it leaves out. If a choice needs defending, give the trade-off plainly and let it stand.
 - Not padded to look thorough. Length is a cost. A one-paragraph answer that is complete beats a page that circles.
 - Not decorated. No metaphor, no rhetorical build, no loaded close, no folksy turn ("the kinder call"): state the instruction plainly. The last sentence states a fact or ends; it does not land a punch.
 - Not em dashes. Full stops, colons and commas, with a semicolon once per paragraph at most (see How information flows and sounds).
@@ -191,7 +190,9 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 
 Before: "*Maniac Mansion* (1987), the game he had been stuck on, kept the words and lost the typing." After, in Gru's rewrite, which Josh has not judged: "In *Maniac Mansion* (1987), the game he had been stuck on, you still have to say. Gilbert and his co-designer Gary Winnick put a list of verbs on the screen, and you click on Open and then on the door."
 
-Gru's reading, not Josh's words: the fault is wider than that one shape. A line written to sound clever makes the reader work out what a plain sentence would have told them. Two more examples are "the verb is already in your hand" and "A finger gives nothing away until it lands". The fix is to say what happens. SKILL.md 18 holds the rule for all prose, and `voice-personal` and `voice-copy` take it from there.
+Gru's reading, not Josh's words: the fault is wider than that one shape. A line written to sound clever makes the reader work out what a plain sentence would have told them. Two more examples are "the verb is already in your hand" and "A finger gives nothing away until it lands". The fix is to say what happens. SKILL.md 18 holds the rule for all prose. `voice-personal` and `voice-copy` take from it the ban on a neat opposed pair, and not this wider reading.
+
+The original voice skill had "Not parallel for parallel's sake" until 4b11249 (2026-07-25). It also praised "Polish is cheap; credibility is not", so its ban was on pairs that do no work.
 
 ## Positive framing
 
@@ -225,78 +226,9 @@ Every new spike uses the fixed sections that `docs/process/design-docs.md` sets 
 
 `docs/` holds two things: `docs/spikes/` and the root game wiki. Old plans, concept docs and narrative docs are spikes. A spike is named `YYYY-MM-DD-name.md`, and the filename is the only place its date appears. The date is when the spike's content began, traced through splits, moves and rewrites with `git log -S` on its distinctive text as well as `git log --follow`. A split doc keeps its original date. The spikes index is one table, newest first, with the columns Date, Spike and The question, the question in the past tense. It carries no status label (Open, Standing, Replaced): a point-in-time record turns any status stale, and the wiki states what is true now. See [[feedback_design_docs_concise]].
 
-## Research docs
-
-Josh, 2027-01-01, in order, on a research essay about the history of the game cursor:
-
-- "look at the other research docs it needs more than that". Gru's first brief asked for a short summary of findings.
-- "make sure in personal/essay voice".
-- "i lt does not need me in it this is not persuasive". Gru had proposed Josh's "I" in it, and an argument to win.
-- "no volley research is focused on prior art". Gru had proposed ending on Volley's glove, and read this as "no, Volley research is focused on prior art".
-
-The rest is Gru's reading, not Josh's words:
-
-- The essay voice means told through people, dates and scenes, curious and plain.
-- Josh's "does not need me in it" is the ground for leaving Josh's "I" out. That it means no first person at all is Gru's reading.
-- "Not persuasive" is about this kind of research essay. `docs/research/the-case-for-open-development.md` argues a case by design.
-- The prior art rule holds for new research docs, and every existing one stays as it is. `the-case-for-open-development.md` is one example. `visual-positioning.md`, which has a section on Volley's position, is another.
-
-**The exceptions are not Josh's words.** `docs.md` (Research docs) lists the rules a research essay does not take. `memory-keeper` added the first of them when the rule landed on 2027-01-01: a research doc may tell a story, and "Not an essay" and "Not a narrative" (What a technical doc is not) do not apply to it. Gru confirmed that exception and added the rest after reviews on 2027-01-01 and 2027-01-02, apart from the wider Terms exception. `memory-keeper` proposed that one on 2027-01-02, and Gru confirmed it. All of it is Gru's reading, and Josh has not been asked.
-
-**Context inside the scene, and commas.** Josh, 2027-01-02, on the opening of the game cursor essay (volley PR #1918): "in the essay i think you are overusing commas and some sentences don't have enough context earlier to be understandable".
-
-The fault: "Ron Gilbert has told of watching his eight-year-old cousin play a King's Quest from the days of typed commands."
-
-Josh, 2027-01-02, on Gru's first rewrite: "should be more integrated, i don't want to know I'm reading expo". Rule 30 had asked for a few words at each first mention, saying who or what a thing is. It led Gru to answer "not enough context" with blocks of explanation and a section that defined "the three questions in this history".
-
-The fault: "*King's Quest V* is an adventure game that the studio Sierra released in 1990."
-
-Josh, 2027-01-02, quoting the second rewrite's opening back and stopping where it lost him: "King Graham will not take a step until you have lined up his feet. Choose ?"
-
-The fault: "Choose Walk in *King's Quest V* and the mouse pointer turns into a little figure in mid-stride."
-
-Josh, 2027-01-02, on the first line of that opening, which the third rewrite kept: "but is this true? King Graham will not take a step until you have lined up his fee". It was not true. Gru invented it to open on a scene, and the game's manual (p. 10) also moves Graham with the direction keys. SKILL.md 2 already covered this and did not fire, because Gru read the line as scene-setting and not as a claim.
-
-Josh, 2027-01-02, on the fourth rewrite: "i don't understand what aim with feet means". It stated the point before the reader had seen that the pointer is a drawing of a walking man, the same fault as "Choose ?".
-
-The fault: "If you play *King's Quest V* with a mouse, you aim with your feet."
-
-Josh, 2027-01-02, on the fifth rewrite: "you should prob mention this is classic point and click not some weird controls". It described an odd pointer without saying that the game around it is an ordinary one, so the whole control scheme seemed strange.
-
-Before, in Gru's fifth rewrite, which Josh then corrected: "Click on a patch of ground in *King's Quest V* (1990) and King Graham walks over to it. The mouse pointer you do this with is not an arrow." After, in Gru's sixth rewrite, which Josh has not judged: "*King's Quest V* (1990) plays like any classic point-and-click adventure. Click on a patch of ground and King Graham walks over to it. Only the pointer is odd."
-
-Rule 30 in `docs.md` is Gru's reading of the six quotes, not Josh's words:
-
-- A scene is a claim too, so each thing that happens in it comes from a source.
-- The scene shows a thing first, and what is ordinary about it, then tells the reader to use it or says what is odd. The reader can then see which one thing is odd.
-- A few plain words of context are welcome, such as the kind of game. A block of explanation is not.
-- The reader learns who or what something is from what it does in the scene, and no block of explanation stops the story to define it. The reader has played none of the games.
-- An idea such as "where" and "what" comes out of a comparison between two games, after the reader has seen both.
-- A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
-- The comma rule (SKILL.md 30) already covered the commas. It did not fire because the first draft was approved with its comma findings left for later, so a comma finding on an essay is fixed when it is found.
-
-**One thread.** Josh, 2027-01-02, on a later draft of the same essay: "have another look at the rules and what other essays do stuff like An arrow points with its tip does not work there needs to be flow what areas you trying to say and convey to the reader".
-
-The fault: "Where you might expect an arrow there is a little drawing of a walking man. An arrow points with its tip. It is harder to say which part of a man does the pointing." To cut commas and exposition, Gru had chopped the essay into short flat statements. Each was true, and none led to the next. The paragraph rule (SKILL.md 35 to 39, and "A paragraph has one line of progression" above) already covered this and did not fire.
-
-Gru then read two published essays: Marcin Wichary, ["The curse of the cursor"](https://unsung.aresluna.org/the-curse-of-the-cursor/), and Jimmy Maher, ["Sam and Max Hit the Road"](https://www.filfre.net/2019/06/sam-and-max-hit-the-road/). By Gru's account, each paragraph in them answers a question that the one before it raised. The links are spoken (but, so, yet, because), and a fact appears only where the thread needs it.
-
-Josh asked for flow and for what the essay is trying to convey. The rest of rule 31 in `docs.md` is Gru's reading, not Josh's words:
-
-- Before drafting, the writer puts what the essay says to its reader into one sentence. Each paragraph then has one job on that thread.
-- A sentence that could move elsewhere without loss is a fact with no job.
-- Cutting commas must not cost the links between sentences, so rule 30's comma sentence now says so.
-
-Josh, 2027-01-02, on the draft that rule 31 led to: "it's too self explanatory".
-
-The fault: Gru wrote the thread into the essay. Two examples are "The history of the game cursor is largely the story of games trying to get the rest of that message into the one small picture that follows your hand" and "which means that 1990 had two good answers to one question".
-
-Gru's reading, not Josh's words: the thread is for the writer. The essay does not state it or say what an example showed. The order of the examples lets the reader see it.
-
 ## Match the review to the doc's state
 
-A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish. A research essay's commas are the exception, by Gru's reading (Research docs).
-
+A draft and a shipping doc want different scrutiny. On a mid-iteration draft, structure is what matters: does it say what it needs to, in the right order, with cross-references that still resolve and load-bearing claims intact through a rewrite. Grammar, filler, and AI-tell vocabulary are a final-pass concern; flagging them on a draft is noise because none of it breaks anything until the doc ships. When reviewing, read the draft for structure and the shipping doc for polish.
 ## Check before done
 
 Read the doc top-down in three levels: document, then paragraph, then sentence. Structure comes first, so that sentence polish is not spent on text that moves.

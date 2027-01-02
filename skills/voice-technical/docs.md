@@ -1,6 +1,6 @@
 # Whole documents
 
-These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, wiki pages, READMEs and process docs. A research doc takes every rule in both files except those listed in 28. [history.md](history.md) holds their sources.
+These rules add to [SKILL.md](SKILL.md) for design docs, spikes, wiki pages, READMEs and process docs. [history.md](history.md) holds their sources.
 
 ## The opening
 
@@ -46,21 +46,7 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
 
 ## Research docs
 
-26. **A new research doc in `docs/research/` is about prior art.** It covers what other games and people have done, and leaves Volley out, the ending included.
-27. **It is a full essay, not a short summary of findings.** The essay voice, by Gru's reading, is curious and plain, and tells the history through people, dates and scenes. Josh's "I" stays out because he said the essay "does not need me in it". No first person at all is Gru's reading of that.
-28. **By Gru's reading, it takes every rule in [SKILL.md](SKILL.md) and this file except these:**
-    - Present tense (SKILL.md 3 and 22), because history is told in the past.
-    - The problem as the why (SKILL.md 7), because an essay has no problem to solve.
-    - Saying only what is there (SKILL.md 17), but only where the history has to say what stopped or what was missing.
-    - The opening and its order (1, 2, 4, 5 and 8), because an essay opens on a scene and has no TL;DR, Answer or Why.
-    - The reader who knows the game (3), because an essay's reader may not know the games (30).
-    - The Terms table (13) and the definition just before a term's first use (13 and SKILL.md 11), because the scene explains a term (30). Two checks go with them: "Is each new term defined or linked before it is used?" in Check the document, and only the "known, linked or defined before use" half of "Each term" in SKILL.md. One name per thing still holds.
-    - The ban on telling a story (18). The rest of 18 holds, so it does not argue or sell.
-    - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
-    - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
-29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
-30. **By Gru's reading, the reader learns who or what something is from what it does in the scene.** A scene is a claim too, so each thing that happens in it comes from a source (SKILL.md 2). The reader has played none of the games. A few plain words of context, such as the kind of game, are welcome, but no block of explanation stops the story to define a thing. The scene shows a thing, and what is ordinary about it, before it tells the reader to use it or says what is odd. An idea comes out of a comparison between two games already shown. A later section's detail waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft. The fix keeps the links between sentences (SKILL.md 38).
-31. **By Gru's reading, an essay follows one thread.** Before drafting, write in one sentence what it says to its reader. Each paragraph has one job on that thread and answers a question raised by the one before. The essay never states the thread or says what an example showed. A sentence that could move elsewhere without loss is a fact with no job. SKILL.md 38 and 39 hold the rules inside a paragraph.
+26. **A new doc in `docs/research/` is an essay about prior art,** and leaves Volley out. The `voice-essay` skill holds its rules. Every existing one stays as it is.
 
 ## Check the document
 

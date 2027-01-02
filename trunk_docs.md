@@ -26,5 +26,4 @@ Its leaves:
 A doc about the game describes what the game does now, in positive statements, per
 [[feedback_state_positive_shape]] and the `voice-technical` skill (Say what is there).
 
-A research doc in volley's `docs/research/` is about prior art and leaves Volley out. The rule is in
-the `voice-technical` skill (`docs.md`, Research docs).
+An essay, a new research doc in volley's `docs/research/` included, follows the `voice-essay` skill.

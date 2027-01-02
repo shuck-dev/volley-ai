@@ -1,6 +1,6 @@
 ---
 name: voice-copy
-description: Write in-game copy for Volley (item and ball descriptions, shop banner text, tooltips, UI labels, any text the player reads inside the game). Read before drafting or revising any player-facing copy. Technical documents are voice-technical, first-person writing is voice-personal.
+description: Write in-game copy for Volley (item and ball descriptions, shop banner text, tooltips, UI labels, any text the player reads inside the game). Read before drafting or revising any player-facing copy. Technical documents are voice-technical, essays are voice-essay, first-person writing is voice-personal.
 ---
 
 # In-game copy
@@ -11,7 +11,7 @@ This skill grew from `voice-personal` (2026-12-06) and from the shop ball descri
 
 ## Shared with voice-technical
 
-Six rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, saying what happens instead of a line written to sound clever (all three in No metaphor, no selling and no closing punch), positive framing (Say what is there), full words (Full words), and British spelling with -ise ("colour", "grey", "behaviour").
+Six rules from `voice-technical` govern here unchanged, and I read them there: no em dashes, no exclamation marks outside `Volley!`, no neat opposed pair set for its sound (all three in No metaphor, no selling and no closing punch), positive framing (Say what is there), full words (Full words), and British spelling with -ise ("colour", "grey", "behaviour").
 
 I apply `voice-technical`'s How information flows and sounds too, reading the rules there. An in-game line weighs the sound rules most, and I read every line aloud before it ships.
 

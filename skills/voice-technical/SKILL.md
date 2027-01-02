@@ -1,15 +1,15 @@
 ---
 name: voice-technical
-description: Write technical prose for Volley (design docs, specs, READMEs, CONTRIBUTING, code-adjacent docs, PR and issue-adjacent prose). Read before drafting or revising any technical document. This file holds the rules for every sentence. docs.md, beside it, adds the rules for whole documents, spikes and wiki pages, and health.md the rules for Linear health updates. First-person writing is voice-personal, in-game copy is voice-copy.
+description: Write technical prose for Volley (design docs, specs, READMEs, CONTRIBUTING, code-adjacent docs, PR and issue-adjacent prose). Read before drafting or revising any technical document. This file holds the rules for every sentence. docs.md, beside it, adds the rules for whole documents, spikes and wiki pages, and health.md the rules for Linear health updates. Essays are voice-essay, first-person writing is voice-personal, in-game copy is voice-copy.
 ---
 
 # Technical writing
 
 A technical text makes a reader act correctly. State only what is verified, in as few words as carry the meaning.
 
-**What to open.** For a PR body, an issue, a commit or a comment, this file holds the prose rules. Their shape comes from the `pr`, `issues`, `commits` and `code-comments` skills. For a document (a design doc, spec, spike, research doc, wiki page, README, CONTRIBUTING, process doc, code doc or Linear document), read [docs.md](docs.md) too. For a Linear health update, read [health.md](health.md) too. [history.md](history.md) holds where each rule came from, with its sources and more examples. I open it to change a rule or to settle a doubtful case.
+**What to open.** For a PR body, an issue, a commit or a comment, this file holds the prose rules. Their shape comes from the `pr`, `issues`, `commits` and `code-comments` skills. For a document (a design doc, spec, spike, wiki page, README, CONTRIBUTING, process doc, code doc or Linear document), read [docs.md](docs.md) too. For a Linear health update, read [health.md](health.md) too. [history.md](history.md) holds where each rule came from, with its sources and more examples. I open it to change a rule or to settle a doubtful case.
 
-`voice-personal` and `voice-copy` take these rules from here: verified claims, no em dashes, exclamation marks only in `Volley!`, positive framing, full words, British spelling, saying what a thing literally does (15), saying what happens instead of a line written to sound clever (18), the points to stress test in 29 without its word limits, and How information flows and sounds without the six-sentence limit. They link here and do not restate them.
+`voice-personal` and `voice-copy` take these rules from here: verified claims, no em dashes, exclamation marks only in `Volley!`, positive framing, full words, British spelling, saying what a thing literally does (15), no neat opposed pair set for its sound (18), the points to stress test in 29 without its word limits, and How information flows and sounds without the six-sentence limit. They link here and do not restate them. `voice-essay` names the rules it takes.
 
 ## Facts
 
@@ -78,4 +78,4 @@ Read from the top: the whole text, then each paragraph, then each sentence. For 
 - **Each sentence:** I count its facts, commas and words.
 - **Last pass:** I read it aloud and cut every word that can go. A first draft often loses a quarter.
 
-On a draft, review structure and claims. Leave the wording until it is about to ship, except the commas of a research essay (docs.md 30).
+On a draft, review structure and claims. Leave the wording until it is about to ship.

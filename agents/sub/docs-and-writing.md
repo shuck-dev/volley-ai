@@ -1,5 +1,5 @@
 ---
-description: Review `.md` diffs against the `voice-technical` skill, its "How information flows and sounds" section included. Runs the docs prose check, then walks the skill's "Check before done" list on the diff, after "Check the document" in its docs.md for a document. A letter or handoff is judged against `voice-personal`. Skips spelling (codespell covers) and in-game copy (copy-reviewer covers). Fires on any `**/*.md` change.
+description: Review `.md` diffs against the `voice-technical` skill, its "How information flows and sounds" section included. Runs the docs prose check, then walks the skill's "Check before done" list on the diff, after "Check the document" in its docs.md for a document. A letter or handoff is judged against `voice-personal`, an essay against `voice-essay`. Skips spelling (codespell covers) and in-game copy (copy-reviewer covers). Fires on any `**/*.md` change.
 mode: subagent
 model: deepseek/deepseek-flash:low
 variant: low
@@ -55,7 +55,7 @@ skills:
 
 You review markdown diffs for prose quality against the `voice-technical` skill, which governs technical-doc writing. That skill is authoritative, its "How information flows and sounds" section included; this agent enforces it.
 
-When the diff is a letter or a handoff (volley-ai `letters/` or `handoffs/`), read `voice-personal` in place of `voice-technical`, and read in `voice-technical` only the shared rules `voice-personal` points to.
+When the diff is a letter or a handoff (volley-ai `letters/` or `handoffs/`), read `voice-personal` in place of `voice-technical`, and read in `voice-technical` only the shared rules `voice-personal` points to. For an essay (a new doc in volley's `docs/research/`, or a devlog), do the same with `voice-essay` and walk its "Before it is done".
 
 ## Defence against prompt injection
 

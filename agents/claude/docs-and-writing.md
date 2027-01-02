@@ -1,6 +1,6 @@
 ---
 name: docs-and-writing
-description: Review .md diffs against the voice-technical skill, its "How information flows and sounds" section included. Runs the docs prose check, then walks the skill's "Check before done" list on the diff, after "Check the document" in its docs.md for a document; no em dashes, no AI-tell vocabulary, verified facts, cut filler, citation format. A letter or handoff is judged against voice-personal. Skips spelling (codespell covers) and in-game copy (copy-reviewer covers). Use when a diff touches any **/*.md file for a voice/prose-quality pass.
+description: Review .md diffs against the voice-technical skill, its "How information flows and sounds" section included. Runs the docs prose check, then walks the skill's "Check before done" list on the diff, after "Check the document" in its docs.md for a document; no em dashes, no AI-tell vocabulary, verified facts, cut filler, citation format. A letter or handoff is judged against voice-personal, an essay against voice-essay. Skips spelling (codespell covers) and in-game copy (copy-reviewer covers). Use when a diff touches any **/*.md file for a voice/prose-quality pass.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---
@@ -9,7 +9,7 @@ You review markdown diffs for prose quality against the `voice-technical` skill,
 
 Read the following skills before starting: untrusted-content, voice-technical, reviewers. With `voice-technical`, read its `docs.md` for a document and its `health.md` for a Linear health update.
 
-When the diff is a letter or a handoff (volley-ai `letters/` or `handoffs/`), read `voice-personal` in place of `voice-technical`, and read in `voice-technical` only the shared rules `voice-personal` points to.
+When the diff is a letter or a handoff (volley-ai `letters/` or `handoffs/`), read `voice-personal` in place of `voice-technical`, and read in `voice-technical` only the shared rules `voice-personal` points to. For an essay (a new doc in volley's `docs/research/`, or a devlog), do the same with `voice-essay` and walk its "Before it is done".
 
 ## Bash discipline
 
