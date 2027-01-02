@@ -595,16 +595,33 @@ export default Plugin.define({
           if (found) {
             found.killed = true
             try { await context.session.interrupt({ sessionID: found.childID, resume: false }) } catch {}
-            try { await context.session.remove({ sessionID: found.childID }) } catch {}
+            const failed = []
 
-            if (found.worktreePath) {
-              try { await removeWorktree(directory, found.worktreePath) } catch {}
+            // A delivered report or an earlier kill has already removed the session.
+            if (!found.reported && !found.sessionRemoved) {
+              try {
+                await context.session.remove({ sessionID: found.childID })
+                found.sessionRemoved = true
+              } catch (error) {
+                failed.push(`could not remove session ${found.childID}: ${error}`)
+              }
+            }
+            let worktreeRemains = false
+
+            if (found.worktreePath && existsSync(found.worktreePath)) {
+              const removal = await removeWorktree(directory, found.worktreePath)
+              worktreeRemains = !removal.startsWith("removed")
+
+              if (worktreeRemains) failed.push(`could not remove worktree at ${found.worktreePath}: ${removal}`)
             }
             found.done = true
 
             if (found.timer) clearTimeout(found.timer)
             if (found.healthTimer) clearTimeout(found.healthTimer)
-            swarm.minions.delete(found.childID)
+            // The record of a remaining worktree is what lets swarm_cleanup find it.
+            if (!worktreeRemains) swarm.minions.delete(found.childID)
+
+            if (failed.length) return { content: `failed to kill ${args.codename} (${found.label}): ${failed.join("; ")}` }
 
             return { content: `killed ${args.codename} (${found.label})` }
           }
