@@ -883,20 +883,20 @@ async function removeWorktree(mainTree, path, dispatcherID) {
   const status = await git(path, ["status", "--porcelain"])
 
   if (!status.ok) return `failed: ${status.text}`
+  const lock = await lockOf(path)
+
+  if (lock !== null && (!dispatcherID || lock !== ownerReason(dispatcherID))) {
+    const unlock = `git -C ${mainTree} worktree unlock ${resolve(path)}`
+
+    return `SKIPPED ${path}: locked, reason "${lock}". If that session has crashed, run ${unlock} and try again`
+  }
+
   if (status.text.trim()) return `SKIPPED ${path}: uncommitted changes present`
   const unmerged = await git(path, ["log", "--oneline", "main..HEAD"])
 
   if (unmerged.ok && unmerged.text.trim()) return `SKIPPED ${path}: branch has unmerged commits (land or abandon it first)`
-  const lock = await lockOf(path)
 
-  if (lock !== null) {
-    if (!dispatcherID || lock !== ownerReason(dispatcherID)) {
-      const unlock = `git -C ${mainTree} worktree unlock ${resolve(path)}`
-
-      return `SKIPPED ${path}: locked, reason "${lock}". If that session has crashed, run ${unlock} and try again`
-    }
-    await git(mainTree, ["worktree", "unlock", path])
-  }
+  if (lock !== null) await git(mainTree, ["worktree", "unlock", path])
   const rm = await git(mainTree, ["worktree", "remove", path])
 
   if (rm.ok) return `removed ${path}`
