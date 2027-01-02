@@ -66,4 +66,4 @@ Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers
   - Now: rule 4. Present tense for what a game does, and past for what people did, is Gru's reading.
 - "what does this add Dogz* and *Catz* had no Graham in them"
   - Fault: the line was there only to hook onto the section before, and it said what the games lack before the reader knew what they are.
-  - Now: rule 5. That a section starts on its subject, and a line that only links back is cut, is Gru's reading.
+  - Now: rule 5. That a new section answers the last paragraph's question through its subject, with no line that only links back, is Gru's reading.
