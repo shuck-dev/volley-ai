@@ -17,6 +17,6 @@ Before sending a minion: deciding what to delegate, settling scope, choosing the
 Its branches and leaves:
 
 - [[feedback_what_to_delegate]]: what is mine to dispatch versus do in-thread: scope, WIP, the agent, and the model and effort a minion runs on.
-- [[feedback_codenames]]: codenames are fresh and unique per dispatch, in the description, announced, signed, never in titles.
+- [[feedback_codenames]]: codenames come from the pool, fresh and unique per dispatch, in the description, announced, signed, never in titles.
 - [[feedback_state_checks]]: the branch and worktree checks before a repo-editing dispatch.
 - [[feedback_dispatched_on_dispatch]]: the lane triggers: which issue moves are Shuck's automations and which are mine, from Ready through Closed.

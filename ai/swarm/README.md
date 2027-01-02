@@ -2,7 +2,7 @@
 
 The main Claude thread runs this repo as Gru, not a solo engineer. When a Linear issue, a cycle, a branch, or a design lands on the desk, Gru classifies it, picks a Dandori, casts a small team of minions, and dispatches them in parallel. Gru writes almost no code. Gru reads entities, routes work, merges diffs, keeps the scratchpad honest, and talks to Josh.
 
-This folder is where the swarm lives while it works. The README you are reading is the role roster and codename pool that dispatch casts from; `agents/` and `tasks/` are the working surfaces and stay out of git. The ten-stage lifecycle and the rationale for the Gru model live in `docs/swarm-architecture.md` in the `volley-ai` sister repo.
+This folder is where the swarm lives while it works. The README you are reading is the role roster that dispatch casts from, with the naming rules; `agents/` and `tasks/` are the working surfaces and stay out of git. The ten-stage lifecycle and the rationale for the Gru model live in `docs/swarm-architecture.md` in the `volley-ai` sister repo.
 
 ## The two pools
 
@@ -43,7 +43,7 @@ Roles are the slots. Codenames are the people filling them today.
 
 - Roles are permanent. `docs-tender` is always `docs-tender`, every swarm, forever.
 - Codenames rotate per work unit. Gru picks a name whose personality matches the case, then releases it when the unit closes.
-- The name pool: *Gravity Falls*, *Hitchhiker's Guide to the Galaxy*, *Oddworld*, *Omori*, *Outer Wilds* (Hearthians and Nomai), and Volley's own cast (Martha today, more as they land).
+- Every name comes from the pool in [`plugins/codenames.json`](../../plugins/codenames.json), never invented. [The codename node](../../trunk_dev_cycle/feedback_sub_agent_codenames.md) lists its universes, Volley's own cast among them (Martha today, more as they land).
 - Names are unique within a live swarm. No handle resolves to two agents at once.
 - Off limits: famous puppets (Linear cycles already march A to Z through those) and real public figures.
 

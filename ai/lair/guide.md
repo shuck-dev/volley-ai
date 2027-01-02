@@ -143,4 +143,4 @@ Three layers do not change under any of this. The Lair sits on top of them; it d
 
 **Cycle names.** Every cycle spends its two weeks at the Lair under its own name. Right now the names march alphabetically through famous puppets. Future cycles may pick a different theme; what matters is the habit of naming each cycle, not the theme it happens to wear.
 
-**Agent codenames.** Every minion gets a codename per work unit, rotated from a fixed pool: *Gravity Falls*, *Hitchhiker's Guide to the Galaxy*, *Oddworld*, *Omori*, *Outer Wilds* (Hearthians and Nomai), Volley!'s own cast (Martha and friends), and *Minions* too where a Minion-flavoured name fits the case. Trillian reviewing a PR is still Trillian; the role underneath is `code-quality` or whichever slot fits.
+**Agent codenames.** Every minion gets a codename per work unit, rotated from the fixed pool of fictional casts in [`plugins/codenames.json`](../../plugins/codenames.json), never invented. [The codename node](../../trunk_dev_cycle/feedback_sub_agent_codenames.md) lists its universes. Trillian reviewing a PR is still Trillian; the role underneath is `code-quality` or whichever slot fits.

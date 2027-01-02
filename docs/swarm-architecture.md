@@ -32,7 +32,7 @@ Anthropic's own write-up of the Research system says the same thing in plainer t
 
 ## Two pools
 
-The impl pool produces artefacts: issues, code, tests, plans, research, analysis. The reviewer pool applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable over time. Codenames rotate per work unit, picked to fit each case's personality, so a tense save-integrity bug feels different from a warm narrative copy pass even when the same roles are in play. The full role table and codename pool live in the README.
+The impl pool produces artefacts: issues, code, tests, plans, research, analysis. The reviewer pool applies verdicts: reads diffs, posts reasoning, labels PRs. Role names are permanent so routing stays stable over time. Codenames rotate per work unit, picked to fit each case's personality, so a tense save-integrity bug feels different from a warm narrative copy pass even when the same roles are in play. The full role table lives in the README, and the codename pool in [`plugins/codenames.json`](../plugins/codenames.json).
 
 ## Scratchpad layout
 

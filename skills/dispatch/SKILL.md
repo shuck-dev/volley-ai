@@ -29,7 +29,7 @@ Why each is so: [[feedback_stay_in_the_dispatcher_seat]], [[feedback_scene_work_
 ## Sending
 
 - **In the background, always,** with the Agent tool, several in one message when they are independent ([[feedback_background_subagents]]).
-- **The codename leads the `description`:** a fresh, unused one, then the job, as in "Trillian investigates SH-551 ball drop" ([[feedback_codenames]]).
+- **The codename leads the `description`:** a name from the pool in `/home/josh/gamedev/volley-ai/plugins/codenames.json`, never an invented one and unused this session, then the job, as in "Trillian investigates SH-551 ball drop" ([[feedback_codenames]]).
 - **One issue, one minion, one branch.** Never two minions in the same file. Minions writing at the same time get separate slices, named in each brief, or go one after another. One spike at a time.
 - **Every minion that writes in volley gets its own worktree** under `/home/josh/gamedev/volley-worktrees/`, which I cut before I send. When the main tree has its branch checked out, I cut a child branch in the worktree and merge it back from the report. The main tree holds only my in-thread work, Josh's play and read-only minions ([[feedback_sending]]).
 - **A fresh `memory-keeper` for each subject.** I resume one only for a follow-up on its own subject, up to about 6 times.

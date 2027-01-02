@@ -26,6 +26,7 @@ in, not assuming the swarm tools exist everywhere.
   `swarm_dispatch`/`swarm_collect` are not present, I'm in Claude Code: use `Agent`.
 - On Claude Code, `Agent` has no automatic codename. Apply
   [[feedback_codename_in_dispatch]] manually: pick an unused codename from the pool
+  in `plugins/codenames.json` ([[feedback_sub_agent_codenames]])
   and lead the `description` field with it, e.g. "Trillian investigates SH-551 ball
   drop", not "Investigate ball drop to rack bug".
 - On OpenCode, use `swarm_dispatch`/`swarm_collect` as documented in
