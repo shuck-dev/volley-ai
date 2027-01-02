@@ -2,7 +2,7 @@
 // It fills the gap left by the native task tool, which is sequential and blocking, and SWARM-DISPATCH-SCOPE.md holds the design.
 
 import { Plugin } from "@opencode/plugin"
-import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync, realpathSync } from "node:fs"
+import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync, realpathSync, readlinkSync, unlinkSync } from "node:fs"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { fileURLToPath } from "node:url"
@@ -855,18 +855,34 @@ async function makeWorktree(mainTree, codename, label, dispatcherID) {
 // Mirrors .opencode/ (agents and skills) and AGENTS.md from the main tree into the worktree.
 // Isolated minions then find their agent definitions and skill files.
 function mirrorOpenCode(mainTree, worktreePath) {
-  const sources = [
-    { from: join(mainTree, ".opencode"), to: join(worktreePath, ".opencode") },
-    { from: join(mainTree, "AGENTS.md"), to: join(worktreePath, "AGENTS.md") },
-  ]
-
-  for (const { from, to } of sources) {
+  for (const { from, to } of mirrorLinks(mainTree, worktreePath)) {
     try {
       if (existsSync(from) && !existsSync(to)) {
         symlinkSync(from, to)
       }
     } catch {}
   }
+}
+
+function mirrorLinks(mainTree, worktreePath) {
+  return [".opencode", "AGENTS.md"].map((name) => ({ from: join(mainTree, name), to: join(worktreePath, name) }))
+}
+
+function isLinkTo(path, target) {
+  try {
+    return readlinkSync(path) === target
+  } catch {
+    return false
+  }
+}
+
+// Git reports these links as untracked, since volley's ".opencode/" ignores only a real directory.
+function unlinkMirrors(mainTree, worktreePath) {
+  const links = mirrorLinks(mainTree, worktreePath).filter(({ from, to }) => isLinkTo(to, from))
+
+  for (const { to } of links) unlinkSync(to)
+
+  return links.length > 0
 }
 
 // The reason a worktree is locked, or null when it is not.
@@ -879,10 +895,6 @@ async function lockOf(path) {
 
 // Only a caller holding the record of a worktree passes the dispatcher that may unlock it.
 async function removeWorktree(mainTree, path, dispatcherID) {
-  // Never destroy unlanded work: refuse on uncommitted changes or unmerged commits.
-  const status = await git(path, ["status", "--porcelain"])
-
-  if (!status.ok) return `failed: ${status.text}`
   const lock = await lockOf(path)
 
   if (lock !== null && (!dispatcherID || lock !== ownerReason(dispatcherID))) {
@@ -890,7 +902,20 @@ async function removeWorktree(mainTree, path, dispatcherID) {
 
     return `SKIPPED ${path}: locked, reason "${lock}". If that session has crashed, run ${unlock} and try again`
   }
+  const unlinked = unlinkMirrors(mainTree, path)
+  const removal = await removeUnlocked(mainTree, path, lock)
 
+  if (unlinked && !removal.startsWith("removed")) mirrorOpenCode(mainTree, path)
+
+  return removal
+}
+
+// Removes a worktree the caller may unlock, and locks it again if git refuses.
+async function removeUnlocked(mainTree, path, lock) {
+  // Never destroy unlanded work: refuse on uncommitted changes or unmerged commits.
+  const status = await git(path, ["status", "--porcelain"])
+
+  if (!status.ok) return `failed: ${status.text}`
   if (status.text.trim()) return `SKIPPED ${path}: uncommitted changes present`
   const unmerged = await git(path, ["log", "--oneline", "main..HEAD"])
 
