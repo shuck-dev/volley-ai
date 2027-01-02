@@ -81,7 +81,7 @@ The steps in `workflow.md`, and the reasons here, are Gru's reading of what work
   - Now: rule 4. Present tense for what a game does, and past for what people did, is Gru's reading.
 - "what does this add Dogz* and *Catz* had no Graham in them"
   - Fault: the line was there only to hook onto the section before, and it said what the games lack before the reader knew what they are.
-  - Now: rule 5. Gru first wrote it as "A new section answers that question through its subject, with no line that only links back", and then broke it six times in one draft. The next note replaced that line.
+  - Now: rule 5. Gru first wrote it as "A new section answers that question through its subject, with no line that only links back", and then broke it again. The next note added the example.
 - "you keep linking a negative but it does not work 1997) there is no order for marching"
   - Fault: a repeat of the note above. "In *Dungeon Keeper* (1997) there is no order for marching" opened a section on what the game lacks next to the last one. It became "In *Dungeon Keeper* (1997) you run a dungeon full of monsters".
   - Now: rule 5, which names the shape he caught twice. The wording is Gru's.

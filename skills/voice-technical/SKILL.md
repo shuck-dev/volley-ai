@@ -45,7 +45,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 24. **Give every quantity an exact number, a unit and a limit,** and name what is counted. Give an unsettled number its starting value, marked as tuning. If a number is arbitrary, say so. A game doc states the relation instead of a tuning value (docs.md). "Up to" states a maximum. Put the unit inside the phrase: "the most hits in one rally", not "the longest rally, in hits". Name only a unit the claim has: "the hours the game is closed" is false for ten minutes.
 25. **Use "after", "once" and "when" only where the first thing must come first.**
 26. **A linking word has one clear meaning.** "As" and "since" can mean time or cause, and "while", "with" and "by" have several senses too. Where a reader could take either meaning, use "because", "during", "whereas" or "if", or restate.
-27. **Verbs keep their objects, and giving verbs say who receives.** "The rally pays" becomes "the player earns soul from the rally". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
+27. **Verbs keep their objects, and a giving verb keeps its receiver.** "The rally pays" becomes "the player earns soul from the rally". "Limits how much the pool holds" becomes "sets the pool's maximum soul".
 28. **In a summary, state what gets what, and how it is worked out.** "These endings give every rally a chance" is empty. Write "Chained hit by hit, the miss chances give the probability that a rally ends at each length".
 
 ## Sentences
