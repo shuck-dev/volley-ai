@@ -92,9 +92,13 @@ function taskText(task, worktreePath) {
   )
 }
 
-// The codename a minion's session title ends in, or null.
+const POOL_NAMES = new Set(Object.values(NAME_POOLS).flat())
+
+// Only a pool name counts, so a native subagent's session is never taken for a minion's.
 function titleCodename(title) {
-  return title?.match(/\(([^()]+)\)$/)?.[1] ?? null
+  const codename = title?.match(/\(([^()]+)\)$/)?.[1]
+
+  return POOL_NAMES.has(codename) ? codename : null
 }
 
 function samePath(first, second) {
@@ -478,9 +482,11 @@ export default Plugin.define({
               if (swarm?.minions.get(session.id)?.done === false) continue
 
               const codename = titleCodename(session.title)
-              const wtPath = codename ? worktreePathFor(directory, codenameToken(codename)) : null
 
-              if (wtPath && existsSync(wtPath)) {
+              if (!codename) continue
+              const wtPath = worktreePathFor(directory, codenameToken(codename))
+
+              if (existsSync(wtPath)) {
                 if (!known.has(wtPath)) {
                   const holder = holderOf(wtPath)
                   const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
