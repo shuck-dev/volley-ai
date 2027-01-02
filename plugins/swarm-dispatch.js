@@ -461,9 +461,30 @@ export default Plugin.define({
             const sessions = await listSessions(context)
             let dbCleaned = 0
 
+            // Scan for worktrees on disk that belong to now-dead children.
+            const known = new Set()
+
+            if (swarm) for (const minion of swarm.minions.values()) {
+              if (minion.worktreePath) known.add(minion.worktreePath)
+            }
+
             for (const session of sessions) {
               if (session.parentID !== dispID) continue
               if (swarm?.minions.get(session.id)?.done === false) continue
+
+              const codename = session.title?.match(/\(([^()]+)\)$/)?.[1]
+              const wtPath = codename ? worktreePathFor(directory, codenameToken(codename)) : null
+
+              if (wtPath && existsSync(wtPath)) {
+                if (!known.has(wtPath)) {
+                  const holder = holderOf(wtPath)
+                  const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
+                  cleaned.push(`  worktree: ${removal}`)
+                }
+
+                // The session is how a later cleanup finds this worktree.
+                if (existsSync(wtPath)) continue
+              }
 
               try {
                 await context.session.remove({ sessionID: session.id })
@@ -474,26 +495,6 @@ export default Plugin.define({
             }
 
             if (dbCleaned) cleaned.push(`  db: deleted ${dbCleaned} orphaned child session(s)`)
-
-            // Scan for worktrees on disk that belong to now-dead children.
-            const known = new Set()
-
-            if (swarm) for (const minion of swarm.minions.values()) {
-              if (minion.worktreePath) known.add(minion.worktreePath)
-            }
-
-            for (const session of sessions) {
-              if (session.parentID !== dispID) continue
-              const codename = session.title?.match(/\(([^()]+)\)$/)?.[1]
-
-              if (!codename) continue
-              const wtPath = worktreePathFor(directory, codenameToken(codename))
-
-              if (known.has(wtPath) || !existsSync(wtPath)) continue
-              const holder = holderOf(wtPath)
-              const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
-              cleaned.push(`  worktree: ${removal}`)
-            }
           } catch (error) {
             cleaned.push(`  db: could not read the sessions: ${error}`)
           }
@@ -639,6 +640,16 @@ export default Plugin.define({
           const done = []
           const failed = []
 
+          const orphanPath = worktreePathFor(directory, codenameToken(args.codename))
+
+          if (existsSync(orphanPath)) {
+            const holder = holderOf(orphanPath)
+            const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath)
+
+            if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
+            else failed.push(`could not remove orphaned worktree at ${orphanPath}: ${removal}`)
+          }
+
           try {
             const sessions = await listSessions(context)
             let cleaned = 0
@@ -647,6 +658,7 @@ export default Plugin.define({
               // Another dispatcher may have used the same codename.
               if (session.parentID !== toolContext.sessionID) continue
               if (!session.title?.endsWith(`(${args.codename})`)) continue
+              if (existsSync(orphanPath)) continue
 
               try {
                 await context.session.remove({ sessionID: session.id })
@@ -660,16 +672,6 @@ export default Plugin.define({
           } catch (error) {
             failed.push(`could not list sessions: ${error}`)
           }
-          const orphanPath = worktreePathFor(directory, codenameToken(args.codename))
-
-          if (existsSync(orphanPath)) {
-            const holder = holderOf(orphanPath)
-            const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath)
-
-            if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
-            else failed.push(`could not remove orphaned worktree at ${orphanPath}: ${removal}`)
-          }
-
           if (failed.length) return { content: `failed to kill ${args.codename}: ${[...failed, ...done].join("; ")}` }
           if (done.length) return { content: `killed ${args.codename}: ${done.join("; ")}` }
 
