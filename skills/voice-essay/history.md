@@ -61,3 +61,9 @@ Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers
 - "ai tic kept the words and lost the typing is that one in the rules?"
   - Fault: a neat opposed pair set for its sound.
   - Now: rule 8, and `voice-technical` 18 for all prose.
+- "do well need past tense? these games still exist"
+  - Fault: "*Dogz* and *Catz* were pets that lived on your computer" put games that still exist in the past.
+  - Now: rule 4. Present tense for what a game does, and past for what people did, is Gru's reading.
+- "what does this add Dogz* and *Catz* had no Graham in them"
+  - Fault: the line was there only to hook onto the section before, and it said what the games lack before the reader knew what they are.
+  - Now: rule 5. That a section starts on its subject, and a line that only links back is cut, is Gru's reading.

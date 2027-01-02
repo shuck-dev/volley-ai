@@ -15,8 +15,8 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 ## Telling it
 
 3. **Open on a person, a date or a moment.** "On 25 August 1991, at 20:57 GMT, a Finnish computer-science student named Linus Torvalds posted [...]." Never on a thesis, or on what the section will cover. By the end of the first section the reader wants to know something.
-4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they made. Show what is ordinary before what is odd.
-5. **Each paragraph answers a question the last one raised.** The link between two is "but" or "so", never "and then". End on a fact the reader will keep, and save the turn for the next paragraph.
+4. **Place each new thing as it arrives.** A few plain words say who someone is or what kind of game it is, inside the sentence where they do something. Before quoting a person, say what they made. What a game does takes the present tense, and what people did takes the past. Show what is ordinary before what is odd.
+5. **Each paragraph answers a question the last one raised.** The link between two is "but" or "so", never "and then". A section starts on its subject, not on a link back. End on a fact the reader will keep, and save the turn for the next paragraph.
 6. **Each sentence reaches back to the one before.** Join short sentences that share a subject or a cause. Let long ones carry the detail and a short one land now and then. One that needs three commas is two sentences.
    - Flat: "An arrow points with its tip. It is harder to say which part of a man does the pointing." Nothing made the reader ask.
    - Joined: "[...] when forum users said the bachelorette portraits looked too similar, Barone redrew every villager portrait [...]." The complaint is why he redrew them.
@@ -29,7 +29,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## What carries over
 
-From `voice-technical`: check every claim and cite it (2, 4), cut empty words (8), full words (9), British spelling (10), exact verbs (12), no em dashes, and exclamation marks only in `Volley!` (18). Its other rules are for technical documents.
+Only these from `voice-technical`: check every claim and cite it (2, 4), cut empty words (8), full words (9), British spelling (10), exact verbs (12), no em dashes, and exclamation marks only in `Volley!` (18).
 
 A new research doc is a full essay on prior art, with no Volley, no "I" and no case to argue.
 
