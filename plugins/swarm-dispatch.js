@@ -553,29 +553,42 @@ export default Plugin.define({
             return { content: `killed ${args.codename} (${found.label})` }
           }
           // Fallback scan of the database and filesystem for orphaned sessions and worktrees matching this codename.
+          const done = []
+          const failed = []
+
           try {
             const res = await context.session.list()
             const sessions = res?.data ?? []
             let cleaned = 0
 
             for (const session of sessions) {
-              if (!session.title?.includes(`${args.codename} (`)) continue
-              try { await context.session.remove({ sessionID: session.id }) } catch {}
-              cleaned++
+              // Another dispatcher may have used the same codename.
+              if (session.parentID !== toolContext.sessionID) continue
+              if (!session.title?.endsWith(`(${args.codename})`)) continue
+
+              try {
+                await context.session.remove({ sessionID: session.id })
+                cleaned++
+              } catch (error) {
+                failed.push(`could not remove session ${session.id}: ${error}`)
+              }
             }
 
-            if (cleaned) return { content: `killed ${args.codename}: cleaned ${cleaned} orphaned session(s)` }
-          } catch {}
-          // Last resort is a check for a stale worktree on disk.
-          const paths = [`${directory}/../volley-${args.codename.toLowerCase()}`]
-
-          for (const orphanPath of paths) {
-            try {
-              await removeWorktree(directory, orphanPath)
-
-              return { content: `killed ${args.codename}: removed orphaned worktree at ${orphanPath}` }
-            } catch {}
+            if (cleaned) done.push(`cleaned ${cleaned} orphaned session(s)`)
+          } catch (error) {
+            failed.push(`could not list sessions: ${error}`)
           }
+          const orphanPath = worktreePathFor(directory, args.codename)
+
+          if (existsSync(orphanPath)) {
+            const removal = await removeWorktree(directory, orphanPath)
+
+            if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
+            else failed.push(`could not remove orphaned worktree at ${orphanPath}: ${removal}`)
+          }
+
+          if (failed.length) return { content: `failed to kill ${args.codename}: ${[...failed, ...done].join("; ")}` }
+          if (done.length) return { content: `killed ${args.codename}: ${done.join("; ")}` }
 
           return { content: `no minion, orphaned session, or worktree found for ${args.codename}` }
         },
@@ -717,10 +730,14 @@ function spillReport(rec, body) {
   }
 }
 
+function worktreePathFor(mainTree, codename) {
+  return `${mainTree}/../volley-${safeToken(codename) || "minion"}`
+}
+
 async function makeWorktree(mainTree, codename, label, task) {
   const slug = safeToken(label)
   const name = safeToken(codename) || "minion"
-  const path = `${mainTree}/../volley-${name}`
+  const path = worktreePathFor(mainTree, codename)
   const branch = `feature/${slug || name}`
   const result = await git(mainTree, ["worktree", "add", path, "-b", branch])
 
