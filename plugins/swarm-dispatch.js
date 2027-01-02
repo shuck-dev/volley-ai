@@ -662,6 +662,7 @@ export default Plugin.define({
 
           try {
             const sessions = await listSessions(context)
+            let interrupted = 0
             let cleaned = 0
 
             for (const session of sessions) {
@@ -671,7 +672,17 @@ export default Plugin.define({
 
               if (!codename || codenameToken(codename) !== codenameToken(args.codename)) continue
               // A tracked session is still this process's minion.
-              if (findMinion(session.id) || existsSync(orphanPath)) continue
+              if (findMinion(session.id)) continue
+
+              // After a reload the minion may still be running.
+              try {
+                await context.session.interrupt({ sessionID: session.id, resume: false })
+                interrupted++
+              } catch (error) {
+                failed.push(`could not interrupt session ${session.id}: ${error}`)
+              }
+
+              if (existsSync(orphanPath)) continue
 
               try {
                 await context.session.remove({ sessionID: session.id })
@@ -681,6 +692,7 @@ export default Plugin.define({
               }
             }
 
+            if (interrupted) done.push(`interrupted ${interrupted} session(s)`)
             if (cleaned) done.push(`cleaned ${cleaned} orphaned session(s)`)
           } catch (error) {
             failed.push(`could not list sessions: ${error}`)
