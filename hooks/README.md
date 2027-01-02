@@ -387,7 +387,7 @@ web tools it guards.
 - **skill-mirror-approve.py** (`PermissionRequest` / `Bash`): approves the copy of a changed skill into the working
   memory bank, which prompts whatever the allow rules say because `~/.claude` is a protected path. The whole command
   must be one `cp`, with at most `-r`, `-p` and `-a`, from files inside `volley-ai/skills/<name>/` to the matching
-  folder or the same file under the bank's `skills/<name>/`, by absolute paths. Anything else, and any call in plan
+  folder, which must exist, or the same file under the bank's `skills/<name>/`, by absolute paths. Anything else, and any call in plan
   mode, gets no reply, so the prompt stays, and the hook never denies. That covers quoting, globs, variables, redirects, a second command, `..`
   and any symlink on a path or inside the folders copied. Copies to other places, such as agent definitions into
   `volley/.claude/agents/`, still prompt. Registered in the volley repo's `.claude/settings.json`, and no OpenCode

@@ -94,8 +94,8 @@ def approves(command):
     if not all(source and source[0] == skill and source[1] for source in found):
         return False
 
-    destination_is_folder = destination.endswith("/") or os.path.isdir(destination)
-    into_mirror_folder = destination_is_folder and all(
+    # Into a missing folder, cp -r spills a source folder's contents instead of nesting it.
+    into_mirror_folder = os.path.isdir(destination) and all(
         os.path.dirname(path_inside) == inside for _, path_inside in found
     )
     # cp would nest the source inside a destination that is already a folder.
