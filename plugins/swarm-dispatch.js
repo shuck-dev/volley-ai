@@ -197,8 +197,8 @@ export default Plugin.define({
       reportToDispatcher(swarm, rec)
     }
 
-    // Says who may still be using a worktree, or null when no record or session points at it.
-    function holderOf(worktreePath, sessions, dispatcherID) {
+    // A worktree unlocked by hand may still be in use by a minion of this process.
+    function holderOf(worktreePath) {
       for (const swarm of swarms.values()) {
         for (const rec of swarm.minions.values()) {
           if (!rec.worktreePath || !samePath(rec.worktreePath, worktreePath)) continue
@@ -207,17 +207,7 @@ export default Plugin.define({
         }
       }
 
-      // A session outlives a restart, so a live minion elsewhere and a lost one look the same.
-      const other = sessions.find(
-        (session) =>
-          session.parentID !== dispatcherID &&
-          session.location?.directory &&
-          samePath(session.location.directory, worktreePath),
-      )
-
-      if (!other) return null
-
-      return `session ${other.id} "${other.title}" works there, and this tool cannot tell whether it is still running`
+      return null
     }
 
     function pickCodename(swarm) {
@@ -313,7 +303,7 @@ export default Plugin.define({
             let branch = null
 
             if (minion.isolate) {
-              const wt = await makeWorktree(directory, codename, minion.label, minion.task)
+              const wt = await makeWorktree(directory, codename, minion.label, dispatcherID)
 
               if (wt.error) return { codename, label: minion.label, error: wt.error }
               dir = wt.path
@@ -321,6 +311,14 @@ export default Plugin.define({
               branch = wt.branch
               // Mirror .opencode/ and AGENTS.md so the worktree has agent defs and skills.
               mirrorOpenCode(directory, dir)
+            }
+
+            // A worktree with no record would stay locked with nothing to remove it.
+            async function failLaunch(error) {
+              const removal = worktreePath ? await removeWorktree(directory, worktreePath, dispatcherID) : ""
+              const left = removal && !removal.startsWith("removed") ? `; its worktree stays: ${removal}` : ""
+
+              return { codename, label: minion.label, error: `${error}${left}` }
             }
 
             // Validate the agent exists before creating a session that will never start.
@@ -334,7 +332,7 @@ export default Plugin.define({
             try { readFileSync(agentMinions); foundInMinions = true; agentFound = true } catch {}
 
             if (!agentFound) {
-              return { codename, label: minion.label, error: `agent "${minion.agent}" not found, check the agent name` }
+              return failLaunch(`agent "${minion.agent}" not found, check the agent name`)
             }
 
             // An agent that lives only in volley-ai/minions/ is mirrored into .opencode/agents/ with a symlink.
@@ -356,10 +354,10 @@ export default Plugin.define({
               })
               childID = res?.id
             } catch (error) {
-              return { codename, label: minion.label, error: `session.create failed: ${error}` }
+              return failLaunch(`session.create failed: ${error}`)
             }
 
-            if (!childID) return { codename, label: minion.label, error: "no child session id returned" }
+            if (!childID) return failLaunch("no child session id returned")
 
             const rec = { codename, label: minion.label, agent: minion.agent, childID, dir, worktreePath, branch, isolate: !!minion.isolate, startedAt: Date.now(), done: false, backgroundPending: false }
             swarm.minions.set(childID, rec)
@@ -432,7 +430,8 @@ export default Plugin.define({
         description:
           "Remove the git worktrees created for isolate:true minions, after their " +
           "branches are landed or abandoned. Never removes a worktree with " +
-          "uncommitted or unmerged work. Falls back to DB scan when the in-memory " +
+          "uncommitted or unmerged work, or one locked by a dispatcher that holds " +
+          "no record of it here. Falls back to DB scan when the in-memory " +
           "state is stale (e.g. after a session restart).",
         input: { type: "object", properties: {}, additionalProperties: false },
         async execute(_args, toolContext) {
@@ -450,7 +449,7 @@ export default Plugin.define({
                 cleaned.push(`  ${minion.codename}: SKIPPED ${minion.worktreePath}: still running`)
                 continue
               }
-              const removal = await removeWorktree(directory, minion.worktreePath)
+              const removal = await removeWorktree(directory, minion.worktreePath, swarm.dispatcherID)
               cleaned.push(`  ${minion.codename}: ${removal}`)
 
               if (removal.startsWith("removed")) swarm.minions.delete(minion.childID)
@@ -491,7 +490,7 @@ export default Plugin.define({
               const wtPath = worktreePathFor(directory, codenameToken(codename))
 
               if (known.has(wtPath) || !existsSync(wtPath)) continue
-              const holder = holderOf(wtPath, sessions, dispID)
+              const holder = holderOf(wtPath)
               const removal = holder ? `SKIPPED ${wtPath}: ${holder}` : await removeWorktree(directory, wtPath)
               cleaned.push(`  worktree: ${removal}`)
             }
@@ -620,7 +619,7 @@ export default Plugin.define({
             let worktreeRemains = false
 
             if (found.worktreePath && existsSync(found.worktreePath)) {
-              const removal = await removeWorktree(directory, found.worktreePath)
+              const removal = await removeWorktree(directory, found.worktreePath, swarm.dispatcherID)
               worktreeRemains = !removal.startsWith("removed")
 
               if (worktreeRemains) failed.push(`could not remove worktree at ${found.worktreePath}: ${removal}`)
@@ -640,10 +639,8 @@ export default Plugin.define({
           const done = []
           const failed = []
 
-          let sessions = null
-
           try {
-            sessions = await listSessions(context)
+            const sessions = await listSessions(context)
             let cleaned = 0
 
             for (const session of sessions) {
@@ -666,9 +663,7 @@ export default Plugin.define({
           const orphanPath = worktreePathFor(directory, codenameToken(args.codename))
 
           if (existsSync(orphanPath)) {
-            const holder = sessions
-              ? holderOf(orphanPath, sessions, toolContext.sessionID)
-              : "the sessions could not be read, so its holder is unknown"
+            const holder = holderOf(orphanPath)
             const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath)
 
             if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
@@ -826,12 +821,17 @@ function worktreePathFor(mainTree, token) {
   return `${mainTree}/../volley-${token}`
 }
 
-async function makeWorktree(mainTree, codename, label, task) {
+function ownerReason(dispatcherID) {
+  return `swarm-dispatch session ${dispatcherID}`
+}
+
+async function makeWorktree(mainTree, codename, label, dispatcherID) {
   const slug = safeToken(label)
   const name = codenameToken(codename)
   const path = worktreePathFor(mainTree, name)
   const branch = `feature/${slug || name}`
-  const result = await git(mainTree, ["worktree", "add", path, "-b", branch])
+  const lock = ["--lock", "--reason", ownerReason(dispatcherID)]
+  const result = await git(mainTree, ["worktree", "add", ...lock, path, "-b", branch])
 
   if (result.ok) return { path, branch }
   return { error: `git worktree add failed: ${result.text}` }
@@ -854,7 +854,16 @@ function mirrorOpenCode(mainTree, worktreePath) {
   }
 }
 
-async function removeWorktree(mainTree, path) {
+// The reason a worktree is locked, or null when it is not.
+async function lockOf(path) {
+  const gitDir = await git(path, ["rev-parse", "--absolute-git-dir"])
+  const file = join(gitDir.text, "locked")
+
+  return existsSync(file) ? readFileSync(file, "utf8").trim() : null
+}
+
+// Only a caller holding the record of a worktree passes the dispatcher that may unlock it.
+async function removeWorktree(mainTree, path, dispatcherID) {
   // Never destroy unlanded work: refuse on uncommitted changes or unmerged commits.
   const status = await git(path, ["status", "--porcelain"])
 
@@ -863,8 +872,19 @@ async function removeWorktree(mainTree, path) {
   const unmerged = await git(path, ["log", "--oneline", "main..HEAD"])
 
   if (unmerged.ok && unmerged.text.trim()) return `SKIPPED ${path}: branch has unmerged commits (land or abandon it first)`
+  const lock = await lockOf(path)
+
+  if (lock !== null) {
+    if (!dispatcherID || lock !== ownerReason(dispatcherID)) {
+      const unlock = `git -C ${mainTree} worktree unlock ${resolve(path)}`
+
+      return `SKIPPED ${path}: locked, reason "${lock}". If that session has crashed, run ${unlock} and try again`
+    }
+    await git(mainTree, ["worktree", "unlock", path])
+  }
   const rm = await git(mainTree, ["worktree", "remove", path])
 
   if (rm.ok) return `removed ${path}`
+  if (lock !== null) await git(mainTree, ["worktree", "lock", "--reason", lock, path])
   return `failed: ${rm.text}`
 }
