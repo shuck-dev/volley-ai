@@ -6,7 +6,7 @@ These rules add to [SKILL.md](SKILL.md) for design docs, spikes, research docs, 
 
 1. **Say what it does and why it exists,** in a short paragraph. Then state the one idea the rest turns on.
 2. **The why names the problem today and what the change gives.** "Because the design says so" is no reason. Describe the change, not today's state in its place.
-3. **Write for someone who knows the game but not this doc.** Leave out what they know. A research essay has a different reader (30).
+3. **Write for someone who knows the game but not this doc.** Leave out what they know.
 4. **A TL;DR opens with why, then gives the main results,** in short sentences with no questions. It states each main quantity once in real units before it uses a label such as "the rate".
 
 ## Order and sections
@@ -53,12 +53,13 @@ A game doc explains the game: its mechanics, loop, items and fiction. Wiki pages
     - The problem as the why (SKILL.md 7), because an essay has no problem to solve.
     - Saying only what is there (SKILL.md 17), but only where the history has to say what stopped or what was missing.
     - The opening and its order (1, 2, 4, 5 and 8), because an essay opens on a scene and has no TL;DR, Answer or Why.
+    - The reader who knows the game (3), because an essay's reader may not know the games (30).
     - The Terms table (13). A term is still explained at its first use.
     - The ban on telling a story (18). The rest of 18 holds, so it does not argue or sell.
     - "Not an essay", "Not a narrative" and the present tense in [history.md](history.md) (What a technical doc is not).
     - The first two questions in Check the document, about what the player loses and whether the TL;DR, Answer, Why and Terms agree.
 29. **Every existing research doc stays as it is,** such as `the-case-for-open-development.md`, which argues a case, and `visual-positioning.md`, which has a section on Volley. [history.md](history.md) (Research docs) holds Josh's words and which parts are Gru's reading.
-30. **Introduce each person, studio, game and idea at its first mention.** By Gru's reading, a few words say who or what it is, for a reader who has played none of the games. A detail from a later section waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
+30. **By Gru's reading, introduce each person, studio, game and idea at its first mention.** A few words say who or what it is, for a reader who has played none of the games. A detail from a later section waits until the reader can place it. Fix a comma finding (SKILL.md 30) when it is found, even on a draft.
 
 ## Check the document
 
