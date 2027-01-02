@@ -18,11 +18,11 @@ Josh, 2027-01-02: "ok do another blind review with this news skill". Two readers
 
 ## The workflow
 
-Josh, 2027-01-02: "we should also write down this workflow for essay writing as the blind testing works different from a battle". On the first finished draft, the same day: "this length is unsatisfying as it does not work that well as research we want to understand all the different ways of cursor controls and how that developed over time, the human element works well".
+Josh, 2027-01-02: "we should also write down this workflow for essay writing as the blind testing works different from a battle". On the first finished draft, the same day: "this length is unsatisfying as it does not work that well as research we want to understand all the different ways of cursor controls and how that developed over time, the human element works well". Gru then planned to grow it to about 5,000 words, and Josh answered, the same day: "does not need to be grand we are still focused on how prior art can help volley".
 
 The steps in `workflow.md`, and the reasons here, are Gru's reading of what worked and what did not on that essay:
 
-- **Scope first (1):** the essay was polished line by line before its scope was settled, and then had to grow from about 900 words to about 5,000.
+- **Scope first, from what Volley needs to learn (1):** the essay was first too thin and then planned too grand, because its scope was never agreed. Starting from Volley's decisions, and telling Josh what the essay means for Volley apart from it, is Gru's reading of "how prior art can help volley".
 - **People in the research and the plan (2, 3):** Josh said the human element works well.
 - **A new blind reader each time (5, 9):** a reader who has seen a draft is not blind.
 - **A separate fact check (6):** Gru had invented an event to open on a scene, and Josh caught it ("but is this true?", below).
