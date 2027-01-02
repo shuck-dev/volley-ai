@@ -253,12 +253,17 @@ Josh, 2027-01-02, on the first line of that opening, which the third rewrite kep
 
 Josh, 2027-01-02, on the fourth rewrite: "i don't understand what aim with feet means". It stated the point before the reader had seen that the pointer is a drawing of a walking man, the same fault as "Choose ?".
 
-Before, in Gru's fourth rewrite, which Josh then corrected: "If you play *King's Quest V* with a mouse, you aim with your feet." After, in Gru's fifth rewrite, which Josh has not judged: "Click on a patch of ground in *King's Quest V* (1990) and King Graham walks over to it. The mouse pointer you do this with is not an arrow. It is a drawing of a little walking man, and only his feet count."
+The fault: "If you play *King's Quest V* with a mouse, you aim with your feet."
 
-Rule 30 in `docs.md` is Gru's reading of the five quotes, not Josh's words:
+Josh, 2027-01-02, on the fifth rewrite: "you should prob mention this is classic point and click not some weird controls". It described an odd pointer without saying that the game around it is an ordinary one, so the whole control scheme seemed strange.
+
+Before, in Gru's fifth rewrite, which Josh then corrected: "Click on a patch of ground in *King's Quest V* (1990) and King Graham walks over to it. The mouse pointer you do this with is not an arrow." After, in Gru's sixth rewrite, which Josh has not judged: "*King's Quest V* (1990) plays like any classic point-and-click adventure. Click on a patch of ground and King Graham walks over to it. Only the pointer is odd."
+
+Rule 30 in `docs.md` is Gru's reading of the six quotes, not Josh's words:
 
 - A scene is a claim too, so each thing that happens in it comes from a source.
-- The scene shows a thing first, then tells the reader to use it or says what is odd about it.
+- The scene shows a thing first, and what is ordinary about it, then tells the reader to use it or says what is odd. The reader can then see which one thing is odd.
+- A few plain words of context are welcome, such as the kind of game. A block of explanation is not.
 - The reader learns who or what something is from what it does in the scene, and no sentence or section stops the story to define it. The reader has played none of the games.
 - An idea such as "where" and "what" comes out of a comparison between two games, after the reader has seen both.
 - A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
