@@ -1,5 +1,5 @@
 {
-  "_source": "Canonical roster: trunk_dev_cycle/feedback_sub_agent_codenames.md. Named individuals only, never species/group labels. Agent pool only (NOT the mission pool). Globally deduped: each name appears in exactly one universe. Gru is reserved (dispatcher) and excluded. Keep in sync with the memory node, the authority.",
+  "_source": "This file decides the codename pool. trunk_dev_cycle/feedback_sub_agent_codenames.md holds how a name is picked and earns its place. Named individuals only, never species/group labels. Agent pool only (NOT the mission pool). Globally deduped: each name appears in exactly one universe. Gru is reserved (dispatcher) and excluded.",
   "pool": {
     "gravity-falls": [
       "Dipper",
