@@ -37,7 +37,7 @@ dispatcher invokes it by name. Two tools:
    - For each minion: pick a codename. If `isolate:true` (writer), create a git
      worktree + feature branch and pin the child there (see Worktree isolation).
      Else the child runs on the main tree. Create the child session (parentID =
-     dispatcher's sessionID, title = `<Codename> (<agent>): <label>`), fire
+     dispatcher's sessionID, title = `<label> (<codename>)`), fire
      session.prompt with the agent + task. Do NOT await completion.
    - Enforce a concurrency cap (default 5, key-based like OMO): queue beyond the
      cap, launch as slots free.
@@ -70,8 +70,8 @@ after the fact. That ritual existed only to recover readability.
 
 Here the plugin controls session.create, so it does it RIGHT at spawn:
 - At dispatch, pick an UNUSED codename from the pool in `codenames.json`.
-- Set the child session TITLE to `<Codename> (<agent-role>): <task-label>`,
-  e.g. `Feldspar (code-quality): SH-254`. So session.children and the TUI show
+- Set the child session TITLE to `<label> (<codename>)`,
+  e.g. `SH-254 (Feldspar)`. So session.children and the TUI show
   readable names natively, no hash, no after-the-fact log.
 - Each codename is used once per dispatcher session, finished minions included.
   Pool exhausted -> the launch fails (do not auto-invent names; keep the curated
