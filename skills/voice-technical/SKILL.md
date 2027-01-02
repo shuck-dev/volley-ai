@@ -9,7 +9,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 
 **What to open.** For a PR body, an issue, a commit or a comment, this file holds the prose rules. Their shape comes from the `pr`, `issues`, `commits` and `code-comments` skills. For a document (a design doc, spec, spike, research doc, wiki page, README, CONTRIBUTING, process doc, code doc or Linear document), read [docs.md](docs.md) too. For a Linear health update, read [health.md](health.md) too. [history.md](history.md) holds where each rule came from, with its sources and more examples. I open it to change a rule or to settle a doubtful case.
 
-`voice-personal` and `voice-copy` take these rules from here: verified claims, no em dashes, exclamation marks only in `Volley!`, positive framing, full words, British spelling, saying what a thing literally does (15), the points to stress test in 29 without its word limits, and How information flows and sounds without the six-sentence limit. They link here and do not restate them.
+`voice-personal` and `voice-copy` take these rules from here: verified claims, no em dashes, exclamation marks only in `Volley!`, positive framing, full words, British spelling, saying what a thing literally does (15), saying what happens instead of a line written to sound clever (18), the points to stress test in 29 without its word limits, and How information flows and sounds without the six-sentence limit. They link here and do not restate them.
 
 ## Facts
 
@@ -33,7 +33,7 @@ A technical text makes a reader act correctly. State only what is verified, in a
 15. **Say what a thing literally does.** Code, checks, resources and sounds do not learn, want, know, decide or have a voice. "Taught the check to want a blank line" becomes "Added a rule to the check for a blank line". A sound is played: "each mote pops" becomes "a pop is played when each mote lands".
 16. **No "own" after a possessive.** "Sam's own misses" becomes "Sam's misses". For contrast, say "separate".
 17. **Say what is there.** "No longer holds a list" becomes what it does now. "If the player does not own the dog" becomes "Without the dog". Name a retired approach once, as "replacing X".
-18. **No metaphor, no selling and no closing punch.** No em dashes. No exclamation marks except in `Volley!`. No other punctuation follows its `!`, apart from `Volley!'s` and a quoted trademark.
+18. **No metaphor, no selling and no closing punch.** Say what happens, not a neat opposed pair set for its sound ("kept the words and lost the typing"). By Gru's reading, this covers any line written to sound clever. No em dashes. No exclamation marks except in `Volley!`. No other punctuation follows its `!`, apart from `Volley!'s` and a quoted trademark.
 
 ## Behaviour
 

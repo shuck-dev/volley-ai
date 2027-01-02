@@ -187,6 +187,12 @@ The openings that fail: a narrative hook (wrong genre), title-restatement (zero 
 - Not em dashes. Full stops, colons and commas, with a semicolon once per paragraph at most (see How information flows and sounds).
 - Not exclamation marks, except inside `Volley!`. Nothing follows its `!` directly: word the sentence so the name sits inside it ("keep Volley! code easy to change", not "in Volley!: the rules"). A possessive `Volley!'s` and a quoted trademark are fine.
 
+**No neat opposed pair.** Josh, 2027-01-02, on a line in the game cursor essay (volley PR #1918): "ai tic kept the words and lost the typing is that one in the rules?". It was not. The tic is two short clauses set against each other for their sound.
+
+Before: "*Maniac Mansion* (1987), the game he had been stuck on, kept the words and lost the typing." After, in Gru's rewrite, which Josh has not judged: "In *Maniac Mansion* (1987), the game he had been stuck on, you still have to say. Gilbert and his co-designer Gary Winnick put a list of verbs on the screen, and you click on Open and then on the door."
+
+Gru's reading, not Josh's words: the fault is wider than that one shape. A line written to sound clever makes the reader work out what a plain sentence would have told them. Two more examples are "the verb is already in your hand" and "A finger gives nothing away until it lands". The fix is to say what happens. SKILL.md 18 holds the rule for all prose, and `voice-personal` and `voice-copy` take it from there.
+
 ## Positive framing
 
 Describe what the system is and does, not what it lacks. "The controller queries the group on release" carries the reader forward; "the controller no longer holds a list" fences an absence and leaves the actual behaviour unstated. When a doc must reference a retired approach for context, name it once as a tucked "replacing X" and move on. This is the `state_positive_shape` rule applied to docs: lead with the practice, not the thing being removed.
