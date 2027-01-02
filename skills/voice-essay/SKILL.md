@@ -23,7 +23,7 @@ First read the opening four sections of volley's `docs/research/the-case-for-ope
 
 ## Trusting the reader
 
-7. **When the picture makes the point, stop.** Add no sentence to explain an example. No signposts, no moral before the conclusion, no comment on the essay itself. This covers headings too.
+7. **When the picture makes the point, stop.** Before the conclusion, add no sentence to explain an example, no signposts and no moral. Nowhere comment on the essay itself. This covers headings too.
 8. **Say what happens.** No line is there for its sound: no neat opposed pair, no aphorism, no rhetorical question. One figure of speech in a paragraph at most, where the plain version says less.
 9. **Warmth is in names and small true details,** not in adjectives.
 
@@ -37,5 +37,6 @@ A new research doc is a full essay on prior art, with no Volley, no "I" and no p
 
 - Read it aloud. A paragraph that sounds like a list is one.
 - Read it as someone who knows none of the games. Where would they stop?
-- Cut every sentence that explains a scene. Does the thread still show?
+- Outside the conclusion, cut every sentence that explains a scene. Does the thread still show?
+- Does the last section say what the prior art shows, from cases the reader has met?
 - Point to the source for everything that happens in it.
