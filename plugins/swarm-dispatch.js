@@ -2,11 +2,11 @@
 // It fills the gap left by the native task tool, which is sequential and blocking, and SWARM-DISPATCH-SCOPE.md holds the design.
 
 import { Plugin } from "@opencode/plugin"
-import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync } from "node:fs"
+import { readFileSync, writeFileSync, mkdirSync, symlinkSync, existsSync, realpathSync } from "node:fs"
 import { execFile } from "node:child_process"
 import { promisify } from "node:util"
 import { fileURLToPath } from "node:url"
-import { dirname, join } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import os from "node:os"
 
 import { promptAsPlugin } from "./lib/plugin-prompt.js"
@@ -64,6 +64,27 @@ async function git(dir, args) {
 
     return { ok: false, text: stderr || (error && error.message) || "" }
   }
+}
+
+// Every page of sessions, since the server returns only the newest 50 per call.
+async function listSessions(context) {
+  const sessions = []
+  let cursor
+
+  do {
+    const page = await context.session.list(cursor ? { cursor } : {})
+    const data = page?.data ?? []
+    sessions.push(...data)
+    cursor = data.length ? page.cursor?.next : undefined
+  } while (cursor)
+
+  return sessions
+}
+
+function samePath(first, second) {
+  const canonical = (path) => (existsSync(path) ? realpathSync(path) : resolve(path))
+
+  return canonical(first) === canonical(second)
 }
 
 export default Plugin.define({
@@ -163,6 +184,29 @@ export default Plugin.define({
         swarm.launch(next, next.index).catch(() => {})
       }
       reportToDispatcher(swarm, rec)
+    }
+
+    // Says who may still be using a worktree, or null when no record or session points at it.
+    function holderOf(worktreePath, sessions, dispatcherID) {
+      for (const swarm of swarms.values()) {
+        for (const rec of swarm.minions.values()) {
+          if (!rec.worktreePath || !samePath(rec.worktreePath, worktreePath)) continue
+
+          return `${rec.codename} on ${rec.label}, dispatched by session ${swarm.dispatcherID}, holds it`
+        }
+      }
+
+      // A session outlives a restart, so a live minion elsewhere and a lost one look the same.
+      const other = sessions.find(
+        (session) =>
+          session.parentID !== dispatcherID &&
+          session.location?.directory &&
+          samePath(session.location.directory, worktreePath),
+      )
+
+      if (!other) return null
+
+      return `session ${other.id} "${other.title}" works there, and this tool cannot tell whether it is still running`
     }
 
     function pickCodename(swarm) {
@@ -556,9 +600,10 @@ export default Plugin.define({
           const done = []
           const failed = []
 
+          let sessions = null
+
           try {
-            const res = await context.session.list()
-            const sessions = res?.data ?? []
+            sessions = await listSessions(context)
             let cleaned = 0
 
             for (const session of sessions) {
@@ -581,7 +626,10 @@ export default Plugin.define({
           const orphanPath = worktreePathFor(directory, args.codename)
 
           if (existsSync(orphanPath)) {
-            const removal = await removeWorktree(directory, orphanPath)
+            const holder = sessions
+              ? holderOf(orphanPath, sessions, toolContext.sessionID)
+              : "the sessions could not be read, so its holder is unknown"
+            const removal = holder ? `SKIPPED, ${holder}` : await removeWorktree(directory, orphanPath)
 
             if (removal.startsWith("removed")) done.push(`removed orphaned worktree at ${orphanPath}`)
             else failed.push(`could not remove orphaned worktree at ${orphanPath}: ${removal}`)
