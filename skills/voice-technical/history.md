@@ -264,7 +264,7 @@ Rule 30 in `docs.md` is Gru's reading of the six quotes, not Josh's words:
 - A scene is a claim too, so each thing that happens in it comes from a source.
 - The scene shows a thing first, and what is ordinary about it, then tells the reader to use it or says what is odd. The reader can then see which one thing is odd.
 - A few plain words of context are welcome, such as the kind of game. A block of explanation is not.
-- The reader learns who or what something is from what it does in the scene, and no sentence or section stops the story to define it. The reader has played none of the games.
+- The reader learns who or what something is from what it does in the scene, and no block of explanation stops the story to define it. The reader has played none of the games.
 - An idea such as "where" and "what" comes out of a comparison between two games, after the reader has seen both.
 - A later section is not teased with details that the reader cannot place. The draft listed "a gun that aims with nothing on the screen, a crown that means hurry, a goose that steals your mouse" before any of them meant something.
 - The comma rule (SKILL.md 30) already covered the commas. It did not fire because the first draft was approved with its comma findings left for later, so a comma finding on an essay is fixed when it is found.
