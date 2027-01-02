@@ -92,6 +92,11 @@ function taskText(task, worktreePath) {
   )
 }
 
+// The codename a minion's session title ends in, or null.
+function titleCodename(title) {
+  return title?.match(/\(([^()]+)\)$/)?.[1] ?? null
+}
+
 function samePath(first, second) {
   const canonical = (path) => (existsSync(path) ? realpathSync(path) : resolve(path))
 
@@ -472,7 +477,7 @@ export default Plugin.define({
               if (session.parentID !== dispID) continue
               if (swarm?.minions.get(session.id)?.done === false) continue
 
-              const codename = session.title?.match(/\(([^()]+)\)$/)?.[1]
+              const codename = titleCodename(session.title)
               const wtPath = codename ? worktreePathFor(directory, codenameToken(codename)) : null
 
               if (wtPath && existsSync(wtPath)) {
@@ -639,7 +644,6 @@ export default Plugin.define({
           // Fallback scan of the database and filesystem for orphaned sessions and worktrees matching this codename.
           const done = []
           const failed = []
-
           const orphanPath = worktreePathFor(directory, codenameToken(args.codename))
 
           if (existsSync(orphanPath)) {
@@ -657,8 +661,11 @@ export default Plugin.define({
             for (const session of sessions) {
               // Another dispatcher may have used the same codename.
               if (session.parentID !== toolContext.sessionID) continue
-              if (!session.title?.endsWith(`(${args.codename})`)) continue
-              if (existsSync(orphanPath)) continue
+              const codename = titleCodename(session.title)
+
+              if (!codename || codenameToken(codename) !== codenameToken(args.codename)) continue
+              // A tracked session is still this process's minion.
+              if (findMinion(session.id) || existsSync(orphanPath)) continue
 
               try {
                 await context.session.remove({ sessionID: session.id })
